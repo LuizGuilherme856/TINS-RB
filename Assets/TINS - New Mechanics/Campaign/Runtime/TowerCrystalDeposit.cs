@@ -29,6 +29,9 @@ public sealed class TowerCrystalDeposit : MonoBehaviour
     private Vector3 baseScale;
 
     public bool IsDepositing => depositSequenceRunning;
+    public int SoulsDelivered { get; private set; }
+    private bool CanTransfer => CampaignMissionRuntime.Active?.IsIntroMission != true ||
+        (nearbyPlayer != null && nearbyPlayer.IsInteractHeld && !CampaignJourneyPopup.IsOpen && Time.timeScale > 0f);
 
     public void Configure(float radiusPerSoul, int soulsPerHeal, EnemySpawnManager spawner)
     {
@@ -61,7 +64,7 @@ public sealed class TowerCrystalDeposit : MonoBehaviour
             FindNearbyPlayer();
 
         if (!depositSequenceRunning && nearbyPlayer != null && nearbyInventory != null &&
-            nearbyInventory.Count > 0 && IsPlayerCloseEnough())
+            nearbyInventory.Count > 0 && IsPlayerCloseEnough() && CanTransfer)
             StartCoroutine(DepositAutomatically());
     }
 
@@ -99,7 +102,8 @@ public sealed class TowerCrystalDeposit : MonoBehaviour
         // Only the souls carried on arrival count toward crossing an elite band in one delivery.
         for (int delivered = 0; delivered < deliverySize && inventory != null; delivered++)
         {
-            if (CampaignMissionRuntime.Active?.IsResolved == true) break;
+            if (CampaignMissionRuntime.Active?.IsResolved == true || !CanTransfer ||
+                (CampaignMissionRuntime.Active?.IsIntroMission == true && !IsPlayerCloseEnough())) break;
             float duration = crystalTravelDuration / (1f + delivered * accelerationPerDeliveredCrystal);
             duration = Mathf.Max(0.04f, duration);
             if (!inventory.TryAbsorbOneAt(targetPosition, duration, out IEnumerator transfer)) break;
@@ -118,6 +122,7 @@ public sealed class TowerCrystalDeposit : MonoBehaviour
                 yield return AnimateExpansion(oldRadius, newRadius);
                 PushEnemiesAway(newRadius, 1);
             }
+            SoulsDelivered++;
         }
 
         depositSequenceRunning = false;

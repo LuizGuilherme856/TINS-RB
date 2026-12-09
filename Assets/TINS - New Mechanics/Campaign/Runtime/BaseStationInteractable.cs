@@ -21,6 +21,11 @@ namespace TINS.Campaign
 
         private MaterialPropertyBlock outlineProperties;
         private Vector3 promptCenter;
+        private bool promptVisible;
+        private bool journeyTarget;
+        private float pulseStart;
+
+        public BaseStationType StationType => stationType;
 
         public float InteractionRadiusSquared => interactionRadius * interactionRadius;
 
@@ -38,12 +43,38 @@ namespace TINS.Campaign
 
         public void SetPromptVisible(bool visible)
         {
+            promptVisible = visible;
             if (promptIcon != null) promptIcon.enabled = visible;
+            ApplyOutline();
+        }
+
+        public void SetJourneyTarget(bool target)
+        {
+            if (journeyTarget == target) return;
+            journeyTarget = target;
+            if (target) pulseStart = Time.unscaledTime;
+            ApplyOutline();
+        }
+
+        private void Update()
+        {
+            if (journeyTarget && Time.unscaledTime - pulseStart <= .85f)
+                ApplyOutline();
+        }
+
+        private void ApplyOutline()
+        {
             if (outlinedSprite == null) return;
+            float fade = promptVisible ? 1f : 0f;
+            if (journeyTarget)
+            {
+                float t = Mathf.Clamp01((Time.unscaledTime - pulseStart) / .8f);
+                fade = Mathf.Max(fade, .4f + .6f * Mathf.Sin(t * Mathf.PI));
+            }
 
             outlineProperties ??= new MaterialPropertyBlock();
             outlinedSprite.GetPropertyBlock(outlineProperties);
-            outlineProperties.SetFloat(OutlineFade, visible ? 1f : 0f);
+            outlineProperties.SetFloat(OutlineFade, fade);
             outlinedSprite.SetPropertyBlock(outlineProperties);
         }
 
@@ -71,6 +102,10 @@ namespace TINS.Campaign
             else baseController.ShowSkillTree();
         }
 
-        private void OnDisable() => SetPromptVisible(false);
+        private void OnDisable()
+        {
+            journeyTarget = false;
+            SetPromptVisible(false);
+        }
     }
 }

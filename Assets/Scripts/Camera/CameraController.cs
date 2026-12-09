@@ -3,6 +3,7 @@
 
 using System.Collections;
 using UnityEngine;
+using Unity.Cinemachine;
 
 public class CameraController : MonoBehaviour
 {
@@ -69,6 +70,19 @@ public class CameraController : MonoBehaviour
         }
 
         return mousePos;
+    }
+
+    public void SnapToWorldPoint(Vector3 point)
+    {
+        Vector3 cameraPosition = myCamera.transform.position;
+        Vector3 cut = new Vector3(point.x, point.y, cameraPosition.z);
+        transform.position += cut - cameraPosition;
+        refVel = Vector3.zero;
+        target = transform.position;
+        var live = myCamera.GetComponent<CinemachineBrain>()?.ActiveVirtualCamera as CinemachineVirtualCameraBase;
+        if (live == null) live = GetComponentInChildren<CinemachineCamera>();
+        live?.ForceCameraPosition(cut, myCamera.transform.rotation);
+        myCamera.transform.position = cut;
     }
 
     public void SetAutoUpdatePos(bool value)

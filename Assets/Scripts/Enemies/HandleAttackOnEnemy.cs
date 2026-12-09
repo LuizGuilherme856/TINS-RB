@@ -69,7 +69,7 @@ public class HandleAttackOnEnemy : MonoBehaviour
             var _damageType = _bulletStats.GetDamageType();
             var _damage = _bulletStats.GetDamage();
             //Ignore instant-kill damage on enemies immune to it.
-            if (_damage.critical == CriticalDamage.instaKill && enemyData.immuneToInstaKill) return;
+            if (!enemyHealth.IsCampaignFlashStunned && _damage.critical == CriticalDamage.instaKill && enemyData.immuneToInstaKill) return;
             
             AttackEnemy(collisionGameObject, _momemtum, _bulletStats, _damageType, _damage);
 
@@ -101,7 +101,7 @@ public class HandleAttackOnEnemy : MonoBehaviour
             var _damage = _damageObjStats.GetDamage();
 
             //Ignore instant-kill damage on enemies immune to it.
-            if (_damage.critical == CriticalDamage.instaKill && enemyData.immuneToInstaKill) return;
+            if (!enemyHealth.IsCampaignFlashStunned && _damage.critical == CriticalDamage.instaKill && enemyData.immuneToInstaKill) return;
 
             var _damageType = _damageObjStats.GetDamageType();
             var _momemtum = _meleeObject.GetComponent<Projectile>().GetMomentumBeforeCollision();
@@ -177,18 +177,18 @@ public class HandleAttackOnEnemy : MonoBehaviour
     public bool TrySlashHit(MeleeData weapon, SlashStep step, Vector2 direction, float multiplier, bool finisher)
     {
         if (!enemyHealth.isActiveAndEnabled || enemyHealth.currentHealth <= 0f ||
-            (enemyHealth.invulnerableTimer > 0f && !enemyHealth.IsCampaignFlashStunned) || enemyHealth.IsProtectedUntilPlayerMelee ||
-            IsImmuneToTheDamage(weapon.damageType)) return false;
+            (!enemyHealth.IsCampaignFlashStunned && (enemyHealth.invulnerableTimer > 0f || enemyHealth.IsProtectedUntilPlayerMelee ||
+             IsImmuneToTheDamage(weapon.damageType)))) return false;
 
         var damage = MeleeStats.RollDamage(weapon, step.damage * multiplier);
-        if (enemyData.immuneToInstaKill && damage.critical == CriticalDamage.instaKill) return false;
+        if (!enemyHealth.IsCampaignFlashStunned && enemyData.immuneToInstaKill && damage.critical == CriticalDamage.instaKill) return false;
 
         float before = enemyHealth.currentHealth;
         Vector2 impulse = direction * (weapon.knockBackForce * step.push * enemyData.pushDamping);
         bool resistsStagger = enemyData.bossOrElite || enemyHealth is BossHealth;
         if (resistsStagger) impulse *= 0.15f;
         impulse = ClampKnockbackAgainstWalls_TechBooh(impulse, weapon.projectileSize);
-        ApplyDamage(impulse, weapon.damageType, damage, comboFinisher: finisher);
+        ApplyDamage(impulse, weapon.damageType, damage, meleeHit: true);
         if (enemyHealth.currentHealth >= before) return false;
 
         OnTakeMeleeDamage?.Invoke();
@@ -401,7 +401,7 @@ public class HandleAttackOnEnemy : MonoBehaviour
         knockbackWallProtectionTimer_TechBooh = 0f;
     }
 
-    private void ApplyDamage(Vector3 _momemtum, DamageType _damageType, (float damage, CriticalDamage critical) _damage, bool triggerHitFeedback = true, bool? comboFinisher = null)
+    private void ApplyDamage(Vector3 _momemtum, DamageType _damageType, (float damage, CriticalDamage critical) _damage, bool triggerHitFeedback = true, bool meleeHit = false)
     {
         //Calculate damage using the enemy's elemental resistance to this damage type.
         float damageCalculation = _damage.damage + _damage.damage * Damage2.GetResistance(enemyData.enemyElement, _damageType);
@@ -419,10 +419,10 @@ public class HandleAttackOnEnemy : MonoBehaviour
 
         _damage = (damageCalculation, _damage.critical);
 
-        if (comboFinisher.HasValue)
+        if (meleeHit)
         {
             enemyHealth.SetLastHitInfo(_momemtum, _damageType, true);
-            enemyHealth.ApplyHealthDamage(_damage.damage, comboFinisher.Value);
+            enemyHealth.SetDamage(_damage.damage);
         }
         else DamageHealth(_momemtum, _damageType, _damage);
 

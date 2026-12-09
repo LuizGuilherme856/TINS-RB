@@ -17,7 +17,7 @@ namespace TINS.Campaign
 
         [Header("Cargas e recarga")]
         [Min(1)] public int maxUses = 3;
-        [Min(0.1f), Tooltip("Tempo para recuperar todas as cargas após gastar a última.")] public float rechargeDuration = 5f;
+        [Min(0.1f), Tooltip("Tempo para recuperar cada carga gasta de Flash.")] public float rechargeDuration = 5f;
         [Range(0f, 1f), Tooltip("Posição da janela na barra de recarga. 0,8 corresponde a 80%.")] public float skillCheckTarget = 0.8f;
         [Range(0.02f, 0.5f), Tooltip("Fração da barra que conta como acerto.")] public float skillCheckWidth = 0.296f;
 

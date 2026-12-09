@@ -41,6 +41,8 @@ public sealed class CampaignSkillTreePreviewWindow : EditorWindow
         EditorGUILayout.Space(4f);
         using (new EditorGUILayout.HorizontalScope())
         {
+            if (!simulation.IntroVictoryClaimed && GUILayout.Button("Simular vitória em Velária"))
+                simulation.CompleteIntroMission(catalog.GetPlanet("velaria"));
             simulation.souls = Mathf.Max(0, EditorGUILayout.IntField("Almas simuladas", simulation.souls));
             if (GUILayout.Button("Reiniciar simulação", GUILayout.Width(150f))) ResetSimulation();
         }

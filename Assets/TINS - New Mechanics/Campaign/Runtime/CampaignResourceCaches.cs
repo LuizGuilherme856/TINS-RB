@@ -22,7 +22,6 @@ namespace TINS.Campaign
         private float hideResultAt;
 
         public int Collected { get; private set; }
-        public event System.Action CollectedChanged;
 
         public CampaignResourceCaches(Transform parent, Vector2 center, CampaignPlanet planet, Sprite depletedSprite,
             float interactionRadius, float timingDuration)
@@ -156,7 +155,6 @@ namespace TINS.Campaign
             if (result.hitTarget && activeCache != null && remaining.Remove(activeCache))
             {
                 Collected += resourcePerCache;
-                CollectedChanged?.Invoke();
                 activeCache.sprite = depletedSprite;
                 TowerAudioFeedbacks.Instance?.PlayCrystalPickup();
             }

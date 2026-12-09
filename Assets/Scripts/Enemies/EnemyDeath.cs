@@ -69,6 +69,13 @@ public class EnemyDeath : MonoBehaviour
                     corpse.TryGetComponent(out SpriteRenderer corpseSprites))
                     corpseSprites.flipX = source.flipX;
                 GetComponent<TINS.Campaign.CampaignEnemyAnimation>()?.CopyCorpseFacing(corpse);
+                if (corpse.TryGetComponent(out TINS.Campaign.AnimatedEnemyCorpse movingCorpse) &&
+                    TryGetComponent(out Rigidbody2D sourceBody))
+                {
+                    movingCorpse.Launch(sourceBody, lastHitDirection);
+                    if (TryGetComponent(out SpriteRenderer livingSprite))
+                        corpse.GetComponent<SpriteRenderer>().flipX = livingSprite.flipX ^ (transform.lossyScale.x < 0f);
+                }
                 ApplyCorpseAppearance(corpse);
                 TINS.Campaign.CampaignMissionRuntime.Active?.TrackCorpse(corpse);
             }

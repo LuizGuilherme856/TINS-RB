@@ -48,10 +48,22 @@ PrefabInstance:
       propertyPath: corpseSlashHorizontal
       value: 
       objectReference: {fileID: 0}
+    - target: {fileID: 4215099960126369317, guid: d7e1db5e77e2f9243a8f21705dfc631a, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 0.143
+      objectReference: {fileID: 0}
+    - target: {fileID: 4215099960126369317, guid: d7e1db5e77e2f9243a8f21705dfc631a, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0.25
+      objectReference: {fileID: 0}
     - target: {fileID: 4749819838516141232, guid: d7e1db5e77e2f9243a8f21705dfc631a, type: 3}
       propertyPath: m_Controller
       value: 
       objectReference: {fileID: 9100000, guid: 4d23a047e3748fd4587db9cf600214ff, type: 2}
+    - target: {fileID: 4749819838516141233, guid: d7e1db5e77e2f9243a8f21705dfc631a, type: 3}
+      propertyPath: m_Sprite
+      value: 
+      objectReference: {fileID: 1759000843, guid: 09872fac7fd2a1d42828c3f1be140ee9, type: 3}
     - target: {fileID: 4749819838516141233, guid: d7e1db5e77e2f9243a8f21705dfc631a, type: 3}
       propertyPath: m_SpriteSortPoint
       value: 1
@@ -96,6 +108,10 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 4749819838516141236, guid: d7e1db5e77e2f9243a8f21705dfc631a, type: 3}
+      propertyPath: m_Mass
+      value: 16
+      objectReference: {fileID: 0}
     - target: {fileID: 4749819838516141237, guid: d7e1db5e77e2f9243a8f21705dfc631a, type: 3}
       propertyPath: m_Enabled
       value: 0
@@ -124,29 +140,41 @@ PrefabInstance:
       propertyPath: m_Name
       value: Rastejante do Bosque
       objectReference: {fileID: 0}
+    - target: {fileID: 5639096947315676074, guid: d7e1db5e77e2f9243a8f21705dfc631a, type: 3}
+      propertyPath: m_Sprite
+      value: 
+      objectReference: {fileID: 1626440112, guid: 3f921cbe494750b4ea660b74cbabfb98, type: 3}
     - target: {fileID: 6194542415032580893, guid: d7e1db5e77e2f9243a8f21705dfc631a, type: 3}
       propertyPath: m_Size.x
-      value: 0.78
+      value: 2.553851
       objectReference: {fileID: 0}
     - target: {fileID: 6194542415032580893, guid: d7e1db5e77e2f9243a8f21705dfc631a, type: 3}
       propertyPath: m_Size.y
-      value: 0.2
+      value: 0.7704973
       objectReference: {fileID: 0}
     - target: {fileID: 6194542415032580893, guid: d7e1db5e77e2f9243a8f21705dfc631a, type: 3}
       propertyPath: m_Offset.x
-      value: 0
+      value: -0.17382191
       objectReference: {fileID: 0}
     - target: {fileID: 6194542415032580893, guid: d7e1db5e77e2f9243a8f21705dfc631a, type: 3}
       propertyPath: m_Offset.y
-      value: 0.055
+      value: 0.34023625
+      objectReference: {fileID: 0}
+    - target: {fileID: 7203787002272207403, guid: d7e1db5e77e2f9243a8f21705dfc631a, type: 3}
+      propertyPath: m_LocalScale.x
+      value: 2.2088706
+      objectReference: {fileID: 0}
+    - target: {fileID: 7203787002272207403, guid: d7e1db5e77e2f9243a8f21705dfc631a, type: 3}
+      propertyPath: m_LocalScale.y
+      value: 0.31785968
       objectReference: {fileID: 0}
     - target: {fileID: 7203787002272207403, guid: d7e1db5e77e2f9243a8f21705dfc631a, type: 3}
       propertyPath: m_LocalPosition.x
-      value: 0
+      value: -0.04
       objectReference: {fileID: 0}
     - target: {fileID: 7203787002272207403, guid: d7e1db5e77e2f9243a8f21705dfc631a, type: 3}
       propertyPath: m_LocalPosition.y
-      value: -0.015
+      value: 0.41
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -184,6 +212,7 @@ MonoBehaviour:
   attackAnimator: {fileID: 810965685932513366}
   targetTower: {fileID: 0}
   attackRange: 1.04
+  towerDamage: 1
   attackCooldown: 1
   attackAnimationDuration: 0.9266667
   simulatedWindup: 0.3
@@ -201,3 +230,4 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e4bb38db7f09f234fbeafe61bb305dc7, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::TINS.Campaign.CampaignEnemyAnimation
+  fourDirections: 0

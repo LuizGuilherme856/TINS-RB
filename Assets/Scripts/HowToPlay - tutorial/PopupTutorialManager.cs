@@ -18,6 +18,11 @@ public class PopupTutorialManager : MonoBehaviour
     [SerializeField] private GameObject closeButton;
     [SerializeField] private GameObject popupGameObj;
 
+    [SerializeField] private Image windowArtwork;
+    public Sprite WindowSprite => windowArtwork != null ? windowArtwork.sprite : null;
+    public TextMeshProUGUI BodyStyle => description;
+    public TextMeshProUGUI ButtonStyle => closeButton.GetComponentInChildren<TextMeshProUGUI>(true);
+
     [Header("Feedbacks")]
     public MMF_Player popFeedback;
     public MMF_Player closeFeedback;
@@ -119,13 +124,17 @@ public class PopupTutorialManager : MonoBehaviour
         return ReplaceButtonPlaceholders(input, deviceType, useTMP);
     }
 
-    public string ReplaceButtonPlaceholders(string input, InputPromptDeviceType deviceType, bool useTMP = true)
+    public string ReplaceButtonPlaceholders(string input, InputPromptDeviceType deviceType, bool useTMP = true, bool frameTextPrompts = false)
     {
         return Regex.Replace(input, @"\{([A-Z_]+)\}", match =>
         {
             string key = match.Value; // Inclui as chaves, ex: {DASH_BUTTON}
             string replacement = GetButtonText(key, deviceType, useTMP);
-            return string.IsNullOrEmpty(replacement) ? match.Value : replacement;
+            if (string.IsNullOrEmpty(replacement)) return match.Value;
+            // Some device profiles supply a key name (F, ZL, ZR) instead of an atlas sprite.
+            if (frameTextPrompts && useTMP && !replacement.StartsWith("<sprite"))
+                return "<nobr><mark=#62506DDD> " + replacement + " </mark></nobr>";
+            return replacement;
         });
     }
 

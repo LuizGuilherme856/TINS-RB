@@ -64,18 +64,19 @@ public sealed class BlueCrystalPickup : MonoBehaviour
             circle.radius = Mathf.Max(0.1f, pickupRadius);
     }
 
-    public static void Spawn(Vector3 position, int value = 1)
+    public static BlueCrystalPickup Spawn(Vector3 position, int value = 1)
     {
         BlueCrystalPickup prefab = Resources.Load<BlueCrystalPickup>("BlueCrystal");
         if (prefab == null)
         {
             Debug.LogError("Blue crystal prefab is missing. Expected Assets/TINS - New Mechanics/Resources/BlueCrystal.prefab.");
-            return;
+            return null;
         }
 
         BlueCrystalPickup pickup = Instantiate(prefab, position, prefab.transform.rotation);
         pickup.value = Mathf.Max(1, value);
         pickup.name = "Blue Crystal";
+        return pickup;
     }
 
     private static Sprite GetCrystalSprite()

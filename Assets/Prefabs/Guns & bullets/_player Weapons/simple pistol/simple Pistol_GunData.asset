@@ -55,7 +55,7 @@ MonoBehaviour:
   ammoConsumedPerShot: 1
   chanceOfNotConsumingAmmo: 0
   bullet: {fileID: 4463452998574863450, guid: 3821c31c5a01ad14fbd86190acfa26e1, type: 3}
-  bulletSpeed: 20
+  bulletSpeed: 26
   bulletLifeTime: 20
   bulletDeathFX: {fileID: 6729718223946545714, guid: 629849a533e798a46990c069a6fd358f, type: 3}
   bulletRicochetFx: {fileID: 4684909949455085315, guid: 9d9c5e3b24c54ce48acc13ec9cad3b24, type: 3}
@@ -85,7 +85,7 @@ MonoBehaviour:
   reloadVolume: 0.509
   startReloadingSFX: {fileID: 8300000, guid: c9cc70ffbef066f468a58907ff09a1bf, type: 3}
   stopReloadingSFX: {fileID: 8300000, guid: 85778f36ac0bf774a95ef8c85b01a210, type: 3}
-  fireRate: 0.2
+  fireRate: 0.15
   burstSize: 1
   burstRate: 1
   reloadTime: 0.6
@@ -97,6 +97,6 @@ MonoBehaviour:
   goldenVersion: {fileID: 11400000, guid: 26804f14d069bdb44a402523c2970465, type: 2}
   DPS: 36.8
   PricePerDPS: 13.6
-  rarity: Common
+  rarity: 0
   impactFxSpawnProbability: 1
   deathFxSpawnProbability: 1

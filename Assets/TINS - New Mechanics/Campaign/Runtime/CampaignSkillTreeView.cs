@@ -100,7 +100,6 @@ namespace TINS.Campaign
             if (selectedSkill != null) selected.SetSelected(profile.Rank(selectedSkill.id), CanPurchase(selectedSkill), true);
             RefreshDetails();
             if (walletLabel != null) walletLabel.text = $"{CampaignCatalog.ResourceIcon("almas")}ALMAS  {profile.souls:N0}    ·    MATERIAIS  {FormatResources()}";
-            if (statusLabel != null) statusLabel.text = status;
             if (resetButton != null) resetButton.interactable = profile.skillPurchases != null && profile.skillPurchases.Count > 0;
         }
 
@@ -195,7 +194,9 @@ namespace TINS.Campaign
                 if (skill != null)
                 {
                     string effect = FormatEffectProgress(skill, rank);
-                    detailsLabel.text = $"<color=#DA8DAB>NÍVEL {rank}/{skill.maximumRank}</color>\n\n" + skill.Description;
+                    string rankText = skill.id == CampaignProfile.FlashSkillId && rank > 0
+                        ? $"Nível {rank} · Ativo" : $"NÍVEL {rank}/{skill.maximumRank}";
+                    detailsLabel.text = $"<color=#DA8DAB>{rankText}</color>\n\n" + skill.Description;
                     if (!string.IsNullOrEmpty(effect)) detailsLabel.text += "\n\n" + effect;
                 }
             }
@@ -239,7 +240,10 @@ namespace TINS.Campaign
         {
             CampaignSkill conflictingSkill = profile.ConflictingSkill(skill);
             if (conflictingSkill != null) return $"Incompatível com {conflictingSkill.displayName}.";
-            if (skill.requiresFlash && !profile.HasFlash) return "Requer: Flash de Luz";
+            if (skill.id == CampaignProfile.FlashSkillId && !profile.IntroVictoryClaimed && !profile.HasFlash)
+                return "Conclua Primeira luz em Velária.";
+            if (skill.requiresFlash && !profile.HasFlash && catalog.FlashSkill != null)
+                return $"Requer: {catalog.FlashSkill.displayName}";
             if (profile.MeetsSkillRequirements(skill)) return string.Empty;
             List<string> missing = new List<string>();
             foreach (CampaignSkillPrerequisite prerequisite in skill.prerequisites)
@@ -255,7 +259,7 @@ namespace TINS.Campaign
                 return rank > 0 ? "Arma liberada para as próximas missões." : "Próxima compra libera uma arma.";
 
             if (skill.id == CampaignProfile.FlashSkillId && rank == 0)
-                return "Próxima compra libera o Flash de Luz.";
+                return "A primeira compra libera o Flash e prolonga o atordoamento.";
             if (skill.effectType == CampaignSkillEffectType.GunCritical)
             {
                 string text = $"Chance atual: {skill.EffectAtRank(rank).x:0.#}%";

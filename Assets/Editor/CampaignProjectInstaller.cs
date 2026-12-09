@@ -16,6 +16,7 @@ using UnityEngine.UI;
 public static class CampaignProjectInstaller
 {
     private const string MissionPath = "Assets/Scenes/HR Floor one.unity";
+    private const string TitlePath = "Assets/Scenes/Campaign/CampaignTitle.unity";
     private const string BasePath = "Assets/Scenes/Campaign/CampaignBase.unity";
     private const string CatalogPath = "Assets/TINS - New Mechanics/Campaign/Resources/CampaignCatalog.asset";
     private const string DarknessMaterialPath = "Assets/TINS - New Mechanics/Campaign/Materials/Discrete Darkness Bands.mat";
@@ -71,7 +72,7 @@ public static class CampaignProjectInstaller
         MoveCampaignScriptsIntoRuntimeFolder();
         AssetDatabase.SaveAssets();
         AssetDatabase.Refresh();
-        return "Installed campaign catalog, walkable Base, mission darkness, UI, and hierarchy. Scenes: CampaignBase and HR Floor one.";
+        return "Installed campaign catalog, walkable Base, mission darkness, UI, and hierarchy. Scenes: CampaignTitle, CampaignBase and HR Floor one.";
     }
 
     private static CampaignCatalog EnsureCatalog()
@@ -697,11 +698,12 @@ public static class CampaignProjectInstaller
     {
         List<EditorBuildSettingsScene> scenes = new List<EditorBuildSettingsScene>
         {
+            new EditorBuildSettingsScene(TitlePath, true),
             new EditorBuildSettingsScene(BasePath, true),
             new EditorBuildSettingsScene(MissionPath, true)
         };
         foreach (EditorBuildSettingsScene scene in EditorBuildSettings.scenes)
-            if (scene.enabled && scene.path != BasePath && scene.path != MissionPath) scenes.Add(scene);
+            if (scene.enabled && scene.path != TitlePath && scene.path != BasePath && scene.path != MissionPath) scenes.Add(scene);
         EditorBuildSettings.scenes = scenes.ToArray();
     }
 

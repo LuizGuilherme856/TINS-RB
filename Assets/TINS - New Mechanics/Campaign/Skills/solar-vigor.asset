@@ -32,9 +32,11 @@ MonoBehaviour:
   effectPerRank: 1
   secondaryEffectPerRank: 0
   effectStartsAtRank: 1
-  visibleAtStart: 1
+  visibleAtStart: 0
   requireAllRevealPrerequisites: 1
   requireAllPrerequisites: 1
-  prerequisites: []
+  prerequisites:
+  - skill: {fileID: 11400000, guid: 0cb72b933761460395d2a6b0071057ea, type: 2}
+    minimumRank: 1
   revealPrerequisites: []
   editorPosition: {x: -304, y: -94}

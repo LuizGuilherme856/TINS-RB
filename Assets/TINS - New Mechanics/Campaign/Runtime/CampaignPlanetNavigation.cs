@@ -120,7 +120,11 @@ namespace TINS.Campaign
 
             CampaignPlanetMarker destination = selected != null && selected.Button.interactable
                 ? selected : DefaultDestination();
-            if (resetView) mapViewport?.FitOverview();
+            if (resetView)
+            {
+                if (!profile.IntroVictoryClaimed && destination != null) mapViewport?.Focus(destination.PlanetArt.rectTransform);
+                else mapViewport?.FitOverview();
+            }
             Select(destination != null ? destination.Button : closeButton);
         }
 
@@ -170,7 +174,8 @@ namespace TINS.Campaign
                 campaignProgress.text = $"{purifiedCount}/{campaignOrder.Length} planetas purificados";
             bool allPurified = purifiedCount > 0 && purifiedCount == campaignOrder.Length;
             if (mapHint != null)
-                mapHint.text = allPurified ? "O Sol voltou a brilhar."
+                mapHint.text = !profile.IntroVictoryClaimed && firstAvailable != null ? $"{firstAvailable.displayName} · Primeira luz"
+                    : allPurified ? "O Sol voltou a brilhar."
                     : availableCount > 1 ? $"{availableCount} rotas abertas. Escolha a próxima expedição."
                     : firstAvailable != null ? $"Rota aberta para {firstAvailable.displayName}."
                     : "Nenhuma rota de expedição disponível.";
@@ -184,6 +189,13 @@ namespace TINS.Campaign
         {
             int index = catalog.IndexOf(marker.PlanetId);
             if (index < 0 || selectedIndex >= 0) return;
+
+            if (!profile.IntroVictoryClaimed && index == 0 && profile.IsUnlocked(catalog, index))
+            {
+                PlaySound(selectSound);
+                launch(index);
+                return;
+            }
 
             selected = marker;
             selectedIndex = index;

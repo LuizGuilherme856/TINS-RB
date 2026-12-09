@@ -183,7 +183,8 @@ public enum EnemyType
 {
     demoninho, coxinha, eye, esqueletoAranha, soulEater, gromsch, larvae, brainSpider,
     hand, morcegao, fireball, demoninhoFire, octohead, cthulhu, alkarion, bomber,jumpingHandManager,gorfo,skeletonArcher,
-    necromancer,egg,spearBell,healerBell,shieldBell,swordBell,lucifer,undead,bloodEggSpawner
+    necromancer,egg,spearBell,healerBell,shieldBell,swordBell,lucifer,undead,bloodEggSpawner,
+    pretinho
 }
 
 /// <summary>

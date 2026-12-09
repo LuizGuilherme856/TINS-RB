@@ -6,6 +6,7 @@ using UnityEngine.InputSystem;
 using UnityEngine.InputSystem.Utilities;
 using UnityEngine.Rendering.Universal;
 using UnityEngine.SceneManagement;
+using TINS.Campaign;
 
 
 public class PlayerInputHandler : MonoBehaviour
@@ -388,11 +389,15 @@ public class PlayerInputHandler : MonoBehaviour
         if (locked) GetComponent<PlayerMovement>()?.StopImmediately();
     }
 
+    public bool MovementInputEnabled => canMove;
+    public bool PauseInputBlocked => pauseInputBlocked;
+
     public void SetCanMove(bool canMove)
     {
         this.canMove = canMove;
         if (canMove == false)
         {
+            IsInteractHeld = false;
             gunManager?.StopShooting(); //Stop shooting while movement is blocked.
             movementInput = Vector2.zero; //Clear movement input.
             newJoystickAim = Vector2.zero; //Clear aim input.
@@ -509,6 +514,7 @@ public class PlayerInputHandler : MonoBehaviour
     public void Shoot(InputAction.CallbackContext context)
     {
         UpdateInputDeviceFromContext_TechBooh(context);
+        if (CampaignJourneyPopup.IsOpen) return;
 
         if(playerClone == false)
         {
@@ -576,8 +582,13 @@ public class PlayerInputHandler : MonoBehaviour
 
     public void ReadInteractInput(InputAction.CallbackContext context)
     {
-        IsInteractHeld = !context.canceled;
         UpdateInputDeviceFromContext_TechBooh(context);
+        if (context.canceled || CampaignJourneyPopup.IsOpen)
+        {
+            IsInteractHeld = false;
+            return;
+        }
+        IsInteractHeld = context.ReadValueAsButton();
 
         if (forceReadKey && context.action.triggered) OnInteract?.Invoke();
 
@@ -593,6 +604,7 @@ public class PlayerInputHandler : MonoBehaviour
     public void ReadPauseInput(InputAction.CallbackContext context)
     {
         UpdateInputDeviceFromContext_TechBooh(context);
+        if (CampaignJourneyPopup.IsOpen) return;
 
         if(forceReadKey && context.action.triggered) OnEscape?.Invoke(); //Explicitly bypass the normal restrictions.
 
@@ -615,6 +627,7 @@ public class PlayerInputHandler : MonoBehaviour
     public void ReadMenuB(InputAction.CallbackContext context)
     {
         UpdateInputDeviceFromContext_TechBooh(context);
+        if (CampaignJourneyPopup.IsOpen) return;
 
         if (forceReadKey && context.action.triggered) OnMenuB?.Invoke();
 
@@ -681,6 +694,7 @@ public class PlayerInputHandler : MonoBehaviour
     public void ReadDash(InputAction.CallbackContext context)
     {
         UpdateInputDeviceFromContext_TechBooh(context);
+        if (CampaignJourneyPopup.IsOpen) return;
 
         if (playerClone == false) //Clones bypass this check.
         {

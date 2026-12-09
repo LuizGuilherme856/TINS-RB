@@ -17,7 +17,7 @@
 
 - [x] Testar crescimento de **0,1 a 0,2 unidade de raio por alma entregue** e reduzir a chance inicial de os inimigos deixarem almas. Velária começa com 80% de chance e cresce 0,15 por entrega. A coleta e a expansão foram verificadas em Play Mode.
 - [x] Configurar **raio final de 20 a 30** nos cinco destinos após Velária. Nivora e Marévia têm metas de 20 e 21. Os demais têm metas de 22, 24 e 26. A recompensa segue a raridade de cada material.
-- [x] Usar o Pretinha como inimigo comum de Velária, a Massa de Olhos como elite e o Rastejante do Bosque como chefe da onda final. O Pretinha se move mais rápido e a campanha omite o cristal antigo. Os seis planetas usam o elenco da campanha.
+- [x] Usar o Pretinho como inimigo comum de Velária, a Massa de Olhos como elite e o Rastejante do Bosque como chefe da onda final. O Pretinho se move mais rápido e a campanha omite o cristal antigo. Os seis planetas usam o elenco da campanha.
 - [x] Aumentar a frequência e o limite de inimigos conforme a purificação cresce. O Play Mode confirmou a onda comum, a onda de elite e a exigência de derrotar o chefe de Velária para iniciar a extração.
 - [x] Fazer as almas orbitarem o jogador a 24° por segundo na primeira posição. Uma entrega empurra os inimigos próximos para longe da torre.
 - [x] Remover os 42 colisores de cenário em `03_ENVIRONMENT`. A derrota faz a luz piscar, desacelera a missão e escurece a tela antes de mostrar o resultado.

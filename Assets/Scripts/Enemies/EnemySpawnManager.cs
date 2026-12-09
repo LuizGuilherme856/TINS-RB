@@ -47,7 +47,7 @@ public sealed class EnemySpawnManager : MonoBehaviour
     private float campaignGoalRadius;
     private float waveWarningEndsAt;
     private float waveRecoveryEndsAt;
-    private readonly List<(CampaignEnemyEntry entry, IObjectPool<PoolCreator> original, IObjectPool<PoolCreator> fourDirections)> campaignPools = new();
+    private readonly List<(CampaignEnemyEntry entry, IObjectPool<PoolCreator> pool)> campaignPools = new();
     private readonly List<(float radius, int elitePoolIndex)> waveMilestones = new();
     private readonly HashSet<int> skippedEliteWaves = new();
     private int elitePoolCount;
@@ -124,11 +124,23 @@ public sealed class EnemySpawnManager : MonoBehaviour
         bool elite = true;
         IObjectPool<PoolCreator> selectedPool = finalBoss ? finalBossPool : SelectEnemyPool(elitePoolIndex, out elite);
         if (selectedPool == null) return null;
-        PoolCreator enemy = selectedPool.Get();
-        enemy.transform.SetParent(transform, true);
         Vector3 position = chosenSpawn != null ? chosenSpawn.position
             : centerLocation.position + (Vector3)(Vector2)direction * MinimumSpawnDistance;
-        enemy.transform.SetPositionAndRotation(position, chosenSpawn != null ? chosenSpawn.rotation : Quaternion.identity);
+        return ActivateEnemy(selectedPool, elite, position, chosenSpawn != null ? chosenSpawn.rotation : Quaternion.identity);
+    }
+
+    public GameObject SpawnCampaignInvader(Vector3 position)
+    {
+        if (campaignSettings == null) return null;
+        var pool = SelectEnemyPool(-1, out bool elite);
+        return pool != null ? ActivateEnemy(pool, elite, position, Quaternion.identity) : null;
+    }
+
+    private GameObject ActivateEnemy(IObjectPool<PoolCreator> selectedPool, bool elite, Vector3 position, Quaternion rotation)
+    {
+        PoolCreator enemy = selectedPool.Get();
+        enemy.transform.SetParent(transform, true);
+        enemy.transform.SetPositionAndRotation(position, rotation);
 
         Rigidbody2D body = enemy.GetComponent<Rigidbody2D>();
         if (body != null)
@@ -157,7 +169,7 @@ public sealed class EnemySpawnManager : MonoBehaviour
     }
 
     public void StartCampaignSpawning(CampaignMissionEnemies settings, float goalRadius,
-        TowerController tower = null, PurificationReveal reveal = null)
+        TowerController tower = null, PurificationReveal reveal = null, bool automatic = true)
     {
         StopAutomaticSpawning();
         campaignSettings = settings;
@@ -181,16 +193,13 @@ public sealed class EnemySpawnManager : MonoBehaviour
             foreach (CampaignEnemyEntry entry in settings.enemies)
             {
                 if (entry == null || entry.weight <= 0f || !ValidatePrefab(entry.prefab, "Campaign")) continue;
-                var original = PoolFor(entry.prefab);
-                var fourDirections = entry.fourDirectionPrefab != null && ValidatePrefab(entry.fourDirectionPrefab, "Campaign four-direction")
-                    ? PoolFor(entry.fourDirectionPrefab)
-                    : null;
-                campaignPools.Add((entry, original, fourDirections));
+                campaignPools.Add((entry, PoolFor(entry.prefab)));
                 if (entry.isElite) elitePoolCount++;
             }
             campaignPools.Sort((left, right) => left.entry.isElite == right.entry.isElite
                 ? left.entry.minimumLightRadius.CompareTo(right.entry.minimumLightRadius)
                 : right.entry.isElite.CompareTo(left.entry.isElite));
+            if (!automatic) return;
 
             for (int i = 0; i < elitePoolCount; i++)
             {
@@ -218,7 +227,7 @@ public sealed class EnemySpawnManager : MonoBehaviour
             }
         }
 
-        if (spawnOnStart) StartAutomaticSpawning();
+        if (automatic && spawnOnStart) StartAutomaticSpawning();
     }
 
     public void SkipEliteWavesCrossedByDelivery(float startingRadius, float targetRadius)
@@ -250,7 +259,7 @@ public sealed class EnemySpawnManager : MonoBehaviour
         if (elitePoolIndex >= 0)
         {
             elite = true;
-            return CampaignVariant(elitePoolIndex);
+            return campaignPools[elitePoolIndex].pool;
         }
 
         float radius = CurrentPressureRadius;
@@ -272,16 +281,7 @@ public sealed class EnemySpawnManager : MonoBehaviour
             roll -= candidate.entry.weight;
             if (roll <= 0f) break;
         }
-        return selection >= 0 ? CampaignVariant(selection) : null;
-    }
-
-    private IObjectPool<PoolCreator> CampaignVariant(int selection)
-    {
-        var selected = campaignPools[selection];
-        float chance = campaignSettings.fourDirectionChance;
-        return selected.fourDirections != null && (chance >= 1f || (chance > 0f && Random.value < chance))
-            ? selected.fourDirections
-            : selected.original;
+        return selection >= 0 ? campaignPools[selection].pool : null;
     }
 
     public void StopAutomaticSpawning()

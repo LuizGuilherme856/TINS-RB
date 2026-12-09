@@ -84,8 +84,8 @@ namespace TINS.Campaign
             }
 
             float extraction = mission.ExtractionRemaining;
-            string format = "PURIFICAÇÃO  {0}%";
-            int value = Mathf.FloorToInt(progress * 100f);
+            string format = string.Empty;
+            int value = 0;
             if (extraction > 0f)
             {
                 format = "EXTRAÇÃO  {0} s";

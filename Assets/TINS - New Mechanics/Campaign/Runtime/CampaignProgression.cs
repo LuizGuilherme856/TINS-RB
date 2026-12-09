@@ -21,7 +21,30 @@ namespace TINS.Campaign
     public sealed class CampaignProfile
     {
         public const string FlashSkillId = "flash-duration";
-        public int version = 3;
+        private const int CurrentVersion = 4;
+        public const int IntroVictoryBonus = 7;
+        public int version = CurrentVersion;
+        [SerializeField] private bool introVictoryClaimed;
+        [SerializeField] private List<string> journeyHints = new List<string>();
+        public bool IntroVictoryClaimed => introVictoryClaimed;
+        public static bool HasSavedProfile => File.Exists(SavePath) || File.Exists(SavePath + ".bak");
+
+        public bool HasJourneyHint(string key) => journeyHints.Contains(key);
+
+        public void MarkJourneyHint(string key)
+        {
+            if (!journeyHints.Contains(key)) journeyHints.Add(key);
+        }
+
+        public bool CompleteIntroMission(CampaignPlanet planet)
+        {
+            if (introVictoryClaimed || planet == null || planet.id != "velaria") return false;
+            CompleteMission(planet);
+            souls += IntroVictoryBonus;
+            introVictoryClaimed = true;
+            return true;
+        }
+
         public bool firstExpeditionSettled;
         public bool inheritedFlash;
         public string lastVisitedPlanetId;
@@ -47,7 +70,20 @@ namespace TINS.Campaign
             }
         }
 
-        private static string SavePath => Path.Combine(Application.persistentDataPath, "tins-campaign.json");
+#if UNITY_EDITOR
+        public const string PlaytestPathKey = "TINS.Journey.IsolatedSave";
+#endif
+        private static string SavePath
+        {
+            get
+            {
+#if UNITY_EDITOR
+                string playtest = UnityEditor.SessionState.GetString(PlaytestPathKey, "");
+                if (!string.IsNullOrEmpty(playtest)) return playtest;
+#endif
+                return Path.Combine(Application.persistentDataPath, "tins-campaign.json");
+            }
+        }
         private static readonly object SaveLock = new object();
         [NonSerialized] private bool recoveredFromBackup;
 
@@ -74,7 +110,7 @@ namespace TINS.Campaign
                 // Initialize the version to an invalid value so a document without it cannot mask the backup.
                 var loaded = new CampaignProfile { version = 0 };
                 JsonUtility.FromJsonOverwrite(File.ReadAllText(path), loaded);
-                if (loaded.version < 1 || loaded.version > 3)
+                if (loaded.version < 1 || loaded.version > CurrentVersion)
                     throw new InvalidDataException("Versão do perfil de campanha inválida ou incompatível.");
                 loaded.planetProgress ??= new List<CampaignPlanetProgress>();
                 loaded.resources ??= new List<CampaignResourceAmount>();
@@ -93,7 +129,18 @@ namespace TINS.Campaign
                 }
                 if (loaded.inheritedFlash && loaded.FreeSkillRank(FlashSkillId) == 0)
                     loaded.freeSkillGrants.Add(new CampaignSkillGrant { skillId = FlashSkillId, rank = 1 });
-                loaded.version = 3;
+                loaded.journeyHints ??= new List<string>();
+                if (loaded.version < 4)
+                {
+                    var firstPlanet = loaded.FindPlanet("velaria", false);
+                    if (firstPlanet != null)
+                    {
+                        // Earlier campaigns capped Velária at five victories.
+                        firstPlanet.missionsCompleted = Mathf.Min(firstPlanet.missionsCompleted, 3);
+                        loaded.introVictoryClaimed = firstPlanet.missionsCompleted > 0;
+                    }
+                }
+                loaded.version = CurrentVersion;
                 return loaded;
             }
             catch (Exception exception) when (exception is IOException || exception is UnauthorizedAccessException ||
@@ -273,7 +320,7 @@ namespace TINS.Campaign
                     changed = true;
                 }
             }
-            version = 3;
+            version = CurrentVersion;
             return changed;
         }
 
@@ -294,6 +341,7 @@ namespace TINS.Campaign
         }
 
         public bool MeetsSkillRequirements(CampaignSkill skill) => skill != null &&
+            (skill.id != FlashSkillId || HasFlash || IntroVictoryClaimed) &&
             (!skill.requiresFlash || HasFlash) && ConflictingSkill(skill) == null &&
             MeetsSkillPrerequisites(skill.prerequisites, skill.requireAllPrerequisites);
 

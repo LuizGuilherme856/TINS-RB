@@ -24,6 +24,7 @@ namespace TINS.Campaign
         [SerializeField] private TMP_Text soulsLabel;
         [SerializeField] private TMP_Text resourceLabel;
         [SerializeField] private TMP_Text statusLabel;
+        [SerializeField] private TMP_SpriteAsset controlGlyphs;
         [SerializeField] private Button[] planetButtons;
         [SerializeField] private TMP_Text[] planetLabels;
         [SerializeField] private CampaignPurificationMapMask[] planetPurificationMasks;
@@ -41,6 +42,9 @@ namespace TINS.Campaign
         private CampaignProfile profile;
         private CampaignMissionVignette.FlightAssets flightAssets;
         private Panel currentPanel;
+        private CampaignShipJourney shipJourney;
+        private bool enteringShip;
+        private bool showPurchaseHint;
         private bool launchingMission;
         private string statusMessage;
         private TMP_Text campaignSkillsWallet;
@@ -52,7 +56,7 @@ namespace TINS.Campaign
 
         public bool TrySpendSoulsForTree(int amount, string nodeId)
         {
-            if (profile == null || amount < 0 || profile.souls < amount) return false;
+            if (profile == null || !profile.HasFlash || amount < 0 || profile.souls < amount) return false;
             profile.souls -= amount;
             profile.soulsInvested += amount;
             profile.RecordTreeSkillPurchase(nodeId);
@@ -93,6 +97,8 @@ namespace TINS.Campaign
             if (campaignSkillTree == null && skillPanel != null)
                 campaignSkillTree = skillPanel.GetComponent<CampaignSkillTreeView>();
             stations = FindObjectsByType<BaseStationInteractable>(FindObjectsSortMode.None);
+            shipJourney = new CampaignShipJourney(this, stations, playerInput, statusLabel, controlGlyphs);
+            enteringShip = true;
             if (playerInput != null)
             {
                 playerInput.OnInteract += InteractWithNearestStation;
@@ -122,10 +128,7 @@ namespace TINS.Campaign
                 }
             Refresh();
             if (mainMenu != null)
-            {
                 mainMenu.Bind(ClosePanels, () => OpenFromMenu(ShowMissionBoard), () => OpenFromMenu(ShowSkillTree));
-                if (CampaignMainMenu.ClaimTitleScreen()) ShowMainMenu();
-            }
         }
 
         private void ConfigureCampaignSkills()
@@ -228,7 +231,22 @@ namespace TINS.Campaign
 
         private void Update()
         {
-            if (launchingMission) return;
+            if (launchingMission || CampaignJourneyPopup.IsOpen) return;
+            if (currentPanel == Panel.None)
+            {
+                if (enteringShip)
+                {
+                    enteringShip = false;
+                    shipJourney?.Enter();
+                    if (CampaignJourneyPopup.IsOpen) return;
+                }
+                shipJourney?.CheckFirstStep();
+            }
+            else if (showPurchaseHint && currentPanel == Panel.Skills)
+            {
+                showPurchaseHint = false;
+                if (CampaignJourneyPopup.Show(profile, "flash-purchased", RestoreSkillFocus)) return;
+            }
             UpdateNearbyStation();
             bool escape = Keyboard.current?.escapeKey.wasPressedThisFrame == true;
             bool back = Gamepad.current?.buttonEast.wasPressedThisFrame == true;
@@ -275,11 +293,12 @@ namespace TINS.Campaign
         private void RefreshStationPrompt()
         {
             if (nearbyStation != null) nearbyStation.SetPromptDevice(playerInput.CurrentPromptDevice);
+            shipJourney?.UpdateMoveGlyph();
         }
 
         private void InteractWithNearestStation()
         {
-            if (!isActiveAndEnabled || launchingMission) return;
+            if (!isActiveAndEnabled || launchingMission || CampaignJourneyPopup.IsOpen) return;
             UpdateNearbyStation();
             if (nearbyStation != null) nearbyStation.Open();
         }
@@ -298,6 +317,7 @@ namespace TINS.Campaign
         {
             if (catalog == null || currentPanel != Panel.None) return;
             currentPanel = Panel.Missions;
+            shipJourney?.VisitBoard();
             if (planetNavigation != null) planetNavigation.Open();
             else if (missionPanel != null) missionPanel.SetActive(true);
             if (skillPanel != null) skillPanel.SetActive(false);
@@ -310,6 +330,8 @@ namespace TINS.Campaign
         {
             if (mainMenu == null || currentPanel != Panel.None) return;
             currentPanel = Panel.Menu;
+            shipJourney?.Hide();
+            mainMenu.Prepare(false, true);
             SetPlayerPaused(true);
             UpdateNearbyStation();
             Refresh();
@@ -326,12 +348,21 @@ namespace TINS.Campaign
         {
             if (catalog == null || skillPanel == null || currentPanel != Panel.None) return;
             currentPanel = Panel.Skills;
+            shipJourney?.VisitSkillStation();
+            showPurchaseHint |= shipJourney?.HasPendingPurchaseHint == true;
             statusMessage = string.Empty;
             SetPlayerPaused(true);
             skillPanel.SetActive(true);
             FitSkillPanelToCanvas();
             campaignSkillTree?.Bind(catalog, profile, TryBuyTreeSkill, TryRefundTreeSkill, ResetSkills);
             Refresh();
+            RestoreSkillFocus();
+        }
+
+        private void RestoreSkillFocus()
+        {
+            if (currentPanel != Panel.Skills) return;
+            SetPlayerPaused(true);
             EventSystem.current?.SetSelectedGameObject(campaignSkillTree != null
                 ? campaignSkillTree.InitialButton?.gameObject
                 : closeButtonsSkill != null ? closeButtonsSkill.gameObject : null);
@@ -339,8 +370,9 @@ namespace TINS.Campaign
 
         public void ClosePanels()
         {
-            if (launchingMission) return;
+            if (launchingMission || CampaignJourneyPopup.IsOpen) return;
             currentPanel = Panel.None;
+            enteringShip = true;
             if (mainMenu != null) mainMenu.gameObject.SetActive(false);
             if (planetNavigation != null) planetNavigation.gameObject.SetActive(false);
             if (missionPanel != null) missionPanel.SetActive(false);
@@ -400,9 +432,7 @@ namespace TINS.Campaign
                 Refresh();
                 return;
             }
-            profile.Save();
-            statusMessage = $"{skill.displayName} melhorado.";
-            Refresh();
+            FinishSkillPurchase(skill);
         }
 
         private bool TryBuyTreeSkill(CampaignSkill skill)
@@ -410,10 +440,17 @@ namespace TINS.Campaign
             if (catalog == null || catalog.skills == null || profile == null || skill == null || Array.IndexOf(catalog.skills, skill) < 0) return false;
             if (campaignSkillTree == null || !campaignSkillTree.CanPurchase(skill)) return false;
             if (!profile.TryBuy(skill)) return false;
+            FinishSkillPurchase(skill);
+            return true;
+        }
+
+        private void FinishSkillPurchase(CampaignSkill skill)
+        {
             profile.Save();
             statusMessage = $"{skill.displayName} melhorado.";
+            if (skill.id == CampaignProfile.FlashSkillId && profile.Rank(skill.id) == 1 &&
+                !profile.HasJourneyHint("flash-purchased")) showPurchaseHint = true;
             Refresh();
-            return true;
         }
 
         private bool TryRefundTreeSkill(CampaignSkill skill)
@@ -490,7 +527,9 @@ namespace TINS.Campaign
             {
                 if (campaignSkillTree != null) break;
                 CampaignSkill skill = catalog.skills[i];
-                if (skill == null) continue;
+                bool visible = profile.IsSkillVisible(skill);
+                skillButtons[i].gameObject.SetActive(visible);
+                if (!visible) continue;
                 int rank = profile.Rank(skill.id);
                 hasCampaignSkill |= rank > 0;
                 bool maxed = rank >= skill.maximumRank;
@@ -498,7 +537,10 @@ namespace TINS.Campaign
                 string materialText = resourceCost == 0 || string.IsNullOrWhiteSpace(skill.requiredResourceId) ? string.Empty : $" + {resourceCost} {DisplayResource(skill.requiredResourceId)}";
                 bool canBuy = profile.CanBuy(skill);
                 string costText = maxed ? "MÁXIMO" : $"{(canBuy ? "Comprar" : "Custo")} · {skill.CostForRank(rank)} almas{materialText}";
-                if (skill.requiresFlash && !profile.HasFlash) costText = "Requer Flash de Luz";
+                if (skill.id == CampaignProfile.FlashSkillId && !profile.IntroVictoryClaimed && !profile.HasFlash)
+                    costText = "Conclua Primeira luz em Velária.";
+                else if (skill.requiresFlash && !profile.HasFlash && catalog.FlashSkill != null)
+                    costText = $"Requer {catalog.FlashSkill.displayName}";
                 if (skillLabels[i] != null)
                     skillLabels[i].text = $"{skill.displayName}  {rank}/{skill.maximumRank}\n{skill.Description}\n{costText}";
                 skillButtons[i].interactable = canBuy;

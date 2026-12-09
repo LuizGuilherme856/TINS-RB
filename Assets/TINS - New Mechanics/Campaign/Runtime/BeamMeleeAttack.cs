@@ -14,6 +14,9 @@ public sealed class BeamMeleeAttack : MonoBehaviour
 
     private ControlCameraShake cameraShake;
     private CampaignDarknessBands darkness;
+    public event System.Action<EnemyHealth> EnemyStunned;
+    internal Vector2 Origin => beamOrigin.position;
+    internal float Range => Mathf.Max(.1f, FlashData.Shared.coneRange * (1f + campaignRangeFractionBonus + FlashData.Shared.rangePercentPerRank / 100f * areaRank));
     private float FlashDuration => FlashData.Shared.duration * campaignDurationMultiplier;
     private readonly List<ActiveBeam> activeBeams = new List<ActiveBeam>();
     private readonly List<Collider2D> coneOverlaps = new List<Collider2D>(32);
@@ -43,7 +46,7 @@ public sealed class BeamMeleeAttack : MonoBehaviour
 
     public bool FireBeam()
     {
-        if (usesManager == null || !usesManager.isActiveAndEnabled || beamOrigin == null) return false;
+        if (CampaignJourneyPopup.IsOpen || usesManager == null || !usesManager.isActiveAndEnabled || beamOrigin == null) return false;
         FlashData data = FlashData.Shared;
         if (data == null || data.beamPrefab == null || (data.enableConeLight && data.coneLightPrefab == null))
         {
@@ -87,9 +90,8 @@ public sealed class BeamMeleeAttack : MonoBehaviour
         PolygonCollider2D hitbox = beam.AddComponent<PolygonCollider2D>();
         hitbox.isTrigger = true;
         Light2D coneLight = null;
-        float rangeFraction = campaignRangeFractionBonus + data.rangePercentPerRank / 100f * areaRank;
         float angleBonus = campaignAngleBonus + data.anglePerRank * areaRank;
-        float range = Mathf.Max(0.1f, data.coneRange * (1f + rangeFraction));
+        float range = Range;
         float angle = Mathf.Clamp(data.coneAngle + angleBonus, 5f, 180f);
         if (data.enableConeLight)
         {
@@ -154,6 +156,7 @@ public sealed class BeamMeleeAttack : MonoBehaviour
 
     private void Update()
     {
+        if (Time.timeScale == 0f) return;
         for (int i = activeBeams.Count - 1; i >= 0; i--)
         {
             ActiveBeam beam = activeBeams[i];
@@ -252,7 +255,9 @@ public sealed class BeamMeleeAttack : MonoBehaviour
             bool colliderInCone = closestOffset.sqrMagnitude <= range * range && Vector2.Angle(direction, closestOffset) <= halfAngle;
             // Flash concussion is guaranteed on a cone hit, including against status-immune enemies.
             if (!centerInCone && !colliderInCone) continue;
+            bool wasStunned = enemy.IsCampaignFlashStunned;
             enemy.ApplyCampaignFlashStun(FlashData.Shared.stunDuration * campaignDurationMultiplier);
+            if (!wasStunned && enemy.IsCampaignFlashStunned) EnemyStunned?.Invoke(enemy);
             if (pushSpeed > 0f && beam.repelledEnemies.Add(enemy))
             {
                 Vector2 away = pushOrigin != null

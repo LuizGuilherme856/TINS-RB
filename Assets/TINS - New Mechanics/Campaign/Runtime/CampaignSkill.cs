@@ -108,7 +108,7 @@ namespace TINS.Campaign
                 return effectType switch
                 {
                     CampaignSkillEffectType.FlashDuration =>
-                        $"Desbloqueia o Flash. Depois, +{bonus.x * 100f:0.#}% de duração e atordoamento por nível.",
+                        $"Desbloqueia o Flash. +{bonus.x * 100f:0.#}% de duração e atordoamento por nível.",
                     CampaignSkillEffectType.FlashArea =>
                         $"+{bonus.x:0.#}° de abertura e +{bonus.y * 100f:0.#}% do alcance base por nível.",
                     CampaignSkillEffectType.FlashCapacity =>

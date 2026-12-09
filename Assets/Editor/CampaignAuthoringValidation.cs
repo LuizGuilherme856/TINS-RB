@@ -134,11 +134,7 @@ public static class CampaignAuthoringValidation
             }
             if (roster == null) continue;
             foreach (CampaignEnemyEntry entry in roster.enemies ?? new List<CampaignEnemyEntry>())
-            {
                 ValidateEnemy(entry?.prefab, roster.name, checkedPrefabs, issues);
-                if (entry?.fourDirectionPrefab != null)
-                    ValidateEnemy(entry.fourDirectionPrefab, roster.name, checkedPrefabs, issues);
-            }
             if (roster.finalBoss != null) ValidateEnemy(roster.finalBoss, roster.name, checkedPrefabs, issues);
         }
 

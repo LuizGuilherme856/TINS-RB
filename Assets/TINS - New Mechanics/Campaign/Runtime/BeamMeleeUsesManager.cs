@@ -2,7 +2,7 @@ using System;
 using UnityEngine;
 using TINS.Campaign;
 
-/// <summary>Reloads the full Flash supply when its last charge is spent.</summary>
+/// <summary>Restores spent Flash charges one at a time.</summary>
 public sealed class BeamMeleeUsesManager : MonoBehaviour
 {
     [Header("Player head charge animation")]
@@ -15,12 +15,12 @@ public sealed class BeamMeleeUsesManager : MonoBehaviour
     public int MaxUses => Mathf.Max(1, FlashData.Shared.maxUses + additionalUses);
     public bool LastNoChargeAttemptResolvedSkillCheck { get; private set; }
     public bool LastNoChargeAttemptSucceeded { get; private set; }
-    public bool IsRecharging => isActiveAndEnabled && UsesRemaining == 0;
+    public bool IsRecharging => isActiveAndEnabled && UsesRemaining < MaxUses;
     public float RechargeProgress => IsRecharging ? 1f - Mathf.Clamp01(rechargeTimer / RechargeDuration) : 1f;
 
     public float SkillCheckWidth => FlashData.Shared.skillCheckWidth;
     public float SkillCheckTarget => Mathf.Clamp(FlashData.Shared.skillCheckTarget, SkillCheckWidth * 0.5f, 1f - SkillCheckWidth * 0.5f);
-    public bool IsSkillCheckAvailable => IsRecharging && rechargeTimer > 0f && !skillCheckFailedThisCharge;
+    public bool IsSkillCheckAvailable => IsRecharging && UsesRemaining == 0 && rechargeTimer > 0f && !skillCheckFailedThisCharge;
 
     private int additionalUses;
     private float? configuredRechargeDuration;
@@ -53,7 +53,7 @@ public sealed class BeamMeleeUsesManager : MonoBehaviour
     {
         if (!IsRecharging) return;
         rechargeTimer -= Time.deltaTime;
-        if (rechargeTimer <= 0f) RefillUses();
+        if (rechargeTimer <= 0f) RestoreUses(1);
     }
 
     public bool TryConsumeUse()
@@ -76,8 +76,9 @@ public sealed class BeamMeleeUsesManager : MonoBehaviour
             return false;
         }
 
+        bool wasFull = UsesRemaining == MaxUses;
         UsesRemaining--;
-        if (IsRecharging) BeginRecharge();
+        if (wasFull) BeginRecharge();
         UpdateHeadAnimation();
         OnUseSpent?.Invoke(UsesRemaining);
         OnUsesChanged?.Invoke(UsesRemaining, MaxUses);
@@ -96,7 +97,8 @@ public sealed class BeamMeleeUsesManager : MonoBehaviour
         int previous = UsesRemaining;
         UsesRemaining = Mathf.Clamp(UsesRemaining + amount, 0, MaxUses);
         if (UsesRemaining == previous) return;
-        rechargeTimer = 0f;
+        if (!IsRecharging) rechargeTimer = 0f;
+        else if (rechargeTimer <= 0f) rechargeTimer = RechargeDuration;
         skillCheckFailedThisCharge = false;
         UpdateHeadAnimation();
         OnUsesChanged?.Invoke(UsesRemaining, MaxUses);
@@ -118,8 +120,8 @@ public sealed class BeamMeleeUsesManager : MonoBehaviour
     public void ConfigureMaximumUses(int additionalUses)
     {
         int previousMaximum = MaxUses;
-        this.additionalUses = additionalUses;
         bool wasRecharging = IsRecharging;
+        this.additionalUses = additionalUses;
         UsesRemaining = Mathf.Clamp(UsesRemaining + MaxUses - previousMaximum, 0, MaxUses);
         if (IsRecharging && !wasRecharging) BeginRecharge();
         UpdateHeadAnimation();

@@ -113,14 +113,23 @@ namespace TINS.Campaign
         public CampaignPlanet Planet => planet;
         public int SoulsCollected => soulsCollected;
         public bool IsResolved => resolved;
+        public CampaignProfile Profile => profile;
+        public bool IsIntroMission { get; private set; }
+        public int SoulsDelivered => deposit != null ? deposit.SoulsDelivered : 0;
+        private int displayedDeliveries = -1;
 
-        public static void TryDropSoul(Vector3 position)
+        public static void TryDropSoul(EnemyHealth enemy)
         {
             CampaignMissionRuntime active = Active;
             if (active == null || active.resolved || active.planet == null) return;
+            if (active.IsIntroMission)
+            {
+                active.tutorial.DropSoul(enemy, active.profile);
+                return;
+            }
             float chance = Mathf.Clamp01(active.planet.soulDropChance + active.SkillEffect(CampaignSkillEffectType.SoulDropChance).x);
             if (chance <= 0f || (chance < 1f && Random.value >= chance)) return;
-            BlueCrystalPickup.Spawn(position, active.soulsPerDrop);
+            BlueCrystalPickup.Spawn(enemy.transform.position, active.soulsPerDrop);
         }
 
         public void TrackCorpse(GameObject corpse)
@@ -157,7 +166,15 @@ namespace TINS.Campaign
             }
             if (profileChanged) profile.Save();
 
+            IsIntroMission = !profile.IntroVictoryClaimed && planet.id == "velaria";
             planet = planet.CopyForMission();
+            if (IsIntroMission)
+            {
+                planet.lightGrowthPerSoul = tutorial.LightGrowthPerSoul;
+                planet.missionTargetRadius = planet.initialLightRadius + CampaignMissionTutorial.SoulGoal * planet.lightGrowthPerSoul;
+                planet.rewardPerMission = 0;
+                planet.resourceCacheCount = 0;
+            }
             // Set the win threshold before Radius, whose setter can invoke the win event.
             lightReveal.WinRadius = planet.missionTargetRadius;
             lightReveal.Radius = planet.initialLightRadius;
@@ -170,8 +187,8 @@ namespace TINS.Campaign
             CampaignMissionEnemies settings = planet.enemySettings;
             initialWave = Wave;
             CampaignCombatRules.SetMissionActive(true,
-                settings != null ? settings.movementSpeedMultiplier : planet.enemySpeedMultiplier,
-                settings != null ? settings.healthMultiplier : 1.5f);
+                IsIntroMission ? tutorial.EnemySpeedMultiplier : settings != null ? settings.movementSpeedMultiplier : planet.enemySpeedMultiplier,
+                IsIntroMission ? .5f : settings != null ? settings.healthMultiplier : 1.5f);
 
             if (soulInventory != null)
             {
@@ -184,17 +201,14 @@ namespace TINS.Campaign
             runes?.ResetUpgrades();
             playerCharges = playerHealth.GetComponent<BeamMeleeUsesManager>();
             playerInput = playerHealth.GetComponent<PlayerInputHandler>();
-            if (playerInput != null && CampaignMissionVignette.IsLoading)
+            if (playerInput != null && (IsIntroMission || CampaignMissionVignette.IsLoading))
             {
                 playerInput.SetCanMove(false);
                 playerInput.SetPauseInputBlocked(true);
-                StartCoroutine(EnableInputAfterTravel());
+                if (!IsIntroMission) StartCoroutine(EnableInputAfterTravel());
             }
-            if (resourceCaches != null)
-            {
-                if (playerInput != null) playerInput.OnInteract += InteractWithCache;
-                resourceCaches.CollectedChanged += RefreshObjective;
-            }
+            if (resourceCaches != null && playerInput != null)
+                playerInput.OnInteract += InteractWithCache;
             ApplyCampaignSkills();
             flashHud?.Bind(profile.HasFlash ? playerCharges : null);
             tower.maxLife = Mathf.Max(1, towerBaseMaxLife + Mathf.RoundToInt(SkillEffect(CampaignSkillEffectType.TowerHealth).x));
@@ -203,7 +217,8 @@ namespace TINS.Campaign
             playerHealth.GetComponent<EnsureStartingPistol>()?.Equip(catalog, profile);
             playerHealth.ResetHealth();
             if (spawner == null) spawner = FindFirstObjectByType<EnemySpawnManager>();
-            float growth = planet.lightGrowthPerSoul * (1f + SkillEffect(CampaignSkillEffectType.LightGrowth).x);
+            float growth = IsIntroMission ? planet.lightGrowthPerSoul :
+                planet.lightGrowthPerSoul * (1f + SkillEffect(CampaignSkillEffectType.LightGrowth).x);
             deposit?.Configure(growth, soulsPerTowerHeal, spawner);
             lightReveal.enemySlowDownPercentage = Mathf.Clamp(lightReveal.enemySlowDownPercentage, 0f, 100f);
             if (tower.OnTowerDeath != null) tower.OnTowerDeath.AddListener(OnDefenseCoreDestroyed);
@@ -211,6 +226,11 @@ namespace TINS.Campaign
             foreach (EnemyHealth enemy in existingEnemies)
                 if (enemy != null)
                 {
+                    if (IsIntroMission)
+                    {
+                        enemy.gameObject.SetActive(false);
+                        continue;
+                    }
                     enemy.BeginCampaignMissionState();
                     enemy.InitializeCampaignHealth();
                 }
@@ -221,12 +241,15 @@ namespace TINS.Campaign
             foreach (MoveTowardsPlayer enemy in simpleChasers)
                 if (enemy != null) enemy.SetTarget(tower.transform);
 
-            spawner?.StartCampaignSpawning(settings, planet.missionTargetRadius, tower, lightReveal);
+            spawner?.StartCampaignSpawning(settings, planet.missionTargetRadius, tower, lightReveal, !IsIntroMission);
             missionTimeline?.Bind(this, planet, spawner);
-            if (!profile.firstExpeditionSettled && catalog.IndexOf(planet.id) == 0)
-                tutorial?.Begin(this, playerInput, lightReveal);
-            if (missionLabel != null) missionLabel.text = $"MISSÃO  ·  {planet.displayName}";
-            RefreshObjective();
+            if (IsIntroMission)
+            {
+                deposit.GetComponent<TowerRadiusStageAnimation>()?.UseFinalStagesForDeliveries(deposit, CampaignMissionTutorial.SoulGoal);
+                RefreshIntroObjective();
+                StartCoroutine(tutorial.Run(this, spawner));
+            }
+            else CampaignFlashPractice.Begin(this, profile, playerCharges, spawner);
         }
 
         public float GetEnemyHealthWaveMultiplier()
@@ -239,7 +262,12 @@ namespace TINS.Campaign
         private IEnumerator EnableInputAfterTravel()
         {
             while (CampaignMissionVignette.IsLoading) yield return null;
-            if (resolved || playerInput == null) yield break;
+            EnableLandingInput();
+        }
+
+        internal void EnableLandingInput()
+        {
+            if (resolved || playerInput == null) return;
             playerInput.SetPauseInputBlocked(false);
             playerInput.SetCanMove(true);
         }
@@ -257,13 +285,23 @@ namespace TINS.Campaign
                 Finish(false, "O centro de luz foi destruído.");
                 return;
             }
-            if (planet != null && lightReveal.Radius >= planet.missionTargetRadius && spawner?.CanFinishCampaign != false)
+            if (IsIntroMission) RefreshIntroObjective();
+            bool objectiveComplete = IsIntroMission ? SoulsDelivered >= CampaignMissionTutorial.SoulGoal :
+                planet != null && lightReveal.Radius >= planet.missionTargetRadius && spawner?.CanFinishCampaign != false;
+            if (objectiveComplete)
             {
                 Finish(true, "A área foi purificada.");
                 return;
             }
             if (resourceCaches != null && darkness != null)
                 resourceCaches.Update(playerHealth.transform.position, darkness.BreuRadius);
+        }
+
+        private void RefreshIntroObjective()
+        {
+            if (objectiveLabel == null || displayedDeliveries == SoulsDelivered) return;
+            displayedDeliveries = SoulsDelivered;
+            objectiveLabel.text = $"Entregue almas à árvore · {displayedDeliveries}/{CampaignMissionTutorial.SoulGoal}";
         }
 
         private void InteractWithCache()
@@ -274,9 +312,12 @@ namespace TINS.Campaign
 
         private void TrackCollectedSouls(int currentCount)
         {
-            if (currentCount > lastInventoryCount) soulsCollected += currentCount - lastInventoryCount;
+            if (currentCount > lastInventoryCount)
+            {
+                soulsCollected += currentCount - lastInventoryCount;
+                if (IsIntroMission) tutorial.FirstCollection(this);
+            }
             lastInventoryCount = currentCount;
-            RefreshObjective();
         }
 
         private void OnDefenseCoreDestroyed() => Finish(false, "O centro de luz foi destruído.");
@@ -290,36 +331,35 @@ namespace TINS.Campaign
             UnbindMissionEvents();
 
             int returnedSouls = success ? soulsCollected : Mathf.CeilToInt(soulsCollected * soulsKeptOnFailure);
-            if (success) returnedSouls += planet.victorySouls;
-            bool firstExpedition = !profile.firstExpeditionSettled;
-            if (firstExpedition)
-            {
-                int unlockCost = catalog.FlashSkill?.CostForRank(0) ?? 0;
-                returnedSouls = Mathf.Max(returnedSouls, unlockCost - profile.souls);
-                profile.firstExpeditionSettled = true;
-            }
+            if (success && !IsIntroMission) returnedSouls += planet.victorySouls;
+            profile.firstExpeditionSettled = true;
             profile.souls = Mathf.Max(0, profile.souls + returnedSouls);
             int returnedMaterials = resourceCaches?.Collected ?? 0;
             profile.AddResource(planet.rewardResourceId, returnedMaterials);
-            if (success) profile.CompleteMission(planet);
+            bool introReward = false;
+            if (success)
+            {
+                if (IsIntroMission) introReward = profile.CompleteIntroMission(planet);
+                else profile.CompleteMission(planet);
+            }
             profile.Save();
 
             spawner?.StopAutomaticSpawning();
             playerInput?.SetCanMove(false);
 
-            bool flashAvailable = firstExpedition && !profile.HasFlash;
             if (!success && deathScreenPrefab != null)
             {
                 playerInput?.SetPauseInputBlocked(true);
-                StartCoroutine(PlayDefeatTransition(message, returnedSouls, returnedMaterials, flashAvailable));
+                StartCoroutine(PlayDefeatTransition(message, returnedSouls, returnedMaterials, false));
                 return;
             }
 
             if (missionLabel != null) missionLabel.text = success ? "MISSÃO CONCLUÍDA" : "MISSÃO ENCERRADA";
             if (objectiveLabel != null)
-                objectiveLabel.text = $"{planet.displayName}\n{message}\n{CampaignCatalog.ResourceIcon("almas")}+{returnedSouls} almas" +
-                    ResourceRewardText(returnedMaterials + (success ? planet.rewardPerMission : 0), "\n") +
-                    (flashAvailable ? "\nFlash de Luz disponível na Base." : "");
+                objectiveLabel.text = introReward
+                    ? $"{returnedSouls} almas recolhidas + {CampaignProfile.IntroVictoryBonus} de bônus\n{CampaignCatalog.ResourceIcon("almas")}{returnedSouls + CampaignProfile.IntroVictoryBonus} almas"
+                    : $"{planet.displayName}\n{message}\n{CampaignCatalog.ResourceIcon("almas")}+{returnedSouls} almas" +
+                      ResourceRewardText(returnedMaterials + (success ? planet.rewardPerMission : 0), "\n");
             StartCoroutine(ReturnToBase(success, spawner));
         }
 
@@ -328,7 +368,8 @@ namespace TINS.Campaign
             if (success)
             {
                 yield return PlayPurificationBurst(spawner);
-                yield return WaitForExtraction();
+                if (IsIntroMission) yield return new WaitForSecondsRealtime(resultReturnDelay);
+                else yield return WaitForExtraction();
             }
             else if (resultReturnDelay > 0f)
                 yield return new WaitForSecondsRealtime(resultReturnDelay);
@@ -537,17 +578,9 @@ namespace TINS.Campaign
             ? $"{prefix}{CampaignCatalog.ResourceIcon(planet.rewardResourceId)}+{amount} {planet.rewardResourceName}"
             : string.Empty;
 
-        private void RefreshObjective()
-        {
-            if (resolved || planet == null || objectiveLabel == null) return;
-            objectiveLabel.text = $"Entregue almas ao núcleo\n{CampaignCatalog.ResourceIcon("almas")}{soulInventory?.Count ?? 0} almas" +
-                ResourceRewardText(resourceCaches?.Collected ?? 0, "\n");
-        }
-
         private void UnbindMissionEvents()
         {
             if (playerInput != null) playerInput.OnInteract -= InteractWithCache;
-            if (resourceCaches != null) resourceCaches.CollectedChanged -= RefreshObjective;
             if (soulInventory != null) soulInventory.OnCountChanged -= TrackCollectedSouls;
             if (tower != null) tower.OnTowerDeath?.RemoveListener(OnDefenseCoreDestroyed);
         }

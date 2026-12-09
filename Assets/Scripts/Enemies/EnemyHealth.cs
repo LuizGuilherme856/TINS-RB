@@ -115,6 +115,7 @@ public class EnemyHealth : MonoBehaviour
         damagePerSecTimer = 1f;
         transform.rotation = Quaternion.identity; //Reset rotation so pooled enemies do not respawn tilted.
 
+        lastHitMomemtum = Vector3.zero;
         hasGivenDeathPoints = false;
 
         maxHealth = enemyData.health;
@@ -324,7 +325,7 @@ public class EnemyHealth : MonoBehaviour
 
     public  void SetDamageType(DamageType damageType)
     {
-        if (IsProtectedUntilPlayerMelee) return;
+        if (IsProtectedUntilPlayerMelee && !IsCampaignFlashStunned) return;
         if (currentHealth <= 0) return; //Do not apply damage to an already dead target.
         if (invulnerableTimer > 0 && !IsCampaignFlashStunned) return;
         lastDamageType = damageType;
@@ -334,7 +335,7 @@ public class EnemyHealth : MonoBehaviour
 
     public virtual void ApplyHealthDamage(float amount, bool allowFlashExecution)
     {
-        if (IsProtectedUntilPlayerMelee) return;
+        if (IsProtectedUntilPlayerMelee && !IsCampaignFlashStunned) return;
 
         if (currentHealth <= 0) return; //Do not apply damage to an already dead target.
 
@@ -360,6 +361,7 @@ public class EnemyHealth : MonoBehaviour
     {
         if (currentHealth <= 0f) return;
         currentHealth = 0f;
+        lastHitMomemtum = Vector3.zero;
         lastDamageType = DamageType.Explosive;
         Die();
         OnZeroHealth?.Invoke();
@@ -574,7 +576,7 @@ public class EnemyHealth : MonoBehaviour
         }
         // Create any world drop before EnemyDeath returns this object to its pool.
         if (CampaignCombatRules.IsCampaignMission)
-            CampaignMissionRuntime.TryDropSoul(transform.position);
+            CampaignMissionRuntime.TryDropSoul(this);
         else
             GetComponent<CrystalDropOnEnemyDeath>()?.DropIfOutsideLight();
         if(useEnemyDeath) enemyDeath.HandleDeath(lastHitMomemtum, lastDamageType);
@@ -582,7 +584,7 @@ public class EnemyHealth : MonoBehaviour
 
     public void SetLastHitInfo(Vector3 lastHitMomentum, DamageType damageType, bool lastDamageWasMelee)
     {
-        if (IsProtectedUntilPlayerMelee) return;
+        if (IsProtectedUntilPlayerMelee && !IsCampaignFlashStunned) return;
         this.lastHitMomemtum = lastHitMomentum;
         lastDamageType = damageType;
         this.lastDamageWasMelee = lastDamageWasMelee;

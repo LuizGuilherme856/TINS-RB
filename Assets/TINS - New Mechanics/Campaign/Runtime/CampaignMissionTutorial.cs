@@ -1,3 +1,5 @@
+using System.Collections;
+using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
 
@@ -5,97 +7,116 @@ namespace TINS.Campaign
 {
     public sealed class CampaignMissionTutorial : MonoBehaviour
     {
-        private enum Lesson { Move, Fire, Collect, Deliver, Explore }
-
-        [SerializeField] private TMP_Text heading;
+        public const int SoulGoal = 3;
         [SerializeField] private TMP_Text instruction;
+        [SerializeField, Min(1f)] private float secondsBetweenInvaders = 22.5f;
+        [SerializeField, Min(.1f)] private float lightGrowthPerSoul = .85f;
+        [SerializeField, Range(.1f, 1f)] private float enemySpeedMultiplier = .45f;
+        public float LightGrowthPerSoul => lightGrowthPerSoul;
+        public float EnemySpeedMultiplier => enemySpeedMultiplier;
 
-        private PlayerInputHandler player;
-        private GunAmmo ammo;
-        private CampaignMissionRuntime mission;
-        private PurificationReveal light;
-        private Vector2 initialPosition;
-        private float initialRadius;
-        private int initialAmmo;
-        private Lesson lesson;
-        private float dismissAt;
+        private readonly HashSet<EnemyHealth> invaders = new();
+        private GameObject pickupHint;
+        private bool collectionTaught;
 
-        internal void Begin(CampaignMissionRuntime owner, PlayerInputHandler input, PurificationReveal reveal)
+        internal IEnumerator Run(CampaignMissionRuntime mission, EnemySpawnManager spawner)
         {
-            mission = owner;
-            player = input;
-            light = reveal;
-            if (player == null) return;
-            initialPosition = player.transform.position;
-            initialRadius = light.Radius;
-            ammo = player.GetComponentInChildren<GunManager>()?.Ammo;
-            initialAmmo = ammo?.Rounds ?? 0;
-            lesson = Lesson.Move;
-            gameObject.SetActive(true);
-            Redraw();
-        }
+            Transform tree = mission.DefenseCore;
+            Transform player = mission.CrystalCollector.transform;
+            Vector3 landing = tree.position + new Vector3(-1.6f, -.75f);
+            player.position = landing;
+            if (player.TryGetComponent(out Rigidbody2D body)) body.position = landing;
+            var firstEnemy = Spawn(spawner, tree.position + new Vector3(2.4f, .65f));
+            var arrival = firstEnemy != null ? firstEnemy.GetComponent<PretinhoAnimation>() : null;
+            arrival?.ArriveBeforeLanding();
 
-        private void OnEnable()
-        {
-            if (player != null) player.OnControllerChange += Redraw;
-        }
-
-        private void OnDisable()
-        {
-            if (player != null) player.OnControllerChange -= Redraw;
-        }
-
-        private void Update()
-        {
-            if (mission == null || mission.IsResolved)
+            var camera = Camera.main;
+            var rig = camera != null ? camera.GetComponentInParent<CameraController>() : null;
+            Vector3 focus = firstEnemy != null ? (tree.position + firstEnemy.transform.position) * .5f : tree.position;
+            rig?.SnapToWorldPoint(focus);
+            while (CampaignMissionVignette.IsLoading) yield return null;
+            // Let Cinemachine present the cut before the prompt pauses physics and camera follow.
+            yield return null;
+            while (camera != null && rig != null && firstEnemy != null &&
+                (!InLandingView(camera, tree.position) || !InLandingView(camera, firstEnemy.transform.position)))
             {
-                gameObject.SetActive(false);
-                return;
+                rig.SnapToWorldPoint(focus);
+                yield return null;
             }
-            Lesson next = lesson;
-            if (light.Radius > initialRadius + .01f) next = Lesson.Explore;
-            else if (mission.SoulsCollected > 0) next = Lesson.Deliver;
-            else if (ammo != null && ammo.Rounds < initialAmmo) next = Lesson.Collect;
-            else if (lesson == Lesson.Move && ((Vector2)player.transform.position - initialPosition).sqrMagnitude >= .36f)
-                next = Lesson.Fire;
+            if (mission.IsResolved) yield break;
+            mission.EnableLandingInput();
+            if (mission.SoulsCollected == 0 && invaders.Count > 0)
+                CampaignJourneyPopup.Show(mission.Profile, "intro-aim");
+            while (CampaignJourneyPopup.IsOpen) yield return null;
+            arrival?.FinishSpawn();
 
-            if (next > lesson)
-            {
-                lesson = next;
-                Redraw();
-                if (lesson == Lesson.Explore) dismissAt = Time.time + 8f;
-            }
-            if (lesson == Lesson.Explore && Time.time >= dismissAt) gameObject.SetActive(false);
+            // Scaled time excludes the journey flight, reading and the pause menu.
+            yield return new WaitForSeconds(secondsBetweenInvaders);
+            if (mission.IsResolved) yield break;
+            Spawn(spawner, tree.position + new Vector3(-4.1f, 2.4f));
+            yield return new WaitForSeconds(secondsBetweenInvaders);
+            if (!mission.IsResolved) Spawn(spawner, tree.position + new Vector3(4.5f, -1.4f));
         }
 
-        private void Redraw()
+        private static bool InLandingView(Camera camera, Vector3 point)
         {
-            if (player == null) return;
-            bool pad = player.isUsingController;
-            switch (lesson)
+            Vector3 viewport = camera.WorldToViewportPoint(point);
+            return viewport.z > 0f && viewport.x > .05f && viewport.x < .95f &&
+                viewport.y > .05f && viewport.y < .95f;
+        }
+
+        private GameObject Spawn(EnemySpawnManager spawner, Vector3 position)
+        {
+            GameObject enemy = spawner.SpawnCampaignInvader(position);
+            if (enemy != null) invaders.Add(enemy.GetComponent<EnemyHealth>());
+            return enemy;
+        }
+
+        internal void DropSoul(EnemyHealth enemy, CampaignProfile profile)
+        {
+            // Only this wave's kills pay out, once per activation of a pooled enemy.
+            if (!invaders.Remove(enemy)) return;
+            BlueCrystalPickup pickup = BlueCrystalPickup.Spawn(enemy.transform.position);
+            if (pickup == null || collectionTaught || pickupHint != null || profile.HasJourneyHint("intro-deposit")) return;
+
+            pickupHint = new GameObject("Primeira alma", typeof(TextMeshPro));
+            pickupHint.transform.SetParent(pickup.transform, true);
+            pickupHint.transform.position = pickup.transform.position + Vector3.up * .85f;
+            var label = pickupHint.GetComponent<TextMeshPro>();
+            if (instruction != null) label.font = instruction.font;
+            label.fontSize = 2.7f;
+            label.alignment = TextAlignmentOptions.Center;
+            label.textWrappingMode = TextWrappingModes.NoWrap;
+            label.rectTransform.sizeDelta = new Vector2(5f, .7f);
+            label.color = new Color32(210, 255, 255, 255);
+            label.outlineWidth = .18f;
+            label.renderer.sortingLayerName = "AbovePlayer";
+            label.sortingOrder = 200;
+            label.text = "Passe por cima para recolher.";
+        }
+
+        internal void FirstCollection(CampaignMissionRuntime mission)
+        {
+            if (collectionTaught) return;
+            collectionTaught = true;
+            if (pickupHint != null) Destroy(pickupHint);
+            if (mission.SoulsDelivered == 0)
+                CampaignJourneyPopup.Show(mission.Profile, "intro-deposit");
+            mission.StartCoroutine(PulseTree(mission));
+        }
+
+        private static IEnumerator PulseTree(CampaignMissionRuntime mission)
+        {
+            var light = mission.TowerLight.PurificationLight;
+            if (light == null) yield break;
+            float initial = light.intensity;
+            for (float elapsed = 0f; elapsed < 1.2f && !mission.IsResolved; elapsed += Time.deltaTime)
             {
-                case Lesson.Move:
-                    heading.text = "MOVA-SE";
-                    instruction.text = pad ? "Use o analógico esquerdo para se mover." : "Use WASD para se mover.";
-                    break;
-                case Lesson.Fire:
-                    heading.text = "DEFENDA O CENTRO";
-                    instruction.text = pad ? "Mire com o analógico direito e dispare com o gatilho direito."
-                        : "Mire com o mouse e dispare com o botão esquerdo.";
-                    break;
-                case Lesson.Collect:
-                    heading.text = "RECOLHA ALMAS";
-                    instruction.text = "Aproxime-se das almas deixadas pelos inimigos ao cair.";
-                    break;
-                case Lesson.Deliver:
-                    heading.text = "ALIMENTE A LUZ";
-                    instruction.text = "Volte ao centro. As almas entram sozinhas e ampliam a área iluminada.";
-                    break;
-                case Lesson.Explore:
-                    heading.text = "EXPANDA A ÁREA ILUMINADA";
-                    instruction.text = "Explore a penumbra atrás de recursos. A luz do centro desacelera os inimigos.";
-                    break;
+                float wave = Mathf.Sin(elapsed / 1.2f * Mathf.PI * 2f);
+                light.intensity = initial * (1f + .65f * wave * wave);
+                yield return null;
             }
+            light.intensity = initial;
         }
     }
 }

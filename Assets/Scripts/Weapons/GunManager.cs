@@ -64,6 +64,8 @@ public class GunManager : MonoBehaviour
     private Coroutine reloadCoroutine_TechBooh;
 
     //cached components
+    private BeamMeleeUsesManager flashCharges;
+    private bool CampaignFireBlocked => infiniteReserveAmmo && (CampaignJourneyPopup.IsOpen || (flashCharges != null && flashCharges.IsRecharging));
     private ShootingHandler shootingHandler;
     private RaycastShootingHandler raycastShootingHandler;
     private SpriteRenderer spriteRenderer;
@@ -80,6 +82,7 @@ public class GunManager : MonoBehaviour
         // The campaign player keeps an inexhaustible reserve, but still empties and reloads each magazine.
         if (infiniteReserveAmmo) infiniteAmmo = false;
 
+        flashCharges = playerHealth != null ? playerHealth.GetComponent<BeamMeleeUsesManager>() : GetComponentInParent<BeamMeleeUsesManager>();
         inventory = GetComponentInParent<GunInventory>();
         spriteRenderer = GetComponent<SpriteRenderer>();
         shootingHandler = GetComponent<ShootingHandler>();
@@ -123,6 +126,12 @@ public class GunManager : MonoBehaviour
      
     private void Update()
     {
+        if (CampaignFireBlocked)
+        {
+            if (isShootButtonHeldDown || shootBurst) StopShooting();
+            currentFireRateTimer -= Time.deltaTime;
+            return;
+        }
         ShootContinuously();
         ShootBurst();
     }
@@ -146,7 +155,7 @@ public class GunManager : MonoBehaviour
 
     private void TriggerShooting()
     {
-        if (gunData == null || (infiniteReserveAmmo && isReloading)) return;
+        if (CampaignFireBlocked || gunData == null || (infiniteReserveAmmo && isReloading)) return;
 
         if(playerClone == false)
             if (playerHealth.GetCurrentHealth() <= 0) return; //The player is dead.
