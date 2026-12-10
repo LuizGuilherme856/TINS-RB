@@ -18,10 +18,9 @@ public class PopupTutorialManager : MonoBehaviour
     [SerializeField] private GameObject closeButton;
     [SerializeField] private GameObject popupGameObj;
 
-    [SerializeField] private Image windowArtwork;
-    public Sprite WindowSprite => windowArtwork != null ? windowArtwork.sprite : null;
+    [SerializeField] private Sprite journeyPanelSprite;
+    public Sprite JourneyPanelSprite => journeyPanelSprite;
     public TextMeshProUGUI BodyStyle => description;
-    public TextMeshProUGUI ButtonStyle => closeButton.GetComponentInChildren<TextMeshProUGUI>(true);
 
     [Header("Feedbacks")]
     public MMF_Player popFeedback;

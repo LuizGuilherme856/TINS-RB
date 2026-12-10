@@ -23,7 +23,6 @@ namespace TINS.Campaign
         private PopupTutorialData hint;
         private TMP_Text body;
         private Button skip;
-        private Sprite frame;
         private GameObject previousSelection;
         private float previousTimeScale;
         private bool couldMove;
@@ -74,7 +73,6 @@ namespace TINS.Campaign
             Time.timeScale = 0f;
             modal.Build();
             modal.RefreshPrompt();
-            EventSystem.current?.SetSelectedGameObject(modal.skip.gameObject);
             return true;
         }
 
@@ -93,36 +91,36 @@ namespace TINS.Campaign
             Place(panel.rectTransform, transform, Vector2.zero, new Vector2(558f, 156f));
             panel.rectTransform.anchorMin = panel.rectTransform.anchorMax = new Vector2(.5f, 0f);
             panel.rectTransform.anchoredPosition = new Vector2(0f, 94f);
-            panel.color = new Color32(17, 12, 23, 251);
+            var frame = template.JourneyPanelSprite;
+            panel.sprite = frame;
+            panel.type = Image.Type.Sliced;
+            panel.pixelsPerUnitMultiplier = 2f;
+            panel.color = frame != null ? Color.white : new Color32(23, 13, 22, 255);
             panel.raycastTarget = false;
 
-            // The original card bakes its illustration slot into the center. Reuse its outer frame for text-only hints.
-            Sprite original = template.WindowSprite;
-            if (original != null)
-            {
-                Rect source = original.rect;
-                Rect border = new Rect(source.x + 17, source.y + 90, 260, 328);
-                frame = Sprite.Create(original.texture, border, new Vector2(.5f, .5f), 100f, 0,
-                    SpriteMeshType.FullRect, new Vector4(2, 2, 2, 2));
-                var outline = new GameObject("Moldura", typeof(RectTransform), typeof(Image)).GetComponent<Image>();
-                Place(outline.rectTransform, panel.transform, Vector2.zero, panel.rectTransform.sizeDelta);
-                outline.sprite = frame;
-                outline.type = Image.Type.Sliced;
-                outline.fillCenter = false;
-                outline.raycastTarget = false;
-            }
-            body = Label("Instrução", panel.transform, template.BodyStyle, new Vector2(0, 23), new Vector2(510, 88), 29f);
+            body = Label("Instrução", panel.transform, template.BodyStyle, new Vector2(0, 21), new Vector2(510, 90), 29f);
             var action = new GameObject("Pular dica", typeof(RectTransform), typeof(Image), typeof(Button));
             var hit = action.GetComponent<Image>();
-            Place(hit.rectTransform, panel.transform, new Vector2(0, -46), new Vector2(190, 42));
-            hit.color = new Color(.20f, .105f, .24f, .98f);
+            Place(hit.rectTransform, panel.transform, new Vector2(0, -47), new Vector2(144, 40));
+            hit.sprite = frame;
+            hit.type = Image.Type.Sliced;
+            hit.pixelsPerUnitMultiplier = 2.5f;
+            hit.color = frame != null ? Color.white : new Color32(65, 61, 88, 255);
             skip = action.GetComponent<Button>();
             skip.targetGraphic = hit;
+            var colors = skip.colors;
+            colors.normalColor = Color.clear;
+            colors.highlightedColor = Color.white;
+            colors.selectedColor = Color.white;
+            colors.pressedColor = new Color32(192, 177, 209, 255);
+            colors.fadeDuration = .08f;
+            skip.colors = colors;
             var navigation = skip.navigation;
             navigation.mode = Navigation.Mode.None;
             skip.navigation = navigation;
             skip.onClick.AddListener(Dismiss);
-            var text = Label("Rótulo", action.transform, template.ButtonStyle, Vector2.zero, new Vector2(204, 44), 28f);
+            var text = Label("Rótulo", action.transform, template.BodyStyle, Vector2.zero, hit.rectTransform.sizeDelta, 22f);
+            text.color = new Color32(191, 183, 204, 255);
             text.text = "Pular dica";
         }
 
@@ -151,6 +149,8 @@ namespace TINS.Campaign
         {
             var device = player != null ? player.CurrentPromptDevice : InputPromptDeviceType.KeyboardMouse;
             body.text = template.ReplaceButtonPlaceholders(hint.GetDescription(Language.portuguese), device, frameTextPrompts: true);
+            // Keep submit inside the modal even while the pointer has no button focused.
+            EventSystem.current?.SetSelectedGameObject(device == InputPromptDeviceType.KeyboardMouse ? gameObject : skip.gameObject);
         }
 
         private void LateUpdate()
@@ -159,6 +159,12 @@ namespace TINS.Campaign
             Time.timeScale = 0f;
             var keyboard = Keyboard.current;
             var pad = Gamepad.current;
+            if (keyboard?.tabKey.wasPressedThisFrame == true)
+                EventSystem.current?.SetSelectedGameObject(skip.gameObject);
+            else if ((player == null || player.CurrentPromptDevice == InputPromptDeviceType.KeyboardMouse) &&
+                     Mouse.current != null && Mouse.current.delta.ReadValue() != Vector2.zero &&
+                     EventSystem.current?.currentSelectedGameObject == skip.gameObject)
+                EventSystem.current.SetSelectedGameObject(gameObject);
             if (keyboard?.escapeKey.wasPressedThisFrame == true || keyboard?.enterKey.wasPressedThisFrame == true ||
                 pad?.buttonEast.wasPressedThisFrame == true || pad?.buttonSouth.wasPressedThisFrame == true)
                 Dismiss();
@@ -197,7 +203,6 @@ namespace TINS.Campaign
         private void OnDestroy()
         {
             if (active == this) Restore();
-            if (frame != null) Destroy(frame);
         }
     }
 }

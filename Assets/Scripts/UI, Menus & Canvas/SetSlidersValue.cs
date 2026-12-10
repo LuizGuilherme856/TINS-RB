@@ -37,11 +37,6 @@ public class SetSlidersValue : MonoBehaviour
     private GameDataAndSettings gameData;
     [SerializeField] private SettingsData settingsData;
 
-    private void Awake()
-    {
-        gameData = GameObject.Find("Game Session").GetComponent<GameDataAndSettings>();
-    }
-
     private void Start()
     {
         gameData = FindFirstObjectByType<GameDataAndSettings>();

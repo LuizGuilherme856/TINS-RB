@@ -14,31 +14,39 @@ namespace TINS.Campaign
         [SerializeField] private Button missions;
         [SerializeField] private Button skills;
         [SerializeField] private Button quit;
+        [SerializeField] private Button titleSettingsButton;
 
-        private Vector2 quitPosition;
         private bool entering;
-        private bool loadingShip;
+        private bool loadingScene;
+        private static bool focusSettingsOnReturn;
         public const string TitleScene = "CampaignTitle";
+        private const string SettingsScene = "Settings Menu";
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void ResetTitleFocus() => focusSettingsOnReturn = false;
 
         private void Start()
         {
             if (gameObject.scene.name != TitleScene) return;
-            Bind(EnterShip, null, null);
+            Bind(() => LoadFromTitle(CampaignTravel.BaseScene), null, null);
+            titleSettingsButton.onClick.AddListener(() => LoadFromTitle(SettingsScene));
             Prepare(true, CampaignProfile.HasSavedProfile);
-            EventSystem.current?.SetSelectedGameObject(explore.gameObject);
+            var firstButton = focusSettingsOnReturn ? titleSettingsButton : explore;
+            focusSettingsOnReturn = false;
+            EventSystem.current?.SetSelectedGameObject(firstButton.gameObject);
         }
 
-        private void EnterShip()
+        private void LoadFromTitle(string scene)
         {
-            if (loadingShip) return;
-            loadingShip = true;
+            if (loadingScene) return;
+            loadingScene = true;
             overlay.interactable = false;
-            SceneManager.LoadSceneAsync(CampaignTravel.BaseScene, LoadSceneMode.Single);
+            focusSettingsOnReturn = scene == SettingsScene;
+            SceneManager.LoadSceneAsync(scene, LoadSceneMode.Single);
         }
 
         internal void Bind(Action leave, Action openMissions, Action openSkills)
         {
-            quitPosition = ((RectTransform)quit.transform).anchoredPosition;
             explore.onClick.AddListener(() => leave());
             if (openMissions != null) missions.onClick.AddListener(() => openMissions());
             if (openSkills != null) skills.onClick.AddListener(() => openSkills());
@@ -53,11 +61,8 @@ namespace TINS.Campaign
         {
             TMP_Text label = explore.GetComponentInChildren<TMP_Text>(true);
             if (label != null) label.text = titleScreen && !hasSave ? "Jogar" : "Continuar";
-            missions.gameObject.SetActive(!titleScreen);
+            missions.gameObject.SetActive(!titleScreen || missions == titleSettingsButton);
             skills.gameObject.SetActive(!titleScreen);
-            Vector2 position = quitPosition;
-            if (titleScreen) position.y = ((RectTransform)missions.transform).anchoredPosition.y;
-            ((RectTransform)quit.transform).anchoredPosition = position;
         }
 
         private void OnEnable()

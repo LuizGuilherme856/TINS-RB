@@ -7,6 +7,7 @@ using UnityEngine.Audio;
 /// <summary>
 /// Stores settings and refreshes their UI representations, such as sliders.
 /// </summary>
+[DefaultExecutionOrder(-100)]
 public class GameDataAndSettings : MonoBehaviour
 {
     private static GameDataAndSettings activeSession;
@@ -15,6 +16,7 @@ public class GameDataAndSettings : MonoBehaviour
     [SerializeField] private float defaultVolume = -20f;
     [SerializeField] private LanguageData languageData;
     [SerializeField] private SettingsData settingsData;
+    [SerializeField] private bool settingsMenuOnly;
     public bool postProcessing = true;
     public bool fullScreen { set; get; }
     public bool isVsyncOn { set; get; }
@@ -48,6 +50,8 @@ public class GameDataAndSettings : MonoBehaviour
             Destroy(gameObject);
             return;
         }
+        if (settingsMenuOnly) return;
+
         activeSession = this;
         if (transform.parent != null) transform.SetParent(null, true);
         DontDestroyOnLoad(gameObject);

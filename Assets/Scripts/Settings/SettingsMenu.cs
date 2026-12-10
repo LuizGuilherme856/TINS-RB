@@ -7,7 +7,6 @@ using UnityEngine;
 using UnityEngine.Audio;
 using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
-using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
 // This menu writes game-owned PlayerPrefs. Kamgam also persists a separate settings payload;
@@ -29,14 +28,14 @@ public class SettingsMenu : MonoBehaviour
     //[SerializeField] Dropdown resolutionDropdown;
     //private Resolution[] resolutions;
     private GameDataAndSettings gameData;
-    private PlayerInputHandler playerInputHandler_TechBooh;
-    private bool backInputReleased_TechBooh = true;
+    [Header("Standalone navigation")]
+    [SerializeField] private Button standaloneReturnButton;
+    [SerializeField] private Button[] standaloneSubmenuBackButtons;
 
 
     private void Awake()
     {
         gameData = Try.FindObjectOfType<GameDataAndSettings>();
-        playerInputHandler_TechBooh = FindFirstObjectByType<PlayerInputHandler>(FindObjectsInactive.Include);
     }
 
     void Start()
@@ -58,19 +57,24 @@ public class SettingsMenu : MonoBehaviour
 
     private void Update()
     {
-        HandleStandaloneSettingsBackInput_TechBooh();
-    }
+        if (standaloneReturnButton == null) return;
+        if (Keyboard.current?.escapeKey.wasPressedThisFrame != true &&
+            Gamepad.current?.buttonEast.wasPressedThisFrame != true) return;
 
-    private void OnEnable()
-    {
-        TrySubscribeBackInput_TechBooh();
-    }
-
-    private void OnDisable()
-    {
-        if (playerInputHandler_TechBooh != null)
+        if (mainScreen.activeInHierarchy)
         {
-            playerInputHandler_TechBooh.OnMenuB -= HandleMenuBack_TechBooh;
+            if (standaloneReturnButton.IsInteractable())
+                standaloneReturnButton.onClick.Invoke();
+            return;
+        }
+
+        foreach (Button back in standaloneSubmenuBackButtons)
+        {
+            if (back != null && back.isActiveAndEnabled && back.IsInteractable())
+            {
+                back.onClick.Invoke();
+                return;
+            }
         }
     }
 
@@ -159,113 +163,6 @@ public class SettingsMenu : MonoBehaviour
         if (eventSystem && mainScreen1stButton)
             eventSystem.SetSelectedGameObject(mainScreen1stButton);
     }
-
-    /// <summary>
-    /// TechBooh:
-    /// The Settings Menu scene lacked consistent controller-back handling
-    /// inside submenus. Handle it locally to match the Back button:
-    /// return from any submenu to the main
-    /// options screen.
-    /// </summary>
-    private void HandleMenuBack_TechBooh()
-    {
-        if (IsStandaloneSettingsScene_TechBooh() == false)
-        {
-            return;
-        }
-
-        if (isActiveAndEnabled == false || gameObject.activeInHierarchy == false)
-        {
-            return;
-        }
-
-        if (mainScreen != null && mainScreen.activeInHierarchy)
-        {
-            return;
-        }
-
-        if (IsAnySubMenuOpen_TechBooh() == false)
-        {
-            return;
-        }
-
-        ShowMainScreen_Button();
-    }
-
-    private void HandleStandaloneSettingsBackInput_TechBooh()
-    {
-        if (IsStandaloneSettingsScene_TechBooh() == false)
-        {
-            return;
-        }
-
-        bool backPressed = IsBackPressed_TechBooh();
-
-        if (backPressed == false)
-        {
-            backInputReleased_TechBooh = true;
-            return;
-        }
-
-        if (backInputReleased_TechBooh == false)
-        {
-            return;
-        }
-
-        backInputReleased_TechBooh = false;
-        HandleMenuBack_TechBooh();
-    }
-
-    private void TrySubscribeBackInput_TechBooh()
-    {
-        if (IsStandaloneSettingsScene_TechBooh() == false)
-        {
-            return;
-        }
-
-        if (playerInputHandler_TechBooh == null)
-        {
-            playerInputHandler_TechBooh = FindFirstObjectByType<PlayerInputHandler>(FindObjectsInactive.Include);
-        }
-
-        if (playerInputHandler_TechBooh == null)
-        {
-            return;
-        }
-
-        playerInputHandler_TechBooh.OnMenuB -= HandleMenuBack_TechBooh;
-        playerInputHandler_TechBooh.OnMenuB += HandleMenuBack_TechBooh;
-    }
-
-    private bool IsStandaloneSettingsScene_TechBooh()
-    {
-        return SceneManager.GetActiveScene().name == "Settings Menu";
-    }
-
-    private bool IsAnySubMenuOpen_TechBooh()
-    {
-        return IsTabOpen_TechBooh(videoTab)
-            || IsTabOpen_TechBooh(gameTab)
-            || IsTabOpen_TechBooh(audioTab)
-            || IsTabOpen_TechBooh(keyBindingsTab);
-    }
-
-    private bool IsTabOpen_TechBooh(GameObject tab)
-    {
-        return tab != null && tab.activeInHierarchy;
-    }
-
-    private bool IsBackPressed_TechBooh()
-    {
-        if (Gamepad.current != null)
-        {
-            return Gamepad.current.buttonEast.isPressed;
-        }
-
-        return Keyboard.current != null && Keyboard.current.escapeKey.isPressed;
-    }
-
-
 
     #region Setters
     public void SetResolution(int resolutionIndex)
