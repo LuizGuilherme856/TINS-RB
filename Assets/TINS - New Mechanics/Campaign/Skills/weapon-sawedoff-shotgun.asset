@@ -1,0 +1,42 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ed65e19dff4b52b46a911c9102a7a5c1, type: 3}
+  m_Name: weapon-sawedoff-shotgun
+  m_EditorClassIdentifier: Assembly-CSharp::TINS.Campaign.CampaignSkill
+  id: weapon-sawedoff-shotgun
+  displayName: Sawedoff Shotgun
+  description: Libera Sawedoff Shotgun para as expedições.
+  icon: {fileID: 1236353578, guid: d39e7a8dfdd900047818b39a594485c4, type: 3}
+  maximumRank: 1
+  soulCost: 90
+  unlockCost: 0
+  soulCostGrowth: 1.75
+  soulCostsByRank: []
+  requiresFlash: 0
+  requiredResourceId: ""
+  requiredResourceAmount: 0
+  resourceStartsAtRank: 1
+  resourceCostGrowth: 1.4
+  resourceCostsByRank: []
+  unlockedWeapon: {fileID: 11400000, guid: b7b9fe51ccd40d94ba78ea19c3cc82d2, type: 2}
+  effectType: 7
+  effectPerRank: 0
+  secondaryEffectPerRank: 0
+  effectStartsAtRank: 1
+  visibleAtStart: 0
+  requireAllRevealPrerequisites: 1
+  requireAllPrerequisites: 1
+  prerequisites:
+  - skill: {fileID: 11400000, guid: b77ead77667940fa98ec29b03a362edc, type: 2}
+    minimumRank: 1
+  revealPrerequisites: []
+  editorPosition: {x: 221, y: -335}

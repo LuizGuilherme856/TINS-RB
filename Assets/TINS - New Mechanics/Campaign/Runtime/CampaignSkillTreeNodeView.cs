@@ -91,6 +91,21 @@ namespace TINS.Campaign
             }
         }
 
+        public Vector3 ConnectionPointToward(Vector3 target)
+        {
+            RectTransform node = (RectTransform)transform;
+            Vector2 local = node.InverseTransformPoint(target);
+            if (local.y < node.rect.yMin && rankLabel != null)
+            {
+                RectTransform rank = rankLabel.rectTransform;
+                return rank.TransformPoint(new Vector2(rank.rect.center.x, rank.rect.yMin - 3f));
+            }
+            if (local.y > node.rect.yMax)
+                return node.TransformPoint(new Vector2(node.rect.center.x, node.rect.yMax));
+            float side = local.x < node.rect.center.x ? node.rect.xMin : node.rect.xMax;
+            return node.TransformPoint(new Vector2(side, node.rect.center.y));
+        }
+
         public void Pulse(bool success)
         {
             pulse = success ? .22f : -.10f;

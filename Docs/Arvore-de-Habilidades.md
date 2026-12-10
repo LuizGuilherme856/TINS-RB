@@ -31,20 +31,25 @@ Cada compra registra o custo em almas e materiais. O botão de reinício devolve
 
 ## Habilidades da campanha
 
-A árvore abre com **Flash de Luz**, **Passos Livres** e **Vigor Solar**. Os níveis dessas três habilidades custam só almas. A primeira expedição garante as 6 almas do desbloqueio de Flash. Os preços seguintes crescem a cada nível até o limite de cada habilidade.
+A primeira compra é **Flash Prolongado**, liberada ao concluir a primeira expedição. Depois dessa compra, a estação mostra três raízes, com o Flash ao centro e os dois ramos laterais em alturas ligeiramente diferentes.
+
+- À esquerda, **Onda de Repulsão** abre **Passos Livres**, **Vigor Solar** e **Torreta de Lâminas**.
+- No centro, **Flash Prolongado → Célula de Luz → Área do Flash → Impulso do Flash → Foco Restaurado**. O nível 1 de cada habilidade abre a próxima. O nível 2 de Célula de Luz também abre **Recuperação por Abate**.
+- À direita, **Automatic Pistol** abre **Simple Revolver → Sawedoff Shotgun** e **Fuzil → WW1 Veteran**. Comprar o revólver ou o fuzil também abre **Último Tiro** e, a partir dele, as melhorias de disparo.
 
 | Habilidade | Efeito | Níveis |
 |---|---|---:|
-| Flash de Luz | Desbloqueia o Flash. A partir do nível 2, aumenta duração e atordoamento em 5% por nível. | 9 |
+| Flash Prolongado | Desbloqueia o Flash. A partir do nível 2, aumenta duração e atordoamento em 5% por nível. | 9 |
 | Passos Livres | +5% de velocidade de movimento por nível. | 6 |
 | Vigor Solar | +1 de vida inicial e máxima por nível. | 5 |
 | Área do Flash | Aumenta a abertura e o alcance do cone. | 4 |
 | Célula de Luz | Aumenta o número de cargas. | 6 |
 | Foco Restaurado | Reduz o tempo de recarga. | 3 |
-| Onda de Repulsão | Aumenta o empurrão do Flash e repele inimigos para longe da torre. | 1 |
+| Onda de Repulsão | Custa 15 almas. Cada alma entregue reforça o empurrão da onda da árvore em 2 un./s. | 1 |
+| Impulso do Flash | Após comprar Área do Flash, o cone empurra os alvos atingidos para longe do jogador. Cada nível soma até 6 un./s perto do jogador e 1,5 un./s na ponta do cone. Custa 25, 38 e 57 almas. | 3 |
 | Torreta de Lâminas | Usar Flash instala uma torreta por 11 s, com intervalo de 22 s. | 1 |
 | Recuperação por Abate | Recarrega Flash ao derrotar elites ou chefes. | 1 |
-| Dash Extra | Adiciona uma carga de dash. | 1 |
+| Dash | Desbloqueia o dash com uma carga. | 1 |
 | Ímã de Cristais | Amplia em 0,75 unidade o alcance de coleta por nível. | 3 |
 | Mamaco Isca | Atrai inimigos por 10 s no ponto de saída do dash, com intervalo de 18 s. | 1 |
 | Último Tiro | Dobra o dano do disparo que esvazia o pente. | 1 |
@@ -52,8 +57,11 @@ A árvore abre com **Flash de Luz**, **Passos Livres** e **Vigor Solar**. Os ní
 | Mira Precisa | Dá +5 pontos percentuais de crítico por nível. No nível 4, 15% dos críticos viram supercríticos. | 4 |
 | Disparo Duplo | Dá 18% de chance por nível de disparar outra bala sem gastar munição extra. | 2 |
 | Disparo Espalhado | Adiciona dois projéteis e consome um cartucho extra. Cada projétil causa 60% do dano normal. | 1 |
-| Pistola Astral | Desbloqueia a arma por 180 almas e 4 Éter de Velária. | 1 |
-| Pistola de Rajada | Desbloqueia a arma por 450 almas e 3 Cristais Frios de Nivora. | 1 |
+| Automatic Pistol | Primeira compra do ramo de armas, disponível por 20 almas. | 1 |
+| Simple Revolver | Requer Automatic Pistol e custa 45 almas. | 1 |
+| Sawedoff Shotgun | Requer Simple Revolver e custa 90 almas. | 1 |
+| Fuzil | Requer Automatic Pistol e custa 45 almas. | 1 |
+| WW1 Veteran | Requer Fuzil e custa 90 almas. | 1 |
 | Lâminas Guardiãs | Uma lâmina por nível protege a torre. Cada golpe recebido remove uma lâmina. O nível 2 custa também 4 Fragmentos Umbrais de Dorsália. | 2 |
 | Luz Nutrida | Aumenta em 8% o crescimento da luz por alma entregue a cada nível. A partir do nível 2, exige Éter. | 4 |
 | Colheita de Almas | Aumenta em 3 pontos percentuais a chance de um inimigo deixar uma alma por nível, até 100%. Exige Cristal Frio. | 3 |

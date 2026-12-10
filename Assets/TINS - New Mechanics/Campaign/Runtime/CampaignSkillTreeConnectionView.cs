@@ -22,23 +22,34 @@ namespace TINS.Campaign
         {
             vertexHelper.Clear();
             if (from == null || to == null) return;
-            Vector2 start = rectTransform.InverseTransformPoint(from.transform.position);
-            Vector2 end = rectTransform.InverseTransformPoint(to.transform.position);
-            Vector2 direction = (end - start).normalized;
-            Vector2 normal = new Vector2(-direction.y, direction.x) * (thickness * .5f);
-            AddStrip(vertexHelper, start, end, normal * 1.65f, new Color32(42, 22, 48, 255));
-            AddStrip(vertexHelper, start, end, normal, color);
+            Vector2 start = rectTransform.InverseTransformPoint(from.ConnectionPointToward(to.transform.position));
+            Vector2 end = rectTransform.InverseTransformPoint(to.ConnectionPointToward(from.transform.position));
+            Vector2 control = start + Vector2.Scale(end - start, new Vector2(.3f, .7f));
+            float halfWidth = thickness * .5f;
+            AddCurve(vertexHelper, start, control, end, halfWidth * 1.65f, new Color32(42, 22, 48, 255));
+            AddCurve(vertexHelper, start, control, end, halfWidth, color);
         }
 
-        private static void AddStrip(VertexHelper mesh, Vector2 start, Vector2 end, Vector2 normal, Color tint)
+        private static void AddCurve(VertexHelper mesh, Vector2 start, Vector2 control, Vector2 end,
+            float halfWidth, Color tint)
         {
-            int index = mesh.currentVertCount;
-            mesh.AddVert(start - normal, tint, Vector2.zero);
-            mesh.AddVert(start + normal, tint, Vector2.zero);
-            mesh.AddVert(end + normal, tint, Vector2.zero);
-            mesh.AddVert(end - normal, tint, Vector2.zero);
-            mesh.AddTriangle(index, index + 1, index + 2);
-            mesh.AddTriangle(index, index + 2, index + 3);
+            const int segments = 8;
+            for (int i = 0; i <= segments; i++)
+            {
+                float t = (float)i / segments;
+                Vector2 first = Vector2.Lerp(start, control, t);
+                Vector2 second = Vector2.Lerp(control, end, t);
+                Vector2 point = Vector2.Lerp(first, second, t);
+                Vector2 tangent = (second - first).normalized;
+                Vector2 normal = new Vector2(-tangent.y, tangent.x) * halfWidth;
+
+                int index = mesh.currentVertCount;
+                mesh.AddVert(point - normal, tint, Vector2.zero);
+                mesh.AddVert(point + normal, tint, Vector2.zero);
+                if (i == 0) continue;
+                mesh.AddTriangle(index - 2, index - 1, index);
+                mesh.AddTriangle(index, index - 1, index + 1);
+            }
         }
 
         public void Configure(CampaignSkillTreeNodeView start, CampaignSkillTreeNodeView end)

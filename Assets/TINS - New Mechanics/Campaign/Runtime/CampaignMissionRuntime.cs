@@ -39,8 +39,10 @@ namespace TINS.Campaign
         [SerializeField] private TMP_Text objectiveLabel;
         [SerializeField] private CampaignDeathScreen deathScreenPrefab;
         [SerializeField, Min(0f)] private float resultReturnDelay = 3f;
-        [SerializeField, Min(1f)] private float extractionDuration = 7f;
-        [SerializeField, Min(.1f)] private float extractionRadius = 2.2f;
+        [Header("Extração")]
+        [SerializeField] private Sprite extractionArrow;
+        [SerializeField] private Vector2 extractionOffset = new Vector2(0f, -3.2f);
+        [SerializeField, Min(.25f)] private float extractionRadius = 1f;
         [SerializeField, Range(0f, 1f)] private float soulsKeptOnFailure = .7f;
         [SerializeField, Min(1)] private int soulsPerDrop = 1;
         [SerializeField] private CampaignFlashHUD flashHud;
@@ -84,14 +86,17 @@ namespace TINS.Campaign
         private BeamMeleeUsesManager playerCharges;
         private CampaignProfile profile;
         private CampaignPlanet planet;
+        private CampaignMissionEnemies expeditionEnemies;
         [SerializeField] private CampaignDarknessBands darkness;
         [SerializeField] private EnemySpawnManager spawner;
         [SerializeField] private GlobalStats statsDefinition;
         [SerializeField] private RuneInventory runes;
         private CampaignResourceCaches resourceCaches;
+        private GraveyardShift.Gameplay.SkillCheckBar cacheTiming;
         private PlayerInputHandler playerInput;
-        private float extractionEndsAt;
-        private bool boardedExtraction;
+        private CampaignExpeditionResult victory;
+        private CampaignExtractionBeam extractionBeam;
+        internal bool Boarding { get; private set; }
         private int initialWave;
         private int soulsCollected;
         private int lastInventoryCount;
@@ -108,7 +113,9 @@ namespace TINS.Campaign
         internal float ProjectedPurificationRadius => !resolved && deposit != null
             ? deposit.ProjectedRadius(soulInventory?.Count ?? 0)
             : EnemyPressureRadius;
-        internal float ExtractionRemaining => Mathf.Max(0f, extractionEndsAt - Time.unscaledTime);
+        internal bool AwaitingExtraction => extractionBeam != null && !Boarding;
+        internal Vector2 OffsetToExtraction => extractionBeam != null
+            ? (Vector2)(extractionBeam.transform.position - playerHealth.transform.position) : Vector2.zero;
         public int Wave => Mathf.Max(1, 1 + Mathf.FloorToInt(EnemyPressureRadius / 3f));
         public CampaignPlanet Planet => planet;
         public int SoulsCollected => soulsCollected;
@@ -141,6 +148,7 @@ namespace TINS.Campaign
         private void Awake()
         {
             Active = this;
+            cacheTiming = CampaignResourceCaches.PrepareTiming(transform);
             CampaignCombatRules.SetMissionActive(true);
         }
 
@@ -183,11 +191,17 @@ namespace TINS.Campaign
             if (darkness != null && planet.resourceCacheCount > 0 && planet.resourceCacheSprite != null &&
                 catalog.depletedCacheSprite != null && !string.IsNullOrWhiteSpace(planet.rewardResourceId))
                 resourceCaches = new CampaignResourceCaches(transform, lightReveal.transform.position, planet,
-                    catalog.depletedCacheSprite, cacheInteractionRadius, cacheTimingDuration);
+                    catalog.depletedCacheSprite, cacheInteractionRadius, cacheTimingDuration, cacheTiming, catalog.cacheOutlineMaterial, missionLabel);
+            if (!IsIntroMission && planet.enemySettings != null)
+            {
+                expeditionEnemies = planet.enemySettings.ForExpedition(planet.id, profile.MissionsOn(planet.id), planet.missionsToPurify);
+                planet.enemySettings = expeditionEnemies;
+            }
             CampaignMissionEnemies settings = planet.enemySettings;
             initialWave = Wave;
             CampaignCombatRules.SetMissionActive(true,
-                IsIntroMission ? tutorial.EnemySpeedMultiplier : settings != null ? settings.movementSpeedMultiplier : planet.enemySpeedMultiplier,
+                (IsIntroMission ? tutorial.EnemySpeedMultiplier : settings != null ? settings.movementSpeedMultiplier : planet.enemySpeedMultiplier) *
+                (planet.id == "velaria" ? 1.15f : 1f),
                 IsIntroMission ? .5f : settings != null ? settings.healthMultiplier : 1.5f);
 
             if (soulInventory != null)
@@ -249,7 +263,65 @@ namespace TINS.Campaign
                 RefreshIntroObjective();
                 StartCoroutine(tutorial.Run(this, spawner));
             }
-            else CampaignFlashPractice.Begin(this, profile, playerCharges, spawner);
+            else
+            {
+                CampaignFlashPractice.Begin(this, profile, playerCharges, spawner);
+                Camera.main?.GetComponentInParent<CameraController>()?.SnapToPlayerFollow();
+            }
+            if (missionLabel != null) StartCoroutine(ShowPlanetArrival());
+        }
+
+        private IEnumerator ShowPlanetArrival()
+        {
+            const float duration = 3.5f;
+            var panel = new GameObject("Planet Arrival", typeof(RectTransform), typeof(CanvasGroup), typeof(UnityEngine.UI.Image));
+            var rect = (RectTransform)panel.transform;
+            rect.SetParent(missionLabel.transform.parent, false);
+            rect.anchorMin = rect.anchorMax = new Vector2(.5f, .28f);
+            rect.sizeDelta = new Vector2(272f, 64f);
+            var background = panel.GetComponent<UnityEngine.UI.Image>();
+            background.color = new Color32(17, 15, 30, 210);
+            background.raycastTarget = false;
+            var group = panel.GetComponent<CanvasGroup>();
+            group.alpha = 0f;
+            group.blocksRaycasts = false;
+            group.interactable = false;
+
+            int stage = CampaignPlanetRotation.StageFor(profile.MissionsOn(planet.id), planet.missionsToPurify);
+            string condition = stage switch
+            {
+                0 => "Contaminação crítica",
+                1 => "Contaminação alta",
+                2 => "Contaminação moderada",
+                3 => "Contaminação baixa",
+                _ => "Planeta purificado"
+            };
+            var label = new GameObject("Location", typeof(RectTransform), typeof(TextMeshProUGUI)).GetComponent<TextMeshProUGUI>();
+            label.rectTransform.SetParent(rect, false);
+            label.rectTransform.anchorMin = Vector2.zero;
+            label.rectTransform.anchorMax = Vector2.one;
+            label.rectTransform.sizeDelta = Vector2.zero;
+            label.alignment = TextAlignmentOptions.Center;
+            label.font = missionLabel.font;
+            label.fontSize = 24f;
+            label.color = new Color32(255, 240, 209, 255);
+            label.raycastTarget = false;
+            label.text = $"<b>{planet.displayName}</b>\n<size=72%><color=#D2C6DD>{condition}</color></size>";
+
+            float elapsed = 0f;
+            while (elapsed < duration && !resolved)
+            {
+                if (CampaignMissionVignette.IsLoading || CampaignJourneyPopup.IsOpen || Time.timeScale <= 0f ||
+                    (playerInput != null && !playerInput.MovementInputEnabled))
+                    group.alpha = 0f;
+                else
+                {
+                    elapsed += Time.deltaTime;
+                    group.alpha = Mathf.Clamp01(Mathf.Min(elapsed / .25f, (duration - elapsed) / .5f));
+                }
+                yield return null;
+            }
+            Destroy(panel);
         }
 
         public float GetEnemyHealthWaveMultiplier()
@@ -333,14 +405,21 @@ namespace TINS.Campaign
             int returnedSouls = success ? soulsCollected : Mathf.CeilToInt(soulsCollected * soulsKeptOnFailure);
             if (success && !IsIntroMission) returnedSouls += planet.victorySouls;
             profile.firstExpeditionSettled = true;
-            profile.souls = Mathf.Max(0, profile.souls + returnedSouls);
             int returnedMaterials = resourceCaches?.Collected ?? 0;
             profile.AddResource(planet.rewardResourceId, returnedMaterials);
+            CampaignSkill availableUpgrade = !success && planet.id == "nivora"
+                ? profile.SettleFirstNivoraDefeat(catalog.skills, ref returnedSouls)
+                : null;
+            profile.souls = Mathf.Max(0, profile.souls + returnedSouls);
             bool introReward = false;
             if (success)
             {
                 if (IsIntroMission) introReward = profile.CompleteIntroMission(planet);
                 else profile.CompleteMission(planet);
+                victory = new CampaignExpeditionResult(planet.displayName,
+                    returnedSouls + (introReward ? CampaignProfile.IntroVictoryBonus : 0),
+                    returnedMaterials + planet.rewardPerMission, planet.rewardResourceId, soulsCollected, returnedMaterials,
+                    profile.MissionsOn(planet.id), planet.missionsToPurify);
             }
             profile.Save();
 
@@ -350,15 +429,15 @@ namespace TINS.Campaign
             if (!success && deathScreenPrefab != null)
             {
                 playerInput?.SetPauseInputBlocked(true);
-                StartCoroutine(PlayDefeatTransition(message, returnedSouls, returnedMaterials, false));
+                StartCoroutine(PlayDefeatTransition(message, returnedSouls, returnedMaterials, availableUpgrade));
                 return;
             }
 
             if (missionLabel != null) missionLabel.text = success ? "MISSÃO CONCLUÍDA" : "MISSÃO ENCERRADA";
             if (objectiveLabel != null)
                 objectiveLabel.text = introReward
-                    ? $"{returnedSouls} almas recolhidas + {CampaignProfile.IntroVictoryBonus} de bônus\n{CampaignCatalog.ResourceIcon("almas")}{returnedSouls + CampaignProfile.IntroVictoryBonus} almas"
-                    : $"{planet.displayName}\n{message}\n{CampaignCatalog.ResourceIcon("almas")}+{returnedSouls} almas" +
+                    ? $"{CampaignCatalog.Amount("almas", returnedSouls)} recolhidas + {CampaignProfile.IntroVictoryBonus} de bônus\n{CampaignCatalog.ResourceIcon("almas")}{returnedSouls + CampaignProfile.IntroVictoryBonus}"
+                    : $"{planet.displayName}\n{message}\n{CampaignCatalog.ResourceIcon("almas")}+{returnedSouls}" +
                       ResourceRewardText(returnedMaterials + (success ? planet.rewardPerMission : 0), "\n");
             StartCoroutine(ReturnToBase(success, spawner));
         }
@@ -367,35 +446,36 @@ namespace TINS.Campaign
         {
             if (success)
             {
+                playerHealth.SetInvulnerableTime(float.PositiveInfinity);
                 yield return PlayPurificationBurst(spawner);
-                if (IsIntroMission) yield return new WaitForSecondsRealtime(resultReturnDelay);
-                else yield return WaitForExtraction();
+                yield return WaitForExtraction();
             }
             else if (resultReturnDelay > 0f)
                 yield return new WaitForSecondsRealtime(resultReturnDelay);
+            CampaignTravel.ReturnResult = victory;
             SceneManager.LoadScene(CampaignTravel.BaseScene);
         }
 
         private IEnumerator WaitForExtraction()
         {
-            string rewards = objectiveLabel != null ? objectiveLabel.text : string.Empty;
-            extractionEndsAt = Time.unscaledTime + extractionDuration;
-            playerHealth.SetInvulnerableTime(extractionDuration);
+            Vector3 point = DefenseCore.position + (Vector3)extractionOffset;
+            extractionBeam = CampaignExtractionBeam.Create(point, extractionRadius);
+            var pointer = missionLabel != null && missionLabel.canvas != null && extractionArrow != null
+                ? CampaignExtractionPointer.Create(missionLabel.canvas, extractionArrow, extractionBeam) : null;
             playerInput?.SetCanMove(true);
-            if (playerInput != null) playerInput.OnInteract += TryBoardExtraction;
-            if (objectiveLabel != null)
-                objectiveLabel.text = rewards + "\nInteraja perto do centro para embarcar.";
+            if (objectiveLabel != null) objectiveLabel.text = "Entre no círculo de luz junto à árvore para voltar à nave.";
 
-            while (!boardedExtraction && ExtractionRemaining > 0f) yield return null;
+            while (OffsetToExtraction.sqrMagnitude > extractionRadius * extractionRadius || Time.timeScale <= 0f || CampaignJourneyPopup.IsOpen ||
+                (playerInput != null && !playerInput.MovementInputEnabled))
+                yield return null;
 
-            if (playerInput != null) playerInput.OnInteract -= TryBoardExtraction;
-            if (missionLabel != null) missionLabel.text = "EXTRAÇÃO CONCLUÍDA";
-        }
-
-        private void TryBoardExtraction()
-        {
-            if (Vector2.Distance(playerHealth.transform.position, DefenseCore.position) <= extractionRadius)
-                boardedExtraction = true;
+            if (pointer != null) Destroy(pointer.gameObject);
+            Boarding = true;
+            playerInput?.SetCanMove(false);
+            playerInput?.SetPauseInputBlocked(true);
+            if (flashHud != null) flashHud.gameObject.SetActive(false);
+            if (objectiveLabel != null) objectiveLabel.text = string.Empty;
+            yield return extractionBeam.Lift(playerHealth);
         }
 
         private void LeaveDefeatScreen()
@@ -404,7 +484,7 @@ namespace TINS.Campaign
             SceneManager.LoadScene(CampaignTravel.BaseScene);
         }
 
-        private IEnumerator PlayDefeatTransition(string message, int returnedSouls, int returnedMaterials, bool flashAvailable)
+        private IEnumerator PlayDefeatTransition(string message, int returnedSouls, int returnedMaterials, CampaignSkill availableUpgrade)
         {
             BeginDefeatSlowdown();
             defeatFade = new GameObject("Defeat Fade", typeof(RectTransform), typeof(Canvas));
@@ -438,7 +518,7 @@ namespace TINS.Campaign
             if (light != null) light.intensity = 0f;
             Time.timeScale = 0f;
             Instantiate(deathScreenPrefab).Present(planet.displayName, message, returnedSouls,
-                ResourceRewardText(returnedMaterials), flashAvailable, LeaveDefeatScreen);
+                ResourceRewardText(returnedMaterials), availableUpgrade, LeaveDefeatScreen);
             Destroy(defeatFade);
         }
 
@@ -575,7 +655,7 @@ namespace TINS.Campaign
         }
 
         private string ResourceRewardText(int amount, string prefix = "") => amount > 0
-            ? $"{prefix}{CampaignCatalog.ResourceIcon(planet.rewardResourceId)}+{amount} {planet.rewardResourceName}"
+            ? $"{prefix}{CampaignCatalog.ResourceIcon(planet.rewardResourceId)}+{amount}"
             : string.Empty;
 
         private void UnbindMissionEvents()
@@ -587,9 +667,9 @@ namespace TINS.Campaign
 
         private void OnDestroy()
         {
+            if (expeditionEnemies != null) Destroy(expeditionEnemies);
             if (defeatFade != null) Destroy(defeatFade);
             RestoreDefeatTimeScale();
-            if (playerInput != null) playerInput.OnInteract -= TryBoardExtraction;
             UnbindMissionEvents();
             if (Active == this)
             {

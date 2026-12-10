@@ -127,7 +127,7 @@ public static class CampaignAuthoringValidation
 
             var roster = planet.enemySettings;
             if (roster == null || roster.enemies == null ||
-                !roster.enemies.Any(entry => entry != null && !entry.isElite && entry.prefab != null &&
+                !roster.enemies.Any(entry => entry != null && entry.prefab != null &&
                     entry.weight > 0f && entry.minimumLightRadius <= planet.initialLightRadius))
             {
                 issues.Add($"{planet.displayName} — o elenco precisa de um inimigo comum disponível no raio inicial.");
@@ -135,7 +135,8 @@ public static class CampaignAuthoringValidation
             if (roster == null) continue;
             foreach (CampaignEnemyEntry entry in roster.enemies ?? new List<CampaignEnemyEntry>())
                 ValidateEnemy(entry?.prefab, roster.name, checkedPrefabs, issues);
-            if (roster.finalBoss != null) ValidateEnemy(roster.finalBoss, roster.name, checkedPrefabs, issues);
+            foreach (var group in roster.eliteWave.Concat(roster.finalWave))
+                ValidateEnemy(group?.prefab, roster.name, checkedPrefabs, issues);
         }
 
         foreach (CampaignPlanet planet in planets)

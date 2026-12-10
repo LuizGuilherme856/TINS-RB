@@ -17,7 +17,7 @@ MonoBehaviour:
   description: "O disparo que esvazia o pente causa o dobro de dano."
   icon: {fileID: -1250704754, guid: 9ed87a1e0ff8e8b49a52692b3fc16558, type: 3}
   maximumRank: 1
-  soulCost: 24
+  soulCost: 9
   unlockCost: 0
   soulCostGrowth: 1.75
   soulCostsByRank: []
@@ -35,10 +35,12 @@ MonoBehaviour:
   effectStartsAtRank: 1
   visibleAtStart: 0
   requireAllRevealPrerequisites: 1
-  requireAllPrerequisites: 1
+  requireAllPrerequisites: 0
   prerequisites:
-  - skill: {fileID: 11400000, guid: 0cb72b933761460395d2a6b0071057ea, type: 2}
+  - skill: {fileID: 11400000, guid: b77ead77667940fa98ec29b03a362edc, type: 2}
+    minimumRank: 1
+  - skill: {fileID: 11400000, guid: d50ad80fb6154ea880d63877c392af81, type: 2}
     minimumRank: 1
   revealPrerequisites: []
   exclusiveWith: []
-  editorPosition: {x: 72, y: -289}
+  editorPosition: {x: 481, y: -369}

@@ -192,6 +192,7 @@ public static class CampaignProjectInstaller
         }
         SetObject(runtime, "towerHealthHud", towerHealthHud);
         SetObject(runtime, "missionLabel", missionText);
+        SetObject(runtime, "extractionArrow", AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Sprites/UI/arrow indicator.png"));
         SetObject(runtime, "objectiveLabel", objectiveText);
 
         GameObject overlayObject = FindInScene(scene, "Campaign Darkness Overlay");

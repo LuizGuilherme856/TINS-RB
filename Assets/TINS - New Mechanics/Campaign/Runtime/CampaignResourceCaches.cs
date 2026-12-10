@@ -8,14 +8,19 @@ namespace TINS.Campaign
     internal sealed class CampaignResourceCaches
     {
         private const float PixelsPerUnit = 16f;
-        private const float ResultDuration = .55f;
+        private const float ResultDuration = 1.25f;
         private readonly List<SpriteRenderer> remaining = new();
         private readonly Vector2 center;
         private readonly Sprite depletedSprite;
         private readonly int resourcePerCache;
         private readonly float interactionRadius;
         private readonly float timingDuration;
-        private readonly TextMeshPro prompt;
+        private readonly TextMeshProUGUI prompt;
+        private readonly RectTransform hud;
+        private readonly Camera camera;
+        private readonly MaterialPropertyBlock outline = new();
+        private static readonly int OutlineFade = Shader.PropertyToID("_InnerOutlineFade");
+        private readonly string resourceId;
         private readonly SkillCheckBar skillCheck;
         private SpriteRenderer nearbyCache;
         private SpriteRenderer activeCache;
@@ -24,7 +29,7 @@ namespace TINS.Campaign
         public int Collected { get; private set; }
 
         public CampaignResourceCaches(Transform parent, Vector2 center, CampaignPlanet planet, Sprite depletedSprite,
-            float interactionRadius, float timingDuration)
+            float interactionRadius, float timingDuration, SkillCheckBar timing, Material highlightMaterial, TMP_Text hudLabel)
         {
             this.center = center;
             this.depletedSprite = depletedSprite;
@@ -34,24 +39,24 @@ namespace TINS.Campaign
 
             var group = new GameObject("Resource Caches");
             group.transform.SetParent(parent);
-            var promptObject = new GameObject("Cache Interaction Prompt", typeof(RectTransform), typeof(TextMeshPro));
-            promptObject.transform.SetParent(group.transform, false);
-            prompt = promptObject.GetComponent<TextMeshPro>();
-            prompt.text = "[F] ABRIR CACHE";
-            prompt.fontSize = 2.3f;
+            resourceId = planet.rewardResourceId;
+            camera = Camera.main;
+            hud = (RectTransform)hudLabel.canvas.rootCanvas.transform;
+            var promptObject = new GameObject("Cache Interaction Prompt", typeof(RectTransform), typeof(TextMeshProUGUI));
+            promptObject.transform.SetParent(hud, false);
+            prompt = promptObject.GetComponent<TextMeshProUGUI>();
+            prompt.text = "<mark=#1C1429EE>  [F] ABRIR CACHE  </mark>";
+            prompt.font = hudLabel.font;
+            prompt.fontSize = 21f;
+            prompt.raycastTarget = false;
             prompt.alignment = TextAlignmentOptions.Center;
-            prompt.color = new Color32(248, 232, 192, 255);
-            prompt.rectTransform.sizeDelta = new Vector2(4f, .65f);
-            prompt.sortingOrder = 24;
+            prompt.color = Color.white;
+            prompt.rectTransform.sizeDelta = new Vector2(240f, 38f);
             prompt.gameObject.SetActive(false);
 
-            var timingObject = new GameObject("Cache Timing");
-            timingObject.SetActive(false);
-            timingObject.transform.SetParent(group.transform, false);
-            skillCheck = timingObject.AddComponent<SkillCheckBar>();
-            skillCheck.ConfigureManualPrompt("F   ·   ACERTE A MARCA");
+            skillCheck = timing;
+            skillCheck.PrepareManualReward(hudLabel.font);
             skillCheck.ResultResolved += ResolveTiming;
-            timingObject.SetActive(true);
             float startAngle = Random.Range(0f, 2f * Mathf.PI);
             float sector = 2f * Mathf.PI / planet.resourceCacheCount;
 
@@ -77,12 +82,33 @@ namespace TINS.Campaign
                 var renderer = cache.AddComponent<SpriteRenderer>();
                 renderer.sortingOrder = 15;
                 renderer.sprite = planet.resourceCacheSprite;
+                if (highlightMaterial != null) renderer.sharedMaterial = highlightMaterial;
                 remaining.Add(renderer);
             }
         }
 
+        public static SkillCheckBar PrepareTiming(Transform parent)
+        {
+            var timingObject = new GameObject("Cache Timing");
+            timingObject.SetActive(false);
+            timingObject.transform.SetParent(parent, false);
+            var timing = timingObject.AddComponent<SkillCheckBar>();
+            timing.ConfigureManualPrompt("F   ·   ACERTE A MARCA");
+            timingObject.SetActive(true);
+            return timing;
+        }
+
+        private void Highlight(SpriteRenderer cache, bool visible)
+        {
+            if (cache == null) return;
+            cache.GetPropertyBlock(outline);
+            outline.SetFloat(OutlineFade, visible ? 1f : 0f);
+            cache.SetPropertyBlock(outline);
+        }
+
         public void Update(Vector2 playerPosition, float breuRadius)
         {
+            var previous = nearbyCache;
             nearbyCache = null;
             float reachableRadiusSquared = breuRadius * breuRadius;
             if (activeCache != null)
@@ -110,9 +136,20 @@ namespace TINS.Campaign
                 bestDistance = distance;
                 nearbyCache = cache;
             }
+            if (previous != nearbyCache)
+            {
+                Highlight(previous, false);
+                Highlight(nearbyCache, true);
+            }
             prompt.gameObject.SetActive(nearbyCache != null);
-            if (nearbyCache != null)
-                prompt.transform.position = nearbyCache.transform.position + Vector3.up * .8f;
+            if (nearbyCache != null && camera != null)
+            {
+                Vector3 screen = camera.WorldToScreenPoint(nearbyCache.bounds.center + Vector3.up * nearbyCache.bounds.extents.y);
+                if (RectTransformUtility.ScreenPointToLocalPointInRectangle(hud, screen, null, out var point))
+                    prompt.rectTransform.localPosition = new Vector3(
+                        Mathf.Clamp(point.x, hud.rect.xMin + 120f, hud.rect.xMax - 120f),
+                        Mathf.Clamp(point.y + 27f, hud.rect.yMin + 19f, hud.rect.yMax - 19f));
+            }
         }
 
         public void Interact(Vector2 playerPosition, float breuRadius)
@@ -128,6 +165,7 @@ namespace TINS.Campaign
             }
             if (nearbyCache == null || !InRange(nearbyCache, playerPosition, reachableRadiusSquared)) return;
 
+            Highlight(nearbyCache, false);
             activeCache = nearbyCache;
             nearbyCache = null;
             prompt.gameObject.SetActive(false);
@@ -136,6 +174,7 @@ namespace TINS.Campaign
 
         public void Cancel()
         {
+            Highlight(nearbyCache, false);
             activeCache = null;
             nearbyCache = null;
             hideResultAt = 0f;
@@ -155,8 +194,9 @@ namespace TINS.Campaign
             if (result.hitTarget && activeCache != null && remaining.Remove(activeCache))
             {
                 Collected += resourcePerCache;
+                skillCheck.ShowManualResult($"{CampaignCatalog.ResourceIcon(resourceId)}+{resourcePerCache}", resourcePerCache);
                 activeCache.sprite = depletedSprite;
-                TowerAudioFeedbacks.Instance?.PlayCrystalPickup();
+                TowerAudioFeedbacks.Instance?.PlayResourceCachePickup();
             }
             activeCache = null;
             hideResultAt = Time.unscaledTime + ResultDuration;

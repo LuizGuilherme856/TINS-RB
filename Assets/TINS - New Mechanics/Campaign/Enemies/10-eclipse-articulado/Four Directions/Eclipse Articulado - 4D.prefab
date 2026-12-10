@@ -10,15 +10,15 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: -8703852094122568127, guid: d7e1db5e77e2f9243a8f21705dfc631a, type: 3}
       propertyPath: enemyData
-      value:
+      value: 
       objectReference: {fileID: 11400000, guid: c3ab7beb2adeab841bc86b8fb24dd955, type: 2}
     - target: {fileID: -4935042520265898175, guid: d7e1db5e77e2f9243a8f21705dfc631a, type: 3}
       propertyPath: <enemyData>k__BackingField
-      value:
+      value: 
       objectReference: {fileID: 11400000, guid: c3ab7beb2adeab841bc86b8fb24dd955, type: 2}
     - target: {fileID: 2565063104026983432, guid: d7e1db5e77e2f9243a8f21705dfc631a, type: 3}
       propertyPath: corpseSlashUp
-      value:
+      value: 
       objectReference: {fileID: 0}
     - target: {fileID: 2565063104026983432, guid: d7e1db5e77e2f9243a8f21705dfc631a, type: 3}
       propertyPath: corpseFromPool
@@ -26,15 +26,15 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 2565063104026983432, guid: d7e1db5e77e2f9243a8f21705dfc631a, type: 3}
       propertyPath: corpseExplosion
-      value:
+      value: 
       objectReference: {fileID: 0}
     - target: {fileID: 2565063104026983432, guid: d7e1db5e77e2f9243a8f21705dfc631a, type: 3}
       propertyPath: corpseSlashDown
-      value:
+      value: 
       objectReference: {fileID: 0}
     - target: {fileID: 2565063104026983432, guid: d7e1db5e77e2f9243a8f21705dfc631a, type: 3}
       propertyPath: enemyCorpseImpact
-      value:
+      value: 
       objectReference: {fileID: 7415873720893956312, guid: b68beb1cca8c1d34c906c098dde37fef, type: 3}
     - target: {fileID: 2565063104026983432, guid: d7e1db5e77e2f9243a8f21705dfc631a, type: 3}
       propertyPath: hasFourDirections
@@ -46,15 +46,19 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 2565063104026983432, guid: d7e1db5e77e2f9243a8f21705dfc631a, type: 3}
       propertyPath: corpseSlashHorizontal
-      value:
+      value: 
+      objectReference: {fileID: 0}
+    - target: {fileID: 2660520024067725006, guid: d7e1db5e77e2f9243a8f21705dfc631a, type: 3}
+      propertyPath: m_IsActive
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 4749819838516141232, guid: d7e1db5e77e2f9243a8f21705dfc631a, type: 3}
       propertyPath: m_Controller
-      value:
+      value: 
       objectReference: {fileID: 9100000, guid: 5643c6c5d9b3d5149805f67aa97fc534, type: 2}
     - target: {fileID: 4749819838516141233, guid: d7e1db5e77e2f9243a8f21705dfc631a, type: 3}
       propertyPath: m_Sprite
-      value:
+      value: 
       objectReference: {fileID: 1140333729, guid: e9a846b6c51b2674483f42f8266c47cc, type: 3}
     - target: {fileID: 4749819838516141233, guid: d7e1db5e77e2f9243a8f21705dfc631a, type: 3}
       propertyPath: m_SpriteSortPoint
@@ -126,8 +130,12 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 4749819838516141246, guid: d7e1db5e77e2f9243a8f21705dfc631a, type: 3}
       propertyPath: m_Name
-      value: Eclipse Articulado
+      value: Eclipse Articulado - 4D
       objectReference: {fileID: 0}
+    - target: {fileID: 5486695201274012286, guid: d7e1db5e77e2f9243a8f21705dfc631a, type: 3}
+      propertyPath: concussionEffect
+      value: 
+      objectReference: {fileID: 2788885376741861770}
     - target: {fileID: 6194542415032580893, guid: d7e1db5e77e2f9243a8f21705dfc631a, type: 3}
       propertyPath: m_Size.x
       value: 0.705
@@ -144,13 +152,69 @@ PrefabInstance:
       propertyPath: m_Offset.y
       value: 0.055
       objectReference: {fileID: 0}
+    - target: {fileID: 6440892599530722635, guid: d7e1db5e77e2f9243a8f21705dfc631a, type: 3}
+      propertyPath: managedReferences[5570990274295889920].OriginalLabel
+      value: Sound
+      objectReference: {fileID: 0}
+    - target: {fileID: 6440892599530722635, guid: d7e1db5e77e2f9243a8f21705dfc631a, type: 3}
+      propertyPath: managedReferences[7610075649492123656].OriginalLabel
+      value: Rotation
+      objectReference: {fileID: 0}
+    - target: {fileID: 6440892599530722635, guid: d7e1db5e77e2f9243a8f21705dfc631a, type: 3}
+      propertyPath: managedReferences[7610075649492123656].RemapCurveOne
+      value: 3
+      objectReference: {fileID: 0}
+    - target: {fileID: 6440892599530722635, guid: d7e1db5e77e2f9243a8f21705dfc631a, type: 3}
+      propertyPath: managedReferences[7610075649492123657].OriginalLabel
+      value: Scale
+      objectReference: {fileID: 0}
+    - target: {fileID: 6440892599530722635, guid: d7e1db5e77e2f9243a8f21705dfc631a, type: 3}
+      propertyPath: managedReferences[7610075649492123657].RemapCurveOne
+      value: 1.1
+      objectReference: {fileID: 0}
+    - target: {fileID: 6440892599530722635, guid: d7e1db5e77e2f9243a8f21705dfc631a, type: 3}
+      propertyPath: managedReferences[7610075649492123658].OriginalLabel
+      value: Particles Play
+      objectReference: {fileID: 0}
+    - target: {fileID: 6440892599530722635, guid: d7e1db5e77e2f9243a8f21705dfc631a, type: 3}
+      propertyPath: managedReferences[7610075649492123659].OriginalLabel
+      value: ShaderController
+      objectReference: {fileID: 0}
+    - target: {fileID: 6440892599530722635, guid: d7e1db5e77e2f9243a8f21705dfc631a, type: 3}
+      propertyPath: managedReferences[8795275181764640774].OriginalLabel
+      value: Floating Text
+      objectReference: {fileID: 0}
+    - target: {fileID: 6440892599530722635, guid: d7e1db5e77e2f9243a8f21705dfc631a, type: 3}
+      propertyPath: managedReferences[5570990274295889920].RandomSfx.Array.size
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 6440892599530722635, guid: d7e1db5e77e2f9243a8f21705dfc631a, type: 3}
+      propertyPath: 'managedReferences[5570990274295889920].RandomSfx.Array.data[0]'
+      value: 
+      objectReference: {fileID: 8300000, guid: b3bb7f67ba37b984b9e5d0ca2c700f50, type: 3}
+    - target: {fileID: 7203787002272207403, guid: d7e1db5e77e2f9243a8f21705dfc631a, type: 3}
+      propertyPath: m_LocalScale.x
+      value: 2.9763
+      objectReference: {fileID: 0}
+    - target: {fileID: 7203787002272207403, guid: d7e1db5e77e2f9243a8f21705dfc631a, type: 3}
+      propertyPath: m_LocalScale.y
+      value: 0.79679644
+      objectReference: {fileID: 0}
     - target: {fileID: 7203787002272207403, guid: d7e1db5e77e2f9243a8f21705dfc631a, type: 3}
       propertyPath: m_LocalPosition.x
-      value: 0
+      value: -0.5418
       objectReference: {fileID: 0}
     - target: {fileID: 7203787002272207403, guid: d7e1db5e77e2f9243a8f21705dfc631a, type: 3}
       propertyPath: m_LocalPosition.y
-      value: -0.015
+      value: 0.0528
+      objectReference: {fileID: 0}
+    - target: {fileID: 9189824744283926863, guid: d7e1db5e77e2f9243a8f21705dfc631a, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: -0.33
+      objectReference: {fileID: 0}
+    - target: {fileID: 9189824744283926863, guid: d7e1db5e77e2f9243a8f21705dfc631a, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 4.48
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -163,6 +227,11 @@ PrefabInstance:
       insertIndex: -1
       addedObject: {fileID: 925041227640781421}
   m_SourcePrefab: {fileID: 100100000, guid: d7e1db5e77e2f9243a8f21705dfc631a, type: 3}
+--- !u!1 &2788885376741861770 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 2660520024067725006, guid: d7e1db5e77e2f9243a8f21705dfc631a, type: 3}
+  m_PrefabInstance: {fileID: 168898888829517636}
+  m_PrefabAsset: {fileID: 0}
 --- !u!95 &4878158565967111156 stripped
 Animator:
   m_CorrespondingSourceObject: {fileID: 4749819838516141232, guid: d7e1db5e77e2f9243a8f21705dfc631a, type: 3}
@@ -183,7 +252,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: d154a4e2e1230e440b50bc8613bac26e, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::EnemyTowerAttack
   attackAnimator: {fileID: 4878158565967111156}
   targetTower: {fileID: 0}
@@ -204,6 +273,6 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: e4bb38db7f09f234fbeafe61bb305dc7, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::TINS.Campaign.CampaignEnemyAnimation
   fourDirections: 1

@@ -102,7 +102,7 @@ public class MoveTowardsPlayer : MonoBehaviour
         }
 
         if (CampaignCombatRules.IsCampaignMission)
-            walkSpeed *= CampaignCombatRules.EnemySpeedMultiplier;
+            walkSpeed *= CampaignCombatRules.EnemySpeedMultiplier * (isEnemy ? rb2d.mass : 1f);
 
         if(currentStatusEffect == StatusEffect.Concussion)
         {

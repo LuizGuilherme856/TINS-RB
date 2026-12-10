@@ -81,7 +81,6 @@ public class DashHUD : MonoBehaviour
                 {
                     gb.SetActive(false);
                 }
-                Debug.LogError("Jogador esta com Max de Dash = 0");
                 break;
             case 1:
                 foreach (GameObject gb in cases)

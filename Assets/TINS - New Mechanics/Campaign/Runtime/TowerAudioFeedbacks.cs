@@ -22,9 +22,13 @@ public sealed class TowerAudioFeedbacks : MonoBehaviour
     [SerializeField] private MMF_Player beamRechargePlayer;
     [SerializeField] private MMF_Player beamAttackPlayer;
 
+    [Header("Magic Chimes 05")]
+    [SerializeField, Range(0f, 1f)] private float soulPickupVolume = 1f;
+
     private MMF_Player skillCheckErrorPlayer;
     private MMF_Player noChargesPlayer;
     private MMF_Player crystalPickupPlayer;
+    private MMF_Player resourceCachePickupPlayer;
     private AudioSource crystalDeliverySource;
     private AudioClip crystalDeliveryClip;
     private SkillCheckBar observedSkillCheck;
@@ -41,7 +45,8 @@ public sealed class TowerAudioFeedbacks : MonoBehaviour
         instance = this;
         skillCheckErrorPlayer = CreateAudioPlayer("MMF - Skill Check Error Audio", "skill check error sound");
         noChargesPlayer = CreateAudioPlayer("MMF - No Charges Audio", "no charges feedback");
-        crystalPickupPlayer = CreateAudioPlayer("MMF - Crystal Pickup Audio", "cristal pick up sound");
+        crystalPickupPlayer = CreateAudioPlayer("MMF - Crystal Pickup Audio", "Magic Chimes 05", soulPickupVolume);
+        resourceCachePickupPlayer = CreateAudioPlayer("MMF - Resource Cache Pickup Audio", "cristal pick up sound");
         crystalDeliveryClip = Resources.Load<AudioClip>("Audio/cristal pick up sound");
         crystalDeliverySource = gameObject.AddComponent<AudioSource>();
         crystalDeliverySource.playOnAwake = false;
@@ -78,6 +83,7 @@ public sealed class TowerAudioFeedbacks : MonoBehaviour
     public void PlayNoCharges() => Play(noChargesPlayer);
     public void PlaySkillCheckError() => Play(skillCheckErrorPlayer);
     public void PlayCrystalPickup() => Play(crystalPickupPlayer);
+    public void PlayResourceCachePickup() => Play(resourceCachePickupPlayer);
     public void PlayCrystalDepositPitch(float pitch)
     {
         if (crystalDeliverySource == null || crystalDeliveryClip == null) return;
@@ -105,7 +111,7 @@ public sealed class TowerAudioFeedbacks : MonoBehaviour
             PlaySkillCheckError();
     }
 
-    private MMF_Player CreateAudioPlayer(string playerName, string resourceName)
+    private MMF_Player CreateAudioPlayer(string playerName, string resourceName, float volume = 1f)
     {
         AudioClip clip = Resources.Load<AudioClip>("Audio/" + resourceName);
         if (clip == null)
@@ -123,8 +129,8 @@ public sealed class TowerAudioFeedbacks : MonoBehaviour
             {
                 Sfx = clip,
                 PlayMethod = MMF_Sound.PlayMethods.OnDemand,
-                MinVolume = 1f,
-                MaxVolume = 1f,
+                MinVolume = volume,
+                MaxVolume = volume,
                 SpatialBlend = 0f
             }
         };

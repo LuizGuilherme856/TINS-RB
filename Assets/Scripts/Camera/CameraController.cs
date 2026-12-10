@@ -29,11 +29,12 @@ public class CameraController : MonoBehaviour
     {
         playerInput = playerHolder.GetPlayerInputHandler();
         playerTransform = playerHolder.GetPlayerTransform();
+        zStart = transform.position.z;
     }
     private void Start()
     {
         target = playerTransform.position;
-        zStart = transform.position.z;
+        isUsingController = playerInput.isUsingController;
 
         playerInput.OnControllerChange += () => isUsingController = playerInput.isUsingController;
     }
@@ -44,12 +45,12 @@ public class CameraController : MonoBehaviour
 
         if (autoUpdatePos == false) return;
 
-        mousePos = CaptureMousePos();
+        mousePos = isUsingController ? Vector3.zero : CaptureMousePos();
         target = UpdateTargetPos();
 
         if (isUsingController) //is is using a controller the camera doesnt follow the aim
         {
-            transform.position = playerTransform.position;
+            transform.position = target;
         }
         else
         {
@@ -70,6 +71,16 @@ public class CameraController : MonoBehaviour
         }
 
         return mousePos;
+    }
+
+    public void SnapToPlayerFollow()
+    {
+        if (!autoUpdatePos) return;
+        isUsingController = playerInput.isUsingController;
+        mousePos = isUsingController ? Vector3.zero : CaptureMousePos();
+        // Match the first follow tick, including the camera's offset inside the rig.
+        Vector3 rigDelta = UpdateTargetPos() - transform.position;
+        SnapToWorldPoint(myCamera.transform.position + rigDelta);
     }
 
     public void SnapToWorldPoint(Vector3 point)

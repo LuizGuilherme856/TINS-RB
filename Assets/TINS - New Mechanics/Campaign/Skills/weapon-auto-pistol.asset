@@ -13,17 +13,17 @@ MonoBehaviour:
   m_Name: weapon-auto-pistol
   m_EditorClassIdentifier: Assembly-CSharp::TINS.Campaign.CampaignSkill
   id: weapon-auto-pistol
-  displayName: Pistola de Rajada
-  description: Desbloqueia uma arma automática para futuras missões.
+  displayName: Automatic Pistol
+  description: Libera a pistola automática e os dois ramos de armas.
   icon: {fileID: -878650329, guid: d39e7a8dfdd900047818b39a594485c4, type: 3}
   maximumRank: 1
-  soulCost: 450
+  soulCost: 20
   unlockCost: 0
   soulCostGrowth: 1.75
   soulCostsByRank: []
-  requiresFlash: 0
-  requiredResourceId: cristal-frio
-  requiredResourceAmount: 3
+  requiresFlash: 1
+  requiredResourceId: ""
+  requiredResourceAmount: 0
   resourceStartsAtRank: 1
   resourceCostGrowth: 1.4
   resourceCostsByRank: []
@@ -32,13 +32,9 @@ MonoBehaviour:
   effectPerRank: 0
   secondaryEffectPerRank: 0
   effectStartsAtRank: 1
-  visibleAtStart: 0
+  visibleAtStart: 1
   requireAllRevealPrerequisites: 1
   requireAllPrerequisites: 1
-  prerequisites:
-  - skill: {fileID: 11400000, guid: 7a7b5440999747b3ab00d7beaf1cd41d, type: 2}
-    minimumRank: 1
-  revealPrerequisites:
-  - skill: {fileID: 11400000, guid: 7a7b5440999747b3ab00d7beaf1cd41d, type: 2}
-    minimumRank: 1
-  editorPosition: {x: 356, y: -152}
+  prerequisites: []
+  revealPrerequisites: []
+  editorPosition: {x: 392, y: 42}

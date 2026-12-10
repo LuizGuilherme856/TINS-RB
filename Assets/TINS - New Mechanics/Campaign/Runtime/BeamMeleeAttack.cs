@@ -240,10 +240,7 @@ public sealed class BeamMeleeAttack : MonoBehaviour
         filter.SetLayerMask(Physics2D.DefaultRaycastLayers);
         Physics2D.OverlapCircle(origin, range, filter, coneOverlaps);
         float halfAngle = beam.coneAngle * 0.5f;
-        CampaignMissionRuntime mission = CampaignMissionRuntime.Active;
-        float upgradedPushSpeed = mission?.SkillEffect(CampaignSkillEffectType.FlashRepulsion).x ?? 0f;
-        float pushSpeed = Mathf.Max(FlashData.Shared.pushSpeed, upgradedPushSpeed);
-        Transform pushOrigin = upgradedPushSpeed > 0f ? mission.DefenseCore : null;
+        float peakPush = CampaignMissionRuntime.Active?.SkillEffect(CampaignSkillEffectType.FlashConePush).x ?? 0f;
         foreach (Collider2D hit in coneOverlaps)
         {
             if (hit == null) continue;
@@ -258,11 +255,13 @@ public sealed class BeamMeleeAttack : MonoBehaviour
             bool wasStunned = enemy.IsCampaignFlashStunned;
             enemy.ApplyCampaignFlashStun(FlashData.Shared.stunDuration * campaignDurationMultiplier);
             if (!wasStunned && enemy.IsCampaignFlashStunned) EnemyStunned?.Invoke(enemy);
-            if (pushSpeed > 0f && beam.repelledEnemies.Add(enemy))
+            if (peakPush > 0f && beam.repelledEnemies.Add(enemy))
             {
-                Vector2 away = pushOrigin != null
-                    ? (Vector2)(enemy.transform.position - pushOrigin.position) : offset;
-                enemy.ApplyCampaignFlashRepulsion(away.sqrMagnitude > .001f ? away : direction, pushSpeed);
+                Vector2 away = enemy.transform.position - transform.position;
+                // Use the full cone length so the expanding front does not weaken every first contact equally.
+                float distanceFraction = Mathf.Clamp01(away.magnitude / beam.coneRange);
+                float speed = peakPush * Mathf.Lerp(1f, .25f, distanceFraction);
+                enemy.ApplyCampaignFlashRepulsion(away.sqrMagnitude > .0001f ? away : direction, speed);
             }
         }
     }

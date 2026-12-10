@@ -27,7 +27,8 @@ namespace TINS.Campaign
         GunCritical,
         LightGrowth,
         SoulDropChance,
-        TowerHealth
+        TowerHealth,
+        FlashConePush
     }
 
     [Serializable]

@@ -45,6 +45,9 @@ namespace TINS.Campaign
         private readonly Dictionary<CampaignPlanetMarker, CampaignPlanetRotation> rotations = new();
         private readonly Dictionary<CampaignPlanetMarker, Sprite> placeholderSprites = new();
         private CampaignPlanetMarker[] campaignOrder;
+        private Coroutine routeReveal;
+        private CampaignPlanetMarker pulsingMarker;
+        private Vector3 pulseBaseScale;
         private float rotationTime;
         private int displayedFrame;
 
@@ -98,8 +101,9 @@ namespace TINS.Campaign
             selected = null;
             gameObject.SetActive(true);
             LoadPlanetRotations();
-            RefreshMap();
             ShowOverview(true);
+            if (profile.IntroVictoryClaimed)
+                CampaignJourneyPopup.Show(profile, "map-purification");
         }
 
         public bool TryGoBack()
@@ -113,9 +117,11 @@ namespace TINS.Campaign
         private void ShowOverview(bool resetView = false)
         {
             StopAllCoroutines();
+            ClearRouteEffect();
             selectedIndex = -1;
             details.SetActive(false);
             overview.SetActive(true);
+            RefreshMap();
             ApplyPlanetFrame();
 
             CampaignPlanetMarker destination = selected != null && selected.Button.interactable
@@ -126,6 +132,69 @@ namespace TINS.Campaign
                 else mapViewport?.FitOverview();
             }
             Select(destination != null ? destination.Button : closeButton);
+            routeReveal = StartCoroutine(RevealNewRoutes());
+
+        }
+
+        private bool PendingRoute(int index)
+        {
+            var planet = catalog.planets[index];
+            return planet.prerequisitePlanetIds is { Length: > 0 } && profile.MissionsOn(planet.id) == 0 &&
+                profile.IsUnlocked(catalog, index) && !profile.HasJourneyHint("route-revealed-" + planet.id);
+        }
+
+        private IEnumerator RevealNewRoutes()
+        {
+            yield return null;
+            while (CampaignJourneyPopup.IsOpen) yield return null;
+            for (int i = 0; i < campaignOrder.Length; i++)
+            {
+                var marker = campaignOrder[i];
+                if (marker == null || !PendingRoute(i)) continue;
+                var planet = catalog.planets[i];
+                var requirements = planet.prerequisitePlanetIds;
+                string origin = Array.IndexOf(requirements, profile.lastVisitedPlanetId) >= 0
+                    ? profile.lastVisitedPlanetId : requirements[0];
+                int index = catalog.IndexOf(origin);
+                if (index < 0 || campaignOrder[index] == null) continue;
+                mapViewport?.FitOverview();
+                const float travel = .78f, pulse = .58f;
+                for (float elapsed = 0; elapsed < travel; elapsed += Time.unscaledDeltaTime)
+                {
+                    routeChart?.ShowRouteSignal(campaignOrder[index], marker, elapsed / travel, 0f);
+                    yield return null;
+                }
+                marker.ShowProgress(planet.displayName, CampaignDestinationState.Available,
+                    DestinationColor(CampaignDestinationState.Available), 0, planet.missionsToPurify);
+                pulsingMarker = marker;
+                pulseBaseScale = marker.PlanetArt.rectTransform.localScale;
+                PlaySound(selectSound);
+                for (float elapsed = 0; elapsed < pulse; elapsed += Time.unscaledDeltaTime)
+                {
+                    float t = elapsed / pulse;
+                    marker.PlanetArt.rectTransform.localScale = pulseBaseScale * (1f + .18f * Mathf.Sin(t * Mathf.PI));
+                    routeChart?.ShowRouteSignal(campaignOrder[index], marker, 1f, t);
+                    yield return null;
+                }
+                ClearRouteEffect();
+                profile.MarkJourneyHint("route-revealed-" + planet.id);
+                profile.Save();
+            }
+            routeReveal = null;
+        }
+
+        private void ClearRouteEffect()
+        {
+            if (pulsingMarker != null) pulsingMarker.PlanetArt.rectTransform.localScale = pulseBaseScale;
+            pulsingMarker = null;
+            routeChart?.ShowRouteSignal(null, null, 0f, 0f);
+        }
+
+        private void OnDisable()
+        {
+            if (routeReveal != null) StopCoroutine(routeReveal);
+            routeReveal = null;
+            ClearRouteEffect();
         }
 
         private CampaignPlanetMarker DefaultDestination()
@@ -165,6 +234,7 @@ namespace TINS.Campaign
                 }
 
                 var marker = campaignOrder[i];
+                if (PendingRoute(i)) state = CampaignDestinationState.Locked;
                 if (marker != null)
                     marker.ShowProgress(planet.displayName, state, DestinationColor(state),
                         profile.MissionsOn(planet.id), planet.missionsToPurify);
@@ -190,35 +260,43 @@ namespace TINS.Campaign
             int index = catalog.IndexOf(marker.PlanetId);
             if (index < 0 || selectedIndex >= 0) return;
 
-            if (!profile.IntroVictoryClaimed && index == 0 && profile.IsUnlocked(catalog, index))
+            CampaignPlanet planet = catalog.planets[index];
+            if (PendingRoute(index)) return;
+            if (!profile.IsUnlocked(catalog, index))
+            {
+                PlaySound(lockedSound);
+                CampaignPlanet required = profile.FirstUnpurifiedPrerequisite(catalog, index);
+                if (mapHint != null)
+                    mapHint.text = required != null
+                        ? $"Rota bloqueada. Purifique {required.displayName} ({profile.MissionsOn(required.id)}/{required.missionsToPurify})."
+                        : "Rota bloqueada.";
+                return;
+            }
+            if (!profile.IntroVictoryClaimed && index == 0)
             {
                 PlaySound(selectSound);
                 launch(index);
                 return;
             }
 
+            if (routeReveal != null) StopCoroutine(routeReveal);
+            routeReveal = null;
+            ClearRouteEffect();
             selected = marker;
             selectedIndex = index;
-            CampaignPlanet planet = catalog.planets[index];
-            CampaignPlanet prerequisite = profile.FirstUnpurifiedPrerequisite(catalog, index);
-            bool unlocked = profile.IsUnlocked(catalog, index);
-            PlaySound(unlocked ? selectSound : lockedSound);
+            PlaySound(selectSound);
             focusedPlanet.sprite = marker.PlanetArt.sprite;
             focusedPlanet.color = marker.PlanetArt.color;
             detailImage.sprite = marker.DetailImage;
             planetName.text = planet.displayName;
             description.text = planet.description;
-            rewards.text = $"{CampaignCatalog.ResourceIcon("almas")}{planet.victorySouls} almas + " +
-                $"{CampaignCatalog.ResourceIcon(planet.rewardResourceId)}{planet.rewardPerMission} {planet.rewardResourceName}";
-            progress.text = prerequisite != null
-                ? $"Conclua {prerequisite.missionsToPurify} missões em {prerequisite.displayName} ({profile.MissionsOn(prerequisite.id)}/{prerequisite.missionsToPurify})."
-                : !unlocked ? "Rota indisponível."
-                : $"Purificação  {profile.MissionsOn(planet.id)}/{planet.missionsToPurify}";
-            launchButton.interactable = unlocked;
+            rewards.text = CampaignCatalog.Amount("almas", planet.victorySouls) + "     " +
+                CampaignCatalog.Amount(planet.rewardResourceId, planet.rewardPerMission);
+            progress.text = $"Purificação  {profile.MissionsOn(planet.id)}/{planet.missionsToPurify}";
+            launchButton.interactable = true;
             if (detailMeter != null)
             {
-                CampaignPlanet target = prerequisite ?? planet;
-                float fraction = Mathf.Clamp01((float)profile.MissionsOn(target.id) / Mathf.Max(1, target.missionsToPurify));
+                float fraction = Mathf.Clamp01((float)profile.MissionsOn(planet.id) / Mathf.Max(1, planet.missionsToPurify));
                 var fill = detailMeter.rectTransform;
                 fill.anchorMax = new Vector2(fraction, fill.anchorMax.y);
                 detailMeter.color = DestinationColor(marker.State);
@@ -234,7 +312,7 @@ namespace TINS.Campaign
                 };
             }
             if (launchButton.GetComponentInChildren<TMP_Text>() is TMP_Text launchLabel)
-                launchLabel.text = unlocked ? "Iniciar missão" : "Missão bloqueada";
+                launchLabel.text = "Iniciar missão";
 
             RectTransform art = marker.PlanetArt.rectTransform;
             RectTransform focus = focusedPlanet.rectTransform;

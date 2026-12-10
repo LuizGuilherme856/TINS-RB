@@ -48,6 +48,10 @@ PrefabInstance:
       propertyPath: corpseSlashHorizontal
       value: 
       objectReference: {fileID: 0}
+    - target: {fileID: 2660520024067725006, guid: d7e1db5e77e2f9243a8f21705dfc631a, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 4215099960126369317, guid: d7e1db5e77e2f9243a8f21705dfc631a, type: 3}
       propertyPath: m_LocalScale.x
       value: 1
@@ -140,6 +144,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: Sirene Ossuda - 4D
       objectReference: {fileID: 0}
+    - target: {fileID: 5486695201274012286, guid: d7e1db5e77e2f9243a8f21705dfc631a, type: 3}
+      propertyPath: concussionEffect
+      value: 
+      objectReference: {fileID: 6410023834895796571}
     - target: {fileID: 6194542415032580893, guid: d7e1db5e77e2f9243a8f21705dfc631a, type: 3}
       propertyPath: m_Size.x
       value: 1.5417675
@@ -156,13 +164,85 @@ PrefabInstance:
       propertyPath: m_Offset.y
       value: 0.31640956
       objectReference: {fileID: 0}
+    - target: {fileID: 6440892599530722635, guid: d7e1db5e77e2f9243a8f21705dfc631a, type: 3}
+      propertyPath: managedReferences[5570990274295889920].OriginalLabel
+      value: Sound
+      objectReference: {fileID: 0}
+    - target: {fileID: 6440892599530722635, guid: d7e1db5e77e2f9243a8f21705dfc631a, type: 3}
+      propertyPath: managedReferences[7610075649492123656].OriginalLabel
+      value: Rotation
+      objectReference: {fileID: 0}
+    - target: {fileID: 6440892599530722635, guid: d7e1db5e77e2f9243a8f21705dfc631a, type: 3}
+      propertyPath: managedReferences[7610075649492123656].RemapCurveOne
+      value: 2
+      objectReference: {fileID: 0}
+    - target: {fileID: 6440892599530722635, guid: d7e1db5e77e2f9243a8f21705dfc631a, type: 3}
+      propertyPath: managedReferences[7610075649492123657].OriginalLabel
+      value: Scale
+      objectReference: {fileID: 0}
+    - target: {fileID: 6440892599530722635, guid: d7e1db5e77e2f9243a8f21705dfc631a, type: 3}
+      propertyPath: managedReferences[7610075649492123657].RemapCurveOne
+      value: 1.05
+      objectReference: {fileID: 0}
+    - target: {fileID: 6440892599530722635, guid: d7e1db5e77e2f9243a8f21705dfc631a, type: 3}
+      propertyPath: managedReferences[7610075649492123658].OriginalLabel
+      value: Particles Play
+      objectReference: {fileID: 0}
+    - target: {fileID: 6440892599530722635, guid: d7e1db5e77e2f9243a8f21705dfc631a, type: 3}
+      propertyPath: managedReferences[7610075649492123659].OriginalLabel
+      value: ShaderController
+      objectReference: {fileID: 0}
+    - target: {fileID: 6440892599530722635, guid: d7e1db5e77e2f9243a8f21705dfc631a, type: 3}
+      propertyPath: managedReferences[8795275181764640774].OriginalLabel
+      value: Floating Text
+      objectReference: {fileID: 0}
+    - target: {fileID: 6440892599530722635, guid: d7e1db5e77e2f9243a8f21705dfc631a, type: 3}
+      propertyPath: managedReferences[5570990274295889920].RandomSfx.Array.size
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 6440892599530722635, guid: d7e1db5e77e2f9243a8f21705dfc631a, type: 3}
+      propertyPath: 'managedReferences[5570990274295889920].RandomSfx.Array.data[0]'
+      value: 
+      objectReference: {fileID: 8300000, guid: 4cdfa924abc8a074daf25c0967b5151f, type: 3}
+    - target: {fileID: 6440892599530722635, guid: d7e1db5e77e2f9243a8f21705dfc631a, type: 3}
+      propertyPath: 'managedReferences[5570990274295889920].RandomSfx.Array.data[1]'
+      value: 
+      objectReference: {fileID: 8300000, guid: 9ca81a47b79108f4bb31f5fe7f9be59e, type: 3}
+    - target: {fileID: 7187375951474408033, guid: d7e1db5e77e2f9243a8f21705dfc631a, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: -0.07
+      objectReference: {fileID: 0}
+    - target: {fileID: 7187375951474408033, guid: d7e1db5e77e2f9243a8f21705dfc631a, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 4.13
+      objectReference: {fileID: 0}
+    - target: {fileID: 7203787002272207403, guid: d7e1db5e77e2f9243a8f21705dfc631a, type: 3}
+      propertyPath: m_LocalScale.x
+      value: 3.0242
+      objectReference: {fileID: 0}
+    - target: {fileID: 7203787002272207403, guid: d7e1db5e77e2f9243a8f21705dfc631a, type: 3}
+      propertyPath: m_LocalScale.y
+      value: 1.2658993
+      objectReference: {fileID: 0}
     - target: {fileID: 7203787002272207403, guid: d7e1db5e77e2f9243a8f21705dfc631a, type: 3}
       propertyPath: m_LocalPosition.x
-      value: 0
+      value: -0.75
       objectReference: {fileID: 0}
     - target: {fileID: 7203787002272207403, guid: d7e1db5e77e2f9243a8f21705dfc631a, type: 3}
       propertyPath: m_LocalPosition.y
-      value: -0.015
+      value: 0.56
+      objectReference: {fileID: 0}
+    - target: {fileID: 8437639206976324669, guid: d7e1db5e77e2f9243a8f21705dfc631a, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 9189824744283926863, guid: d7e1db5e77e2f9243a8f21705dfc631a, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: -0.84
+      objectReference: {fileID: 0}
+    - target: {fileID: 9189824744283926863, guid: d7e1db5e77e2f9243a8f21705dfc631a, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 5.21
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -219,3 +299,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::TINS.Campaign.CampaignEnemyAnimation
   fourDirections: 1
+--- !u!1 &6410023834895796571 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 2660520024067725006, guid: d7e1db5e77e2f9243a8f21705dfc631a, type: 3}
+  m_PrefabInstance: {fileID: 8942154805302697877}
+  m_PrefabAsset: {fileID: 0}

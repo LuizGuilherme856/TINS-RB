@@ -199,7 +199,7 @@ public sealed class CampaignSkillInspector : Editor
                 case CampaignSkillEffectType.FlashArea:
                 case CampaignSkillEffectType.FlashCapacity:
                 case CampaignSkillEffectType.FlashRecharge:
-                case CampaignSkillEffectType.FlashRepulsion:
+                case CampaignSkillEffectType.FlashConePush:
                 case CampaignSkillEffectType.EliteFlashRecovery:
                 case CampaignSkillEffectType.BladeTurret:
                     var flash = new ObjectField("Dados compartilhados do Flash")

@@ -134,8 +134,9 @@ public class StatsCalculator : ScriptableObject
     }
     #endregion
 
-    public int MaxDashActions => globalStats.ForCurrentRun.maxDashActionQuantity + Mathf.RoundToInt(
-        CampaignMissionRuntime.Active?.SkillEffect(CampaignSkillEffectType.ExtraDash).x ?? 0f);
+    public int MaxDashActions => CampaignCombatRules.IsCampaignMission
+        ? Mathf.RoundToInt(CampaignMissionRuntime.Active?.SkillEffect(CampaignSkillEffectType.ExtraDash).x ?? 0f)
+        : globalStats.ForCurrentRun.maxDashActionQuantity;
 
     #region ActionRelated
 
@@ -148,6 +149,7 @@ public class StatsCalculator : ScriptableObject
             case PlayerAction.special:
                 return Aux.MinValueToReturn(baseAttackRate * globalStats.ForCurrentRun.maxSpecialActionQuantity * globalStats.ForCurrentRun.SpecialAbilityCooldownMultiplier, minSpecialAbilityCooldown);
             case PlayerAction.dash:
+                if (MaxDashActions <= 0) return 0f;
                 return Aux.MinValueToReturn(baseAttackRate * MaxDashActions * globalStats.ForCurrentRun.DashAbilityCooldownMultiplier, minDashCooldown);
 
             default:
@@ -216,7 +218,7 @@ public class StatsCalculator : ScriptableObject
                 return 0;
 
         }
-        return currentAttackTimer / totalAttackRate;
+        return totalAttackRate > 0f ? currentAttackTimer / totalAttackRate : 0f;
     }
 
 

@@ -14,7 +14,7 @@ public class BossHealth : EnemyHealth
     private bool reachedMinHealth = false;
     public event Action OnMinHealth;
 
-    public override void ApplyHealthDamage(float amount, bool allowFlashExecution)
+    public override void ApplyHealthDamage(float amount, bool amplifyFlashDamage)
     {
 
         if(currentHealth/maxHealth <= minHpPercentage_ && reachedMinHealth == false) //Do not apply damage below the minimum health threshold.
@@ -31,7 +31,7 @@ public class BossHealth : EnemyHealth
         // Aux.Print("Health damage", showDebug);
 
 
-        currentHealth -= amount;
+        currentHealth -= DamageDuringFlash(amount, amplifyFlashDamage);
 
         //Some phases must prevent the boss from dying yet.
         if (currentHealth / maxHealth <= minHpPercentage_ && minHpPercentage_ > 0)

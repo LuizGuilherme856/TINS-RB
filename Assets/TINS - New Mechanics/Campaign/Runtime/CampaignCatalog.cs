@@ -96,8 +96,35 @@ namespace TINS.Campaign
                 : string.Empty;
         }
 
+        internal static string Amount(string id, int value, string color = null)
+        {
+            string number = value.ToString("N0");
+            return ResourceIcon(id) + (color == null ? number : $"<color={color}>{number}</color>");
+        }
+
+        internal static string Price(string id, int cost, int balance) =>
+            Amount(id, cost, balance >= cost ? "#88E6AD" : "#FF858D");
+
+        internal static string MaterialBalances(CampaignProfile profile, string required = null, string flash = null)
+        {
+            var values = new System.Collections.Generic.List<string>();
+            foreach (var item in profile.resources)
+            {
+                if (item == null || item.amount <= 0) continue;
+                values.Add(Amount(item.resourceId, item.amount, item.resourceId == flash ? "#FF535F" : null));
+            }
+            if (!string.IsNullOrEmpty(required) && profile.Resource(required) == 0)
+                values.Add(Amount(required, 0, required == flash ? "#FF535F" : null));
+            return string.Join("    ", values);
+        }
+
         [Tooltip("Sprite shared by all caches after they are collected.")]
         public Sprite depletedCacheSprite;
+        public Material cacheOutlineMaterial;
+        [Header("Interface audio")]
+        public AudioClip buttonHover;
+        public AudioClip buttonClick;
+        public UnityEngine.Audio.AudioMixerGroup buttonMixer;
         public CampaignSkill[] skills = System.Array.Empty<CampaignSkill>();
 
         public CampaignSkill FlashSkill => Array.Find(skills ?? System.Array.Empty<CampaignSkill>(),

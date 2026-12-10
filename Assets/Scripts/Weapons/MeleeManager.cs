@@ -154,7 +154,7 @@ public class MeleeManager : MonoBehaviour
     }
     private void Attack()
     {
-        if (meleeData == null || disableAttacks)
+        if (meleeData == null || disableAttacks || (playerAction == PlayerAction.dash && MaxDashActions <= 0))
         {
             meleeAttackHandler.PlayCantAttackFeedback();
             return;

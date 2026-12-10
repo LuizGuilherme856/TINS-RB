@@ -42,9 +42,8 @@ namespace TINS.Campaign
             float landingRadius = Mathf.Min(mission.TowerLight.Radius * .6f, beam.Range * .4f);
             if (fromTree.sqrMagnitude <= landingRadius * landingRadius) return;
             Vector2 landing = center + fromTree.normalized * landingRadius;
-            charges.GetComponent<PlayerMovement>()?.StopImmediately();
-            charges.transform.position = new Vector3(landing.x, landing.y, charges.transform.position.z);
-            if (charges.TryGetComponent(out Rigidbody2D body)) body.position = landing;
+            CampaignMissionTutorial.PlacePlayerAtLanding(charges.transform,
+                new Vector3(landing.x, landing.y, charges.transform.position.z));
         }
 
         private void OnDisable()

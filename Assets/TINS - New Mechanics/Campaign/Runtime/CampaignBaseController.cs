@@ -11,7 +11,7 @@ namespace TINS.Campaign
     {
         public static CampaignBaseController Active { get; private set; }
         public event Action<int> SoulsChanged;
-        private enum Panel { None, Menu, Missions, Skills }
+        private enum Panel { None, Menu, Missions, Skills, Results }
 
         [SerializeField] private CampaignCatalog catalog;
         [SerializeField] private PlayerInputHandler playerInput;
@@ -42,6 +42,8 @@ namespace TINS.Campaign
         private CampaignProfile profile;
         private CampaignMissionVignette.FlightAssets flightAssets;
         private Panel currentPanel;
+        private PauseMenuManager legacyMenus;
+        private bool pauseRequested;
         private CampaignShipJourney shipJourney;
         private bool enteringShip;
         private bool showPurchaseHint;
@@ -93,6 +95,7 @@ namespace TINS.Campaign
             planetWindow?.Show(catalog, profile);
             if (planetNavigation == null) EnsureMapLayers();
             if (playerInput == null) playerInput = FindFirstObjectByType<PlayerInputHandler>();
+            legacyMenus = FindFirstObjectByType<PauseMenuManager>();
             if (playerMovement == null && playerInput != null) playerMovement = playerInput.GetComponent<PlayerMovement>();
             if (campaignSkillTree == null && skillPanel != null)
                 campaignSkillTree = skillPanel.GetComponent<CampaignSkillTreeView>();
@@ -129,6 +132,19 @@ namespace TINS.Campaign
             Refresh();
             if (mainMenu != null)
                 mainMenu.Bind(ClosePanels, () => OpenFromMenu(ShowMissionBoard), () => OpenFromMenu(ShowSkillTree));
+            if (CampaignTravel.ReturnResult != null)
+            {
+                var result = CampaignTravel.ReturnResult;
+                CampaignTravel.ReturnResult = null;
+                currentPanel = Panel.Results;
+                SetPlayerPaused(true);
+                playerInput?.SetPauseInputBlocked(true);
+                CampaignExpeditionResultScreen.Show(result, soulsLabel, () =>
+                {
+                    playerInput?.SetPauseInputBlocked(false);
+                    ClosePanels();
+                });
+            }
         }
 
         private void ConfigureCampaignSkills()
@@ -229,9 +245,21 @@ namespace TINS.Campaign
             return image;
         }
 
+        internal bool TryRequestPause()
+        {
+            if (!isActiveAndEnabled || mainMenu == null) return false;
+            // An explicitly opened RB inventory still owns its close command.
+            if (legacyMenus != null && (legacyMenus.IsInventoryActive() || legacyMenus.IsPauseMenuActive()))
+                return false;
+            pauseRequested = true;
+            return true;
+        }
+
         private void Update()
         {
-            if (launchingMission || CampaignJourneyPopup.IsOpen) return;
+            bool pause = pauseRequested;
+            pauseRequested = false;
+            if (launchingMission || CampaignJourneyPopup.IsOpen || currentPanel == Panel.Results) return;
             if (currentPanel == Panel.None)
             {
                 if (enteringShip)
@@ -248,15 +276,14 @@ namespace TINS.Campaign
                 if (CampaignJourneyPopup.Show(profile, "flash-purchased", RestoreSkillFocus)) return;
             }
             UpdateNearbyStation();
-            bool escape = Keyboard.current?.escapeKey.wasPressedThisFrame == true;
             bool back = Gamepad.current?.buttonEast.wasPressedThisFrame == true;
             if (currentPanel == Panel.None)
             {
-                if (escape || Gamepad.current?.startButton.wasPressedThisFrame == true) ShowMainMenu();
+                if (pause) ShowMainMenu();
                 return;
             }
             if (currentPanel == Panel.Skills) FitSkillPanelToCanvas();
-            if (escape || back)
+            if (pause || back)
             {
                 if (currentPanel == Panel.Missions && planetNavigation != null && planetNavigation.TryGoBack()) return;
                 ClosePanels();
@@ -317,11 +344,11 @@ namespace TINS.Campaign
         {
             if (catalog == null || currentPanel != Panel.None) return;
             currentPanel = Panel.Missions;
+            SetPlayerPaused(true);
             shipJourney?.VisitBoard();
             if (planetNavigation != null) planetNavigation.Open();
             else if (missionPanel != null) missionPanel.SetActive(true);
             if (skillPanel != null) skillPanel.SetActive(false);
-            SetPlayerPaused(true);
             Refresh();
             if (planetNavigation == null) SelectFirst(planetButtons);
         }
@@ -474,8 +501,8 @@ namespace TINS.Campaign
         {
             if (profile == null || catalog == null) return;
             bool hideBaseHud = currentPanel is Panel.Skills or Panel.Menu;
-            string souls = $"{CampaignCatalog.ResourceIcon("almas")}ALMAS  {profile.souls:N0}";
-            string resources = FormatResources();
+            string souls = CampaignCatalog.Amount("almas", profile.souls);
+            string resources = CampaignCatalog.MaterialBalances(profile);
             if (soulsLabel != null)
             {
                 soulsLabel.enabled = !hideBaseHud;
@@ -492,7 +519,7 @@ namespace TINS.Campaign
                 statusLabel.enabled = !hideBaseHud;
                 statusLabel.text = statusMessage;
             }
-            if (campaignSkillsWallet != null) campaignSkillsWallet.text = $"{souls}   ·   {resources}";
+            if (campaignSkillsWallet != null) campaignSkillsWallet.text = $"{souls}    {resources}";
             if (campaignSkillsFeedback != null) campaignSkillsFeedback.text = statusMessage;
 
             for (int i = 0; planetNavigation == null && i < planetButtons.Length && catalog.planets != null && i < catalog.planets.Length; i++)
@@ -534,9 +561,9 @@ namespace TINS.Campaign
                 hasCampaignSkill |= rank > 0;
                 bool maxed = rank >= skill.maximumRank;
                 int resourceCost = skill.ResourceCostForRank(rank);
-                string materialText = resourceCost == 0 || string.IsNullOrWhiteSpace(skill.requiredResourceId) ? string.Empty : $" + {resourceCost} {DisplayResource(skill.requiredResourceId)}";
+                string materialText = resourceCost == 0 || string.IsNullOrWhiteSpace(skill.requiredResourceId) ? string.Empty : "  +  " + CampaignCatalog.Price(skill.requiredResourceId, resourceCost, profile.Resource(skill.requiredResourceId));
                 bool canBuy = profile.CanBuy(skill);
-                string costText = maxed ? "MÁXIMO" : $"{(canBuy ? "Comprar" : "Custo")} · {skill.CostForRank(rank)} almas{materialText}";
+                string costText = maxed ? "MÁXIMO" : $"{(canBuy ? "Comprar" : "Custo")} · {CampaignCatalog.Price("almas", skill.CostForRank(rank), profile.souls)}{materialText}";
                 if (skill.id == CampaignProfile.FlashSkillId && !profile.IntroVictoryClaimed && !profile.HasFlash)
                     costText = "Conclua Primeira luz em Velária.";
                 else if (skill.requiresFlash && !profile.HasFlash && catalog.FlashSkill != null)
@@ -548,30 +575,6 @@ namespace TINS.Campaign
 
             if (resetSkillsButton != null && campaignSkillTree == null) resetSkillsButton.interactable = hasCampaignSkill;
             campaignSkillTree?.Refresh();
-        }
-
-        private string FormatResources()
-        {
-            if (profile.resources == null || profile.resources.Count == 0) return "MATERIAIS  —";
-            System.Text.StringBuilder text = new System.Text.StringBuilder("MATERIAIS  ");
-            bool first = true;
-            foreach (CampaignResourceAmount item in profile.resources)
-            {
-                if (item == null || item.amount <= 0) continue;
-                if (!first) text.Append("   ·   ");
-                string icon = CampaignCatalog.ResourceIcon(item.resourceId);
-                text.Append(icon.Length > 0 ? icon : DisplayResource(item.resourceId) + " ").Append(item.amount);
-                first = false;
-            }
-            return first ? "MATERIAIS  —" : text.ToString();
-        }
-
-        private string DisplayResource(string id)
-        {
-            foreach (CampaignPlanet planet in catalog.planets)
-                if (string.Equals(planet.rewardResourceId, id, System.StringComparison.OrdinalIgnoreCase))
-                    return planet.rewardResourceName;
-            return id;
         }
 
         private void SetPlayerPaused(bool paused)

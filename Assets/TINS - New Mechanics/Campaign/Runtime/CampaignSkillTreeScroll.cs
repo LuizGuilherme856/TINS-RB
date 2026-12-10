@@ -9,6 +9,10 @@ namespace TINS.Campaign
         [SerializeField, Min(0.1f)] private float minimumZoom = .5f;
         [SerializeField, Min(1f)] private float maximumZoom = 2f;
 
+        private float MinimumGraphZoom => Mathf.Max(.1f, Mathf.Min(minimumZoom,
+            viewport.rect.width / Mathf.Max(1f, graphBounds.width),
+            viewport.rect.height / Mathf.Max(1f, graphBounds.height)));
+
         public override void OnScroll(PointerEventData eventData)
         {
             if (!IsActive() || eventData.scrollDelta.y == 0f) return;
@@ -23,7 +27,7 @@ namespace TINS.Campaign
         private void Zoom(float multiplier, Vector2 pivot)
         {
             float previous = content.localScale.x;
-            float zoom = Mathf.Clamp(previous * multiplier, minimumZoom, maximumZoom);
+            float zoom = Mathf.Clamp(previous * multiplier, MinimumGraphZoom, maximumZoom);
             if (Mathf.Approximately(zoom, previous)) return;
 
             StopMovement();
@@ -38,7 +42,7 @@ namespace TINS.Campaign
         {
             Canvas.ForceUpdateCanvases();
             float zoom = Mathf.Clamp(Mathf.Min(1f, viewport.rect.width / visibleBounds.width,
-                viewport.rect.height / visibleBounds.height), minimumZoom, maximumZoom);
+                viewport.rect.height / visibleBounds.height), MinimumGraphZoom, maximumZoom);
             content.localScale = new Vector3(zoom, zoom, 1f);
             content.anchoredPosition = -visibleBounds.center * zoom;
             StopMovement();

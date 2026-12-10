@@ -13,8 +13,14 @@ namespace TINS.Campaign
         public float weight = 1f;
         [Min(0f), Tooltip("Set to zero to make this enemy available from the start.")]
         public float minimumLightRadius;
-        [Tooltip("Lead an announced wave when this light radius is reached, unless a delivery crosses the entire elite band.")]
-        public bool isElite;
+    }
+
+    [Serializable]
+    public sealed class CampaignWaveGroup
+    {
+        public GameObject prefab;
+        [Min(1)] public int count = 1;
+        [Tooltip("Space this group evenly around the tree.")] public bool surround;
     }
 
     [CreateAssetMenu(fileName = "Mission Enemies", menuName = "TINS/Campaign/Mission Enemies")]
@@ -39,11 +45,11 @@ namespace TINS.Campaign
         [Min(0.1f)] public float minimumSpawnInterval = 0.85f;
         [Min(0.1f), Tooltip("Prefer spawn points this many world units beyond the edge of the darkness.")]
         public float spawnBandWidth = 9f;
-        [Min(0f), Tooltip("Additional fraction of initial health per wave. 0.2 adds 20% each wave.")]
+        [Min(0f), Tooltip("Health bonus per completed purification stage, and per light wave within a mission. 0.1 adds 10% per step on each scale.")]
         public float extraHealthPerWave = 0.10f;
 
         [Header("Purification waves")]
-        [Tooltip("Light radii that unlock an announced group of regular enemies. Elite waves are set in the roster.")]
+        [Tooltip("Light radii that unlock an announced group of regular enemies. The elite and final waves use their own groups.")]
         public List<float> waveRadii = new List<float>();
         [Min(0.01f), Tooltip("Light radius range an individual delivery must cross to skip an unannounced elite wave.")]
         public float eliteWaveSkipWidth = 1f;
@@ -53,8 +59,9 @@ namespace TINS.Campaign
         public float waveWarningSeconds = 3f;
         [Min(0f), Tooltip("Seconds of slower regular spawns after each announced wave.")]
         public float waveRecoverySeconds = 6f;
-        [Tooltip("Optional boss in the last wave. Reaching the target radius unlocks the wave, and defeating the boss completes the mission.")]
-        public GameObject finalBoss;
+        [Min(0f)] public float eliteWaveRadius;
+        public List<CampaignWaveGroup> eliteWave = new();
+        public List<CampaignWaveGroup> finalWave = new();
 
         [Header("Reinforcements")]
         [Min(0), Tooltip("After this many successful regular spawns, send a group. Zero disables groups.")]
@@ -64,6 +71,28 @@ namespace TINS.Campaign
 
         [Header("Enemy roster")]
         public List<CampaignEnemyEntry> enemies = new List<CampaignEnemyEntry>();
+
+        internal CampaignMissionEnemies ForExpedition(string planetId, int victories, int goal)
+        {
+            var settings = Instantiate(this);
+            int step = Mathf.Clamp(victories, 0, Mathf.Max(0, goal - 1));
+            if (step == 0) return settings;
+
+            settings.healthMultiplier *= 1f + step * Mathf.Max(0f, extraHealthPerWave);
+
+            bool finalVelaria = planetId == "velaria" && step >= 2;
+            settings.initialEnemyCount += finalVelaria ? 5 : step * 2;
+            settings.initialActiveEnemyLimit += finalVelaria ? 10 : step * 3;
+            settings.maximumActiveEnemies += finalVelaria ? 16 : step * 4;
+            float intervalFactor = finalVelaria ? .48f : 1f / (1f + .25f * step);
+            settings.initialSpawnInterval *= intervalFactor;
+            settings.minimumSpawnInterval *= intervalFactor;
+            int groupInterval = finalVelaria ? 3 : Mathf.Max(3, 7 - step);
+            settings.spawnsBetweenReinforcements = spawnsBetweenReinforcements > 0
+                ? Mathf.Min(groupInterval, spawnsBetweenReinforcements) : groupInterval;
+            settings.extraEnemiesInGroup = Mathf.Max(extraEnemiesInGroup, finalVelaria ? 3 : step);
+            return settings;
+        }
 
         public int ActiveEnemyLimit(float lightGrowth)
         {

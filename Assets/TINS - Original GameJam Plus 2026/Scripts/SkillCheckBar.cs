@@ -89,13 +89,55 @@ namespace GraveyardShift.Gameplay
         private PlayerInputHandler lockedPlayerInput;
         private bool movementLockApplied;
         private string manualPrompt;
+        private TMPro.TextMeshProUGUI manualReward;
+
+        public void PrepareManualReward(TMPro.TMP_FontAsset font)
+        {
+            if (resultLabel == null || manualReward != null) return;
+            manualReward = new GameObject("Recompensa", typeof(RectTransform), typeof(TMPro.TextMeshProUGUI))
+                .GetComponent<TMPro.TextMeshProUGUI>();
+            var rect = manualReward.rectTransform;
+            rect.SetParent(resultLabel.transform, false);
+            rect.anchorMin = Vector2.zero;
+            rect.anchorMax = Vector2.one;
+            rect.offsetMin = rect.offsetMax = Vector2.zero;
+            manualReward.font = font;
+            manualReward.fontSize = resultLabel.fontSize;
+            manualReward.color = greatColor;
+            manualReward.alignment = TMPro.TextAlignmentOptions.Center;
+            manualReward.raycastTarget = false;
+            manualReward.text = string.Empty;
+        }
+
         private bool IsExternallyActivated => manualPrompt != null || GetComponent<LightRadiusSkillCheckActivator>() != null;
 
         public float CurrentTargetPosition => targetPosition;
         public float CurrentMarkerPosition => currentMarkerPosition;
         public bool IsRunning => isRunning;
 
-        public void ConfigureManualPrompt(string prompt) => manualPrompt = prompt;
+        public void ConfigureManualPrompt(string prompt)
+        {
+            manualPrompt = prompt;
+            panelColor = new Color32(28, 20, 38, 246);
+            frameColor = new Color32(117, 94, 135, 255);
+            frameGlowColor = Color.clear;
+            trackColor = new Color32(64, 48, 76, 255);
+            targetColor = new Color32(105, 203, 183, 255);
+            markerColor = perfectColor = new Color32(255, 231, 174, 255);
+            greatColor = new Color32(175, 244, 220, 255);
+        }
+
+        public void ShowManualResult(string message, int quantity)
+        {
+            if (manualPrompt == null) return;
+            if (manualReward != null)
+            {
+                resultLabel.text = string.Empty;
+                manualReward.text = message;
+            }
+            else if (resultLabel != null) resultLabel.text = message;
+            if (promptLabel != null) promptLabel.text = quantity == 1 ? "RECURSO OBTIDO" : "RECURSOS OBTIDOS";
+        }
 
 #if UNITY_EDITOR
         private void OnEnable()
@@ -243,6 +285,7 @@ namespace GraveyardShift.Gameplay
             useFixedTargetOnNextStart = false;
             PlaceTargetZone();
             UpdateMarker(0f);
+            if (manualReward != null) manualReward.text = string.Empty;
 
             if (resultLabel != null)
             {
@@ -280,7 +323,7 @@ namespace GraveyardShift.Gameplay
             Color feedbackColor = rating == "PERFECT!" ? perfectColor : rating == "GREAT!" ? greatColor : missColor;
             if (resultLabel != null)
             {
-                resultLabel.text = rating;
+                resultLabel.text = manualPrompt != null && !hitTarget ? "Tente novamente" : rating;
                 resultLabel.color = feedbackColor;
             }
 
@@ -430,6 +473,11 @@ namespace GraveyardShift.Gameplay
             RectTransform root = layoutRoot;
             SetAnchors(root, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f));
             root.sizeDelta = new Vector2(900f, 230f);
+            if (manualPrompt != null)
+            {
+                root.anchorMin = root.anchorMax = new Vector2(.5f, .14f);
+                root.localScale = Vector3.one * .74f;
+            }
 
             resultLabel = CreateText("Result", root, 38, FontStyle.Bold, TextAnchor.MiddleCenter);
             SetAnchors(resultLabel.rectTransform, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0.5f, 1f));
@@ -446,7 +494,7 @@ namespace GraveyardShift.Gameplay
             trackImage.color = trackColor;
             trackImage.raycastTarget = false;
 
-            AddGridLines(barTrack, 24);
+            if (manualPrompt == null) AddGridLines(barTrack, 24);
 
             targetZone = CreateRect("Random Target Zone", barTrack);
             SetAnchors(targetZone, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f));
@@ -491,6 +539,12 @@ namespace GraveyardShift.Gameplay
             hasPreviewTarget = true;
             PlaceTargetZone();
             ApplyVisualStyle();
+            if (manualPrompt != null && Application.isPlaying)
+            {
+                promptLabel.text = manualPrompt;
+                resultLabel.text = "+0123456789 recursos obtidos";
+                Canvas.ForceUpdateCanvases();
+            }
 #if UNITY_EDITOR
             if (preview)
             {
@@ -558,7 +612,18 @@ namespace GraveyardShift.Gameplay
         {
             if (layoutRoot != null)
             {
-                if (createFrameIfMissing)
+                if (manualPrompt != null)
+                {
+                    if (!layoutRoot.TryGetComponent(out Image surface))
+                        surface = layoutRoot.gameObject.AddComponent<Image>();
+                    surface.color = panelColor;
+                    surface.raycastTarget = false;
+                    if (!surface.TryGetComponent(out UnityEngine.UI.Outline border))
+                        border = surface.gameObject.AddComponent<UnityEngine.UI.Outline>();
+                    border.effectColor = frameColor;
+                    border.effectDistance = new Vector2(2f, -2f);
+                }
+                else if (createFrameIfMissing)
                 {
                     EnsurePixelGothicFrame();
                 }

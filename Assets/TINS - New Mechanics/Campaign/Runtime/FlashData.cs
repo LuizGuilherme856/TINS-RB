@@ -13,7 +13,6 @@ namespace TINS.Campaign
         [Min(0.1f), Tooltip("Alcance máximo do cone em unidades de mundo.")] public float coneRange = 7f;
         [Min(0.02f), Tooltip("Tempo para o feixe alcançar a distância máxima.")] public float waveTravelTime = 0.14f;
         [Min(0f)] public float cameraShakeMagnitude = 1.05f;
-        [Min(0f)] public float pushSpeed = 2.5f;
 
         [Header("Cargas e recarga")]
         [Min(1)] public int maxUses = 3;
@@ -46,7 +45,7 @@ namespace TINS.Campaign
         [Min(0f), Tooltip("Área do Flash. Digite 12 para ganhar 12% de alcance por nível.")] public float rangePercentPerRank = 12f;
         [Min(0), Tooltip("Célula de Luz. Cargas adicionais por nível.")] public int usesPerRank = 1;
         [Range(0f, 90f), Tooltip("Foco Restaurado. Digite 10 para reduzir a recarga base em 10% por nível.")] public float rechargeReductionPercentPerRank = 10f;
-        [Min(0f), Tooltip("Onda de Repulsão. Velocidade de empurrão para longe da torre, quando maior que o valor base.")] public float repulsionPushSpeed = 13f;
+        [Min(0f), Tooltip("Impulso do Flash. Velocidade máxima acrescentada por nível, junto ao jogador.")] public float conePushSpeedPerRank = 6f;
         [Min(0), Tooltip("Recuperação por Abate. Cargas devolvidas por elite ou chefe derrotado.")] public int eliteRecoveryUses = 1;
         [Min(0f), Tooltip("Torreta de Lâminas. Intervalo entre ativações, em segundos.")] public float turretCooldown = 22f;
 
@@ -66,7 +65,7 @@ namespace TINS.Campaign
                 CampaignSkillEffectType.FlashArea => new Vector2(anglePerRank, rangePercentPerRank / 100f),
                 CampaignSkillEffectType.FlashCapacity => new Vector2(usesPerRank, 0f),
                 CampaignSkillEffectType.FlashRecharge => new Vector2(rechargeReductionPercentPerRank / 100f, 0f),
-                CampaignSkillEffectType.FlashRepulsion => new Vector2(repulsionPushSpeed, 0f),
+                CampaignSkillEffectType.FlashConePush => new Vector2(conePushSpeedPerRank, 0f),
                 CampaignSkillEffectType.EliteFlashRecovery => new Vector2(eliteRecoveryUses, 0f),
                 CampaignSkillEffectType.BladeTurret => new Vector2(turretCooldown, 0f),
                 _ => original

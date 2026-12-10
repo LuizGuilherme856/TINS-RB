@@ -604,9 +604,15 @@ public class PlayerInputHandler : MonoBehaviour
     public void ReadPauseInput(InputAction.CallbackContext context)
     {
         UpdateInputDeviceFromContext_TechBooh(context);
-        if (CampaignJourneyPopup.IsOpen) return;
+        if (!context.performed || CampaignJourneyPopup.IsOpen) return;
+        if (!playerClone && CampaignBaseController.Active != null &&
+            CampaignBaseController.Active.TryRequestPause()) return;
 
-        if(forceReadKey && context.action.triggered) OnEscape?.Invoke(); //Explicitly bypass the normal restrictions.
+        if (forceReadKey)
+        {
+            OnEscape?.Invoke();
+            return;
+        }
 
         if (playerClone) return;
 
@@ -618,10 +624,7 @@ public class PlayerInputHandler : MonoBehaviour
         if(canMove == false && allowPauseInputWhenCantMove == false && Time.deltaTime > Mathf.Epsilon) return;
         if (health.IsAlive() == false) return;
 
-        if (context.action.triggered)
-        {
-            OnEscape?.Invoke();
-        }
+        OnEscape?.Invoke();
     }
 
     public void ReadMenuB(InputAction.CallbackContext context)
@@ -694,7 +697,9 @@ public class PlayerInputHandler : MonoBehaviour
     public void ReadDash(InputAction.CallbackContext context)
     {
         UpdateInputDeviceFromContext_TechBooh(context);
-        if (CampaignJourneyPopup.IsOpen) return;
+        if (CampaignBaseController.Active != null || CampaignJourneyPopup.IsOpen) return;
+        if (CampaignMissionRuntime.Active != null &&
+            CampaignMissionRuntime.Active.SkillEffect(CampaignSkillEffectType.ExtraDash).x <= 0f) return;
 
         if (playerClone == false) //Clones bypass this check.
         {

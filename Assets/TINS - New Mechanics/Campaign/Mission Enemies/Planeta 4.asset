@@ -29,24 +29,28 @@ MonoBehaviour:
   waveEnemyCount: 4
   waveWarningSeconds: 3
   waveRecoverySeconds: 6
-  finalBoss: {fileID: 0}
+  eliteWaveRadius: 14
+  eliteWave:
+  - prefab: {fileID: 2781055476388443356, guid: 8af89795579948e4385c7968ac8237be, type: 3}
+    count: 4
+    surround: 0
+  - prefab: {fileID: 810965685932513368, guid: 330ab1b274c155742a8c7f65c9620c83, type: 3}
+    count: 1
+    surround: 0
+  finalWave:
+  - prefab: {fileID: 200768228200508016, guid: be920016a0c2b8b41882ba1f39e57971, type: 3}
+    count: 1
+    surround: 0
   spawnsBetweenReinforcements: 3
   extraEnemiesInGroup: 1
   minimumReinforcementRadius: 11
   enemies:
-  - prefab: {fileID: 3371356132132565513, guid: 7633e2d35f89ca649821db9e45d06e88, type: 3}
-    weight: 50
+  - prefab: {fileID: 4749819838516141246, guid: e504682668435e7499015facb8019950, type: 3}
+    weight: 60
     minimumLightRadius: 0
-    isElite: 0
-  - prefab: {fileID: 5308068399814661026, guid: e611fc406536e4a48b9d10ebc63b3876, type: 3}
-    weight: 35
+  - prefab: {fileID: 6995047779684293138, guid: 97678915f3000a74bb0b5e8597b5a40f, type: 3}
+    weight: 30
     minimumLightRadius: 0
-    isElite: 0
-  - prefab: {fileID: 4463724260950868779, guid: 2839491933db8394da91c7983d5be116, type: 3}
-    weight: 28
-    minimumLightRadius: 8
-    isElite: 0
-  - prefab: {fileID: 7281787243149107693, guid: c8118feb1c0f9a84e820b11564c022a3, type: 3}
-    weight: 40
-    minimumLightRadius: 14
-    isElite: 1
+  - prefab: {fileID: 2781055476388443356, guid: 8af89795579948e4385c7968ac8237be, type: 3}
+    weight: 10
+    minimumLightRadius: 0

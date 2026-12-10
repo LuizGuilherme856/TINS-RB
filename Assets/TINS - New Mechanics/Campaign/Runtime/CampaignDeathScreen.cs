@@ -26,21 +26,17 @@ namespace TINS.Campaign
         private void Awake()
         {
             screenCanvas = GetComponent<Canvas>();
+            CampaignButtonFeedback.Attach(returnButton);
             returnButton.onClick.AddListener(Continue);
         }
 
-        internal void Present(string destination, string failureReason, int souls, string materials, bool flashAvailable, Action onReturn)
+        internal void Present(string destination, string failureReason, int souls, string materials, CampaignSkill availableUpgrade, Action onReturn)
         {
             returnToBase = onReturn;
             reason.text = $"{destination}  ·  {failureReason}";
-            reward.text = souls switch
-            {
-                0 => "0 almas",
-                1 => "+1 alma",
-                _ => $"+{souls} almas"
-            };
+            reward.text = CampaignCatalog.ResourceIcon("almas") + $"+{souls:N0}";
             if (!string.IsNullOrEmpty(materials)) reward.text += $"  ·  {materials}";
-            unlockHint.text = flashAvailable ? "Flash de Luz disponível na Base." : string.Empty;
+            unlockHint.text = availableUpgrade != null ? $"Na Base, você já pode comprar: {availableUpgrade.displayName}." : string.Empty;
             summary.alpha = 0f;
             summary.interactable = false;
             summary.blocksRaycasts = false;

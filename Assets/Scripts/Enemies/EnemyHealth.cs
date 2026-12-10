@@ -333,7 +333,7 @@ public class EnemyHealth : MonoBehaviour
 
     public virtual void SetDamage(float amount) => ApplyHealthDamage(amount, true);
 
-    public virtual void ApplyHealthDamage(float amount, bool allowFlashExecution)
+    public virtual void ApplyHealthDamage(float amount, bool amplifyFlashDamage)
     {
         if (IsProtectedUntilPlayerMelee && !IsCampaignFlashStunned) return;
 
@@ -343,7 +343,7 @@ public class EnemyHealth : MonoBehaviour
 
         // Aux.Print("Health damage", showDebug);
 
-        currentHealth -= allowFlashExecution && CampaignCombatRules.IsCampaignMission && campaignFlashStunned ? Mathf.Max(amount, currentHealth) : amount;
+        currentHealth -= DamageDuringFlash(amount, amplifyFlashDamage);
         if (currentHealth <= 0) //Dead.
         {
             currentHealth = 0;
@@ -356,6 +356,9 @@ public class EnemyHealth : MonoBehaviour
         OnTakeDamage?.Invoke();
 
     }
+
+    internal float DamageDuringFlash(float amount, bool amplify) =>
+        amplify && CampaignCombatRules.IsCampaignMission && IsCampaignFlashStunned ? amount * 2f : amount;
 
     public void DefeatByPurification()
     {

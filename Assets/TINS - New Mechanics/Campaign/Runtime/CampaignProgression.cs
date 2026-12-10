@@ -25,6 +25,7 @@ namespace TINS.Campaign
         public const int IntroVictoryBonus = 7;
         public int version = CurrentVersion;
         [SerializeField] private bool introVictoryClaimed;
+        [SerializeField] private bool firstNivoraDefeatSettled;
         [SerializeField] private List<string> journeyHints = new List<string>();
         public bool IntroVictoryClaimed => introVictoryClaimed;
         public static bool HasSavedProfile => File.Exists(SavePath) || File.Exists(SavePath + ".bak");
@@ -152,6 +153,27 @@ namespace TINS.Campaign
         }
 
         public bool Save() => SaveTo(SavePath);
+
+        public static bool DeleteSavedProfile()
+        {
+            lock (SaveLock)
+            {
+                string path = SavePath;
+                try
+                {
+                    // Remove recovery data first so a failed reset cannot restore an older campaign.
+                    File.Delete(path + ".bak");
+                    File.Delete(path);
+                    CampaignTravel.ConsumeMission();
+                    return true;
+                }
+                catch (Exception exception) when (exception is IOException || exception is UnauthorizedAccessException)
+                {
+                    Debug.LogWarning("Não foi possível apagar o progresso: " + exception.Message);
+                    return false;
+                }
+            }
+        }
 
         internal bool SaveTo(string path)
         {
@@ -333,7 +355,9 @@ namespace TINS.Campaign
         public bool IsSkillVisible(CampaignSkill skill)
         {
             if (skill == null) return false;
-            if (skill.visibleAtStart || Rank(skill.id) > 0) return true;
+            if (Rank(skill.id) > 0) return true;
+            if (skill.requiresFlash && !HasFlash) return false;
+            if (skill.visibleAtStart) return true;
             if (skill.revealPrerequisites != null && skill.revealPrerequisites.Length > 0)
                 return MeetsSkillPrerequisites(skill.revealPrerequisites, skill.requireAllRevealPrerequisites);
             return skill.prerequisites != null && skill.prerequisites.Length > 0 &&
@@ -374,13 +398,35 @@ namespace TINS.Campaign
             return anyMet;
         }
 
-        public bool CanBuy(CampaignSkill skill)
+        private bool HasPurchaseRequirements(CampaignSkill skill)
         {
             if (skill == null || string.IsNullOrWhiteSpace(skill.id) || !IsSkillVisible(skill) ||
                 !MeetsSkillRequirements(skill)) return false;
             int rank = Rank(skill.id);
-            return rank < Mathf.Max(1, skill.maximumRank) && souls >= skill.CostForRank(rank) &&
+            return rank < Mathf.Max(1, skill.maximumRank) &&
                 (string.IsNullOrWhiteSpace(skill.requiredResourceId) || Resource(skill.requiredResourceId) >= skill.ResourceCostForRank(rank));
+        }
+
+        public bool CanBuy(CampaignSkill skill) =>
+            HasPurchaseRequirements(skill) && souls >= skill.CostForRank(Rank(skill.id));
+
+        internal CampaignSkill SettleFirstNivoraDefeat(CampaignSkill[] skills, ref int returnedSouls)
+        {
+            if (firstNivoraDefeatSettled) return null;
+            firstNivoraDefeatSettled = true;
+            CampaignSkill cheapest = null;
+            int price = int.MaxValue;
+            foreach (CampaignSkill skill in skills)
+            {
+                if (!HasPurchaseRequirements(skill)) continue;
+                int cost = skill.CostForRank(Rank(skill.id));
+                if (cost >= price) continue;
+                cheapest = skill;
+                price = cost;
+            }
+            if (cheapest != null)
+                returnedSouls = Mathf.Max(returnedSouls, price - souls);
+            return cheapest;
         }
 
         public bool TryBuy(CampaignSkill skill)
@@ -540,7 +586,14 @@ namespace TINS.Campaign
     {
         public const string BaseScene = "CampaignBase";
         public const string MissionScene = "HR Floor one";
+        internal static CampaignExpeditionResult ReturnResult { get; set; }
         private static string pendingPlanet;
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void ResetTravel()
+        {
+            pendingPlanet = null;
+            ReturnResult = null;
+        }
         public static string PendingPlanet => pendingPlanet;
         public static void QueueMission(string planetId) => pendingPlanet = planetId;
         public static string ConsumeMission() { string id = pendingPlanet; pendingPlanet = null; return id; }

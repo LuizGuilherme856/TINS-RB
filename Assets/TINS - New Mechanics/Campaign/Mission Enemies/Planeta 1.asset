@@ -12,24 +12,32 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 9072f0df0242c0b4b9e37d34d45a834c, type: 3}
   m_Name: Planeta 1
   m_EditorClassIdentifier: Assembly-CSharp::TINS.Campaign.CampaignMissionEnemies
-  initialEnemyCount: 3
-  initialActiveEnemyLimit: 15
-  initialSpawnInterval: 1.65
-  movementSpeedMultiplier: 1.65
-  healthMultiplier: 0.8
-  maximumActiveEnemies: 30
-  extraActiveEnemiesPerLightUnit: 1.3
+  initialEnemyCount: 1
+  initialActiveEnemyLimit: 5
+  initialSpawnInterval: 2.4
+  movementSpeedMultiplier: 1.05
+  healthMultiplier: 0.65
+  maximumActiveEnemies: 10
+  extraActiveEnemiesPerLightUnit: 0.6
   secondsRemovedPerLightUnit: 0.07
-  minimumSpawnInterval: 0.6
+  minimumSpawnInterval: 1.5
   spawnBandWidth: 9
   extraHealthPerWave: 0.05
   waveRadii:
   - 8
   eliteWaveSkipWidth: 1
-  waveEnemyCount: 3
+  waveEnemyCount: 2
   waveWarningSeconds: 3
   waveRecoverySeconds: 6
-  finalBoss: {fileID: 810965685932513368, guid: 330ab1b274c155742a8c7f65c9620c83, type: 3}
+  eliteWaveRadius: 11.5
+  eliteWave:
+  - prefab: {fileID: 4749819838516141246, guid: e504682668435e7499015facb8019950, type: 3}
+    count: 4
+    surround: 0
+  finalWave:
+  - prefab: {fileID: 810965685932513368, guid: 330ab1b274c155742a8c7f65c9620c83, type: 3}
+    count: 1
+    surround: 0
   spawnsBetweenReinforcements: 0
   extraEnemiesInGroup: 0
   minimumReinforcementRadius: 0
@@ -37,8 +45,3 @@ MonoBehaviour:
   - prefab: {fileID: 4749819838516141246, guid: e504682668435e7499015facb8019950, type: 3}
     weight: 100
     minimumLightRadius: 0
-    isElite: 0
-  - prefab: {fileID: 6995047779684293138, guid: 97678915f3000a74bb0b5e8597b5a40f, type: 3}
-    weight: 100
-    minimumLightRadius: 11.5
-    isElite: 1

@@ -1,0 +1,170 @@
+using System;
+using System.Collections;
+using TMPro;
+using UnityEngine;
+using UnityEngine.EventSystems;
+using UnityEngine.UI;
+
+namespace TINS.Campaign
+{
+    internal sealed class CampaignExpeditionResult
+    {
+        internal readonly string planet, materialId;
+        internal readonly int souls, resources, collectedSouls, cacheMaterials, completed, goal;
+
+        internal CampaignExpeditionResult(string planet, int souls, int resources, string materialId, int collectedSouls, int cacheMaterials, int completed, int goal)
+        {
+            this.planet = planet;
+            this.souls = souls;
+            this.resources = resources;
+            this.materialId = materialId;
+            this.collectedSouls = collectedSouls;
+            this.cacheMaterials = cacheMaterials;
+            this.completed = completed;
+            this.goal = goal;
+        }
+    }
+
+    public sealed class CampaignExpeditionResultScreen : MonoBehaviour
+    {
+        private TMP_FontAsset font;
+        private bool fastForward;
+        private bool tallyComplete;
+
+        internal static void Show(CampaignExpeditionResult result, TMP_Text style, Action onClose)
+        {
+            var root = new GameObject("Resultado da expedição", typeof(RectTransform), typeof(Canvas),
+                typeof(CanvasScaler), typeof(GraphicRaycaster), typeof(Image));
+            var canvas = root.GetComponent<Canvas>();
+            canvas.renderMode = RenderMode.ScreenSpaceOverlay;
+            canvas.sortingOrder = 31000;
+            var scaler = root.GetComponent<CanvasScaler>();
+            scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
+            scaler.referenceResolution = new Vector2(1280f, 900f);
+            scaler.matchWidthOrHeight = .5f;
+            root.GetComponent<Image>().color = new Color32(13, 10, 23, 226);
+            var screen = root.AddComponent<CampaignExpeditionResultScreen>();
+            screen.font = style != null ? style.font : TMP_Settings.defaultFontAsset;
+            screen.Build(result, onClose);
+        }
+
+        private void Build(CampaignExpeditionResult result, Action onClose)
+        {
+            bool hasMaterial = result.resources > 0;
+            float halfHeight = hasMaterial ? 207f : 166f;
+            var panel = Box("Resumo", transform, Vector2.zero, new Vector2(490f, halfHeight * 2f), new Color32(39, 28, 48, 255));
+            Box("Faixa", panel, new Vector2(0, halfHeight - 2), new Vector2(490f, 4f), new Color32(231, 188, 122, 255));
+            Label(panel, "EXPEDIÇÃO CONCLUÍDA", halfHeight - 37f, 19f).color = new Color32(246, 217, 154, 255);
+            Label(panel, result.planet, halfHeight - 78f, 37f);
+            Label(panel, $"Purificação   {result.completed}/{result.goal}", halfHeight - 117f, 19f);
+            var souls = Label(panel, "", halfHeight - 180f, 34f);
+            souls.color = new Color32(145, 243, 229, 255);
+            var soulDetail = Label(panel, "", halfHeight - 214f, 18f);
+            var materials = Label(panel, "", halfHeight - 260f, 31f);
+            var materialDetail = Label(panel, "", halfHeight - 292f, 18f);
+            materials.gameObject.SetActive(hasMaterial);
+            materialDetail.gameObject.SetActive(hasMaterial);
+            var buttonRect = Box("Continuar", panel, new Vector2(0f, -halfHeight + 44f), new Vector2(212f, 46f),
+                new Color32(109, 72, 110, 255));
+            var button = buttonRect.gameObject.AddComponent<Button>();
+            button.targetGraphic = buttonRect.GetComponent<Image>();
+            var caption = Label(buttonRect, "Ver total", 0f, 22f);
+            button.onClick.AddListener(() =>
+            {
+                if (!tallyComplete) { fastForward = true; return; }
+                button.interactable = false;
+                Destroy(gameObject);
+                onClose();
+            });
+            CampaignButtonFeedback.Attach(button);
+            var audio = gameObject.AddComponent<AudioSource>();
+            audio.playOnAwake = false;
+            audio.clip = Resources.Load<AudioClip>("Audio/cristal pick up sound");
+            audio.volume = .36f;
+            EventSystem.current?.SetSelectedGameObject(button.gameObject);
+            StartCoroutine(Present());
+
+            IEnumerator Present()
+            {
+                var group = panel.gameObject.AddComponent<CanvasGroup>();
+                for (float t = 0; t < .30f && !fastForward; t += Time.unscaledDeltaTime)
+                {
+                    float ease = Mathf.SmoothStep(0, 1, t / .30f);
+                    group.alpha = ease;
+                    panel.localScale = Vector3.one * Mathf.Lerp(.94f, 1f, ease);
+                    yield return null;
+                }
+                group.alpha = 1f;
+                panel.localScale = Vector3.one;
+                soulDetail.text = $"Coleta +{result.collectedSouls}     Bônus +{result.souls - result.collectedSouls}";
+                yield return CountRow("almas", result.souls, souls, audio);
+                if (hasMaterial)
+                {
+                    materialDetail.text = $"Caches +{result.cacheMaterials}     Vitória +{result.resources - result.cacheMaterials}";
+                    yield return CountRow(result.materialId, result.resources, materials, audio);
+                }
+                tallyComplete = true;
+                caption.text = "Continuar";
+            }
+        }
+
+        private IEnumerator CountRow(string id, int total, TMP_Text label, AudioSource audio)
+        {
+            string icon = CampaignCatalog.ResourceIcon(id);
+            float duration = Mathf.Clamp(.8f + total * .018f, 1.05f, 2.2f);
+            int previous = -1;
+            float nextTick = 0f;
+            for (float elapsed = 0; elapsed < duration && !fastForward; elapsed += Time.unscaledDeltaTime)
+            {
+                float progress = elapsed / duration;
+                int value = Mathf.FloorToInt(total * Mathf.SmoothStep(0f, 1f, progress));
+                if (value != previous)
+                {
+                    label.text = $"{icon}+{value:N0}";
+                    if (value > 0 && elapsed >= nextTick && audio.clip != null)
+                    {
+                        audio.pitch = Mathf.Lerp(.9f, 1.30f, progress);
+                        audio.Play();
+                        nextTick = elapsed + .12f;
+                    }
+                    previous = value;
+                }
+                yield return null;
+            }
+            label.text = $"{icon}+{total:N0}";
+            if (!fastForward && audio.clip != null) { audio.pitch = 1.45f; audio.Play(); }
+            for (float t = 0; t < .27f && !fastForward; t += Time.unscaledDeltaTime)
+            {
+                label.rectTransform.localScale = Vector3.one * (1f + .12f * Mathf.Sin(t / .27f * Mathf.PI));
+                yield return null;
+            }
+            label.rectTransform.localScale = Vector3.one;
+        }
+
+        private TMP_Text Label(RectTransform parent, string value, float y, float size)
+        {
+            var label = new GameObject("Texto", typeof(RectTransform), typeof(TextMeshProUGUI)).GetComponent<TextMeshProUGUI>();
+            var rect = label.rectTransform;
+            rect.SetParent(parent, false);
+            rect.sizeDelta = new Vector2(parent.sizeDelta.x - 20f, size * 1.4f);
+            rect.anchoredPosition = new Vector2(0f, y);
+            label.font = font;
+            label.fontSize = size;
+            label.alignment = TextAlignmentOptions.Center;
+            label.raycastTarget = false;
+            label.text = value;
+            return label;
+        }
+
+        private static RectTransform Box(string name, Transform parent, Vector2 position, Vector2 size, Color color)
+        {
+            var image = new GameObject(name, typeof(RectTransform), typeof(Image)).GetComponent<Image>();
+            image.color = color;
+            var rect = image.rectTransform;
+            rect.SetParent(parent, false);
+            rect.sizeDelta = size;
+            rect.anchoredPosition = position;
+            return rect;
+        }
+    }
+}

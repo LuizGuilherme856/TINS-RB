@@ -1,4 +1,5 @@
 using System;
+using System.Collections;
 using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
@@ -45,6 +46,8 @@ namespace TINS.Campaign
         private Action resetSkills;
         private CampaignSkillTreeNodeView selected;
         private string status;
+        private Coroutine walletFlash;
+        private bool showDeficit;
         private float lastHoverTime = float.NegativeInfinity;
         private float lastPurchaseTime = float.NegativeInfinity;
         public Button InitialButton => selected != null ? selected.NodeButton : null;
@@ -99,7 +102,7 @@ namespace TINS.Campaign
             CampaignSkill selectedSkill = selected != null ? (selected.SkillAsset != null ? selected.SkillAsset : FindCatalogSkill(selected.SkillId)) : null;
             if (selectedSkill != null) selected.SetSelected(profile.Rank(selectedSkill.id), CanPurchase(selectedSkill), true);
             RefreshDetails();
-            if (walletLabel != null) walletLabel.text = $"{CampaignCatalog.ResourceIcon("almas")}ALMAS  {profile.souls:N0}    ·    MATERIAIS  {FormatResources()}";
+            RefreshWallet();
             if (resetButton != null) resetButton.interactable = profile.skillPurchases != null && profile.skillPurchases.Count > 0;
         }
 
@@ -121,6 +124,7 @@ namespace TINS.Campaign
             selected = node;
             if (changed)
             {
+                StopWalletFlash();
                 status = string.Empty;
                 selectionFeedback?.PlayFeedbacks();
             }
@@ -206,9 +210,9 @@ namespace TINS.Campaign
                 if (skill != null && !maxed)
                 {
                     int materialCost = skill.ResourceCostForRank(rank);
-                    detailCost.text = $"{CampaignCatalog.ResourceIcon("almas")}{skill.CostForRank(rank):N0} almas";
+                    detailCost.text = CampaignCatalog.Price("almas", skill.CostForRank(rank), profile.souls);
                     if (materialCost > 0)
-                        detailCost.text += $"  +  {CampaignCatalog.ResourceIcon(skill.requiredResourceId)}{materialCost} {DisplayResource(skill.requiredResourceId)}";
+                        detailCost.text += "   " + CampaignCatalog.Price(skill.requiredResourceId, materialCost, profile.Resource(skill.requiredResourceId));
                 }
                 else if (maxed) detailCost.text = "Nível máximo";
             }
@@ -281,6 +285,8 @@ namespace TINS.Campaign
         {
             switch (skill.effectType)
             {
+                case CampaignSkillEffectType.FlashRepulsion: return $"+{primary:0.#} un./s na onda da árvore";
+                case CampaignSkillEffectType.FlashConePush: return $"+{primary:0.#} un./s de empurrão máximo";
                 case CampaignSkillEffectType.FlashDuration: return $"+{primary * 100f:0.#}% de duração";
                 case CampaignSkillEffectType.FlashArea: return $"+{primary:0.#}° e +{secondary * 100f:0.#}% de alcance";
                 case CampaignSkillEffectType.FlashCapacity: return $"+{primary:0.#} carga(s)";
@@ -317,6 +323,11 @@ namespace TINS.Campaign
                 selected?.Pulse(false);
                 PlaySound(deniedSound, .6f);
                 purchaseErrorFeedback?.PlayFeedbacks();
+                StopWalletFlash();
+                int rank = profile.Rank(skill.id);
+                if (rank < skill.maximumRank && (profile.souls < skill.CostForRank(rank) ||
+                    profile.Resource(skill.requiredResourceId) < skill.ResourceCostForRank(rank)))
+                    walletFlash = StartCoroutine(FlashWallet());
                 Refresh();
                 return;
             }
@@ -325,6 +336,8 @@ namespace TINS.Campaign
             PlaySound(purchaseSound, .62f);
             purchaseFeedback?.PlayFeedbacks();
             Refresh();
+            if (skill.id == CampaignProfile.FlashSkillId && profile.Rank(skill.id) == 1)
+                CenterTree();
         }
 
         private void RefundSelected()
@@ -346,6 +359,7 @@ namespace TINS.Campaign
                 resetFeedback?.PlayFeedbacks();
             }
             Refresh();
+            if (skill.id == CampaignProfile.FlashSkillId && !profile.HasFlash) CenterTree();
         }
 
         private void ResetSkills()
@@ -355,6 +369,7 @@ namespace TINS.Campaign
             PlaySound(selectSound, .45f);
             resetFeedback?.PlayFeedbacks();
             Refresh();
+            CenterTree();
         }
 
         private CampaignSkillTreeNodeView FirstVisibleNode()
@@ -364,27 +379,39 @@ namespace TINS.Campaign
             return null;
         }
 
-        private string FormatResources()
+        private void RefreshWallet()
         {
-            if (profile.resources == null) return "—";
-            List<string> amounts = new List<string>();
-            foreach (CampaignResourceAmount resource in profile.resources)
-            {
-                if (resource == null || resource.amount <= 0) continue;
-                string icon = CampaignCatalog.ResourceIcon(resource.resourceId);
-                amounts.Add((icon.Length > 0 ? icon : DisplayResource(resource.resourceId) + " ") + resource.amount);
-            }
-            return amounts.Count == 0 ? "—" : string.Join("   ·   ", amounts);
+            if (walletLabel == null || profile == null) return;
+            var skill = selected != null ? selected.SkillAsset : null;
+            int rank = skill != null ? profile.Rank(skill.id) : 0;
+            bool buying = skill != null && rank < skill.maximumRank;
+            string material = buying && skill.ResourceCostForRank(rank) > 0 ? skill.requiredResourceId : null;
+            bool lowSouls = showDeficit && buying && profile.souls < skill.CostForRank(rank);
+            string lowMaterial = showDeficit && material != null && profile.Resource(material) < skill.ResourceCostForRank(rank)
+                ? material : null;
+            walletLabel.text = CampaignCatalog.Amount("almas", profile.souls, lowSouls ? "#FF535F" : null)
+                + "    " + CampaignCatalog.MaterialBalances(profile, material, lowMaterial);
         }
 
-        private string DisplayResource(string id)
+        private IEnumerator FlashWallet()
         {
-            if (string.IsNullOrWhiteSpace(id)) return id;
-            if (catalog.planets == null) return id;
-            foreach (CampaignPlanet planet in catalog.planets)
-                if (string.Equals(planet.rewardResourceId, id, StringComparison.OrdinalIgnoreCase)) return planet.rewardResourceName;
-            return id;
+            for (int i = 0; i < 6; i++)
+            {
+                showDeficit = i % 2 == 0;
+                RefreshWallet();
+                yield return new WaitForSecondsRealtime(.16f);
+            }
+            walletFlash = null;
         }
+
+        private void StopWalletFlash()
+        {
+            if (walletFlash != null) StopCoroutine(walletFlash);
+            walletFlash = null;
+            showDeficit = false;
+        }
+
+        private void OnDisable() => StopWalletFlash();
     }
 
 }

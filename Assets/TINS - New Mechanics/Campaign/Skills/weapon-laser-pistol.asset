@@ -17,7 +17,7 @@ MonoBehaviour:
   description: Desbloqueia uma nova arma para futuras missões.
   icon: {fileID: 1133018946, guid: d39e7a8dfdd900047818b39a594485c4, type: 3}
   maximumRank: 1
-  soulCost: 180
+  soulCost: 85
   unlockCost: 0
   soulCostGrowth: 1.75
   soulCostsByRank: []
@@ -35,10 +35,6 @@ MonoBehaviour:
   visibleAtStart: 0
   requireAllRevealPrerequisites: 1
   requireAllPrerequisites: 1
-  prerequisites:
-  - skill: {fileID: 11400000, guid: 0cb72b933761460395d2a6b0071057ea, type: 2}
-    minimumRank: 1
-  revealPrerequisites:
-  - skill: {fileID: 11400000, guid: 0cb72b933761460395d2a6b0071057ea, type: 2}
-    minimumRank: 1
-  editorPosition: {x: 234, y: -93}
+  prerequisites: []
+  revealPrerequisites: []
+  editorPosition: {x: 930, y: 0}

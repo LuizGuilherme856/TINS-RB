@@ -1,5 +1,4 @@
 using System.Collections.Generic;
-using TMPro;
 using UnityEngine;
 
 namespace TINS.Campaign
@@ -8,27 +7,18 @@ namespace TINS.Campaign
     public sealed class CampaignFlashHUD : MonoBehaviour
     {
         [SerializeField] private UnityEngine.UI.RawImage[] chargeSlots;
-        [SerializeField] private Sprite[] chargeFrames;
-        [SerializeField, Min(0.01f)] private float shotFrameDuration = 0.1f;
-        [SerializeField] private TMP_Text reloadingLabel;
-        [SerializeField] private RectTransform reloadBar;
-        [SerializeField] private RectTransform travelArea;
-        [SerializeField] private RectTransform progressMarker;
-        [SerializeField] private RectTransform skillCheckMarker;
+        [SerializeField] private Sprite chargeStrip;
         [SerializeField, Min(0f)] private float headGap = 0.12f;
 
         private const int SlotsPerRow = 8;
-        private const float SlotWidth = 8f;
+        private const float SlotWidth = 16f;
         private const float SlotHeight = 16f;
-        private const float SlotStep = 12f;
+        private const float SlotStep = 21f;
         private const float RowStep = 20f;
-        private const float TrackHeight = 7f;
-        private const float ReadyDuration = .85f;
-        private const int EmptyFrame = 4;
+        private const float ReadyPulseDuration = .24f;
 
         private readonly List<UnityEngine.UI.RawImage> slots = new();
-        private readonly List<float> shotTimes = new();
-        private readonly Rect[] frameUvs = new Rect[5];
+        private readonly List<float> readyTimes = new();
         private BeamMeleeUsesManager manager;
         private Camera gameplayCamera;
         private Canvas canvas;
@@ -36,15 +26,10 @@ namespace TINS.Campaign
         private RectTransform root;
         private RectTransform parent;
         private RectTransform panel;
-        private RectTransform reloadTrack;
         private RectTransform chargeRow;
         private SpriteRenderer playerSprite;
         private int visibleSlots;
-        private float trackWidth;
-        private bool wasRecharging;
-        private bool statusVisible;
-        private float readyUntil;
-        private int displayedTenths;
+        private int previousRemaining;
 
         private void Awake()
         {
@@ -60,31 +45,12 @@ namespace TINS.Campaign
 
             foreach (var slot in chargeSlots) AddSlot(slot);
             chargeRow = (RectTransform)chargeSlots[0].transform.parent;
-            for (int i = 0; i < EmptyFrame; i++)
-            {
-                Sprite sprite = chargeFrames[Mathf.Max(0, i - 1)];
-                // The source frames contain a strip. Sample just the relevant charge.
-                int chargeOffset = i == 1 || i == 2 ? 6 : 12;
-                frameUvs[i] = FrameUv(sprite, chargeOffset, 10);
-            }
-            frameUvs[EmptyFrame] = FrameUv(chargeFrames[3], 0, 6);
 
             panel = (RectTransform)transform.Find("Flash Panel");
             var backdrop = panel.GetComponent<UnityEngine.UI.Image>();
             backdrop.sprite = null;
             backdrop.color = new Color32(18, 15, 35, 235);
             panel.Find("Flash Icon").gameObject.SetActive(false);
-            var track = reloadBar.GetComponentInChildren<UnityEngine.UI.Image>(true);
-            reloadTrack = track.rectTransform;
-            track.sprite = null;
-            track.color = new Color32(65, 53, 83, 255);
-            progressMarker.GetComponent<UnityEngine.UI.Image>().color = new Color32(255, 197, 94, 255);
-            skillCheckMarker.GetComponent<UnityEngine.UI.Image>().color = new Color32(116, 236, 212, 210);
-            skillCheckMarker.SetAsLastSibling();
-            reloadingLabel.fontSize = 13f;
-            reloadingLabel.alignment = TextAlignmentOptions.Center;
-            reloadingLabel.raycastTarget = false;
-            reloadingLabel.enabled = false;
         }
 
         public void Bind(BeamMeleeUsesManager source)
@@ -95,15 +61,9 @@ namespace TINS.Campaign
             gameObject.SetActive(source != null);
             if (manager == null) return;
 
-            wasRecharging = manager.IsRecharging;
-            statusVisible = false;
-            reloadingLabel.enabled = false;
-            readyUntil = 0f;
-            displayedTenths = -1;
-            manager.OnUseSpent += AnimateShot;
+            previousRemaining = manager.UsesRemaining;
             manager.OnUsesChanged += RefreshCapacity;
             RefreshCapacity(manager.UsesRemaining, manager.MaxUses);
-            LayoutPanel(false, false);
             Redraw();
         }
 
@@ -116,13 +76,7 @@ namespace TINS.Campaign
         private void Unbind()
         {
             if (manager == null) return;
-            manager.OnUseSpent -= AnimateShot;
             manager.OnUsesChanged -= RefreshCapacity;
-        }
-
-        private void AnimateShot(int slotIndex)
-        {
-            if (slotIndex < shotTimes.Count) shotTimes[slotIndex] = Time.time;
         }
 
         private void RefreshCapacity(int remaining, int maximum)
@@ -133,42 +87,37 @@ namespace TINS.Campaign
             if (visibleSlots != maximum)
             {
                 visibleSlots = maximum;
-                trackWidth = Mathf.Max(92f, (Mathf.Min(maximum, SlotsPerRow) - 1) * SlotStep + SlotWidth);
-                Layout(reloadBar, 3f, trackWidth, TrackHeight);
-                Layout(reloadTrack, 0f, trackWidth, TrackHeight);
-                Layout(travelArea, 0f, trackWidth, TrackHeight);
+                float width = (Mathf.Min(maximum, SlotsPerRow) - 1) * SlotStep + SlotWidth;
                 for (int i = 0; i < slots.Count; i++)
                 {
                     slots[i].gameObject.SetActive(i < maximum);
                     if (i >= maximum) continue;
                     int row = i / SlotsPerRow;
                     int countInRow = Mathf.Min(SlotsPerRow, maximum - row * SlotsPerRow);
-                    Layout(slots[i].rectTransform, row * RowStep, SlotWidth, SlotHeight);
+                    Layout(slots[i].rectTransform, row * RowStep + SlotHeight * .5f, SlotWidth, SlotHeight);
+                    slots[i].rectTransform.pivot = new Vector2(.5f, .5f);
                     slots[i].rectTransform.anchoredPosition += Vector2.right * ((i % SlotsPerRow - (countInRow - 1) * 0.5f) * SlotStep);
                 }
 
-                LayoutPanel(manager.IsRecharging, statusVisible);
+                int rows = (maximum + SlotsPerRow - 1) / SlotsPerRow;
+                Layout(chargeRow, 3f, width, 0f);
+                Layout(panel, 0f, width + 8f, (rows - 1) * RowStep + SlotHeight + 6f);
+                root.sizeDelta = panel.sizeDelta;
             }
 
-            for (int i = 0; i < remaining; i++) shotTimes[i] = float.NegativeInfinity;
-        }
-
-        private void LayoutPanel(bool reloading, bool showStatus)
-        {
-            float bottom = reloading ? TrackHeight + 5f : 3f;
-            int rows = (visibleSlots + SlotsPerRow - 1) / SlotsPerRow;
-            float chargesTop = bottom + (rows - 1) * RowStep + SlotHeight;
-            Layout(chargeRow, bottom, trackWidth, 0f);
-            Layout(reloadingLabel.rectTransform, chargesTop + 1f, trackWidth + 12f, 16f);
-            Layout(panel, 0f, trackWidth + 14f, chargesTop + (showStatus ? 20f : 3f));
-            root.sizeDelta = panel.sizeDelta;
+            for (int i = previousRemaining; i < remaining; i++)
+                readyTimes[i] = Time.time;
+            previousRemaining = remaining;
         }
 
         private void AddSlot(UnityEngine.UI.RawImage slot)
         {
             slots.Add(slot);
             slot.raycastTarget = false;
-            shotTimes.Add(float.NegativeInfinity);
+            // Sample the full charge icon from the original pixel-art strip.
+            slot.texture = chargeStrip.texture;
+            slot.uvRect = FrameUv(chargeStrip, 12, 10);
+            readyTimes.Add(float.NegativeInfinity);
         }
 
         private void LateUpdate()
@@ -223,62 +172,26 @@ namespace TINS.Campaign
             int remaining = manager.UsesRemaining;
             for (int i = 0; i < visibleSlots; i++)
             {
-                int frame = EmptyFrame;
-                if (i < remaining)
-                    frame = 0;
-                else
-                {
-                    float elapsed = Time.time - shotTimes[i];
-                    if (elapsed < shotFrameDuration * 3f)
-                        frame = 1 + Mathf.FloorToInt(elapsed / shotFrameDuration);
-                }
+                bool available = i < remaining;
+                bool charging = i == remaining && manager.IsRecharging;
 
                 var slot = slots[i];
-                slot.color = frame == EmptyFrame ? new Color32(151, 138, 171, 255) : Color.white;
-                if (slot.uvRect == frameUvs[frame]) continue;
-                slot.texture = chargeFrames[Mathf.Clamp(frame - 1, 0, 3)].texture;
-                slot.uvRect = frameUvs[frame];
-            }
-
-            bool reloading = manager.IsRecharging;
-            if (reloading != wasRecharging)
-            {
-                wasRecharging = reloading;
-                displayedTenths = -1;
-                if (!reloading)
+                float scale;
+                if (available)
                 {
-                    readyUntil = Time.time + ReadyDuration;
-                    reloadingLabel.color = new Color32(153, 245, 228, 255);
-                    reloadingLabel.text = "FLASH PRONTO";
+                    float pulse = 1f - Mathf.Clamp01((Time.time - readyTimes[i]) / ReadyPulseDuration);
+                    scale = 1f + .25f * pulse;
+                    slot.color = Color.Lerp(new Color32(177, 244, 230, 255), Color.white, pulse);
                 }
-            }
-            bool showStatus = reloading || Time.time < readyUntil;
-            if (statusVisible != showStatus || reloadBar.gameObject.activeSelf != reloading)
-            {
-                statusVisible = showStatus;
-                reloadingLabel.enabled = showStatus;
-                reloadBar.gameObject.SetActive(reloading);
-                LayoutPanel(reloading, showStatus);
-            }
-
-            if (!reloading) return;
-
-            float progress = manager.RechargeProgress;
-            int tenths = Mathf.CeilToInt((1f - progress) * manager.RechargeDuration * 10f);
-            if (tenths != displayedTenths)
-            {
-                displayedTenths = tenths;
-                reloadingLabel.color = new Color32(255, 219, 147, 255);
-                reloadingLabel.SetText("RECARGA {0:1} s", tenths / 10f);
-            }
-
-            PlaceBarSegment(progressMarker, 0f, progress, TrackHeight - 2f);
-            skillCheckMarker.gameObject.SetActive(manager.IsSkillCheckAvailable);
-            if (manager.IsSkillCheckAvailable)
-            {
-                float halfWidth = manager.SkillCheckWidth * 0.5f;
-                PlaceBarSegment(skillCheckMarker, manager.SkillCheckTarget - halfWidth,
-                    manager.SkillCheckTarget + halfWidth, TrackHeight);
+                else
+                {
+                    float progress = charging ? manager.RechargeProgress : 0f;
+                    scale = Mathf.Lerp(.4f, 1f, progress);
+                    bool timingWindow = charging && manager.IsSkillCheckAvailable &&
+                        Mathf.Abs(progress - manager.SkillCheckTarget) <= manager.SkillCheckWidth * .5f;
+                    slot.color = timingWindow ? new Color32(121, 105, 151, 255) : new Color32(89, 93, 115, 255);
+                }
+                slot.rectTransform.localScale = Vector3.one * scale;
             }
         }
 
@@ -288,14 +201,6 @@ namespace TINS.Campaign
             rect.pivot = new Vector2(0.5f, 0f);
             rect.anchoredPosition = new Vector2(0f, y);
             rect.sizeDelta = new Vector2(width, height);
-        }
-
-        private void PlaceBarSegment(RectTransform rect, float start, float end, float height)
-        {
-            rect.anchorMin = rect.anchorMax = new Vector2(0f, 0.5f);
-            rect.pivot = new Vector2(0f, 0.5f);
-            rect.anchoredPosition = new Vector2(start * trackWidth, 0f);
-            rect.sizeDelta = new Vector2((end - start) * trackWidth, height);
         }
 
         private static Rect FrameUv(Sprite sprite, int x, int height)

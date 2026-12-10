@@ -64,8 +64,9 @@ public class GunManager : MonoBehaviour
     private Coroutine reloadCoroutine_TechBooh;
 
     //cached components
-    private BeamMeleeUsesManager flashCharges;
-    private bool CampaignFireBlocked => infiniteReserveAmmo && (CampaignJourneyPopup.IsOpen || (flashCharges != null && flashCharges.IsRecharging));
+    private bool CampaignFireBlocked => infiniteReserveAmmo && CampaignJourneyPopup.IsOpen;
+    private bool CampaignReloading => infiniteReserveAmmo && isReloading;
+    private bool FiresWhileHeld => gunData.gunType == GunType.automatic || gunData.gunType == GunType.hoveringShot;
     private ShootingHandler shootingHandler;
     private RaycastShootingHandler raycastShootingHandler;
     private SpriteRenderer spriteRenderer;
@@ -82,7 +83,6 @@ public class GunManager : MonoBehaviour
         // The campaign player keeps an inexhaustible reserve, but still empties and reloads each magazine.
         if (infiniteReserveAmmo) infiniteAmmo = false;
 
-        flashCharges = playerHealth != null ? playerHealth.GetComponent<BeamMeleeUsesManager>() : GetComponentInParent<BeamMeleeUsesManager>();
         inventory = GetComponentInParent<GunInventory>();
         spriteRenderer = GetComponent<SpriteRenderer>();
         shootingHandler = GetComponent<ShootingHandler>();
@@ -138,7 +138,7 @@ public class GunManager : MonoBehaviour
 
     private void ShootBurst()
     {
-        if (gunData == null || (infiniteReserveAmmo && isReloading)) return;
+        if (gunData == null || CampaignReloading) return;
         if (gunData.gunType != GunType.burst) return;
 
         if (shootBurst && burstSize >1 && currentBurstRate <= 0)
@@ -155,12 +155,18 @@ public class GunManager : MonoBehaviour
 
     private void TriggerShooting()
     {
-        if (CampaignFireBlocked || gunData == null || (infiniteReserveAmmo && isReloading)) return;
+        if (CampaignFireBlocked || gunData == null) return;
 
         if(playerClone == false)
             if (playerHealth.GetCurrentHealth() <= 0) return; //The player is dead.
 
-        isShootButtonHeldDown = true; //The fire button is held.
+        if (CampaignReloading)
+        {
+            if (FiresWhileHeld) isShootButtonHeldDown = true;
+            return;
+        }
+
+        isShootButtonHeldDown = true;
 
         if (currentFireRateTimer <= 0)
         {
@@ -180,7 +186,7 @@ public class GunManager : MonoBehaviour
 
     private void TryToShoot()
     {
-        if (infiniteReserveAmmo && isReloading) return;
+        if (CampaignReloading) return;
         //At least one magazine round is required. If a shot costs more than remains,
         //take the remainder from reserves: a three-round shot with two in the magazine
         //consumes two magazine rounds and one reserve round.
@@ -232,7 +238,7 @@ public class GunManager : MonoBehaviour
     {
         if (gunData == null) return;
 
-        if (isShootButtonHeldDown && currentFireRateTimer <= 0 && (gunData.gunType == GunType.automatic || gunData.gunType == GunType.hoveringShot))
+        if (isShootButtonHeldDown && currentFireRateTimer <= 0 && FiresWhileHeld && !CampaignReloading)
         {
             TriggerShooting();
             currentFireRateTimer = gunData.fireRate;
@@ -366,7 +372,7 @@ public class GunManager : MonoBehaviour
 
     public bool IsShooting()
     {
-        if(isShootButtonHeldDown && Ammo?.Rounds > 0)
+        if(isShootButtonHeldDown && !CampaignReloading && Ammo?.Rounds > 0)
         {
             return true;
         }

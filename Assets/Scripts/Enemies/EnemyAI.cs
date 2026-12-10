@@ -142,7 +142,7 @@ public class EnemyAI : MonoBehaviour
             desiredDirection = offset.normalized;
             walkSpeed = GetWalkSpeed() * CampaignCombatRules.EnemySpeedMultiplier * towerLightSpeedMultiplier;
             if (currentStatusEffect == StatusEffect.Concussion) walkSpeed *= 0.2f;
-            float mass = enemyData.ignoreMassWhenMoving ? myRigidbody.mass : 1f;
+            float mass = myRigidbody.mass;
             myRigidbody.AddForce(desiredDirection * walkSpeed * Time.fixedDeltaTime * mass);
             return;
         }

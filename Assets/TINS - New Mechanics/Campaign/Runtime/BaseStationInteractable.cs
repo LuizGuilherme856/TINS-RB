@@ -58,7 +58,7 @@ namespace TINS.Campaign
 
         private void Update()
         {
-            if (journeyTarget && Time.unscaledTime - pulseStart <= .85f)
+            if (journeyTarget && (stationType == BaseStationType.SkillTree || Time.unscaledTime - pulseStart <= .85f))
                 ApplyOutline();
         }
 
@@ -68,8 +68,11 @@ namespace TINS.Campaign
             float fade = promptVisible ? 1f : 0f;
             if (journeyTarget)
             {
-                float t = Mathf.Clamp01((Time.unscaledTime - pulseStart) / .8f);
-                fade = Mathf.Max(fade, .4f + .6f * Mathf.Sin(t * Mathf.PI));
+                float elapsed = Time.unscaledTime - pulseStart;
+                if (stationType == BaseStationType.SkillTree)
+                    fade = Mathf.Max(fade, .78f - .22f * Mathf.Cos(elapsed * 2f * Mathf.PI / 1.8f));
+                else
+                    fade = Mathf.Max(fade, .4f + .6f * Mathf.Sin(Mathf.Clamp01(elapsed / .8f) * Mathf.PI));
             }
 
             outlineProperties ??= new MaterialPropertyBlock();

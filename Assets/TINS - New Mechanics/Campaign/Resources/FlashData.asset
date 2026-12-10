@@ -18,7 +18,6 @@ MonoBehaviour:
   coneRange: 7
   waveTravelTime: 0.14
   cameraShakeMagnitude: 1.05
-  pushSpeed: 2.5
   maxUses: 3
   rechargeDuration: 2
   skillCheckTarget: 0.8
@@ -43,7 +42,7 @@ MonoBehaviour:
   rangePercentPerRank: 12
   usesPerRank: 1
   rechargeReductionPercentPerRank: 10
-  repulsionPushSpeed: 13
+  conePushSpeedPerRank: 6
   eliteRecoveryUses: 1
   turretCooldown: 22
   beamPrefab: {fileID: 3635314772694328555, guid: 48ac4f2f1e373b04d8dcdd704ea46a4b, type: 3}

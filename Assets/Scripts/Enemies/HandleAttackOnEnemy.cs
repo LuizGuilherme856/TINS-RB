@@ -69,7 +69,7 @@ public class HandleAttackOnEnemy : MonoBehaviour
             var _damageType = _bulletStats.GetDamageType();
             var _damage = _bulletStats.GetDamage();
             //Ignore instant-kill damage on enemies immune to it.
-            if (!enemyHealth.IsCampaignFlashStunned && _damage.critical == CriticalDamage.instaKill && enemyData.immuneToInstaKill) return;
+            if (_damage.critical == CriticalDamage.instaKill && enemyData.immuneToInstaKill) return;
             
             AttackEnemy(collisionGameObject, _momemtum, _bulletStats, _damageType, _damage);
 
@@ -101,7 +101,7 @@ public class HandleAttackOnEnemy : MonoBehaviour
             var _damage = _damageObjStats.GetDamage();
 
             //Ignore instant-kill damage on enemies immune to it.
-            if (!enemyHealth.IsCampaignFlashStunned && _damage.critical == CriticalDamage.instaKill && enemyData.immuneToInstaKill) return;
+            if (_damage.critical == CriticalDamage.instaKill && enemyData.immuneToInstaKill) return;
 
             var _damageType = _damageObjStats.GetDamageType();
             var _momemtum = _meleeObject.GetComponent<Projectile>().GetMomentumBeforeCollision();
@@ -181,7 +181,7 @@ public class HandleAttackOnEnemy : MonoBehaviour
              IsImmuneToTheDamage(weapon.damageType)))) return false;
 
         var damage = MeleeStats.RollDamage(weapon, step.damage * multiplier);
-        if (!enemyHealth.IsCampaignFlashStunned && enemyData.immuneToInstaKill && damage.critical == CriticalDamage.instaKill) return false;
+        if (enemyData.immuneToInstaKill && damage.critical == CriticalDamage.instaKill) return false;
 
         float before = enemyHealth.currentHealth;
         Vector2 impulse = direction * (weapon.knockBackForce * step.push * enemyData.pushDamping);
@@ -418,6 +418,7 @@ public class HandleAttackOnEnemy : MonoBehaviour
         }
 
         _damage = (damageCalculation, _damage.critical);
+        float displayedDamage = enemyHealth.DamageDuringFlash(damageCalculation, true);
 
         if (meleeHit)
         {
@@ -429,7 +430,7 @@ public class HandleAttackOnEnemy : MonoBehaviour
 
         //TriggerAttackEnemyFeedback(_damage.damage, _damageType, _damage.critical, damageOnStatus);
 
-        floatinTextManager?.TriggerHitFeedback(_damage.damage, transform.position, _damageType, _damage.critical, damageOnStatus);
+        floatinTextManager?.TriggerHitFeedback(displayedDamage, transform.position, _damageType, _damage.critical, damageOnStatus);
 
         if (triggerHitFeedback) hitFeedback?.PlayFeedbacks();
     }

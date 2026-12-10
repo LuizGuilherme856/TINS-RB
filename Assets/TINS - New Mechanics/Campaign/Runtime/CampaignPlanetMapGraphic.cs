@@ -19,6 +19,18 @@ namespace TINS.Campaign
 
         private IReadOnlyList<CampaignPlanetMarker> orderedMarkers;
         private readonly List<(CampaignPlanetMarker from, CampaignPlanetMarker to)> routes = new();
+        private CampaignPlanetMarker signalFrom, signalTo;
+        private float signalTravel, signalPulse;
+
+        internal void ShowRouteSignal(CampaignPlanetMarker from, CampaignPlanetMarker to, float travel, float pulse)
+        {
+            signalFrom = from;
+            signalTo = to;
+            signalTravel = Mathf.Clamp01(travel);
+            signalPulse = Mathf.Clamp01(pulse);
+            SetVerticesDirty();
+        }
+
         private bool sunLit;
         private float animationTime;
         private float screenPixel = 1f;
@@ -134,6 +146,15 @@ namespace TINS.Campaign
             float length = Vector2.Dot(end - start, direction);
             if (length <= 0) return;
 
+            if (from == signalFrom && to == signalTo)
+            {
+                Vector2 pulseHead = Vector2.Lerp(start, end, signalTravel);
+                Line(mesh, start, end, 2, Alpha(blocked, .65f));
+                Line(mesh, start, pulseHead, 3, available);
+                Line(mesh, Vector2.Lerp(start, end, Mathf.Max(0, signalTravel - .16f)), pulseHead, 6, available);
+                Quad(mesh, pulseHead, Vector2.one * 8f, Color.white);
+                return;
+            }
             Color tint = Tint(to.State);
             if (to.State == CampaignDestinationState.Locked)
             {
@@ -172,6 +193,13 @@ namespace TINS.Campaign
                 Quad(mesh, center + Vector2.up * reach, new Vector2(9, 2), tint);
                 Quad(mesh, center + Vector2.left * reach, new Vector2(2, 9), tint);
                 Quad(mesh, center + Vector2.right * reach, new Vector2(2, 9), tint);
+            }
+
+            if (marker == signalTo && signalTravel >= 1f)
+            {
+                Ellipse(mesh, center, Vector2.one * (radius + 6f + 18f * signalPulse), 5,
+                    Alpha(available, 1f - signalPulse));
+                Ellipse(mesh, center, Vector2.one * (radius + 5f), 3, Alpha(Color.white, 1f - signalPulse));
             }
 
             Vector2 meter = CenterOf((RectTransform)marker.transform) + Vector2.down * (radius + 26);

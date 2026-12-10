@@ -10,15 +10,23 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: -8703852094122568127, guid: d7e1db5e77e2f9243a8f21705dfc631a, type: 3}
       propertyPath: enemyData
-      value:
+      value: 
       objectReference: {fileID: 11400000, guid: 4abc88d639be69340bada081ca1a4447, type: 2}
     - target: {fileID: -4935042520265898175, guid: d7e1db5e77e2f9243a8f21705dfc631a, type: 3}
       propertyPath: <enemyData>k__BackingField
-      value:
+      value: 
       objectReference: {fileID: 11400000, guid: 4abc88d639be69340bada081ca1a4447, type: 2}
+    - target: {fileID: 553364436833707092, guid: d7e1db5e77e2f9243a8f21705dfc631a, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: -0.32
+      objectReference: {fileID: 0}
+    - target: {fileID: 553364436833707092, guid: d7e1db5e77e2f9243a8f21705dfc631a, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 5.81
+      objectReference: {fileID: 0}
     - target: {fileID: 2565063104026983432, guid: d7e1db5e77e2f9243a8f21705dfc631a, type: 3}
       propertyPath: corpseSlashUp
-      value:
+      value: 
       objectReference: {fileID: 0}
     - target: {fileID: 2565063104026983432, guid: d7e1db5e77e2f9243a8f21705dfc631a, type: 3}
       propertyPath: corpseFromPool
@@ -26,15 +34,15 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 2565063104026983432, guid: d7e1db5e77e2f9243a8f21705dfc631a, type: 3}
       propertyPath: corpseExplosion
-      value:
+      value: 
       objectReference: {fileID: 0}
     - target: {fileID: 2565063104026983432, guid: d7e1db5e77e2f9243a8f21705dfc631a, type: 3}
       propertyPath: corpseSlashDown
-      value:
+      value: 
       objectReference: {fileID: 0}
     - target: {fileID: 2565063104026983432, guid: d7e1db5e77e2f9243a8f21705dfc631a, type: 3}
       propertyPath: enemyCorpseImpact
-      value:
+      value: 
       objectReference: {fileID: 1644269416961944103, guid: ad88953b1b812ab428ee31075e3f5887, type: 3}
     - target: {fileID: 2565063104026983432, guid: d7e1db5e77e2f9243a8f21705dfc631a, type: 3}
       propertyPath: hasFourDirections
@@ -46,15 +54,19 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 2565063104026983432, guid: d7e1db5e77e2f9243a8f21705dfc631a, type: 3}
       propertyPath: corpseSlashHorizontal
-      value:
+      value: 
+      objectReference: {fileID: 0}
+    - target: {fileID: 2660520024067725006, guid: d7e1db5e77e2f9243a8f21705dfc631a, type: 3}
+      propertyPath: m_IsActive
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 4749819838516141232, guid: d7e1db5e77e2f9243a8f21705dfc631a, type: 3}
       propertyPath: m_Controller
-      value:
+      value: 
       objectReference: {fileID: 9100000, guid: 5d1bd052fecc26f49b55283036afe70d, type: 2}
     - target: {fileID: 4749819838516141233, guid: d7e1db5e77e2f9243a8f21705dfc631a, type: 3}
       propertyPath: m_Sprite
-      value:
+      value: 
       objectReference: {fileID: 1230152530, guid: 717cab67acead21449d3de308f84fdd8, type: 3}
     - target: {fileID: 4749819838516141233, guid: d7e1db5e77e2f9243a8f21705dfc631a, type: 3}
       propertyPath: m_SpriteSortPoint
@@ -126,8 +138,12 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 4749819838516141246, guid: d7e1db5e77e2f9243a8f21705dfc631a, type: 3}
       propertyPath: m_Name
-      value: Colosso de Monitores
+      value: Colosso de Monitores - 4D
       objectReference: {fileID: 0}
+    - target: {fileID: 5486695201274012286, guid: d7e1db5e77e2f9243a8f21705dfc631a, type: 3}
+      propertyPath: concussionEffect
+      value: 
+      objectReference: {fileID: 6135977841084835564}
     - target: {fileID: 6194542415032580893, guid: d7e1db5e77e2f9243a8f21705dfc631a, type: 3}
       propertyPath: m_Size.x
       value: 0.78
@@ -144,13 +160,69 @@ PrefabInstance:
       propertyPath: m_Offset.y
       value: 0.055
       objectReference: {fileID: 0}
+    - target: {fileID: 6440892599530722635, guid: d7e1db5e77e2f9243a8f21705dfc631a, type: 3}
+      propertyPath: managedReferences[5570990274295889920].OriginalLabel
+      value: Sound
+      objectReference: {fileID: 0}
+    - target: {fileID: 6440892599530722635, guid: d7e1db5e77e2f9243a8f21705dfc631a, type: 3}
+      propertyPath: managedReferences[7610075649492123656].OriginalLabel
+      value: Rotation
+      objectReference: {fileID: 0}
+    - target: {fileID: 6440892599530722635, guid: d7e1db5e77e2f9243a8f21705dfc631a, type: 3}
+      propertyPath: managedReferences[7610075649492123656].RemapCurveOne
+      value: 3
+      objectReference: {fileID: 0}
+    - target: {fileID: 6440892599530722635, guid: d7e1db5e77e2f9243a8f21705dfc631a, type: 3}
+      propertyPath: managedReferences[7610075649492123657].OriginalLabel
+      value: Scale
+      objectReference: {fileID: 0}
+    - target: {fileID: 6440892599530722635, guid: d7e1db5e77e2f9243a8f21705dfc631a, type: 3}
+      propertyPath: managedReferences[7610075649492123657].RemapCurveOne
+      value: 1.05
+      objectReference: {fileID: 0}
+    - target: {fileID: 6440892599530722635, guid: d7e1db5e77e2f9243a8f21705dfc631a, type: 3}
+      propertyPath: managedReferences[7610075649492123658].OriginalLabel
+      value: Particles Play
+      objectReference: {fileID: 0}
+    - target: {fileID: 6440892599530722635, guid: d7e1db5e77e2f9243a8f21705dfc631a, type: 3}
+      propertyPath: managedReferences[7610075649492123659].OriginalLabel
+      value: ShaderController
+      objectReference: {fileID: 0}
+    - target: {fileID: 6440892599530722635, guid: d7e1db5e77e2f9243a8f21705dfc631a, type: 3}
+      propertyPath: managedReferences[8795275181764640774].OriginalLabel
+      value: Floating Text
+      objectReference: {fileID: 0}
+    - target: {fileID: 6440892599530722635, guid: d7e1db5e77e2f9243a8f21705dfc631a, type: 3}
+      propertyPath: managedReferences[5570990274295889920].RandomSfx.Array.size
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 6440892599530722635, guid: d7e1db5e77e2f9243a8f21705dfc631a, type: 3}
+      propertyPath: 'managedReferences[5570990274295889920].RandomSfx.Array.data[0]'
+      value: 
+      objectReference: {fileID: 8300000, guid: 948d0d63fd2b5e049916c5857fddf608, type: 3}
+    - target: {fileID: 7187375951474408033, guid: d7e1db5e77e2f9243a8f21705dfc631a, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 0.08
+      objectReference: {fileID: 0}
+    - target: {fileID: 7187375951474408033, guid: d7e1db5e77e2f9243a8f21705dfc631a, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 3.63
+      objectReference: {fileID: 0}
+    - target: {fileID: 7203787002272207403, guid: d7e1db5e77e2f9243a8f21705dfc631a, type: 3}
+      propertyPath: m_LocalScale.x
+      value: 3.1223
+      objectReference: {fileID: 0}
+    - target: {fileID: 7203787002272207403, guid: d7e1db5e77e2f9243a8f21705dfc631a, type: 3}
+      propertyPath: m_LocalScale.y
+      value: 1.1943856
+      objectReference: {fileID: 0}
     - target: {fileID: 7203787002272207403, guid: d7e1db5e77e2f9243a8f21705dfc631a, type: 3}
       propertyPath: m_LocalPosition.x
-      value: 0
+      value: -0.58
       objectReference: {fileID: 0}
     - target: {fileID: 7203787002272207403, guid: d7e1db5e77e2f9243a8f21705dfc631a, type: 3}
       propertyPath: m_LocalPosition.y
-      value: -0.015
+      value: 0.32
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -183,7 +255,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: d154a4e2e1230e440b50bc8613bac26e, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::EnemyTowerAttack
   attackAnimator: {fileID: 3468317559294717074}
   targetTower: {fileID: 0}
@@ -204,6 +276,11 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: e4bb38db7f09f234fbeafe61bb305dc7, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::TINS.Campaign.CampaignEnemyAnimation
   fourDirections: 1
+--- !u!1 &6135977841084835564 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 2660520024067725006, guid: d7e1db5e77e2f9243a8f21705dfc631a, type: 3}
+  m_PrefabInstance: {fileID: 8199735007256342562}
+  m_PrefabAsset: {fileID: 0}

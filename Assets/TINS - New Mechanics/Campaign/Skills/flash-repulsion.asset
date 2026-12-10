@@ -14,10 +14,10 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::TINS.Campaign.CampaignSkill
   id: flash-repulsion
   displayName: "Onda de Repulsão"
-  description: Aumenta o empurrão do Flash e repele os inimigos para longe da torre.
+  description: A cada alma entregue, a onda da árvore empurra com mais força os inimigos dentro da área iluminada.
   icon: {fileID: -2068534189, guid: 852e340944c9cd6468329e12ce36e914, type: 3}
   maximumRank: 1
-  soulCost: 52
+  soulCost: 15
   unlockCost: 0
   soulCostGrowth: 1.75
   soulCostsByRank: []
@@ -28,15 +28,13 @@ MonoBehaviour:
   resourceCostGrowth: 1.4
   resourceCostsByRank: []
   effectType: 10
+  effectPerRank: 2
   effectPrefab: {fileID: 0}
   orbitalEffect: {fileID: 0}
   effectStartsAtRank: 1
-  visibleAtStart: 0
+  visibleAtStart: 1
   requireAllRevealPrerequisites: 1
   requireAllPrerequisites: 1
-  prerequisites:
-  - skill: {fileID: 11400000, guid: f6d4a56801cd43589ac9af5ade3f666d, type: 2}
-    minimumRank: 1
+  prerequisites: []
   revealPrerequisites: []
-  exclusiveWith: []
-  editorPosition: {x: 45, y: 333}
+  editorPosition: {x: -368, y: -16}

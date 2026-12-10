@@ -27,11 +27,12 @@ public sealed class TowerCrystalDeposit : MonoBehaviour
     private int soulsTowardHeal;
     private EnemySpawnManager waveSpawner;
     private Vector3 baseScale;
+    private readonly Stack<LineRenderer> idleRings = new();
+    private Material waveMaterial;
 
     public bool IsDepositing => depositSequenceRunning;
     public int SoulsDelivered { get; private set; }
-    private bool CanTransfer => CampaignMissionRuntime.Active?.IsIntroMission != true ||
-        (nearbyPlayer != null && nearbyPlayer.IsInteractHeld && !CampaignJourneyPopup.IsOpen && Time.timeScale > 0f);
+    private bool CanTransfer => !CampaignJourneyPopup.IsOpen && Time.timeScale > 0f;
 
     public void Configure(float radiusPerSoul, int soulsPerHeal, EnemySpawnManager spawner)
     {
@@ -154,11 +155,14 @@ public sealed class TowerCrystalDeposit : MonoBehaviour
 
     private void PushEnemiesAway(float radius, int deliveredCrystals)
     {
-        if (radius <= 0f || deliveredCrystals <= 0 || knockbackImpulsePerCrystal <= 0f) return;
+        float bonus = CampaignMissionRuntime.Active?.SkillEffect(CampaignSkillEffectType.FlashRepulsion).x ?? 0f;
+        float speed = (knockbackImpulsePerCrystal + bonus) * deliveredCrystals;
+        if (radius <= 0f || speed <= 0f) return;
         Vector2 center = purificationReveal != null ? purificationReveal.transform.position : transform.position;
         Collider2D[] colliders = Physics2D.OverlapCircleAll(center, radius);
         if (CampaignCombatRules.IsCampaignMission)
         {
+            StartCoroutine(ShowDeliveryWave(center, radius));
             var affectedEnemies = new HashSet<EnemyHealth>();
             foreach (Collider2D hit in colliders)
             {
@@ -166,7 +170,7 @@ public sealed class TowerCrystalDeposit : MonoBehaviour
                 if (enemy == null || !affectedEnemies.Add(enemy)) continue;
                 Vector2 direction = (Vector2)enemy.transform.position - center;
                 if (direction.sqrMagnitude < 0.0001f) direction = Vector2.up;
-                enemy.ApplyCampaignKnockback(direction, knockbackImpulsePerCrystal * deliveredCrystals, knockbackMovementLockDuration);
+                enemy.ApplyCampaignKnockback(direction, speed, knockbackMovementLockDuration);
             }
             return;
         }
@@ -185,6 +189,51 @@ public sealed class TowerCrystalDeposit : MonoBehaviour
             else direction.Normalize();
             enemy.ApplyExternalKnockback(direction * knockbackImpulsePerCrystal * deliveredCrystals, knockbackMovementLockDuration);
         }
+    }
+
+    private IEnumerator ShowDeliveryWave(Vector2 center, float radius)
+    {
+        const int segments = 72;
+        LineRenderer ring;
+        if (idleRings.Count > 0) ring = idleRings.Pop();
+        else
+        {
+            var obj = new GameObject("Onda da árvore");
+            obj.transform.SetParent(transform, false);
+            ring = obj.AddComponent<LineRenderer>();
+            if (waveMaterial == null) waveMaterial = new Material(Shader.Find("Sprites/Default"));
+            ring.sharedMaterial = waveMaterial;
+            ring.useWorldSpace = false;
+            ring.loop = true;
+            ring.positionCount = segments;
+            ring.sortingLayerName = "AbovePlayer";
+            ring.sortingOrder = 30;
+            for (int i = 0; i < segments; i++)
+            {
+                float angle = i * Mathf.PI * 2f / segments;
+                ring.SetPosition(i, new Vector3(Mathf.Cos(angle), Mathf.Sin(angle)));
+            }
+        }
+
+        ring.transform.position = center;
+        ring.enabled = true;
+        for (float elapsed = 0f; elapsed < .38f; elapsed += Time.deltaTime)
+        {
+            float t = elapsed / .38f;
+            float size = Mathf.Lerp(.15f, radius, 1f - (1f - t) * (1f - t));
+            Vector3 parentScale = transform.lossyScale;
+            ring.transform.localScale = new Vector3(size / Mathf.Abs(parentScale.x), size / Mathf.Abs(parentScale.y), 1f);
+            ring.widthMultiplier = Mathf.Lerp(.14f, .04f, t);
+            ring.startColor = ring.endColor = new Color(.76f, 1f, .86f, 1f - t);
+            yield return null;
+        }
+        ring.enabled = false;
+        idleRings.Push(ring);
+    }
+
+    private void OnDestroy()
+    {
+        if (waveMaterial != null) Destroy(waveMaterial);
     }
 
     private void OnDrawGizmosSelected()

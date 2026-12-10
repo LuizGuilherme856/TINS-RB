@@ -35,10 +35,10 @@ public sealed class EnemySpawnManager : MonoBehaviour
 
     private IObjectPool<PoolCreator> regularPool;
     private IObjectPool<PoolCreator> elitePool;
-    private IObjectPool<PoolCreator> finalBossPool;
+    private readonly Dictionary<GameObject, IObjectPool<PoolCreator>> encounterPools = new();
+    private readonly Dictionary<EnemyHealth, System.Action> finalEnemies = new();
     private TowerController campaignTower;
-    private EnemyHealth finalBossInstance;
-    private bool finalBossDefeated;
+    private bool finalWaveSpawned;
     private Transform inactivePoolRoot;
     private Coroutine spawnRoutine;
     private int activeEnemies;
@@ -48,17 +48,33 @@ public sealed class EnemySpawnManager : MonoBehaviour
     private float waveWarningEndsAt;
     private float waveRecoveryEndsAt;
     private readonly List<(CampaignEnemyEntry entry, IObjectPool<PoolCreator> pool)> campaignPools = new();
-    private readonly List<(float radius, int elitePoolIndex)> waveMilestones = new();
+    private enum WaveKind { Regular, Elite, Final }
+    private readonly List<(float radius, WaveKind kind)> waveMilestones = new();
     private readonly HashSet<int> skippedEliteWaves = new();
-    private int elitePoolCount;
     private int nextWaveMilestone;
     public int WaveMilestoneCount => waveMilestones.Count;
     public float WaveMilestoneRadius(int index) => waveMilestones[index].radius;
-    public bool IsEliteWave(int index) => waveMilestones[index].elitePoolIndex >= 0 || IsFinalBossWave(index);
-    public bool IsFinalBossWave(int index) => finalBossPool != null && index == waveMilestones.Count - 1;
-    public bool CanFinishCampaign => finalBossPool == null || finalBossDefeated;
+    public bool IsEliteWave(int index) => waveMilestones[index].kind != WaveKind.Regular;
+    public bool IsFinalBossWave(int index) => index >= 0 && index < waveMilestones.Count && waveMilestones[index].kind == WaveKind.Final;
+    public bool CanFinishCampaign => campaignSettings == null || campaignSettings.finalWave.Count == 0 || (finalWaveSpawned && finalEnemies.Count == 0);
     public bool IsBossWaveAnnounced => WaveDirection != Vector2Int.zero && IsFinalBossWave(nextWaveMilestone);
-    public string ActiveBossName => finalBossInstance != null ? finalBossInstance.enemyData.EnemyName : null;
+    public string ActiveBossName
+    {
+        get
+        {
+            foreach (var enemy in finalEnemies.Keys) return enemy.enemyData.EnemyName;
+            return null;
+        }
+    }
+    public bool IsSurroundWaveAnnounced
+    {
+        get
+        {
+            if (WaveDirection == Vector2Int.zero || !IsEliteWave(nextWaveMilestone)) return false;
+            var groups = IsFinalBossWave(nextWaveMilestone) ? campaignSettings.finalWave : campaignSettings.eliteWave;
+            return groups.Exists(group => group.surround && group.count > 1);
+        }
+    }
     public float EliteWaveEndRadius(int index) => Mathf.Min(campaignGoalRadius,
         WaveMilestoneRadius(index) + Mathf.Max(0.01f, campaignSettings.eliteWaveSkipWidth));
     public bool IsWaveMilestonePending(int index) => index >= nextWaveMilestone && !skippedEliteWaves.Contains(index);
@@ -112,27 +128,22 @@ public sealed class EnemySpawnManager : MonoBehaviour
     /// <summary>Spawns one enemy chosen from the current adaptive elite chance.</summary>
     public GameObject SpawnEnemy() => SpawnEnemy(Vector2Int.zero);
 
-    private GameObject SpawnEnemy(Vector2Int direction, int elitePoolIndex = -1, bool finalBoss = false)
+    private GameObject SpawnEnemy(Vector2Int direction)
     {
         UpdateAdaptiveWaveSettings();
-        if (!finalBoss && activeEnemies >= maxEnemies) return null;
+        if (activeEnemies >= maxEnemies) return null;
         Transform chosenSpawn = GetRandomValidSpawnSpot(direction);
         if (chosenSpawn == null && direction == Vector2Int.zero && (campaignSettings == null || IsValid(spawnPoint)))
             chosenSpawn = spawnPoint;
-        if (chosenSpawn == null && !finalBoss) return null;
-
-        bool elite = true;
-        IObjectPool<PoolCreator> selectedPool = finalBoss ? finalBossPool : SelectEnemyPool(elitePoolIndex, out elite);
-        if (selectedPool == null) return null;
-        Vector3 position = chosenSpawn != null ? chosenSpawn.position
-            : centerLocation.position + (Vector3)(Vector2)direction * MinimumSpawnDistance;
-        return ActivateEnemy(selectedPool, elite, position, chosenSpawn != null ? chosenSpawn.rotation : Quaternion.identity);
+        if (chosenSpawn == null) return null;
+        var pool = SelectEnemyPool(out bool elite);
+        return pool == null ? null : ActivateEnemy(pool, elite, chosenSpawn.position, chosenSpawn.rotation);
     }
 
     public GameObject SpawnCampaignInvader(Vector3 position)
     {
         if (campaignSettings == null) return null;
-        var pool = SelectEnemyPool(-1, out bool elite);
+        var pool = SelectEnemyPool(out bool elite);
         return pool != null ? ActivateEnemy(pool, elite, position, Quaternion.identity) : null;
     }
 
@@ -180,48 +191,40 @@ public sealed class EnemySpawnManager : MonoBehaviour
         campaignPools.Clear();
         waveMilestones.Clear();
         skippedEliteWaves.Clear();
-        if (finalBossInstance != null) finalBossInstance.OnZeroHealth -= HandleFinalBossDefeated;
-        finalBossInstance = null;
-        finalBossPool = null;
-        finalBossDefeated = false;
-        elitePoolCount = 0;
+        foreach (var enemy in finalEnemies)
+            if (enemy.Key != null) enemy.Key.OnZeroHealth -= enemy.Value;
+        finalEnemies.Clear();
+        encounterPools.Clear();
+        finalWaveSpawned = false;
         nextWaveMilestone = 0;
 
         if (settings != null)
         {
-            var poolsByPrefab = new Dictionary<GameObject, IObjectPool<PoolCreator>>();
             foreach (CampaignEnemyEntry entry in settings.enemies)
             {
                 if (entry == null || entry.weight <= 0f || !ValidatePrefab(entry.prefab, "Campaign")) continue;
                 campaignPools.Add((entry, PoolFor(entry.prefab)));
-                if (entry.isElite) elitePoolCount++;
             }
-            campaignPools.Sort((left, right) => left.entry.isElite == right.entry.isElite
-                ? left.entry.minimumLightRadius.CompareTo(right.entry.minimumLightRadius)
-                : right.entry.isElite.CompareTo(left.entry.isElite));
             if (!automatic) return;
 
-            for (int i = 0; i < elitePoolCount; i++)
-            {
-                float radius = Mathf.Max(initialLightRadius, campaignPools[i].entry.minimumLightRadius);
-                if (radius < goalRadius) waveMilestones.Add((radius, i));
-            }
+            foreach (var group in settings.eliteWave)
+                if (ValidatePrefab(group.prefab, "Campaign elite")) PoolFor(group.prefab);
+            foreach (var group in settings.finalWave)
+                if (ValidatePrefab(group.prefab, "Campaign boss")) PoolFor(group.prefab);
+            if (settings.eliteWave.Count > 0 && settings.eliteWaveRadius < goalRadius)
+                waveMilestones.Add((Mathf.Max(initialLightRadius, settings.eliteWaveRadius), WaveKind.Elite));
             foreach (float radius in settings.waveRadii)
                 if (radius >= initialLightRadius && radius < goalRadius)
-                    waveMilestones.Add((radius, -1));
+                    waveMilestones.Add((radius, WaveKind.Regular));
             waveMilestones.Sort((left, right) => left.radius.CompareTo(right.radius));
-            if (settings.finalBoss != null && ValidatePrefab(settings.finalBoss, "Campaign final boss"))
-            {
-                finalBossPool = CreatePool(settings.finalBoss);
-                waveMilestones.Add((goalRadius, -1));
-            }
+            if (settings.finalWave.Count > 0) waveMilestones.Add((goalRadius, WaveKind.Final));
 
             IObjectPool<PoolCreator> PoolFor(GameObject prefab)
             {
-                if (!poolsByPrefab.TryGetValue(prefab, out var pool))
+                if (!encounterPools.TryGetValue(prefab, out var pool))
                 {
                     pool = CreatePool(prefab);
-                    poolsByPrefab.Add(prefab, pool);
+                    encounterPools.Add(prefab, pool);
                 }
                 return pool;
             }
@@ -246,7 +249,7 @@ public sealed class EnemySpawnManager : MonoBehaviour
         }
     }
 
-    private IObjectPool<PoolCreator> SelectEnemyPool(int elitePoolIndex, out bool elite)
+    private IObjectPool<PoolCreator> SelectEnemyPool(out bool elite)
     {
         elite = false;
         if (campaignSettings == null)
@@ -256,15 +259,9 @@ public sealed class EnemySpawnManager : MonoBehaviour
             return elite ? elitePool : regularPool;
         }
 
-        if (elitePoolIndex >= 0)
-        {
-            elite = true;
-            return campaignPools[elitePoolIndex].pool;
-        }
-
         float radius = CurrentPressureRadius;
         float totalWeight = 0f;
-        for (int i = elitePoolCount; i < campaignPools.Count; i++)
+        for (int i = 0; i < campaignPools.Count; i++)
         {
             CampaignEnemyEntry entry = campaignPools[i].entry;
             if (entry.minimumLightRadius <= radius) totalWeight += entry.weight;
@@ -273,7 +270,7 @@ public sealed class EnemySpawnManager : MonoBehaviour
 
         float roll = Random.Range(0f, totalWeight);
         int selection = -1;
-        for (int i = elitePoolCount; i < campaignPools.Count; i++)
+        for (int i = 0; i < campaignPools.Count; i++)
         {
             var candidate = campaignPools[i];
             if (candidate.entry.minimumLightRadius > radius || candidate.entry.weight <= 0f) continue;
@@ -323,7 +320,7 @@ public sealed class EnemySpawnManager : MonoBehaviour
                 CurrentPressureRadius >= WaveMilestoneRadius(nextWaveMilestone))
             {
                 Transform point = GetRandomValidSpawnSpot();
-                if (point != null || IsFinalBossWave(nextWaveMilestone))
+                if (point != null || IsEliteWave(nextWaveMilestone))
                 {
                     spawnsSinceGroup = 0;
                     yield return RunAnnouncedWave(point != null ? DirectionOf(point) : Vector2Int.up);
@@ -349,41 +346,64 @@ public sealed class EnemySpawnManager : MonoBehaviour
         yield return new WaitForSeconds(warning);
 
         UpdateAdaptiveWaveSettings();
-        int count = Mathf.Clamp(campaignSettings.waveEnemyCount, 1, maxEnemies);
-        bool finalBoss = IsFinalBossWave(nextWaveMilestone);
-        // Leave room for the full group without exceeding the planet's active-enemy cap.
-        while (!finalBoss && activeEnemies + count > maxEnemies)
+        bool final = IsFinalBossWave(nextWaveMilestone);
+        bool encounter = IsEliteWave(nextWaveMilestone);
+        var groups = final ? campaignSettings.finalWave : campaignSettings.eliteWave;
+        int count = encounter ? 0 : Mathf.Clamp(campaignSettings.waveEnemyCount, 1, maxEnemies);
+        if (encounter)
+            foreach (var group in groups) count += Mathf.Max(1, group.count);
+        while (!final && activeEnemies + count > Mathf.Max(maxEnemies, count))
         {
             yield return null;
             UpdateAdaptiveWaveSettings();
         }
 
-        int elitePoolIndex = waveMilestones[nextWaveMilestone].elitePoolIndex;
-        GameObject leader = SpawnEnemy(direction, elitePoolIndex, finalBoss);
-        if (leader != null)
+        if (encounter)
         {
-            if (finalBoss)
+            foreach (var group in groups) SpawnEncounterGroup(group, direction, final);
+            if (final) finalWaveSpawned = true;
+        }
+        else
+        {
+            for (int i = 0; i < count; i++)
             {
-                finalBossInstance = leader.GetComponent<EnemyHealth>();
-                finalBossInstance.OnZeroHealth += HandleFinalBossDefeated;
-            }
-            for (int i = 1; i < count; i++)
-            {
-                yield return new WaitForSeconds(0.25f);
+                if (i > 0) yield return new WaitForSeconds(.25f);
                 if (SpawnEnemy(direction) == null) break;
             }
-            nextWaveMilestone++;
-            waveRecoveryEndsAt = Time.time + Mathf.Max(0f, campaignSettings.waveRecoverySeconds);
         }
+        nextWaveMilestone++;
+        waveRecoveryEndsAt = Time.time + Mathf.Max(0f, campaignSettings.waveRecoverySeconds);
         WaveDirection = Vector2Int.zero;
         waveWarningEndsAt = 0f;
     }
 
-    private void HandleFinalBossDefeated()
+    private void SpawnEncounterGroup(CampaignWaveGroup group, Vector2Int direction, bool final)
     {
-        finalBossInstance.OnZeroHealth -= HandleFinalBossDefeated;
-        finalBossInstance = null;
-        finalBossDefeated = true;
+        if (!encounterPools.TryGetValue(group.prefab, out var pool)) return;
+        Vector3 center = centerLocation != null ? centerLocation.position : transform.position;
+        int count = Mathf.Max(1, group.count);
+        for (int i = 0; i < count; i++)
+        {
+            Vector3 outward = (Vector3)(Vector2)direction;
+            Transform point = null;
+            if (group.surround)
+                outward = Quaternion.Euler(0, 0, 360f * i / count) * outward;
+            else
+                point = GetRandomValidSpawnSpot(direction);
+
+            Vector3 position = point != null ? point.position : center + outward * (MinimumSpawnDistance + .5f);
+            if (!group.surround && count > 1)
+                position += new Vector3(-outward.y, outward.x) * ((i - (count - 1) * .5f) * .55f);
+            var enemy = ActivateEnemy(pool, true, position, Quaternion.identity).GetComponent<EnemyHealth>();
+            if (!final) continue;
+            void OnDefeated()
+            {
+                enemy.OnZeroHealth -= OnDefeated;
+                finalEnemies.Remove(enemy);
+            }
+            finalEnemies.Add(enemy, OnDefeated);
+            enemy.OnZeroHealth += OnDefeated;
+        }
     }
 
     public float FarthestSpawnDistance(Vector2 origin)

@@ -83,13 +83,18 @@ namespace TINS.Campaign
                 cursor.anchorMax = new Vector2(progress, cursor.anchorMax.y);
             }
 
-            float extraction = mission.ExtractionRemaining;
             string format = string.Empty;
             int value = 0;
-            if (extraction > 0f)
+            if (mission.Boarding)
+                format = "EMBARCANDO";
+            else if (mission.AwaitingExtraction)
             {
-                format = "EXTRAÇÃO  {0} s";
-                value = Mathf.CeilToInt(extraction);
+                Vector2 offset = mission.OffsetToExtraction;
+                if (Mathf.Abs(offset.x) > Mathf.Abs(offset.y))
+                    format = offset.x > 0f ? "EXTRAÇÃO A LESTE  ·  {0} m" : "EXTRAÇÃO A OESTE  ·  {0} m";
+                else
+                    format = offset.y > 0f ? "EXTRAÇÃO AO NORTE  ·  {0} m" : "EXTRAÇÃO AO SUL  ·  {0} m";
+                value = Mathf.CeilToInt(offset.magnitude);
             }
             else if (spawner != null && !string.IsNullOrEmpty(spawner.ActiveBossName))
             {
@@ -112,7 +117,7 @@ namespace TINS.Campaign
                     previousDirection = direction;
                     previousFinalWave = finalWave;
                     previousCountdown = countdown;
-                    string side = direction.y > 0 ? "NORTE" : direction.y < 0 ? "SUL" : direction.x > 0 ? "LESTE" : "OESTE";
+                    string side = spawner.IsSurroundWaveAnnounced ? "CERCO" : direction.y > 0 ? "NORTE" : direction.y < 0 ? "SUL" : direction.x > 0 ? "LESTE" : "OESTE";
                     string wave = finalWave ? "ONDA FINAL" : "ONDA";
                     waveFormat = countdown ? $"{wave}  ·  {side}  {{0}} s" : $"{wave}  ·  {side}";
                 }

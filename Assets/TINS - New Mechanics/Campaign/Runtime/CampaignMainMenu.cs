@@ -18,6 +18,10 @@ namespace TINS.Campaign
 
         private bool entering;
         private bool loadingScene;
+        private bool confirmingReset;
+        private Button resetProgress;
+        private TMP_Text resetNotice;
+        private Vector2 settingsPosition;
         private static bool focusSettingsOnReturn;
         public const string TitleScene = "CampaignTitle";
         private const string SettingsScene = "Settings Menu";
@@ -28,15 +32,66 @@ namespace TINS.Campaign
         private void Start()
         {
             if (gameObject.scene.name != TitleScene) return;
-            Bind(() => LoadFromTitle(CampaignTravel.BaseScene), null, null);
-            titleSettingsButton.onClick.AddListener(() => LoadFromTitle(SettingsScene));
-            Prepare(true, CampaignProfile.HasSavedProfile);
+            var settingsRect = (RectTransform)titleSettingsButton.transform;
+            settingsPosition = settingsRect.anchoredPosition;
+            resetProgress = Instantiate(titleSettingsButton, settingsRect.parent, false);
+            resetProgress.name = "Reset Campaign";
+            resetProgress.onClick.AddListener(OnResetSelected);
+            var resetLabel = resetProgress.GetComponentInChildren<TMP_Text>(true);
+            resetLabel.enableAutoSizing = true;
+            resetLabel.fontSizeMin = 16;
+            resetLabel.fontSizeMax = 24;
+            resetNotice = Instantiate(resetLabel, settingsRect.parent, false);
+            resetNotice.name = "Reset Confirmation";
+            resetNotice.raycastTarget = false;
+            resetNotice.rectTransform.anchorMin = resetNotice.rectTransform.anchorMax = settingsRect.anchorMin;
+            resetNotice.rectTransform.sizeDelta = new Vector2(480f, 48f);
+            resetNotice.rectTransform.anchoredPosition = ((RectTransform)quit.transform).anchoredPosition;
+            Bind(() =>
+            {
+                if (confirmingReset) ShowTitleOptions(false);
+                else LoadMenuScene(CampaignTravel.BaseScene);
+            }, null, null);
+            titleSettingsButton.onClick.AddListener(() => LoadMenuScene(SettingsScene));
+            ShowTitleOptions(false);
             var firstButton = focusSettingsOnReturn ? titleSettingsButton : explore;
             focusSettingsOnReturn = false;
             EventSystem.current?.SetSelectedGameObject(firstButton.gameObject);
         }
 
-        private void LoadFromTitle(string scene)
+        private void ShowTitleOptions(bool confirm)
+        {
+            confirmingReset = confirm;
+            bool hasSave = CampaignProfile.HasSavedProfile;
+            Prepare(true, hasSave);
+            var settingsRect = (RectTransform)titleSettingsButton.transform;
+            var resetRect = (RectTransform)resetProgress.transform;
+            Vector2 offset = Vector2.right * (settingsRect.rect.width * .5f + 8f);
+            settingsRect.anchoredPosition = hasSave ? settingsPosition - offset : settingsPosition;
+            resetRect.anchoredPosition = confirm ? settingsPosition : settingsPosition + offset;
+            titleSettingsButton.gameObject.SetActive(!confirm);
+            resetProgress.gameObject.SetActive(hasSave || confirm);
+            resetProgress.GetComponentInChildren<TMP_Text>(true).text = confirm ? "Sim, apagar tudo" : "Apagar progresso";
+            resetNotice.gameObject.SetActive(confirm);
+            if (confirm)
+            {
+                explore.GetComponentInChildren<TMP_Text>(true).text = "Cancelar";
+                resetNotice.text = "Todo o progresso da campanha será perdido.";
+            }
+#if !UNITY_WEBGL || UNITY_EDITOR
+            quit.gameObject.SetActive(!confirm);
+#endif
+            EventSystem.current?.SetSelectedGameObject(explore.gameObject);
+        }
+
+        private void OnResetSelected()
+        {
+            if (!confirmingReset) ShowTitleOptions(true);
+            else if (CampaignProfile.DeleteSavedProfile()) ShowTitleOptions(false);
+            else resetNotice.text = "Falha ao apagar o progresso. Tente novamente.";
+        }
+
+        private void LoadMenuScene(string scene)
         {
             if (loadingScene) return;
             loadingScene = true;
@@ -50,11 +105,31 @@ namespace TINS.Campaign
             explore.onClick.AddListener(() => leave());
             if (openMissions != null) missions.onClick.AddListener(() => openMissions());
             if (openSkills != null) skills.onClick.AddListener(() => openSkills());
+            if (gameObject.scene.name == CampaignTravel.BaseScene) AddReturnToTitleButton();
 #if UNITY_WEBGL && !UNITY_EDITOR
             quit.gameObject.SetActive(false);
 #else
             quit.onClick.AddListener(Application.Quit);
 #endif
+        }
+
+        private void AddReturnToTitleButton()
+        {
+            var quitRect = (RectTransform)quit.transform;
+            var button = Instantiate(quit, quitRect.parent, false);
+            button.name = "Return to Title";
+            button.GetComponentInChildren<TMP_Text>(true).text = "Menu principal";
+            button.onClick.AddListener(() => LoadMenuScene(TitleScene));
+
+            var rect = (RectTransform)button.transform;
+            var leftColumn = (RectTransform)missions.transform;
+            rect.SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal, leftColumn.rect.width);
+#if !UNITY_WEBGL || UNITY_EDITOR
+            var rightColumn = (RectTransform)skills.transform;
+            rect.anchoredPosition = new Vector2(leftColumn.anchoredPosition.x, quitRect.anchoredPosition.y);
+            quitRect.anchoredPosition = new Vector2(rightColumn.anchoredPosition.x, quitRect.anchoredPosition.y);
+#endif
+            button.gameObject.SetActive(true);
         }
 
         internal void Prepare(bool titleScreen, bool hasSave)

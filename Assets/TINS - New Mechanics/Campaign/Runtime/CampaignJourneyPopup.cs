@@ -108,6 +108,7 @@ namespace TINS.Campaign
             hit.color = frame != null ? Color.white : new Color32(65, 61, 88, 255);
             skip = action.GetComponent<Button>();
             skip.targetGraphic = hit;
+            CampaignButtonFeedback.Attach(skip);
             var colors = skip.colors;
             colors.normalColor = Color.clear;
             colors.highlightedColor = Color.white;

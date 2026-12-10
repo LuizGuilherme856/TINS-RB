@@ -163,7 +163,9 @@ public sealed class BlueCrystalPickup : MonoBehaviour
             float t = Mathf.Clamp01(absorbElapsed / absorbDuration);
             float eased = 1f - Mathf.Pow(1f - t, 3f);
             transform.position = Vector3.LerpUnclamped(absorbStart, absorbTarget, eased);
-            transform.localScale = Vector3.LerpUnclamped(absorbStartScale, Vector3.zero, eased);
+            // Keep the soul readable in flight, then shrink it as it enters the tree.
+            float shrinkProgress = Mathf.InverseLerp(.7f, 1f, t);
+            transform.localScale = absorbStartScale * (1f - Mathf.SmoothStep(0f, 1f, shrinkProgress));
             return;
         }
 
