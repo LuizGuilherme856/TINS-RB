@@ -17,16 +17,16 @@ MonoBehaviour:
   description: "Cada alma entregue amplia em 8% o crescimento do raio por n\xEDvel."
   icon: {fileID: 21300000, guid: d9d83804ca88408fa7663b8a86262458, type: 3}
   maximumRank: 4
-  soulCost: 42
+  soulCost: 80
   unlockCost: 0
-  soulCostGrowth: 1.8
-  soulCostsByRank:
+  soulCostGrowth: 2
+  soulCostsByRank: []
   requiresFlash: 0
   requiredResourceId: ether
   requiredResourceAmount: 2
   resourceStartsAtRank: 2
-  resourceCostGrowth: 1.4
-  resourceCostsByRank:
+  resourceCostGrowth: 2
+  resourceCostsByRank: []
   unlockedWeaponResourcePath:
   effectType: 20
   effectPerRank: 0.08

@@ -57,6 +57,8 @@ namespace TINS.Campaign
         {
             catalog = campaignCatalog;
             profile = campaignProfile;
+            CampaignResourceTooltip.Attach(walletLabel, campaignCatalog);
+            CampaignResourceTooltip.Attach(detailCost, campaignCatalog);
             tryPurchase = purchase;
             tryRefund = refund;
             resetSkills = reset;
@@ -285,7 +287,7 @@ namespace TINS.Campaign
         {
             switch (skill.effectType)
             {
-                case CampaignSkillEffectType.FlashRepulsion: return $"+{primary:0.#} un./s na onda da árvore";
+                case CampaignSkillEffectType.FlashRepulsion: return $"{primary:0.#} un./s perto da árvore, raio de {secondary:0.#} un.";
                 case CampaignSkillEffectType.FlashConePush: return $"+{primary:0.#} un./s de empurrão máximo";
                 case CampaignSkillEffectType.FlashDuration: return $"+{primary * 100f:0.#}% de duração";
                 case CampaignSkillEffectType.FlashArea: return $"+{primary:0.#}° e +{secondary * 100f:0.#}% de alcance";

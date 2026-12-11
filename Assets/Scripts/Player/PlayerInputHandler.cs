@@ -607,6 +607,8 @@ public class PlayerInputHandler : MonoBehaviour
         if (!context.performed || CampaignJourneyPopup.IsOpen) return;
         if (!playerClone && CampaignBaseController.Active != null &&
             CampaignBaseController.Active.TryRequestPause()) return;
+        if (!playerClone && CampaignMissionRuntime.Active != null &&
+            CampaignMissionRuntime.Active.TryRequestPause(this)) return;
 
         if (forceReadKey)
         {
@@ -660,6 +662,11 @@ public class PlayerInputHandler : MonoBehaviour
     {
         UpdateInputDeviceFromContext_TechBooh(context);
 
+        if (!playerClone && CampaignMissionRuntime.Active != null)
+        {
+            if (context.action.triggered) CampaignMissionRuntime.Active.TryRequestPause(this);
+            return;
+        }
         if (forceReadKey && context.action.triggered) OnInventory?.Invoke();
 
         if (playerClone) return;
@@ -766,6 +773,7 @@ public class PlayerInputHandler : MonoBehaviour
 
 #if UNITY_EDITOR
 
+        if (CampaignMissionRuntime.Active != null) return;
         if (forceReadKey && context.action.triggered) OnCheat?.Invoke();
         if (playerClone) return;
         if (pauseInputBlocked) return;

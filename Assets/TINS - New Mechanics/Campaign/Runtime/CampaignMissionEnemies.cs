@@ -44,6 +44,7 @@ namespace TINS.Campaign
         [Range(.01f, 1f)] public float intervalMultiplier = 1f;
         [Min(1)] public int reinforcementInterval = 3;
         [Min(0)] public int extraEnemiesInGroup;
+        [Min(1f)] public float soulsToPurifyMultiplier = 1f;
     }
 
     [CreateAssetMenu(fileName = "Mission Enemies", menuName = "TINS/Campaign/Mission Enemies")]

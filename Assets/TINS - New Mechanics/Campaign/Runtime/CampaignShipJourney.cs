@@ -59,19 +59,24 @@ namespace TINS.Campaign
                         walkStart = input.transform.position;
                         ShowMoveGlyph();
                     }
-                    CampaignJourneyPopup.Show(profile, "nav-board");
+                    CampaignJourneyPopup.Show(profile, "nav-board", target: board != null ? board.transform : null);
                 }
             }
             else if (!profile.HasFlash)
             {
                 Highlight(skillStation);
                 if (!profile.HasJourneyHint(SkillStationVisited))
-                    CampaignJourneyPopup.Show(profile, "nav-skills");
+                    CampaignJourneyPopup.Show(profile, "nav-skills", target: skillStation != null ? skillStation.transform : null);
             }
             else if (!profile.HasJourneyHint(BoardAfterPurchase) && (HasPendingPurchaseHint || profile.HasJourneyHint("flash-purchased")))
             {
                 Highlight(board);
             }
+        }
+
+        public void SuggestUpgrades()
+        {
+            CampaignJourneyPopup.Show(profile, "velaria-upgrades", target: skillStation != null ? skillStation.transform : null);
         }
 
         public void VisitBoard()

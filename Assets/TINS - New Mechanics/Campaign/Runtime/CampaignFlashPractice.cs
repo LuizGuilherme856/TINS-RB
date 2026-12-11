@@ -17,6 +17,7 @@ namespace TINS.Campaign
         private bool placedInvader;
         private float nextSearch;
         private float showStunAt = -1f;
+        private EnemyHealth stunnedTarget;
         private int saveAfterFrame = -1;
 
         internal static void Begin(CampaignMissionRuntime mission, CampaignProfile profile,
@@ -56,6 +57,7 @@ namespace TINS.Campaign
         {
             if (showStunAt >= 0f || mission.IsResolved || !enemy.IsCampaignFlashStunned) return;
             profile.MarkJourneyHint(Practiced);
+            stunnedTarget = enemy;
             showStunAt = Time.time + .24f;
             // Let the impact and its first rendered frame finish before writing to disk.
             saveAfterFrame = Time.frameCount;
@@ -79,42 +81,31 @@ namespace TINS.Campaign
             if (CampaignMissionVignette.IsLoading || CampaignJourneyPopup.IsOpen || Time.timeScale == 0f) return;
             if (showStunAt >= 0f)
             {
-                if (Time.time >= showStunAt && CampaignJourneyPopup.Show(profile, StunHint))
+                if (Time.time >= showStunAt && CampaignJourneyPopup.Show(profile, StunHint, target: stunnedTarget != null ? stunnedTarget.transform : null))
                     enabled = false;
                 return;
             }
             if (!placedInvader)
             {
                 placedInvader = true;
-                PlaceInvaderAtLightEdge();
+                EnsurePracticeInvader();
             }
             if (profile.HasJourneyHint(AimHint) || charges.UsesRemaining == 0 || Time.time < nextSearch) return;
             nextSearch = Time.time + .12f;
-            if (HasVisibleTarget()) CampaignJourneyPopup.Show(profile, AimHint);
+            EnemyHealth target = FindVisibleTarget();
+            if (target != null) CampaignJourneyPopup.Show(profile, AimHint, target: target.transform);
         }
 
-        private void PlaceInvaderAtLightEdge()
+        private void EnsurePracticeInvader()
         {
-            if (spawner == null) return;
-            Vector2 center = mission.TowerLight.transform.position;
-            Vector2 approach = (Vector2)charges.transform.position - center;
-            if (approach.sqrMagnitude < .1f) approach = Vector2.right;
-            Vector2 position = center + approach.normalized * (mission.TowerLight.Radius + .55f);
-            // Use an invader already counted in the planet's opening wave when possible.
-            var invader = spawner.GetComponentInChildren<EnemyHealth>();
-            if (invader == null)
-            {
-                spawner.SpawnCampaignInvader(position);
-                return;
-            }
-            invader.transform.position = position;
-            if (invader.TryGetComponent(out Rigidbody2D body)) body.position = position;
+            if (spawner != null && spawner.GetComponentInChildren<EnemyHealth>() == null)
+                spawner.SpawnCampaignInvader(mission.TowerLight.transform.position + Vector3.right);
         }
 
-        private bool HasVisibleTarget()
+        private EnemyHealth FindVisibleTarget()
         {
             Camera camera = Camera.main;
-            if (camera == null) return false;
+            if (camera == null) return null;
             var filter = new ContactFilter2D { useTriggers = Physics2D.queriesHitTriggers };
             filter.SetLayerMask(Physics2D.DefaultRaycastLayers);
             Physics2D.OverlapCircle(beam.Origin, beam.Range, filter, nearby);
@@ -128,9 +119,9 @@ namespace TINS.Campaign
                 if (((Vector2)position - center).sqrMagnitude > radius * radius) continue;
                 Vector3 screen = camera.WorldToViewportPoint(position);
                 if (screen.z > 0f && screen.x > .03f && screen.x < .97f && screen.y > .03f && screen.y < .97f)
-                    return true;
+                    return enemy;
             }
-            return false;
+            return null;
         }
     }
 }

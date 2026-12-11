@@ -102,8 +102,14 @@ namespace TINS.Campaign
             gameObject.SetActive(true);
             LoadPlanetRotations();
             ShowOverview(true);
-            if (profile.IntroVictoryClaimed)
-                CampaignJourneyPopup.Show(profile, "map-purification");
+            if (!profile.IntroVictoryClaimed) return;
+            CampaignPlanetMarker velaria = Array.Find(markers, marker => marker != null && marker.PlanetId == "velaria");
+            Transform target = velaria != null ? velaria.Button.transform : null;
+            Func<Vector3> meter = velaria != null && routeChart != null ? () => routeChart.ProgressWorldPosition(velaria) : null;
+            if (profile.MissionsOn("velaria") == 2 &&
+                CampaignJourneyPopup.Show(profile, "velaria-pressure", target: target, belowTarget: true, targetPoint: meter))
+                return;
+            CampaignJourneyPopup.Show(profile, "map-purification", target: target, belowTarget: true, targetPoint: meter);
         }
 
         public bool TryGoBack()

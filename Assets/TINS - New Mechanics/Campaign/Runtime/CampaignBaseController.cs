@@ -143,6 +143,8 @@ namespace TINS.Campaign
                 {
                     playerInput?.SetPauseInputBlocked(false);
                     ClosePanels();
+                    if (result.completed == 2 && result.planet == catalog.GetPlanet("velaria")?.displayName)
+                        shipJourney?.SuggestUpgrades();
                 });
             }
         }
@@ -273,7 +275,7 @@ namespace TINS.Campaign
             else if (showPurchaseHint && currentPanel == Panel.Skills)
             {
                 showPurchaseHint = false;
-                if (CampaignJourneyPopup.Show(profile, "flash-purchased", RestoreSkillFocus)) return;
+                if (CampaignJourneyPopup.Show(profile, "flash-purchased", RestoreSkillFocus, campaignSkillTree?.InitialButton?.transform)) return;
             }
             UpdateNearbyStation();
             bool back = Gamepad.current?.buttonEast.wasPressedThisFrame == true;
@@ -507,19 +509,25 @@ namespace TINS.Campaign
             {
                 soulsLabel.enabled = !hideBaseHud;
                 soulsLabel.text = souls;
+                CampaignResourceTooltip.Attach(soulsLabel, catalog);
             }
             SoulsChanged?.Invoke(profile.souls);
             if (resourceLabel != null)
             {
                 resourceLabel.enabled = !hideBaseHud;
                 resourceLabel.text = resources;
+                CampaignResourceTooltip.Attach(resourceLabel, catalog);
             }
             if (statusLabel != null)
             {
                 statusLabel.enabled = !hideBaseHud;
                 statusLabel.text = statusMessage;
             }
-            if (campaignSkillsWallet != null) campaignSkillsWallet.text = $"{souls}    {resources}";
+            if (campaignSkillsWallet != null)
+            {
+                campaignSkillsWallet.text = $"{souls}    {resources}";
+                CampaignResourceTooltip.Attach(campaignSkillsWallet, catalog);
+            }
             if (campaignSkillsFeedback != null) campaignSkillsFeedback.text = statusMessage;
 
             for (int i = 0; planetNavigation == null && i < planetButtons.Length && catalog.planets != null && i < catalog.planets.Length; i++)

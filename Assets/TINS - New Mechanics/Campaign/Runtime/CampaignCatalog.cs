@@ -99,7 +99,8 @@ namespace TINS.Campaign
         internal static string Amount(string id, int value, string color = null)
         {
             string number = value.ToString("N0");
-            return ResourceIcon(id) + (color == null ? number : $"<color={color}>{number}</color>");
+            string amount = ResourceIcon(id) + (color == null ? number : $"<color={color}>{number}</color>");
+            return string.IsNullOrWhiteSpace(id) ? amount : $"<link=\"{id}\">{amount}</link>";
         }
 
         internal static string Price(string id, int cost, int balance) =>

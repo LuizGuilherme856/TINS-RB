@@ -45,8 +45,8 @@ A primeira compra é **Flash Prolongado**, liberada ao concluir a primeira exped
 | Área do Flash | Aumenta a abertura e o alcance do cone. | 4 |
 | Célula de Luz | Aumenta o número de cargas. | 6 |
 | Foco Restaurado | Reduz o tempo de recarga. | 3 |
-| Onda de Repulsão | Custa 15 almas. Cada alma entregue reforça o empurrão da onda da árvore em 2 un./s. | 1 |
-| Impulso do Flash | Após comprar Área do Flash, o cone empurra os alvos atingidos para longe do jogador. Cada nível soma até 6 un./s perto do jogador e 1,5 un./s na ponta do cone. Custa 25, 38 e 57 almas. | 3 |
+| Onda de Repulsão | Libera a onda por 25 almas. Cada nível soma 0,9 un./s no centro e 3 unidades ao raio. A força cai até zero na borda. | 4 |
+| Impulso do Flash | Após comprar Área do Flash, o cone empurra os alvos atingidos para longe do jogador. Cada nível soma até 6 un./s perto do jogador e 1,5 un./s na ponta do cone. Custa 85, 170 e 340 almas. | 3 |
 | Torreta de Lâminas | Usar Flash instala uma torreta por 11 s, com intervalo de 22 s. | 1 |
 | Recuperação por Abate | Recarrega Flash ao derrotar elites ou chefes. | 1 |
 | Dash | Desbloqueia o dash com uma carga. | 1 |
@@ -58,12 +58,27 @@ A primeira compra é **Flash Prolongado**, liberada ao concluir a primeira exped
 | Disparo Duplo | Dá 18% de chance por nível de disparar outra bala sem gastar munição extra. | 2 |
 | Disparo Espalhado | Adiciona dois projéteis e consome um cartucho extra. Cada projétil causa 60% do dano normal. | 1 |
 | Automatic Pistol | Primeira compra do ramo de armas, disponível por 20 almas. | 1 |
-| Simple Revolver | Requer Automatic Pistol e custa 45 almas. | 1 |
-| Sawedoff Shotgun | Requer Simple Revolver e custa 90 almas. | 1 |
-| Fuzil | Requer Automatic Pistol e custa 45 almas. | 1 |
-| WW1 Veteran | Requer Fuzil e custa 90 almas. | 1 |
+| Simple Revolver | Requer Automatic Pistol e custa 200 almas. | 1 |
+| Sawedoff Shotgun | Requer Simple Revolver e custa 250 almas. | 1 |
+| Fuzil | Requer Automatic Pistol e custa 400 almas e 5 Éteres. | 1 |
+| WW1 Veteran | Requer Fuzil e custa 470 almas. | 1 |
 | Lâminas Guardiãs | Uma lâmina por nível protege a torre. Cada golpe recebido remove uma lâmina. O nível 2 custa também 4 Fragmentos Umbrais de Dorsália. | 2 |
 | Luz Nutrida | Aumenta em 8% o crescimento da luz por alma entregue a cada nível. A partir do nível 2, exige Éter. | 4 |
 | Colheita de Almas | Aumenta em 3 pontos percentuais a chance de um inimigo deixar uma alma por nível, até 100%. Exige Cristal Frio. | 3 |
+
+Habilidades de vários níveis dobram o custo em almas a cada compra. Nos níveis que exigem materiais, a quantidade também dobra a cada compra paga com esse material. O primeiro Flash custa 10 almas.
+
+### Exemplo de uma compra após cada vitória
+
+A rota usa só as recompensas de vitória e as almas necessárias para concluir cada defesa. Velária começa com 10 almas no tutorial, rende 45 na segunda defesa e 114 na terceira, considerando 92 entregas no crescimento base. Os níveis de Luz Nutrida reduzem as entregas necessárias. Na simulação sem caches, a rota comprou uma melhoria após cada vitória e terminou com 1.143 almas.
+
+| Campanha | Compras em ordem |
+| --- | --- |
+| Velária · 1–3 | Flash Prolongado, Automatic Pistol, Onda de Repulsão |
+| Nivora · 4–8 | Simple Revolver, Célula de Luz, Área do Flash, Impulso do Flash, Fuzil |
+| Asterim · 9–13 | Foco Restaurado, Passos Livres, Vigor Solar, Torreta de Lâminas, Sawedoff Shotgun |
+| Marévia · 14–18 | Dash, Mamaco Isca, Último Tiro, Disparo Duplo, Mira Precisa |
+| Dorsália · 19–23 | WW1 Veteran, Recarga Explosiva, Lâminas Guardiãs I e II, Ímã de Cristais |
+| Varkora · 24–28 | Luz Nutrida I e II, Colheita de Almas, Torre Reforçada, Célula de Luz II |
 
 **Reembolsar** devolve o custo registrado do último nível pago da habilidade selecionada. Quando outro upgrade comprado precisa daquele nível, o painel indica qual upgrade reembolsar primeiro. Disparo Duplo e Disparo Espalhado são incompatíveis e o reembolso permite trocar de especialização depois de devolver os níveis comprados.

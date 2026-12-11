@@ -28,6 +28,10 @@ namespace TINS.Campaign
         private bool couldMove;
         private bool pauseWasBlocked;
         private int openedFrame;
+        private Transform target;
+        private RectTransform arrow;
+        private bool belowTarget;
+        private Func<Vector3> targetPoint;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         private static void ResetSession()
@@ -36,7 +40,7 @@ namespace TINS.Campaign
             closedFrame = -1;
         }
 
-        public static bool Show(CampaignProfile profile, string key, Action onClosed = null)
+        public static bool Show(CampaignProfile profile, string key, Action onClosed = null, Transform target = null, bool belowTarget = false, Func<Vector3> targetPoint = null)
         {
             if (profile == null || profile.HasJourneyHint(key) || IsOpen || CampaignMissionVignette.IsLoading)
                 return false;
@@ -58,6 +62,9 @@ namespace TINS.Campaign
             modal.onClosed = onClosed;
             modal.template = template;
             modal.hint = data;
+            modal.target = target;
+            modal.belowTarget = belowTarget;
+            modal.targetPoint = targetPoint;
             modal.openedFrame = Time.frameCount;
             modal.previousTimeScale = Time.timeScale;
             modal.previousSelection = EventSystem.current?.currentSelectedGameObject;
@@ -86,6 +93,21 @@ namespace TINS.Campaign
             scaler.referenceResolution = new Vector2(1280, 720);
             scaler.matchWidthOrHeight = .5f;
             GetComponent<Image>().color = new Color(.035f, .02f, .055f, .25f);
+
+            if (target != null)
+            {
+                arrow = new GameObject("Seta da dica", typeof(RectTransform)).GetComponent<RectTransform>();
+                Place(arrow, transform, Vector2.zero, new Vector2(36, 30));
+                for (int side = -1; side <= 1; side += 2)
+                {
+                    var stroke = new GameObject("Traço", typeof(RectTransform), typeof(Image)).GetComponent<Image>();
+                    Place(stroke.rectTransform, arrow, new Vector2(6f * side, 0f), new Vector2(17f, 5f));
+                    stroke.rectTransform.localRotation = Quaternion.Euler(0, 0, 45f * side);
+                    stroke.color = new Color32(255, 219, 135, 255);
+                    stroke.raycastTarget = false;
+                }
+                PositionArrow();
+            }
 
             var panel = new GameObject("Caixa", typeof(RectTransform), typeof(Image)).GetComponent<Image>();
             Place(panel.rectTransform, transform, Vector2.zero, new Vector2(558f, 156f));
@@ -154,10 +176,31 @@ namespace TINS.Campaign
             EventSystem.current?.SetSelectedGameObject(device == InputPromptDeviceType.KeyboardMouse ? gameObject : skip.gameObject);
         }
 
+        private void PositionArrow()
+        {
+            if (arrow == null) return;
+            if (target == null || !target.gameObject.activeInHierarchy)
+            {
+                arrow.gameObject.SetActive(false);
+                return;
+            }
+
+            Camera camera = target is RectTransform rect ? rect.GetComponentInParent<Canvas>()?.worldCamera : Camera.main;
+            Vector2 screen = RectTransformUtility.WorldToScreenPoint(camera, targetPoint?.Invoke() ?? target.position);
+            RectTransform root = (RectTransform)transform;
+            RectTransformUtility.ScreenPointToLocalPointInRectangle(root, screen, null, out Vector2 local);
+            float dir = belowTarget ? -1f : 1f;
+            local.y += dir * (42f + 6f * Mathf.Sin(Time.unscaledTime * 7f));
+            arrow.anchoredPosition = new Vector2(Mathf.Clamp(local.x, root.rect.xMin + 24f, root.rect.xMax - 24f),
+                Mathf.Clamp(local.y, root.rect.yMin + 28f, root.rect.yMax - 28f));
+            arrow.localRotation = Quaternion.Euler(0, 0, belowTarget ? 180f : 0f);
+        }
+
         private void LateUpdate()
         {
             if (active != this) return;
             Time.timeScale = 0f;
+            PositionArrow();
             var keyboard = Keyboard.current;
             var pad = Gamepad.current;
             if (keyboard?.tabKey.wasPressedThisFrame == true)

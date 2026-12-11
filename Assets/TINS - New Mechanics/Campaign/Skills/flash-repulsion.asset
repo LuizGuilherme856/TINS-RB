@@ -14,21 +14,22 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::TINS.Campaign.CampaignSkill
   id: flash-repulsion
   displayName: "Onda de Repulsão"
-  description: A cada alma entregue, a onda da árvore empurra com mais força os inimigos dentro da área iluminada.
+  description: "Libera a onda da árvore ao entregar almas. Cada nível aumenta a força e o alcance. A força cai com a distância."
   icon: {fileID: -2068534189, guid: 852e340944c9cd6468329e12ce36e914, type: 3}
-  maximumRank: 1
-  soulCost: 15
+  maximumRank: 4
+  soulCost: 25
   unlockCost: 0
-  soulCostGrowth: 1.75
+  soulCostGrowth: 2
   soulCostsByRank: []
   requiresFlash: 1
   requiredResourceId: ""
   requiredResourceAmount: 0
   resourceStartsAtRank: 1
-  resourceCostGrowth: 1.4
+  resourceCostGrowth: 2
   resourceCostsByRank: []
   effectType: 10
-  effectPerRank: 2
+  effectPerRank: 0.9
+  secondaryEffectPerRank: 3
   effectPrefab: {fileID: 0}
   orbitalEffect: {fileID: 0}
   effectStartsAtRank: 1

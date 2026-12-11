@@ -19,6 +19,9 @@ namespace TINS.Campaign
         private float radius;
         private float height;
         private bool lifting;
+        private const float DescentDuration = 2f;
+        private float descent;
+        internal bool IsReady => descent >= DescentDuration;
 
         internal static CampaignExtractionBeam Create(Vector3 point, float radius)
         {
@@ -28,7 +31,7 @@ namespace TINS.Campaign
             var camera = Camera.main;
             beacon.height = Mathf.Max(9f, camera != null ? camera.orthographicSize * 2.4f : 0f);
             beacon.Build();
-            beacon.SetBeam(.38f, 1f);
+            beacon.SetBeam(.38f, 1f, 0f);
             return beacon;
         }
 
@@ -90,17 +93,22 @@ namespace TINS.Campaign
 
         private void Update()
         {
-            if (!lifting) SetBeam(.45f + .12f * Mathf.Sin(Time.time * 3f), 1f);
+            if (lifting) return;
+            descent = Mathf.Min(DescentDuration, descent + Time.deltaTime);
+            float reveal = Mathf.SmoothStep(0f, 1f, descent / DescentDuration);
+            SetBeam(.45f + .12f * Mathf.Sin(Time.time * 3f), 1f, reveal);
         }
 
-        private void SetBeam(float intensity, float width)
+        private void SetBeam(float intensity, float width, float reveal = 1f)
         {
             column.color = new Color(1f, 1f, 1f, intensity);
-            column.transform.localScale = new Vector3(2f * radius * width, height / beamSprite.bounds.size.y, 1f);
+            column.transform.localPosition = Vector3.up * (height * (1f - reveal));
+            column.transform.localScale = new Vector3(2f * radius * width, height * reveal / beamSprite.bounds.size.y, 1f);
+            float contact = Mathf.InverseLerp(.85f, 1f, reveal);
             Color rim = BeaconColor;
-            rim.a = Mathf.Clamp01(intensity * 1.7f);
+            rim.a = Mathf.Clamp01(intensity * 1.7f) * contact;
             footprint.startColor = footprint.endColor = rim;
-            groundLight.intensity = intensity * 1.4f;
+            groundLight.intensity = intensity * 1.4f * contact;
         }
 
         internal IEnumerator Lift(Health passenger)
@@ -122,38 +130,29 @@ namespace TINS.Campaign
 
             Vector3 start = actor.position;
             Vector3 center = new Vector3(transform.position.x, transform.position.y, start.z);
-            Vector3 originalScale = actor.localScale;
             // Keep the passenger visible over the tree as it rises past the canopy.
             var group = actor.GetComponent<UnityEngine.Rendering.SortingGroup>();
             if (group == null) group = actor.gameObject.AddComponent<UnityEngine.Rendering.SortingGroup>();
             group.sortingLayerName = "AbovePlayer";
             group.sortingOrder = column.sortingOrder - 1;
-            var sprites = actor.GetComponentsInChildren<SpriteRenderer>();
-            var colors = new Color[sprites.Length];
-            for (int i = 0; i < sprites.Length; i++) colors[i] = sprites[i].color;
-            float liftHeight = camera != null ? Mathf.Clamp(camera.orthographicSize * .75f, 2.3f, 4.5f) : 3f;
+            float liftHeight = 5f;
+            if (camera != null)
+            {
+                float depth = camera.WorldToViewportPoint(center).z;
+                Vector3 above = camera.ViewportToWorldPoint(new Vector3(.5f, 1.18f, depth));
+                liftHeight = Mathf.Max(3f, above.y - center.y);
+            }
             const float duration = 1.65f;
             for (float elapsed = 0f; ; elapsed += Time.deltaTime)
             {
                 float t = Mathf.Clamp01(elapsed / duration);
                 float gather = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0f, .32f, t));
                 float ascent = Mathf.InverseLerp(.12f, 1f, t);
-                float fade = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(.62f, 1f, t));
                 actor.position = Vector3.Lerp(start, center, gather) + Vector3.up * (ascent * ascent * liftHeight);
-                actor.localScale = originalScale * Mathf.Lerp(1f, .42f, fade);
-                for (int i = 0; i < sprites.Length; i++)
-                {
-                    if (sprites[i] == null) continue;
-                    Color color = Color.Lerp(colors[i], Color.white, fade);
-                    color.a = colors[i].a * (1f - fade);
-                    sprites[i].color = color;
-                }
                 SetBeam(Mathf.Lerp(.5f, 1f, gather), Mathf.Lerp(1f, .82f, ascent));
                 if (t >= 1f) break;
                 yield return null;
             }
-            foreach (var renderer in actor.GetComponentsInChildren<Renderer>())
-                renderer.forceRenderingOff = true;
             const float retractDuration = .35f;
             for (float elapsed = 0f; elapsed < retractDuration; elapsed += Time.deltaTime)
             {

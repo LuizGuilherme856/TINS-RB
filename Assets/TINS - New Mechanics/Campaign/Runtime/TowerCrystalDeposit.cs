@@ -25,7 +25,6 @@ public sealed class TowerCrystalDeposit : MonoBehaviour
     private float depositTargetRadius;
     private int soulsPerTowerHeal;
     private int soulsTowardHeal;
-    private EnemySpawnManager waveSpawner;
     private Vector3 baseScale;
     private readonly Stack<LineRenderer> idleRings = new();
     private Material waveMaterial;
@@ -34,11 +33,10 @@ public sealed class TowerCrystalDeposit : MonoBehaviour
     public int SoulsDelivered { get; private set; }
     private bool CanTransfer => !CampaignJourneyPopup.IsOpen && Time.timeScale > 0f;
 
-    public void Configure(float radiusPerSoul, int soulsPerHeal, EnemySpawnManager spawner)
+    public void Configure(float radiusPerSoul, int soulsPerHeal)
     {
         radiusPerCrystal = Mathf.Max(0.01f, radiusPerSoul);
         soulsPerTowerHeal = Mathf.Max(1, soulsPerHeal);
-        waveSpawner = spawner;
     }
 
     public float ProjectedRadius(int carriedSouls) => depositSequenceRunning
@@ -108,8 +106,6 @@ public sealed class TowerCrystalDeposit : MonoBehaviour
             float duration = crystalTravelDuration / (1f + delivered * accelerationPerDeliveredCrystal);
             duration = Mathf.Max(0.04f, duration);
             if (!inventory.TryAbsorbOneAt(targetPosition, duration, out IEnumerator transfer)) break;
-            if (delivered == 0)
-                waveSpawner?.SkipEliteWavesCrossedByDelivery(startingRadius, depositTargetRadius);
             yield return transfer;
 
             if (CampaignMissionRuntime.Active?.IsResolved == true) break;
@@ -155,8 +151,10 @@ public sealed class TowerCrystalDeposit : MonoBehaviour
 
     private void PushEnemiesAway(float radius, int deliveredCrystals)
     {
-        float bonus = CampaignMissionRuntime.Active?.SkillEffect(CampaignSkillEffectType.FlashRepulsion).x ?? 0f;
-        float speed = (knockbackImpulsePerCrystal + bonus) * deliveredCrystals;
+        bool campaign = CampaignCombatRules.IsCampaignMission;
+        Vector2 upgrade = CampaignMissionRuntime.Active?.SkillEffect(CampaignSkillEffectType.FlashRepulsion) ?? Vector2.zero;
+        float speed = (campaign ? upgrade.x : knockbackImpulsePerCrystal) * deliveredCrystals;
+        if (campaign) radius = upgrade.y;
         if (radius <= 0f || speed <= 0f) return;
         Vector2 center = purificationReveal != null ? purificationReveal.transform.position : transform.position;
         Collider2D[] colliders = Physics2D.OverlapCircleAll(center, radius);
@@ -170,7 +168,8 @@ public sealed class TowerCrystalDeposit : MonoBehaviour
                 if (enemy == null || !affectedEnemies.Add(enemy)) continue;
                 Vector2 direction = (Vector2)enemy.transform.position - center;
                 if (direction.sqrMagnitude < 0.0001f) direction = Vector2.up;
-                enemy.ApplyCampaignKnockback(direction, speed, knockbackMovementLockDuration);
+                float force = speed * (1f - Mathf.Clamp01(direction.magnitude / radius));
+                if (force > 0f) enemy.ApplyCampaignKnockback(direction, force, knockbackMovementLockDuration);
             }
             return;
         }

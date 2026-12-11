@@ -96,6 +96,18 @@ namespace TINS.Campaign
         private PlayerInputHandler playerInput;
         private CampaignExpeditionResult victory;
         private CampaignExtractionBeam extractionBeam;
+        private CampaignMissionPause missionPause;
+
+        internal bool TryRequestPause(PlayerInputHandler source)
+        {
+            if (source == playerInput && !source.PauseInputBlocked && !CampaignJourneyPopup.IsOpen &&
+                !CampaignMissionVignette.IsLoading && (!resolved || AwaitingExtraction))
+            {
+                if (missionPause == null) missionPause = CampaignMissionPause.Create(transform, source, missionLabel);
+                missionPause.Toggle();
+            }
+            return true;
+        }
         internal bool Boarding { get; private set; }
         private int initialWave;
         private int soulsCollected;
@@ -109,6 +121,7 @@ namespace TINS.Campaign
         public Transform DefenseCore => tower != null ? tower.transform : null;
         public PurificationReveal TowerLight => lightReveal;
         internal float EnemySpawnBoundary => darkness != null ? darkness.BreuRadius : lightReveal.Radius;
+        internal Transform SpawnPlayer => playerHealth != null ? playerHealth.transform : null;
         internal float EnemyPressureRadius => lightReveal != null ? lightReveal.Radius : 0f;
         internal float ProjectedPurificationRadius => !resolved && deposit != null
             ? deposit.ProjectedRadius(soulInventory?.Count ?? 0)
@@ -233,7 +246,12 @@ namespace TINS.Campaign
             if (spawner == null) spawner = FindFirstObjectByType<EnemySpawnManager>();
             float growth = IsIntroMission ? planet.lightGrowthPerSoul :
                 planet.lightGrowthPerSoul * (1f + SkillEffect(CampaignSkillEffectType.LightGrowth).x);
-            deposit?.Configure(growth, soulsPerTowerHeal, spawner);
+            int victories = profile.MissionsOn(planet.id);
+            var pressureOverride = settings?.expeditionOverride;
+            if (!IsIntroMission && pressureOverride != null && pressureOverride.priorVictories > 0 &&
+                victories >= pressureOverride.priorVictories && victories < planet.missionsToPurify)
+                growth /= Mathf.Max(1f, pressureOverride.soulsToPurifyMultiplier);
+            deposit?.Configure(growth, soulsPerTowerHeal);
             lightReveal.enemySlowDownPercentage = Mathf.Clamp(lightReveal.enemySlowDownPercentage, 0f, 100f);
             if (tower.OnTowerDeath != null) tower.OnTowerDeath.AddListener(OnDefenseCoreDestroyed);
             EnemyHealth[] existingEnemies = FindObjectsByType<EnemyHealth>(FindObjectsSortMode.None);
@@ -465,7 +483,7 @@ namespace TINS.Campaign
             playerInput?.SetCanMove(true);
             if (objectiveLabel != null) objectiveLabel.text = "Entre no círculo de luz junto à árvore para voltar à nave.";
 
-            while (OffsetToExtraction.sqrMagnitude > extractionRadius * extractionRadius || Time.timeScale <= 0f || CampaignJourneyPopup.IsOpen ||
+            while (!extractionBeam.IsReady || OffsetToExtraction.sqrMagnitude > extractionRadius * extractionRadius || Time.timeScale <= 0f || CampaignJourneyPopup.IsOpen ||
                 (playerInput != null && !playerInput.MovementInputEnabled))
                 yield return null;
 

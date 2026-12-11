@@ -202,7 +202,7 @@ namespace TINS.Campaign
                 Ellipse(mesh, center, Vector2.one * (radius + 5f), 3, Alpha(Color.white, 1f - signalPulse));
             }
 
-            Vector2 meter = CenterOf((RectTransform)marker.transform) + Vector2.down * (radius + 26);
+            Vector2 meter = ProgressPosition(marker);
             if (marker.Goal <= 0) return;
             int segments = Mathf.Min(marker.Goal, 10);
             int filled = Mathf.FloorToInt((float)marker.Completed / marker.Goal * segments);
@@ -214,6 +214,11 @@ namespace TINS.Campaign
                 Quad(mesh, new Vector2(left + pitch * i, meter.y), new Vector2(pitch * .72f, 3), pip);
             }
         }
+
+        private Vector2 ProgressPosition(CampaignPlanetMarker marker) =>
+            CenterOf((RectTransform)marker.transform) + Vector2.down * (Radius(marker) + 26f);
+
+        internal Vector3 ProgressWorldPosition(CampaignPlanetMarker marker) => rectTransform.TransformPoint(ProgressPosition(marker));
 
         private Vector2 CenterOf(RectTransform target)
             => rectTransform.InverseTransformPoint(target.TransformPoint(target.rect.center));

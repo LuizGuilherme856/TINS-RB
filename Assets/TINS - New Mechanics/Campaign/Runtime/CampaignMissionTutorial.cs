@@ -26,30 +26,22 @@ namespace TINS.Campaign
             Vector3 landing = tree.position + new Vector3(-1.6f, -.75f);
             PlacePlayerAtLanding(player, landing, suppressCombatTrails: true);
             var firstEnemy = Spawn(spawner, tree.position + new Vector3(2.4f, .65f));
-            var arrival = firstEnemy != null ? firstEnemy.GetComponent<PretinhoAnimation>() : null;
-            arrival?.ArriveBeforeLanding();
-
-            var camera = Camera.main;
-            var rig = camera != null ? camera.GetComponentInParent<CameraController>() : null;
-            Vector3 focus = firstEnemy != null ? (tree.position + firstEnemy.transform.position) * .5f : tree.position;
-            bool resumeFollow = rig != null && rig.autoUpdatePos;
-            rig?.SetAutoUpdatePos(false);
-            try
+            while (CampaignMissionVignette.IsLoading) yield return null;
+            if (mission.IsResolved) yield break;
+            mission.EnableLandingInput();
+            while (firstEnemy != null && firstEnemy.activeInHierarchy && !mission.IsResolved)
             {
-                rig?.SnapToWorldPoint(focus);
-                while (CampaignMissionVignette.IsLoading) yield return null;
+                var camera = Camera.main;
+                Vector3 view = camera != null ? camera.WorldToViewportPoint(firstEnemy.transform.position) : Vector3.zero;
+                if (camera == null || (view.z > 0f && view.x > .08f && view.x < .92f && view.y > .15f && view.y < .85f))
+                {
+                    if (mission.SoulsCollected == 0)
+                        CampaignJourneyPopup.Show(mission.Profile, "intro-aim", target: firstEnemy.transform);
+                    break;
+                }
                 yield return null;
-                if (mission.IsResolved) yield break;
-                mission.EnableLandingInput();
-                if (mission.SoulsCollected == 0 && invaders.Count > 0)
-                    CampaignJourneyPopup.Show(mission.Profile, "intro-aim");
-                while (CampaignJourneyPopup.IsOpen) yield return null;
             }
-            finally
-            {
-                if (rig != null) rig.SetAutoUpdatePos(resumeFollow);
-            }
-            arrival?.FinishSpawn();
+            while (CampaignJourneyPopup.IsOpen) yield return null;
 
             yield return WaitForNextInvader(mission, 1);
             if (mission.IsResolved) yield break;
@@ -103,7 +95,7 @@ namespace TINS.Campaign
             collectionTaught = true;
             gameObject.SetActive(false);
             if (mission.SoulsDelivered == 0)
-                CampaignJourneyPopup.Show(mission.Profile, "intro-deposit");
+                CampaignJourneyPopup.Show(mission.Profile, "intro-deposit", target: mission.DefenseCore);
             mission.StartCoroutine(PulseTree(mission));
         }
 

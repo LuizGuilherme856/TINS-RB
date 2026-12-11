@@ -50,13 +50,20 @@ public sealed class EnemySpawnManager : MonoBehaviour
     private readonly List<(CampaignEnemyEntry entry, IObjectPool<PoolCreator> pool)> campaignPools = new();
     private enum WaveKind { Regular, Elite, Final }
     private readonly List<(float radius, WaveKind kind)> waveMilestones = new();
-    private readonly HashSet<int> skippedEliteWaves = new();
     private int nextWaveMilestone;
     public int WaveMilestoneCount => waveMilestones.Count;
     public float WaveMilestoneRadius(int index) => waveMilestones[index].radius;
     public bool IsEliteWave(int index) => waveMilestones[index].kind != WaveKind.Regular;
     public bool IsFinalBossWave(int index) => index >= 0 && index < waveMilestones.Count && waveMilestones[index].kind == WaveKind.Final;
-    public bool CanFinishCampaign => campaignSettings == null || campaignSettings.finalWave.Count == 0 || (finalWaveSpawned && finalEnemies.Count == 0);
+    public bool CanFinishCampaign => campaignSettings == null ||
+        (!HasPendingEliteWave() && (campaignSettings.finalWave.Count == 0 || (finalWaveSpawned && finalEnemies.Count == 0)));
+
+    private bool HasPendingEliteWave()
+    {
+        for (int i = nextWaveMilestone; i < waveMilestones.Count; i++)
+            if (IsEliteWave(i) && WaveMilestoneRadius(i) <= campaignGoalRadius) return true;
+        return false;
+    }
     public bool IsBossWaveAnnounced => WaveDirection != Vector2Int.zero && IsFinalBossWave(nextWaveMilestone);
     public string ActiveBossName
     {
@@ -77,7 +84,7 @@ public sealed class EnemySpawnManager : MonoBehaviour
     }
     public float EliteWaveEndRadius(int index) => Mathf.Min(campaignGoalRadius,
         WaveMilestoneRadius(index) + Mathf.Max(0.01f, campaignSettings.eliteWaveSkipWidth));
-    public bool IsWaveMilestonePending(int index) => index >= nextWaveMilestone && !skippedEliteWaves.Contains(index);
+    public bool IsWaveMilestonePending(int index) => index >= nextWaveMilestone;
     public Vector2Int WaveDirection { get; private set; }
     public float WaveWarningRemaining => Mathf.Max(0f, waveWarningEndsAt - Time.time);
 
@@ -135,15 +142,19 @@ public sealed class EnemySpawnManager : MonoBehaviour
         Transform chosenSpawn = GetRandomValidSpawnSpot(direction);
         if (chosenSpawn == null && direction == Vector2Int.zero && (campaignSettings == null || IsValid(spawnPoint)))
             chosenSpawn = spawnPoint;
-        if (chosenSpawn == null) return null;
+        if (chosenSpawn == null && campaignSettings == null) return null;
+        Vector3 position = chosenSpawn != null ? chosenSpawn.position : FindHiddenSpawn((Vector2)direction);
+        Quaternion rotation = chosenSpawn != null ? chosenSpawn.rotation : Quaternion.identity;
         var pool = SelectEnemyPool(out bool elite);
-        return pool == null ? null : ActivateEnemy(pool, elite, chosenSpawn.position, chosenSpawn.rotation);
+        return pool == null ? null : ActivateEnemy(pool, elite, position, rotation);
     }
 
     public GameObject SpawnCampaignInvader(Vector3 position)
     {
         if (campaignSettings == null) return null;
         var pool = SelectEnemyPool(out bool elite);
+        if (!IsHiddenCampaignSpawn(position))
+            position = FindHiddenSpawn(position - SpawnCenter);
         return pool != null ? ActivateEnemy(pool, elite, position, Quaternion.identity) : null;
     }
 
@@ -190,7 +201,6 @@ public sealed class EnemySpawnManager : MonoBehaviour
         campaignGoalRadius = goalRadius;
         campaignPools.Clear();
         waveMilestones.Clear();
-        skippedEliteWaves.Clear();
         foreach (var enemy in finalEnemies)
             if (enemy.Key != null) enemy.Key.OnZeroHealth -= enemy.Value;
         finalEnemies.Clear();
@@ -231,22 +241,6 @@ public sealed class EnemySpawnManager : MonoBehaviour
         }
 
         if (automatic && spawnOnStart) StartAutomaticSpawning();
-    }
-
-    public void SkipEliteWavesCrossedByDelivery(float startingRadius, float targetRadius)
-    {
-        // A wave that has already announced its direction is committed.
-        int firstUnannounced = WaveDirection == Vector2Int.zero ? nextWaveMilestone : nextWaveMilestone + 1;
-        for (int i = firstUnannounced; i < waveMilestones.Count; i++)
-        {
-            float bandStart = WaveMilestoneRadius(i);
-            if (targetRadius < bandStart) break;
-            if (IsFinalBossWave(i) || !IsEliteWave(i) || startingRadius > bandStart) continue;
-
-            float bandEnd = EliteWaveEndRadius(i);
-            if (targetRadius >= bandEnd || Mathf.Approximately(targetRadius, bandEnd))
-                skippedEliteWaves.Add(i);
-        }
     }
 
     private IObjectPool<PoolCreator> SelectEnemyPool(out bool elite)
@@ -314,18 +308,14 @@ public sealed class EnemySpawnManager : MonoBehaviour
             bool recovering = Time.time < waveRecoveryEndsAt;
             yield return new WaitForSeconds(Mathf.Max(0.1f, spawnInterval) * (recovering ? 2f : 1f));
             if (campaignSettings != null && CurrentPressureRadius >= campaignGoalRadius && CanFinishCampaign) yield break;
-            while (skippedEliteWaves.Contains(nextWaveMilestone))
-                nextWaveMilestone++;
             if (Time.time >= waveRecoveryEndsAt && nextWaveMilestone < waveMilestones.Count &&
                 CurrentPressureRadius >= WaveMilestoneRadius(nextWaveMilestone))
             {
                 Transform point = GetRandomValidSpawnSpot();
-                if (point != null || IsEliteWave(nextWaveMilestone))
-                {
-                    spawnsSinceGroup = 0;
-                    yield return RunAnnouncedWave(point != null ? DirectionOf(point) : Vector2Int.up);
-                    continue;
-                }
+                Vector2Int direction = point != null ? DirectionOf(point) : DirectionOf(FindHiddenSpawn(Vector2.up));
+                spawnsSinceGroup = 0;
+                yield return RunAnnouncedWave(direction);
+                continue;
             }
             if (SpawnEnemy() == null || recovering || campaignSettings == null ||
                 campaignSettings.spawnsBetweenReinforcements <= 0 || CurrentPressureRadius < campaignSettings.minimumReinforcementRadius)
@@ -380,7 +370,6 @@ public sealed class EnemySpawnManager : MonoBehaviour
     private void SpawnEncounterGroup(CampaignWaveGroup group, Vector2Int direction, bool final)
     {
         if (!encounterPools.TryGetValue(group.prefab, out var pool)) return;
-        Vector3 center = centerLocation != null ? centerLocation.position : transform.position;
         int count = Mathf.Max(1, group.count);
         for (int i = 0; i < count; i++)
         {
@@ -391,9 +380,10 @@ public sealed class EnemySpawnManager : MonoBehaviour
             else
                 point = GetRandomValidSpawnSpot(direction);
 
-            Vector3 position = point != null ? point.position : center + outward * (MinimumSpawnDistance + .5f);
+            Vector3 position = point != null ? point.position : FindHiddenSpawn(outward);
             if (!group.surround && count > 1)
                 position += new Vector3(-outward.y, outward.x) * ((i - (count - 1) * .5f) * .55f);
+            if (!IsHiddenCampaignSpawn(position)) position = FindHiddenSpawn(outward);
             var enemy = ActivateEnemy(pool, true, position, Quaternion.identity).GetComponent<EnemyHealth>();
             if (!final) continue;
             void OnDefeated()
@@ -510,10 +500,11 @@ public sealed class EnemySpawnManager : MonoBehaviour
         return true;
     }
 
-    private Vector2Int DirectionOf(Transform point)
+    private Vector2Int DirectionOf(Transform point) => DirectionOf(point.position);
+
+    private Vector2Int DirectionOf(Vector3 point)
     {
-        Transform center = centerLocation != null ? centerLocation : purificationManager?.transform;
-        Vector2 offset = point.position - (center != null ? center.position : transform.position);
+        Vector2 offset = point - SpawnCenter;
         if (Mathf.Abs(offset.x) > Mathf.Abs(offset.y))
             return offset.x >= 0f ? Vector2Int.right : Vector2Int.left;
         return offset.y >= 0f ? Vector2Int.up : Vector2Int.down;
@@ -532,7 +523,7 @@ public sealed class EnemySpawnManager : MonoBehaviour
         {
             if (target == null || (direction != Vector2Int.zero && DirectionOf(target) != direction)) continue;
             float distance = lightCenter != null ? Vector2.Distance(lightCenter.position, target.position) : float.PositiveInfinity;
-            if (distance < bandStart) continue;
+            if (distance < bandStart || (campaignSettings != null && !IsHiddenCampaignSpawn(target.position))) continue;
             if (campaignSettings != null && lightCenter != null)
             {
                 if (distance < nearestDistance)
@@ -549,6 +540,37 @@ public sealed class EnemySpawnManager : MonoBehaviour
             return nearest;
 
         return validSpawnPoints[Random.Range(0, validSpawnPoints.Count)];
+    }
+
+    private Vector3 SpawnCenter => centerLocation != null ? centerLocation.position : transform.position;
+
+    private bool IsHiddenCampaignSpawn(Vector3 position)
+    {
+        if (Vector2.Distance(SpawnCenter, position) < MinimumSpawnDistance) return false;
+        var player = CampaignMissionRuntime.Active?.SpawnPlayer;
+        if (player != null && Vector2.Distance(player.position, position) < 5f) return false;
+        var camera = Camera.main;
+        if (camera == null) return true;
+        Vector3 view = camera.WorldToViewportPoint(position);
+        return view.z <= 0f || view.x < -.06f || view.x > 1.06f || view.y < -.06f || view.y > 1.06f;
+    }
+
+    private Vector3 FindHiddenSpawn(Vector2 preferred)
+    {
+        if (preferred.sqrMagnitude < .01f) preferred = Random.insideUnitCircle.normalized;
+        if (preferred.sqrMagnitude < .01f) preferred = Vector2.up;
+        float radius = MinimumSpawnDistance + .75f;
+        Vector3 candidate;
+        do
+        {
+            for (int i = 0; i < 8; i++)
+            {
+                var direction = Quaternion.Euler(0f, 0f, i * 45f) * preferred.normalized;
+                candidate = SpawnCenter + direction * radius;
+                if (IsHiddenCampaignSpawn(candidate)) return candidate;
+            }
+            radius += 2f;
+        } while (true);
     }
 
     private float MinimumSpawnDistance
@@ -574,6 +596,7 @@ public sealed class EnemySpawnManager : MonoBehaviour
         if (lightCenter == null)
             return true;
 
-        return Vector2.Distance(lightCenter.position, targetToCheck.position) >= MinimumSpawnDistance;
+        return campaignSettings != null ? IsHiddenCampaignSpawn(targetToCheck.position) :
+            Vector2.Distance(lightCenter.position, targetToCheck.position) >= MinimumSpawnDistance;
     }
 }
