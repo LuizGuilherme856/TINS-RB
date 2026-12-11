@@ -23,6 +23,29 @@ namespace TINS.Campaign
         [Tooltip("Space this group evenly around the tree.")] public bool surround;
     }
 
+    [Serializable]
+    public sealed class CampaignExpeditionPressure
+    {
+        [Min(0)] public int extraStartingEnemies = 2;
+        [Min(0)] public int extraInitialLimit = 3;
+        [Min(0)] public int extraMaximum = 4;
+        [Min(0f)] public float spawnRateIncrease = .25f;
+        [Min(1)] public int firstReinforcementInterval = 6;
+        [Min(1)] public int minimumReinforcementInterval = 3;
+    }
+
+    [Serializable]
+    public sealed class CampaignExpeditionOverride
+    {
+        [Min(0), Tooltip("Vitórias anteriores necessárias. Zero desativa este ajuste.")] public int priorVictories;
+        [Min(0)] public int extraStartingEnemies;
+        [Min(0)] public int extraInitialLimit;
+        [Min(0)] public int extraMaximum;
+        [Range(.01f, 1f)] public float intervalMultiplier = 1f;
+        [Min(1)] public int reinforcementInterval = 3;
+        [Min(0)] public int extraEnemiesInGroup;
+    }
+
     [CreateAssetMenu(fileName = "Mission Enemies", menuName = "TINS/Campaign/Mission Enemies")]
     public sealed class CampaignMissionEnemies : ScriptableObject
     {
@@ -69,28 +92,51 @@ namespace TINS.Campaign
         [Min(0)] public int extraEnemiesInGroup;
         [Min(0f)] public float minimumReinforcementRadius;
 
+        [Header("Pressure between expeditions")]
+        [Min(0f), Tooltip("Bônus fracionário de vida por vitória anterior no planeta, além do crescimento entre ondas.")] public float extraHealthPerVictory = .1f;
+        [Min(0f), Tooltip("Multiplica a velocidade deste planeta, inclusive no tutorial.")] public float planetSpeedFactor = 1f;
+        [Tooltip("Aumentos por vitória anterior.")] public CampaignExpeditionPressure expeditionPressure = new();
+        [Tooltip("Substitui a pressão normal a partir do número de vitórias indicado.")] public CampaignExpeditionOverride expeditionOverride = new();
+
         [Header("Enemy roster")]
         public List<CampaignEnemyEntry> enemies = new List<CampaignEnemyEntry>();
 
-        internal CampaignMissionEnemies ForExpedition(string planetId, int victories, int goal)
+        internal CampaignMissionEnemies ForExpedition(int victories, int goal)
         {
             var settings = Instantiate(this);
             int step = Mathf.Clamp(victories, 0, Mathf.Max(0, goal - 1));
             if (step == 0) return settings;
 
-            settings.healthMultiplier *= 1f + step * Mathf.Max(0f, extraHealthPerWave);
+            settings.healthMultiplier *= 1f + step * Mathf.Max(0f, extraHealthPerVictory);
 
-            bool finalVelaria = planetId == "velaria" && step >= 2;
-            settings.initialEnemyCount += finalVelaria ? 5 : step * 2;
-            settings.initialActiveEnemyLimit += finalVelaria ? 10 : step * 3;
-            settings.maximumActiveEnemies += finalVelaria ? 16 : step * 4;
-            float intervalFactor = finalVelaria ? .48f : 1f / (1f + .25f * step);
+            float intervalFactor;
+            int reinforcementInterval;
+            int reinforcementSize;
+            if (expeditionOverride.priorVictories > 0 && step >= expeditionOverride.priorVictories)
+            {
+                settings.initialEnemyCount += expeditionOverride.extraStartingEnemies;
+                settings.initialActiveEnemyLimit += expeditionOverride.extraInitialLimit;
+                settings.maximumActiveEnemies += expeditionOverride.extraMaximum;
+                intervalFactor = expeditionOverride.intervalMultiplier;
+                reinforcementInterval = expeditionOverride.reinforcementInterval;
+                reinforcementSize = expeditionOverride.extraEnemiesInGroup;
+            }
+            else
+            {
+                settings.initialEnemyCount += step * expeditionPressure.extraStartingEnemies;
+                settings.initialActiveEnemyLimit += step * expeditionPressure.extraInitialLimit;
+                settings.maximumActiveEnemies += step * expeditionPressure.extraMaximum;
+                intervalFactor = 1f / (1f + expeditionPressure.spawnRateIncrease * step);
+                reinforcementInterval = Mathf.Max(expeditionPressure.minimumReinforcementInterval,
+                    expeditionPressure.firstReinforcementInterval - (step - 1));
+                reinforcementSize = step;
+            }
+
             settings.initialSpawnInterval *= intervalFactor;
             settings.minimumSpawnInterval *= intervalFactor;
-            int groupInterval = finalVelaria ? 3 : Mathf.Max(3, 7 - step);
             settings.spawnsBetweenReinforcements = spawnsBetweenReinforcements > 0
-                ? Mathf.Min(groupInterval, spawnsBetweenReinforcements) : groupInterval;
-            settings.extraEnemiesInGroup = Mathf.Max(extraEnemiesInGroup, finalVelaria ? 3 : step);
+                ? Mathf.Min(reinforcementInterval, spawnsBetweenReinforcements) : reinforcementInterval;
+            settings.extraEnemiesInGroup = Mathf.Max(extraEnemiesInGroup, reinforcementSize);
             return settings;
         }
 

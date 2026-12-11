@@ -113,9 +113,12 @@ public class EnemyHealth : MonoBehaviour
         protectionBreakingAttackId = 0;
         damagePerSecond = 0f;
         damagePerSecTimer = 1f;
+        invulnerableTimer = 0f;
         transform.rotation = Quaternion.identity; //Reset rotation so pooled enemies do not respawn tilted.
 
         lastHitMomemtum = Vector3.zero;
+        lastDamageType = DamageType.None;
+        lastDamageWasMelee = false;
         hasGivenDeathPoints = false;
 
         maxHealth = enemyData.health;

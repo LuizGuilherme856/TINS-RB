@@ -74,16 +74,14 @@ public class EnemyMovementAnimation : MonoBehaviour
 
     protected virtual void OnEnable()
     {
-        try
-        {
-            //Observe state changes and update the cached value.
-            statusEffectOnEnemy.OnStatusChange += UpdateStatusEffect;
+        if (statusEffectOnEnemy == null) return;
+        statusEffectOnEnemy.OnStatusChange += UpdateStatusEffect;
+        if (animator != null) UpdateStatusEffect();
+    }
 
-        }
-        catch (System.Exception e)
-        {
-            Debug.LogWarning("Nao encontrou o statusEffect: " + e);
-        }
+    protected virtual void OnDisable()
+    {
+        if (statusEffectOnEnemy != null) statusEffectOnEnemy.OnStatusChange -= UpdateStatusEffect;
     }
 
     protected virtual void LateUpdate()

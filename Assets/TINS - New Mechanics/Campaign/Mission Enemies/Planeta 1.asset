@@ -41,6 +41,16 @@ MonoBehaviour:
   spawnsBetweenReinforcements: 0
   extraEnemiesInGroup: 0
   minimumReinforcementRadius: 0
+  extraHealthPerVictory: 0.05
+  planetSpeedFactor: 1.15
+  expeditionOverride:
+    priorVictories: 2
+    extraStartingEnemies: 5
+    extraInitialLimit: 10
+    extraMaximum: 16
+    intervalMultiplier: 0.48
+    reinforcementInterval: 3
+    extraEnemiesInGroup: 3
   enemies:
   - prefab: {fileID: 4749819838516141246, guid: e504682668435e7499015facb8019950, type: 3}
     weight: 100

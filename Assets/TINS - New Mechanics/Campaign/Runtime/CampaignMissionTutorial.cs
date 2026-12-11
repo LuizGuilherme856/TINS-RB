@@ -11,6 +11,8 @@ namespace TINS.Campaign
         [SerializeField, Min(0f)] private float secondsAfterDelivery = 2f;
         [SerializeField, Min(.1f)] private float lightGrowthPerSoul = .85f;
         [SerializeField, Range(.1f, 1f)] private float enemySpeedMultiplier = .45f;
+        [SerializeField, Min(.01f)] private float enemyHealthMultiplier = .5f;
+        public float EnemyHealthMultiplier => enemyHealthMultiplier;
         public float LightGrowthPerSoul => lightGrowthPerSoul;
         public float EnemySpeedMultiplier => enemySpeedMultiplier;
 

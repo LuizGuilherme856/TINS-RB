@@ -1,5 +1,7 @@
 # Balanceamento da defesa planetária
 
+> Registro histórico de decisões e testes. Para localizar os valores atuais no Inspector, consulte [Auditoria técnica do TINS-RB](Auditoria-tecnica-TINS-RB.md). Os números deste arquivo retratam uma versão anterior da campanha.
+
 ## Primeira expedição
 
 A meta para um jogador iniciante em Velária é uma primeira defesa de 20 a 45 segundos. A derrota pode vir da torre ou do jogador. Uma boa execução pode vencer já na primeira tentativa. No primeiro retorno à Base, o jogador já pode comprar o Flash de Luz por **6 almas**.

@@ -55,6 +55,9 @@ public static class CampaignAuthoringValidation
                 : ReadMarkerIds(navigation, issues);
 
             ValidatePlanets(catalog, markers, issues);
+            var pistol = Components<EnsureStartingPistol>(mission).FirstOrDefault();
+            if (pistol == null || new SerializedObject(pistol).FindProperty("startingPistol").objectReferenceValue == null)
+                issues.Add("HR Floor one — configure o GunData no EnsureStartingPistol do jogador.");
             foreach (CampaignSkill skill in catalog.skills ?? Array.Empty<CampaignSkill>())
                 if (skill != null && skill.effectType == CampaignSkillEffectType.WeaponUnlock && skill.GetUnlockedWeapon() == null)
                     issues.Add($"{skill.name} — atribua o GunData desbloqueado.");
@@ -133,6 +136,11 @@ public static class CampaignAuthoringValidation
                 issues.Add($"{planet.displayName} — o elenco precisa de um inimigo comum disponível no raio inicial.");
             }
             if (roster == null) continue;
+            if (roster.initialActiveEnemyLimit > roster.maximumActiveEnemies ||
+                roster.minimumSpawnInterval > roster.initialSpawnInterval)
+                issues.Add($"{roster.name} — revise os limites iniciais e finais do spawn.");
+            if (roster.expeditionOverride.priorVictories > 0 && roster.expeditionOverride.priorVictories >= planet.missionsToPurify)
+                issues.Add($"{roster.name} — o ajuste especial de expedição nunca é atingido em {planet.displayName}.");
             foreach (CampaignEnemyEntry entry in roster.enemies ?? new List<CampaignEnemyEntry>())
                 ValidateEnemy(entry?.prefab, roster.name, checkedPrefabs, issues);
             foreach (var group in roster.eliteWave.Concat(roster.finalWave))
@@ -158,6 +166,8 @@ public static class CampaignAuthoringValidation
         if (!checkedPrefabs.Add(prefab)) return;
         if (!prefab.TryGetComponent(out EnemyHealth health) || health.enemyData == null || !prefab.TryGetComponent<PoolCreator>(out _))
             issues.Add($"{prefab.name} — a raiz precisa de EnemyHealth, EnemyData e PoolCreator.");
+        if (health != null && health.enemyData != null && health.enemyData.health <= 0f)
+            issues.Add($"{prefab.name} — defina vida base positiva no EnemyData.");
         if (!prefab.TryGetComponent(out EnemyTowerAttack attack)) return;
         var settings = new SerializedObject(attack);
         if (!settings.FindProperty("useAnimationEvent").boolValue) return;

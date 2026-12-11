@@ -28,8 +28,15 @@ public class EnemyAnimations : MonoBehaviour
     }
     private void OnEnable()
     {
-        attackPlayer.OnAttackPlayer += AttackAnimation;
-        enemyHealth.OnTakeDamage += TakeHitAnimation;
+        cooldownTimer = 0f;
+        if (attackPlayer != null) attackPlayer.OnAttackPlayer += AttackAnimation;
+        if (enemyHealth != null) enemyHealth.OnTakeDamage += TakeHitAnimation;
+    }
+
+    private void OnDisable()
+    {
+        if (attackPlayer != null) attackPlayer.OnAttackPlayer -= AttackAnimation;
+        if (enemyHealth != null) enemyHealth.OnTakeDamage -= TakeHitAnimation;
     }
 
     private void Update()

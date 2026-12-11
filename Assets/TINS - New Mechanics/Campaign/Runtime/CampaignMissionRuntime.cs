@@ -194,15 +194,15 @@ namespace TINS.Campaign
                     catalog.depletedCacheSprite, cacheInteractionRadius, cacheTimingDuration, cacheTiming, catalog.cacheOutlineMaterial, missionLabel);
             if (!IsIntroMission && planet.enemySettings != null)
             {
-                expeditionEnemies = planet.enemySettings.ForExpedition(planet.id, profile.MissionsOn(planet.id), planet.missionsToPurify);
+                expeditionEnemies = planet.enemySettings.ForExpedition(profile.MissionsOn(planet.id), planet.missionsToPurify);
                 planet.enemySettings = expeditionEnemies;
             }
             CampaignMissionEnemies settings = planet.enemySettings;
             initialWave = Wave;
             CampaignCombatRules.SetMissionActive(true,
                 (IsIntroMission ? tutorial.EnemySpeedMultiplier : settings != null ? settings.movementSpeedMultiplier : planet.enemySpeedMultiplier) *
-                (planet.id == "velaria" ? 1.15f : 1f),
-                IsIntroMission ? .5f : settings != null ? settings.healthMultiplier : 1.5f);
+                (settings != null ? settings.planetSpeedFactor : 1f),
+                IsIntroMission ? tutorial.EnemyHealthMultiplier : settings != null ? settings.healthMultiplier : 1.5f);
 
             if (soulInventory != null)
             {

@@ -36,8 +36,9 @@ public class StatusEffectOnEnemy : MonoBehaviour
     private void OnEnable()
     {
         currentStatus = StatusEffect.None; //Status-immune enemies previously started frozen, preventing stuck-enemy recovery.
+        effectTimer = 0f;
+        timeAlive = 0f;
         OnStatusChange?.Invoke();
-        timeAlive = 0;
     }
 
     private void Update()
