@@ -16,6 +16,8 @@ MonoBehaviour:
   initialActiveEnemyLimit: 14
   initialSpawnInterval: 1.15
   movementSpeedMultiplier: 1.68
+  openingSpeedFactor: 0.85
+  openingSpeedRecoveryLightGrowth: 2.5
   healthMultiplier: 1.15
   maximumActiveEnemies: 40
   extraActiveEnemiesPerLightUnit: 1.8
@@ -24,14 +26,14 @@ MonoBehaviour:
   spawnBandWidth: 9.4
   extraHealthPerWave: 0.12
   waveRadii:
-  - 6
-  - 8.5
-  - 16
+  - 8
+  - 10.5
+  - 18
   eliteWaveSkipWidth: 1
   waveEnemyCount: 8
   waveWarningSeconds: 3
   waveRecoverySeconds: 6
-  eliteWaveRadius: 12.5
+  eliteWaveRadius: 14.5
   eliteWave:
   - prefab: {fileID: 6995047779684293138, guid: 97678915f3000a74bb0b5e8597b5a40f, type: 3}
     count: 4
@@ -42,7 +44,7 @@ MonoBehaviour:
     surround: 1
   spawnsBetweenReinforcements: 3
   extraEnemiesInGroup: 2
-  minimumReinforcementRadius: 5.5
+  minimumReinforcementRadius: 7.5
   extraHealthPerVictory: 0.12
   enemies:
   - prefab: {fileID: 4749819838516141246, guid: e504682668435e7499015facb8019950, type: 3}

@@ -8,6 +8,7 @@
   "layer_order_back_to_front": [
     "espaco",
     "planeta_da_missao",
+    "corrupcao_da_missao",
     "voo",
     "fade"
   ],
@@ -30,7 +31,9 @@
     "campaign_source_size_px": [
       104,
       104
-    ]
+    ],
+    "atlas": "planetas-estaticos-atlas.png",
+    "cell_catalog": "planetas-estaticos.json"
   },
   "voo": {
     "source": "voo-spritesheet.png",
@@ -813,5 +816,27 @@
       229,
       255
     ]
+  },
+  "corrupcao": {
+    "source": "mission.corruption_sprite",
+    "sample_file": "corrupcao-asterim.png",
+    "atlas": "corrupcao-atlas.png",
+    "cell_catalog": "planetas-estaticos.json",
+    "screen_origin_px": [
+      160,
+      96
+    ],
+    "display_size_px": [
+      416,
+      416
+    ],
+    "center_px": [
+      368,
+      304
+    ]
+  },
+  "sample_destination": {
+    "planet_id": "asterim",
+    "lighting_id": "luz-25"
   }
 }

@@ -85,9 +85,16 @@ namespace Shakesprite
                 throw new IOException("The original PNG changed on disk. Use Save Copy to keep your edits.");
 
             byte[] bytes = texture.EncodeToPNG();
+            if (bytes == null || bytes.Length == 0)
+                throw new IOException("Unity could not encode the edited image.");
+
+            string savedHash = Hash(bytes);
+            if (savedHash == expectedHash)
+                return savedHash;
+
             WritePng(fullPath, bytes, true);
             AssetDatabase.ImportAsset(assetPath, ImportAssetOptions.ForceSynchronousImport);
-            return Hash(bytes);
+            return savedHash;
         }
 
         public static void SaveCopy(Texture2D texture, string assetPath, bool singleImage, float pixelsPerUnit)

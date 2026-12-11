@@ -28,7 +28,7 @@
 - [x] Abrir os vizinhos **Nivora** e **Marévia** após purificar Velária. Eles dão acesso a Cristal Frio e Granalita. Nivora leva a Asterim, Marévia leva a Dorsália e os dois ramos liberam Varkora.
 - [x] Acender o Sol quando todos os planetas forem purificados. O mapa mantém o Sol apagado até o último planeta e atualiza a arte e o texto ao completar a campanha.
 - [x] Usar **Purificação** em todas as expedições, inclusive ao revisitar um planeta purificado. O raio de luz cresce com as almas entregues ao núcleo e libera os ataques. Após cada onda, os spawns comuns desaceleram por 6 s. Cada planeta define os marcos e o tamanho dos grupos no asset **Mission Enemies**.
-- [x] Extrair o jogador após a vitória. Depois da onda de purificação, a extração começa e pode ser concluída interagindo perto do centro. Após 7 s, o retorno à Base é automático. Os dois finais foram testados em Play Mode.
+- [x] Extrair o jogador após a vitória. Depois da onda de purificação, o jogador entra no círculo de extração ao sul da árvore. O feixe o ergue e o retorno à Base acontece depois que o personagem desaparece, inclusive no tutorial.
 - [x] Espalhar caches de recursos na penumbra. Ao se aproximar, pressione **F** para abrir o teste de precisão e pressione **F** de novo na marca para obter o material. A quantidade de caches e o rendimento por cache são ajustáveis no `CampaignCatalog`.
 - [x] Criar um símbolo para cada recurso, com silhueta e cor próprias. Os sete símbolos estão no atlas da interface e as almas dos inimigos usam a folha de 10 × 10.
 

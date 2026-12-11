@@ -58,6 +58,10 @@ namespace TINS.Campaign
         public float initialSpawnInterval = 1.65f;
         [Min(0.1f), Tooltip("1 keeps the movement speed defined by each enemy.")]
         public float movementSpeedMultiplier = 1.65f;
+        [Range(0.1f, 1f), Tooltip("Fraction of normal movement speed at the initial light radius.")]
+        public float openingSpeedFactor = 1f;
+        [Min(0f), Tooltip("Light growth required for enemies to regain normal speed. Zero disables the ramp.")]
+        public float openingSpeedRecoveryLightGrowth;
         [Min(0.01f), Tooltip("1 keeps the base health defined by each enemy at the start of the mission.")]
         public float healthMultiplier = 2.4f;
 
@@ -139,6 +143,13 @@ namespace TINS.Campaign
                 ? Mathf.Min(reinforcementInterval, spawnsBetweenReinforcements) : reinforcementInterval;
             settings.extraEnemiesInGroup = Mathf.Max(extraEnemiesInGroup, reinforcementSize);
             return settings;
+        }
+
+        public float SpeedFactorForLightGrowth(float lightGrowth)
+        {
+            if (openingSpeedRecoveryLightGrowth <= 0f) return 1f;
+            return Mathf.Lerp(Mathf.Clamp(openingSpeedFactor, 0.1f, 1f), 1f,
+                lightGrowth / openingSpeedRecoveryLightGrowth);
         }
 
         public int ActiveEnemyLimit(float lightGrowth)

@@ -16,12 +16,14 @@ namespace TINS.Campaign
         }
 
         public static bool IsCampaignMission { get; private set; }
-        public static float EnemySpeedMultiplier { get; private set; } = 1f;
+        private static float baseEnemySpeedMultiplier = 1f;
+        public static float EnemySpeedMultiplier =>
+            baseEnemySpeedMultiplier * (CampaignMissionRuntime.Active?.OpeningEnemySpeedFactor ?? 1f);
         public static float EnemyHealthMultiplier { get; private set; } = 1.5f;
         public static void SetMissionActive(bool active, float enemySpeedMultiplier = 1f, float enemyHealthMultiplier = 1.5f)
         {
             IsCampaignMission = active;
-            EnemySpeedMultiplier = active ? Mathf.Max(0.1f, enemySpeedMultiplier) : 1f;
+            baseEnemySpeedMultiplier = active ? Mathf.Max(0.1f, enemySpeedMultiplier) : 1f;
             EnemyHealthMultiplier = active ? Mathf.Max(0.01f, enemyHealthMultiplier) : 1f;
         }
     }
@@ -123,6 +125,9 @@ namespace TINS.Campaign
         internal float EnemySpawnBoundary => darkness != null ? darkness.BreuRadius : lightReveal.Radius;
         internal Transform SpawnPlayer => playerHealth != null ? playerHealth.transform : null;
         internal float EnemyPressureRadius => lightReveal != null ? lightReveal.Radius : 0f;
+        internal float OpeningEnemySpeedFactor => !IsIntroMission && planet?.enemySettings is CampaignMissionEnemies settings
+            ? settings.SpeedFactorForLightGrowth(EnemyPressureRadius - planet.initialLightRadius)
+            : 1f;
         internal float ProjectedPurificationRadius => !resolved && deposit != null
             ? deposit.ProjectedRadius(soulInventory?.Count ?? 0)
             : EnemyPressureRadius;

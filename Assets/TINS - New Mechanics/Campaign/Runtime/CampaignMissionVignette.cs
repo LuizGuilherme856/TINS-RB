@@ -26,11 +26,12 @@ namespace TINS.Campaign
             internal readonly ResourceRequest backdrop = Resources.LoadAsync<Texture2D>(ResourceFolder + "espaco");
             internal readonly ResourceRequest flightAtlas = Resources.LoadAsync<Texture2D>(ResourceFolder + "voo-spritesheet");
             internal readonly ResourceRequest planetAtlas = Resources.LoadAsync<Texture2D>(ResourceFolder + "planetas-estaticos-atlas");
+            internal readonly ResourceRequest corruptionAtlas = Resources.LoadAsync<Texture2D>(ResourceFolder + "corrupcao-atlas");
             internal readonly ResourceRequest sequenceFile = Resources.LoadAsync<TextAsset>(ResourceFolder + "viagem");
             internal readonly ResourceRequest planetsFile = Resources.LoadAsync<TextAsset>(ResourceFolder + "planetas-estaticos");
 
             internal bool IsReady => backdrop.isDone && flightAtlas.isDone && planetAtlas.isDone &&
-                                     sequenceFile.isDone && planetsFile.isDone;
+                                     corruptionAtlas.isDone && sequenceFile.isDone && planetsFile.isDone;
         }
 
         internal static bool IsLoading => active != null;
@@ -102,9 +103,11 @@ namespace TINS.Campaign
             var backdrop = assets.backdrop.asset as Texture2D;
             var flightAtlas = assets.flightAtlas.asset as Texture2D;
             var planetAtlas = assets.planetAtlas.asset as Texture2D;
+            var corruptionAtlas = assets.corruptionAtlas.asset as Texture2D;
             var sequenceFile = assets.sequenceFile.asset as TextAsset;
             var planetsFile = assets.planetsFile.asset as TextAsset;
-            if (backdrop == null || flightAtlas == null || planetAtlas == null || sequenceFile == null || planetsFile == null)
+            if (backdrop == null || flightAtlas == null || planetAtlas == null || corruptionAtlas == null ||
+                sequenceFile == null || planetsFile == null)
             {
                 Debug.LogWarning("Os arquivos da vinheta de viagem estão incompletos.");
                 yield break;
@@ -116,7 +119,10 @@ namespace TINS.Campaign
             PlanetCell cell = Array.Find(planets?.entries ?? Array.Empty<PlanetCell>(),
                 entry => entry.planet_id == planetId && entry.lighting_id == lightingId);
             FlightFrame[] frames = sequence?.voo.frames;
-            if (cell.width <= 0 || cell.height <= 0 || frames == null || frames.Length == 0 ||
+            if (planetAtlas.width != corruptionAtlas.width || planetAtlas.height != corruptionAtlas.height ||
+                cell.width <= 0 || cell.height <= 0 || cell.x < 0 || cell.y < 0 ||
+                cell.x > planetAtlas.width - cell.width || cell.y > planetAtlas.height - cell.height ||
+                frames == null || frames.Length == 0 ||
                 sequence.camera_size_px?.Length != 2 || sequence.planeta.screen_origin_px?.Length != 2 ||
                 sequence.planeta.display_size_px?.Length != 2 || sequence.fade.color_rgb?.Length != 3 ||
                 sequence.timeline.frame_duration_ms <= 0 || sequence.fade.alpha_by_frame?.Length != frames.Length)
@@ -144,7 +150,14 @@ namespace TINS.Campaign
             RawImage planet = AddLayer<RawImage>(shot, "Destination Planet");
             planet.texture = planetAtlas;
             planet.uvRect = AtlasRegion(planetAtlas, cell.x, cell.y, cell.width, cell.height);
-            Place(planet.rectTransform, PixelPair(sequence.planeta.screen_origin_px), PixelPair(sequence.planeta.display_size_px));
+            Vector2 planetOrigin = PixelPair(sequence.planeta.screen_origin_px);
+            Vector2 planetSize = PixelPair(sequence.planeta.display_size_px);
+            Place(planet.rectTransform, planetOrigin, planetSize);
+
+            RawImage corruption = AddLayer<RawImage>(shot, "Planet Corruption");
+            corruption.texture = corruptionAtlas;
+            corruption.uvRect = planet.uvRect;
+            Place(corruption.rectTransform, planetOrigin, planetSize);
 
             RawImage flight = AddLayer<RawImage>(shot, "Couracada Flight");
             flight.texture = flightAtlas;
