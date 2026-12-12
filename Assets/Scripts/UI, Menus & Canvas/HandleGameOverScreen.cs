@@ -13,8 +13,16 @@ public class HandleGameOverScreen : MonoBehaviour
 
     private void OnEnable()
     {
-        if(isStartScreen)
-            MMF_Player.PlayFeedbacks();
+        if (!isStartScreen) return;
+        // The first campaign hint pauses the world immediately. Keep the entry curtain moving.
+        if (gameObject.scene.name == TINS.Campaign.CampaignTravel.BaseScene ||
+            gameObject.scene.name == TINS.Campaign.CampaignTravel.MissionScene)
+        {
+            MMF_Player.ForceTimescaleMode = true;
+            MMF_Player.ForcedTimescaleMode = TimescaleModes.Unscaled;
+            MMF_Player.PlayerTimescaleMode = TimescaleModes.Unscaled;
+        }
+        MMF_Player.PlayFeedbacks();
     }
 
 

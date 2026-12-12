@@ -24,6 +24,7 @@ namespace TINS.Campaign
             canvas.sortingOrder = 32400;
             var scaler = screen.GetComponent<CanvasScaler>();
             scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
+            scaler.screenMatchMode = CanvasScaler.ScreenMatchMode.Expand;
             scaler.referenceResolution = new Vector2(1280f, 720f);
             screen.GetComponent<Image>().color = new Color(0.04f, 0.025f, 0.065f, .78f);
 
@@ -42,6 +43,9 @@ namespace TINS.Campaign
             menu.resume = button.GetComponent<Button>();
             menu.resume.onClick.AddListener(menu.Toggle);
             CampaignButtonFeedback.Attach(menu.resume);
+            UIChrome.Panel(panel, animate:true);
+            UIChrome.Type(title,36,true);
+            UIChrome.Action(menu.resume,true);
             screen.SetActive(false);
             return menu;
         }
@@ -50,6 +54,7 @@ namespace TINS.Campaign
         {
             if (gameObject.activeSelf)
             {
+                CampaignInterface.CloseTransition();
                 gameObject.SetActive(false);
                 return;
             }

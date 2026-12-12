@@ -10,11 +10,14 @@ namespace TINS.Campaign
         [SerializeField] private CampaignSkillTreeNodeView to;
         [SerializeField, Min(1f)] private float thickness = 4f;
 
+        public override Texture mainTexture => Application.isPlaying && UIChrome.T && UIChrome.T.connectorHorizontal
+            ? UIChrome.T.connectorHorizontal.texture : base.mainTexture;
+
         public void RefreshVisibility()
         {
             if (from == null || to == null) return;
             gameObject.SetActive(from.gameObject.activeSelf && to.gameObject.activeSelf);
-            color = to.IsPurchased ? new Color32(104, 193, 171, 255) : new Color32(119, 70, 103, 255);
+            color = to.IsPurchased ? UIChrome.T.light : from.IsPurchased ? UIChrome.T.violet : UIChrome.T.muted;
             SetVerticesDirty();
         }
 
@@ -33,10 +36,15 @@ namespace TINS.Campaign
         private static void AddCurve(VertexHelper mesh, Vector2 start, Vector2 control, Vector2 end,
             float halfWidth, Color tint)
         {
-            const int segments = 8;
-            for (int i = 0; i <= segments; i++)
+            // The pack's connector is a two-pixel band in the middle of a 16px sheet.
+            // Restart UVs at each tile boundary while keeping a smooth curve under zoom.
+            int tiles = Mathf.Max(1,Mathf.RoundToInt(Vector2.Distance(start,end)/32f));
+            const int divisions = 5;
+            for (int tile = 0; tile < tiles; tile++)
+            for (int i = 0; i <= divisions; i++)
             {
-                float t = (float)i / segments;
+                float u = (float)i/divisions;
+                float t = (tile + u)/tiles;
                 Vector2 first = Vector2.Lerp(start, control, t);
                 Vector2 second = Vector2.Lerp(control, end, t);
                 Vector2 point = Vector2.Lerp(first, second, t);
@@ -44,8 +52,8 @@ namespace TINS.Campaign
                 Vector2 normal = new Vector2(-tangent.y, tangent.x) * halfWidth;
 
                 int index = mesh.currentVertCount;
-                mesh.AddVert(point - normal, tint, Vector2.zero);
-                mesh.AddVert(point + normal, tint, Vector2.zero);
+                mesh.AddVert(point - normal, tint, new Vector2(u,7.05f/16f));
+                mesh.AddVert(point + normal, tint, new Vector2(u,8.95f/16f));
                 if (i == 0) continue;
                 mesh.AddTriangle(index - 2, index - 1, index);
                 mesh.AddTriangle(index, index - 1, index + 1);

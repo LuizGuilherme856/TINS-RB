@@ -202,7 +202,7 @@ namespace TINS.Campaign
                     string effect = FormatEffectProgress(skill, rank);
                     string rankText = skill.id == CampaignProfile.FlashSkillId && rank > 0
                         ? $"Nível {rank} · Ativo" : $"NÍVEL {rank}/{skill.maximumRank}";
-                    detailsLabel.text = $"<color=#DA8DAB>{rankText}</color>\n\n" + skill.Description;
+                    detailsLabel.text = $"<color=#C4ABFF>{rankText}</color>\n\n" + skill.Description;
                     if (!string.IsNullOrEmpty(effect)) detailsLabel.text += "\n\n" + effect;
                 }
             }
@@ -216,18 +216,14 @@ namespace TINS.Campaign
                     if (materialCost > 0)
                         detailCost.text += "   " + CampaignCatalog.Price(skill.requiredResourceId, materialCost, profile.Resource(skill.requiredResourceId));
                 }
-                else if (maxed) detailCost.text = "Nível máximo";
+                else if (maxed) detailCost.text = string.Empty;
             }
             if (buySelectedButton != null)
             {
                 // Keep the button clickable when blocked to explain the failure and play feedback.
                 buySelectedButton.interactable = skill != null;
-                ColorBlock colors = buySelectedButton.colors;
-                colors.normalColor = affordable ? new Color32(162, 64, 100, 255) : new Color32(76, 63, 88, 255);
-                colors.highlightedColor = Color.Lerp(colors.normalColor, Color.white, .24f);
-                colors.selectedColor = colors.highlightedColor;
-                colors.pressedColor = Color.Lerp(colors.normalColor, Color.black, .2f);
-                buySelectedButton.colors = colors;
+                if (buySelectedButton.TryGetComponent<UIActionSkin>(out var buy))
+                    buy.Accent(maxed ? UIChrome.T.gold : affordable ? null : UIChrome.T.secondary);
                 TMP_Text label = buySelectedButton.GetComponentInChildren<TMP_Text>();
                 if (label != null) label.text = maxed ? "NÍVEL MÁXIMO" : "COMPRAR";
             }

@@ -114,6 +114,8 @@ namespace TINS.Campaign
             if (moveGlyph != null) moveGlyph.gameObject.SetActive(false);
         }
 
+        private Transform keys;
+
         private void ShowMoveGlyph()
         {
             if (hudTemplate == null || input == null) return;
@@ -132,6 +134,12 @@ namespace TINS.Campaign
                 rect.pivot = new Vector2(.5f, 0f);
                 rect.sizeDelta = new Vector2(180f, 76f);
                 rect.anchoredPosition = new Vector2(0f, 22f);
+                keys = new GameObject("Movimento",typeof(RectTransform)).transform;
+                keys.SetParent(rect,false);
+                CampaignPrompt.Key(keys,"W",0,20);
+                CampaignPrompt.Key(keys,"A",-42,-18);
+                CampaignPrompt.Key(keys,"S",0,-18);
+                CampaignPrompt.Key(keys,"D",42,-18);
             }
             moveGlyph.gameObject.SetActive(true);
             moveGlyph.enabled = true;
@@ -141,9 +149,9 @@ namespace TINS.Campaign
         public void UpdateMoveGlyph()
         {
             if (moveGlyph == null || !moveGlyph.isActiveAndEnabled || input == null) return;
-            moveGlyph.text = input.CurrentPromptDevice == InputPromptDeviceType.KeyboardMouse
-                ? "<mspace=0.75em><mark=#493856E0> W </mark>\n<mark=#493856E0> A </mark> <mark=#493856E0> S </mark> <mark=#493856E0> D </mark></mspace>"
-                : "<size=160%><sprite name=\"LEFT_ANALOG\"></size>";
+            bool keyboard = input.CurrentPromptDevice == InputPromptDeviceType.KeyboardMouse;
+            keys.gameObject.SetActive(keyboard);
+            moveGlyph.text = keyboard ? string.Empty : "<size=160%><sprite name=\"LEFT_ANALOG\"></size>";
         }
 
         public void CheckFirstStep()

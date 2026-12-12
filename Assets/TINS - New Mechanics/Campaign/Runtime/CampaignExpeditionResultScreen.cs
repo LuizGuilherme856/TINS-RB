@@ -53,7 +53,9 @@ namespace TINS.Campaign
             bool hasMaterial = result.resources > 0;
             float halfHeight = hasMaterial ? 207f : 166f;
             var panel = Box("Resumo", transform, Vector2.zero, new Vector2(490f, halfHeight * 2f), new Color32(39, 28, 48, 255));
-            Box("Faixa", panel, new Vector2(0, halfHeight - 2), new Vector2(490f, 4f), new Color32(231, 188, 122, 255));
+            UIChrome.Panel(panel.GetComponent<Image>());
+            var divider = Box("Faixa",panel,new Vector2(0,halfHeight - 144f),new Vector2(412,8),Color.white);
+            UIChrome.Rule(divider.GetComponent<Image>());
             Label(panel, "EXPEDIÇÃO CONCLUÍDA", halfHeight - 37f, 19f).color = new Color32(246, 217, 154, 255);
             Label(panel, result.planet, halfHeight - 78f, 37f);
             Label(panel, $"Purificação   {result.completed}/{result.goal}", halfHeight - 117f, 19f);
@@ -77,6 +79,7 @@ namespace TINS.Campaign
                 onClose();
             });
             CampaignButtonFeedback.Attach(button);
+            UIChrome.Action(button,true);
             var audio = gameObject.AddComponent<AudioSource>();
             audio.playOnAwake = false;
             audio.clip = Resources.Load<AudioClip>("Audio/cristal pick up sound");
@@ -86,16 +89,16 @@ namespace TINS.Campaign
 
             IEnumerator Present()
             {
-                var group = panel.gameObject.AddComponent<CanvasGroup>();
+                var group = panel.TryGetComponent<CanvasGroup>(out var existing) ? existing : panel.gameObject.AddComponent<CanvasGroup>();
                 for (float t = 0; t < .30f && !fastForward; t += Time.unscaledDeltaTime)
                 {
                     float ease = Mathf.SmoothStep(0, 1, t / .30f);
                     group.alpha = ease;
-                    panel.localScale = Vector3.one * Mathf.Lerp(.94f, 1f, ease);
+                    panel.anchoredPosition = Vector2.down * Mathf.Lerp(18,0,ease);
                     yield return null;
                 }
                 group.alpha = 1f;
-                panel.localScale = Vector3.one;
+                panel.anchoredPosition = Vector2.zero;
                 soulDetail.text = $"Coleta +{result.collectedSouls}     Bônus +{result.souls - result.collectedSouls}";
                 yield return CountRow("almas", result.souls, souls, audio);
                 if (hasMaterial)
@@ -149,7 +152,7 @@ namespace TINS.Campaign
             rect.sizeDelta = new Vector2(parent.sizeDelta.x - 20f, size * 1.4f);
             rect.anchoredPosition = new Vector2(0f, y);
             label.font = font;
-            label.fontSize = size;
+            UIChrome.Type(label,size * 1.12f,size >= 22f);
             label.alignment = TextAlignmentOptions.Center;
             label.raycastTarget = false;
             label.text = value;

@@ -248,6 +248,7 @@ namespace TINS.Campaign
             towerHealthHud?.Bind(tower);
             playerHealth.GetComponent<EnsureStartingPistol>()?.Equip(catalog, profile);
             playerHealth.ResetHealth();
+            CampaignVitals.Create(missionLabel, objectiveLabel, playerHealth, soulInventory, resourceCaches, planet.rewardResourceId);
             if (spawner == null) spawner = FindFirstObjectByType<EnemySpawnManager>();
             float growth = IsIntroMission ? planet.lightGrowthPerSoul :
                 planet.lightGrowthPerSoul * (1f + SkillEffect(CampaignSkillEffectType.LightGrowth).x);
@@ -305,6 +306,7 @@ namespace TINS.Campaign
             var background = panel.GetComponent<UnityEngine.UI.Image>();
             background.color = new Color32(17, 15, 30, 210);
             background.raycastTarget = false;
+            UIChrome.Slice(background,UIChrome.T.inset,Color.white);
             var group = panel.GetComponent<CanvasGroup>();
             group.alpha = 0f;
             group.blocksRaycasts = false;
@@ -326,7 +328,7 @@ namespace TINS.Campaign
             label.rectTransform.sizeDelta = Vector2.zero;
             label.alignment = TextAlignmentOptions.Center;
             label.font = missionLabel.font;
-            label.fontSize = 24f;
+            UIChrome.Type(label,25,true);
             label.color = new Color32(255, 240, 209, 255);
             label.raycastTarget = false;
             label.text = $"<b>{planet.displayName}</b>\n<size=72%><color=#D2C6DD>{condition}</color></size>";

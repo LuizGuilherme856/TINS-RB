@@ -109,6 +109,15 @@ public class GunInfoOnHUD : MonoBehaviour
 
     private void SetCampaignHudActive(bool active)
     {
+        if (active && campaignWeaponImage && campaignWeaponImage.transform.parent.TryGetComponent<UnityEngine.UI.Image>(out var plate))
+        {
+            if (!plate.TryGetComponent<TINS.Campaign.UIPixelMetric>(out _))
+            {
+                TINS.Campaign.UIChrome.Slice(plate,TINS.Campaign.CampaignUITheme.Current.inset,Color.white);
+                if (magazineSlots.Length > 0 && magazineSlots[0].transform.parent is RectTransform magazine)
+                    magazine.anchoredPosition += Vector2.up * 19f;
+            }
+        }
         campaignHudActive = active;
 
         if (legacyWeaponHud != null) legacyWeaponHud.SetActive(!active);
@@ -201,7 +210,10 @@ public class GunInfoOnHUD : MonoBehaviour
             else if (now - shotTimes[i] < lastFrame * frameDuration)
                 frame = Mathf.FloorToInt((now - shotTimes[i]) / frameDuration);
 
-            Sprite sprite = bulletFrames[frame];
+            var theme = TINS.Campaign.CampaignUITheme.Current;
+            var sprite = i < previousAmmo ? theme.ammoLargeSlot : theme.ammoLargeSlotEmpty;
+            bulletSlots[i].color = i < previousAmmo ? theme.gold :
+                Color.Lerp(theme.danger,theme.muted,frame / (float)Mathf.Max(1,lastFrame));
             if (bulletSlots[i].sprite != sprite) bulletSlots[i].sprite = sprite;
         }
     }
@@ -235,6 +247,7 @@ public class GunInfoOnHUD : MonoBehaviour
                 image.gameObject.SetActive(true);
             }
 
+            TINS.Campaign.UIChrome.Icon(image,TINS.Campaign.CampaignUITheme.Current.ammoLargeSlot,Color.white);
             bulletSlots.Add(image);
             shotTimes.Add(float.NegativeInfinity);
         }

@@ -56,9 +56,12 @@ namespace TINS.Campaign
             tooltip.text = name;
             RectTransform root = (RectTransform)box.parent;
             RectTransformUtility.ScreenPointToLocalPointInRectangle(root, cursor, eventCamera, out Vector2 position);
+            float gap = UIChrome.T.margin;
             position += new Vector2(12f, 18f);
-            box.localPosition = new Vector2(Mathf.Clamp(position.x, root.rect.xMin, root.rect.xMax - box.rect.width),
-                Mathf.Clamp(position.y, root.rect.yMin, root.rect.yMax - box.rect.height));
+            if (position.y + box.rect.height > root.rect.yMax - gap)
+                position.y -= box.rect.height + 36f;
+            box.localPosition = new Vector2(Mathf.Clamp(position.x, root.rect.xMin + gap, root.rect.xMax - box.rect.width - gap),
+                Mathf.Clamp(position.y, root.rect.yMin + gap, root.rect.yMax - box.rect.height - gap));
             box.gameObject.SetActive(true);
         }
 
@@ -86,6 +89,9 @@ namespace TINS.Campaign
             tooltip.fontSize = 19f;
             tooltip.alignment = TextAlignmentOptions.Center;
             tooltip.raycastTarget = false;
+            UIChrome.Slice(background,UIChrome.T.inset,Color.white);
+            UIChrome.Type(tooltip,20,true);
+            UIChrome.Enter(box.gameObject);
         }
     }
 }

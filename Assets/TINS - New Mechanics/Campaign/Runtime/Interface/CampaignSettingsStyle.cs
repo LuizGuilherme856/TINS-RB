@@ -1,0 +1,185 @@
+using System.Collections.Generic;
+using TMPro;
+using UnityEngine;
+using UnityEngine.EventSystems;
+using UnityEngine.UI;
+using static TINS.Campaign.UIChrome;
+
+namespace TINS.Campaign
+{
+    [DefaultExecutionOrder(850)]
+    internal sealed class CampaignSettingsStyle : MonoBehaviour
+    {
+        private readonly List<TMP_Text> labels = new();
+        private readonly List<TMP_Text> headings = new();
+        private LanguageData language;
+
+        private void Start()
+        {
+            var root = transform;
+            var bg = root.Find("BG");
+            if (bg) foreach (var image in bg.GetComponentsInChildren<Image>(true)) image.enabled = false;
+            var matte = Layer(root,"Espaço",T.space);
+            matte.transform.SetAsFirstSibling();
+            var plate = Layer(matte.transform,"Console",T.surface);
+            Place(plate.rectTransform,Center,0,0,1550,1020);
+            Panel(plate);
+            var rule = Layer(plate.transform,"Linha",T.violet);
+            Place(rule.rectTransform,Center,0,399,1320,12);
+            Rule(rule);
+            var crest = Layer(plate.transform,"Insígnia",Color.white);
+            Place(crest.rectTransform,Center,0,399,80,33);
+            Icon(crest,T.crest,Color.white);
+
+            foreach (var img in root.GetComponentsInChildren<Image>(true))
+            {
+                switch (img.name)
+                {
+                    case "Background" when img.transform.parent.name == "Slider":
+                        Slice(img,T.slider,Color.white);
+                        break;
+                    case "Fill" when img.transform.parent.name == "Fill Area":
+                        Slice(img,T.sliderFill,Color.white);
+                        break;
+                    case "Bg" when img.transform.parent.name == "Handle":
+                        Icon(img,T.sliderDiamondHandle,Color.white);
+                        break;
+                    case "Toggle":
+                        Slice(img,T.inset,Color.white);
+                        var outline = Layer(img.transform,"Opção",Color.white);
+                        outline.transform.SetAsFirstSibling();
+                        Place(outline.rectTransform,Center,0,0,24,24);
+                        Icon(outline,T.checkboxOutline,T.violet);
+                        break;
+                    case "Checkmark":
+                        Place(img.rectTransform,Center,0,0,24,24);
+                        Icon(img,T.checkedBox,Color.white);
+                        break;
+                    case "ValueBg":
+                        Slice(img,T.inset,Color.white);
+                        img.rectTransform.SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical,86);
+                        break;
+                    case "Arrow Left": Icon(img,T.selectorPreviousHighlighted,T.violet); break;
+                    case "Arrow Right": Icon(img,T.selectorNextHighlighted,T.violet); break;
+                    case "Selected": Slice(img,T.inset,new Color(.86f,.75f,1f,.8f)); break;
+                    case "Line": case "Line_1": img.enabled = false; break;
+                    case "Icon": case "Icon button Selected": case "Icon button selected":
+                        if (img.sprite && img.sprite.name.StartsWith("new UI sliders"))
+                            Icon(img,T.jewel,T.gold);
+                        break;
+                }
+            }
+            foreach (var b in root.GetComponentsInChildren<Button>(true))
+            {
+                if (!b.name.Contains("Settings button") && !b.name.StartsWith("Back button") &&
+                    !b.name.StartsWith("Main menu button")) continue;
+                if (b.name.Contains("Settings button") || b.name.StartsWith("Main menu button"))
+                {
+                    var r = (RectTransform)b.transform;
+                    float y = b.name switch
+                    {
+                        "Video Settings button" => 190, "Game Settings button" => 60,
+                        "Audio Settings button" => -70, _ => -286
+                    };
+                    Place(r,Center,0,y,y < -200 ? 520 : 820,98);
+                    var coord = (RectTransform)root;
+                    r.position = coord.TransformPoint(coord.rect.center + new Vector2(0,y));
+                }
+                Action(b);
+                var label = b.GetComponentInChildren<TMP_Text>(true);
+                if (label)
+                {
+                    Stretch(label.rectTransform,6);
+                    label.alignment = TextAlignmentOptions.Center;
+                    Type(label,49,true);
+                }
+            }
+            foreach (var text in root.GetComponentsInChildren<TMP_Text>(true))
+            {
+                if (text.name.Contains("name"))
+                {
+                    headings.Add(text);
+                    Enter(text.transform.parent.gameObject);
+                    text.rectTransform.SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal,1200);
+                    text.rectTransform.anchoredPosition += Vector2.down * 12;
+                    Type(text,64,true,T.ink);
+                }
+                else if (text.name == "TextTf" || text.name == "ValueTf" || text.GetComponentInParent<UIActionSkin>(true))
+                {
+                    if (text.name == "ValueTf")
+                    {
+                        text.rectTransform.SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical,76f);
+                        text.alignment = TextAlignmentOptions.Center;
+                    }
+                    labels.Add(text);
+                }
+            }
+            var translated = root.GetComponentInChildren<TranslateText>(true);
+            if (!translated || !translated.LanguageSource) return;
+            language = translated.LanguageSource;
+            language.OnLanguageChange += LocalizeHeadings;
+            LocalizeHeadings();
+        }
+
+        private void OnDestroy()
+        {
+            if (language) language.OnLanguageChange -= LocalizeHeadings;
+        }
+
+        private void LocalizeHeadings()
+        {
+            string Title(string english, string chinese, string portuguese, string spanish) =>
+                language.currentLanguage switch
+                {
+                    Language.chinese => chinese,
+                    Language.portuguese => portuguese,
+                    Language.spanish => spanish,
+                    _ => english
+                };
+            foreach (var label in headings)
+            {
+                switch (label.transform.parent.name)
+                {
+                    case "main Settings Screen": label.text = Title("Settings","设置","Configurações","Configuración"); break;
+                    case "Monitor Settings": label.text = Title("Video","视频设置","Vídeo","Vídeo"); break;
+                    case "Game Settings": label.text = Title("Visual effects","视觉效果","Efeitos visuais","Efectos visuales"); break;
+                    case "Language & Audio Settings": label.text = Title("Audio and language","音频与语言","Áudio e idioma","Audio e idioma"); break;
+                    default: continue;
+                }
+                Type(label,64,true);
+                if (language.currentLanguage == Language.chinese)
+                {
+                    label.font = language.GetFont();
+                    label.fontSharedMaterial = label.font.material;
+                }
+            }
+        }
+
+        // Localizers and the console settings controls refresh their own text and material.
+        // Retain their localized fonts when the theme cannot render the current language.
+        private void LateUpdate()
+        {
+            var selected = EventSystem.current ? EventSystem.current.currentSelectedGameObject : null;
+            foreach (var text in labels)
+            {
+                if (!text.isActiveAndEnabled || string.IsNullOrEmpty(text.text)) continue;
+                bool row = text.name == "TextTf" || text.name == "ValueTf";
+                var font = row ? T.body : T.heading;
+                if (text.font != font && font.HasCharacters(text.text)) Type(text,row ? 50 : 53,!row);
+                text.canvasRenderer.SetColor(Color.white);
+                if (row)
+                {
+                    bool focused = selected && (text.transform.IsChildOf(selected.transform) ||
+                        selected.transform.IsChildOf(text.transform.parent));
+                    text.color = focused ? T.gold : text.name == "ValueTf" ? T.light : T.ink;
+                }
+                else
+                {
+                    text.alignment = TextAlignmentOptions.Center;
+                    text.margin = Vector4.zero;
+                    text.color = selected && text.transform.IsChildOf(selected.transform) ? T.gold : T.ink;
+                }
+            }
+        }
+    }
+}

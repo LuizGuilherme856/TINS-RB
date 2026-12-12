@@ -25,7 +25,7 @@ namespace TINS.Campaign
             pointer.arrow.raycastTarget = false;
             var rect = pointer.arrow.rectTransform;
             rect.SetParent(pointer.hud, false);
-            rect.sizeDelta = new Vector2(22f, 42f);
+            UIChrome.Icon(pointer.arrow,UIChrome.T.arrowFrames[0],UIChrome.T.light);
             pointer.LateUpdate();
             return pointer;
         }
@@ -55,7 +55,9 @@ namespace TINS.Campaign
             float distance = Mathf.Max(Mathf.Abs(direction.x) / half.x, Mathf.Abs(direction.y) / half.y);
             var rect = arrow.rectTransform;
             rect.localPosition = center + direction / distance;
-            rect.localRotation = Quaternion.Euler(0f, 0f, Mathf.Atan2(direction.y, direction.x) * Mathf.Rad2Deg - 90f);
+            var frames = UIChrome.T.arrowFrames;
+            arrow.sprite = frames[(int)(Time.unscaledTime / .12f) % frames.Length];
+            rect.localRotation = Quaternion.Euler(0f, 0f, Mathf.Atan2(direction.y, direction.x) * Mathf.Rad2Deg);
         }
 
         private bool FootprintInView(Vector3 viewport)

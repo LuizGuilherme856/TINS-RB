@@ -90,6 +90,7 @@ namespace TINS.Campaign
             canvas.sortingOrder = 32500;
             var scaler = GetComponent<CanvasScaler>();
             scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
+            scaler.screenMatchMode = CanvasScaler.ScreenMatchMode.Expand;
             scaler.referenceResolution = new Vector2(1280, 720);
             scaler.matchWidthOrHeight = .5f;
             GetComponent<Image>().color = new Color(.035f, .02f, .055f, .25f);
@@ -132,7 +133,7 @@ namespace TINS.Campaign
             skip.targetGraphic = hit;
             CampaignButtonFeedback.Attach(skip);
             var colors = skip.colors;
-            colors.normalColor = Color.clear;
+            colors.normalColor = Color.white;
             colors.highlightedColor = Color.white;
             colors.selectedColor = Color.white;
             colors.pressedColor = new Color32(192, 177, 209, 255);
@@ -145,6 +146,9 @@ namespace TINS.Campaign
             var text = Label("Rótulo", action.transform, template.BodyStyle, Vector2.zero, hit.rectTransform.sizeDelta, 22f);
             text.color = new Color32(191, 183, 204, 255);
             text.text = "Pular dica";
+            UIChrome.Panel(panel,UIChrome.T.speech,true);
+            UIChrome.Type(body,28);
+            UIChrome.Action(skip,true);
         }
 
         private static TMP_Text Label(string name, Transform parent, TMP_Text style, Vector2 at, Vector2 size, float fontSize)

@@ -36,7 +36,18 @@ namespace TINS.Campaign
         {
             restScale = planetArt.rectTransform.localScale;
             caption = button.targetGraphic as TMP_Text;
-            if (caption != null) captionSize = caption.fontSize;
+            if (caption != null)
+            {
+                UIChrome.Type(caption,21,true);
+                caption.enableAutoSizing = false;
+                captionSize = caption.fontSize;
+            }
+            UIChrome.Type(statusLabel,16,true);
+            var focus = UIChrome.Layer(planetArt.transform, "Destino",Color.white);
+            UIChrome.Stretch(focus.rectTransform,-6);
+            UIChrome.Slice(focus,UIChrome.T.focusFrames[0],UIChrome.T.gold);
+            selector = focus;
+            selector.enabled = false;
         }
 
         public void OnPointerEnter(PointerEventData eventData)
@@ -84,6 +95,18 @@ namespace TINS.Campaign
                 CampaignDestinationState.Purified => "Purificado",
                 _ => $"Disponível  {Completed}/{Goal}"
             };
+        }
+
+        private UnityEngine.UI.Image selector;
+
+        private void LateUpdate()
+        {
+            selector.enabled = IsHovered || IsFocused;
+            if (!selector.enabled) return;
+            var theme = UIChrome.T;
+            selector.color = State == CampaignDestinationState.Locked ? theme.muted :
+                State == CampaignDestinationState.Purified ? theme.light : theme.gold;
+            selector.sprite = theme.focusFrames[(int)(Time.unscaledTime / .18f) % theme.focusFrames.Length];
         }
 
         private void OnDisable()

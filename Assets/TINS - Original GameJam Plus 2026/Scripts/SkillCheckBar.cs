@@ -102,7 +102,7 @@ namespace GraveyardShift.Gameplay
             rect.anchorMax = Vector2.one;
             rect.offsetMin = rect.offsetMax = Vector2.zero;
             manualReward.font = font;
-            manualReward.fontSize = resultLabel.fontSize;
+            TINS.Campaign.UIChrome.Type(manualReward,resultLabel.fontSize,true);
             manualReward.color = greatColor;
             manualReward.alignment = TMPro.TextAlignmentOptions.Center;
             manualReward.raycastTarget = false;
@@ -622,6 +622,11 @@ namespace GraveyardShift.Gameplay
                         border = surface.gameObject.AddComponent<UnityEngine.UI.Outline>();
                     border.effectColor = frameColor;
                     border.effectDistance = new Vector2(2f, -2f);
+                    if (Application.isPlaying && manualPrompt != null)
+                    {
+                        border.enabled = false;
+                        TINS.Campaign.UIChrome.Slice(surface,TINS.Campaign.UIChrome.T.inset,Color.white);
+                    }
                 }
                 else if (createFrameIfMissing)
                 {
@@ -664,7 +669,12 @@ namespace GraveyardShift.Gameplay
             if (barTrack != null)
             {
                 trackImage = barTrack.GetComponent<Image>();
-                if (trackImage != null) trackImage.color = trackColor;
+                if (trackImage != null)
+                {
+                    trackImage.color = trackColor;
+                    if (Application.isPlaying && manualPrompt != null)
+                        TINS.Campaign.UIChrome.Slice(trackImage,TINS.Campaign.UIChrome.T.plate,Color.white);
+                }
             }
 
             if (targetZone != null)

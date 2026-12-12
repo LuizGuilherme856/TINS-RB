@@ -14,7 +14,6 @@ namespace TINS.Campaign
         [SerializeField] private TMP_Text status;
         [SerializeField, Min(0.01f)] private float fillTweenDuration = 0.36f;
 
-        private static readonly Color32 PreviewColor = new(0x30, 0x1E, 0x46, 0xFF);
         private readonly List<Image> markers = new();
         private Image preview;
         private CampaignMissionRuntime mission;
@@ -40,7 +39,16 @@ namespace TINS.Campaign
             startRadius = planet.initialLightRadius;
             goalRadius = planet.missionTargetRadius;
             displayedProgress = ProgressAt(mission.EnemyPressureRadius);
-            preview = CreateSpan("Carried Souls Preview", PreviewColor);
+            var theme = UIChrome.T;
+            var frame = fill.transform.parent.parent.GetComponent<Image>();
+            if (frame) UIChrome.Slice(frame,theme.track,theme.muted);
+            UIChrome.Slice(fill,theme.fill,theme.light);
+            UIChrome.Type(status,20,true,theme.gold);
+            status.rectTransform.SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical,28f);
+            status.rectTransform.anchoredPosition += Vector2.down*8f;
+            UIChrome.Shadow(status);
+            preview = CreateSpan("Carried Souls Preview", theme.forecast);
+            UIChrome.Slice(preview,theme.fill,theme.forecast);
             preview.rectTransform.SetSiblingIndex(fill.rectTransform.GetSiblingIndex() + 1);
 
             if (spawner != null)
@@ -54,10 +62,21 @@ namespace TINS.Campaign
                     marker.rectTransform.anchorMin = marker.rectTransform.anchorMax = new Vector2(position, .5f);
                     marker.rectTransform.anchoredPosition = Vector2.zero;
                     marker.gameObject.SetActive(true);
+                    bool elite = spawner.IsEliteWave(i);
+                    var tone = elite ? theme.danger : theme.muted;
+                    tone.a = .6f;
+                    UIChrome.Slice(marker,theme.fill,tone);
+                    if (elite)
+                    {
+                        var em = UIChrome.Layer(marker.transform,"Elite",theme.danger);
+                        UIChrome.Place(em.rectTransform,UIChrome.Center,0,0,18,18);
+                        UIChrome.Icon(em,theme.jewel,theme.danger);
+                    }
                     markers.Add(marker);
                 }
             }
             cursor.SetAsLastSibling();
+            UIChrome.Icon(cursor.GetComponent<Image>(),theme.sliderDiamondHandle,Color.white);
             Draw();
         }
 

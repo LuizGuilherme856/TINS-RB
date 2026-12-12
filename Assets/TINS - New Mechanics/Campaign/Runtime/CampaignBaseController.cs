@@ -39,6 +39,7 @@ namespace TINS.Campaign
         [SerializeField] private Button originalSkillTreeButton;
         private BaseStationInteractable[] stations;
         private BaseStationInteractable nearbyStation;
+        private Image stationCard;
         private CampaignProfile profile;
         private CampaignMissionVignette.FlightAssets flightAssets;
         private Panel currentPanel;
@@ -310,6 +311,7 @@ namespace TINS.Campaign
             }
 
             if (nearbyStation == nearest) return;
+            if (stationCard) Destroy(stationCard.gameObject);
             if (nearbyStation != null) nearbyStation.SetPromptVisible(false);
             nearbyStation = nearest;
             if (nearbyStation != null)
@@ -321,7 +323,16 @@ namespace TINS.Campaign
 
         private void RefreshStationPrompt()
         {
-            if (nearbyStation != null) nearbyStation.SetPromptDevice(playerInput.CurrentPromptDevice);
+            if (nearbyStation != null)
+            {
+                var device = playerInput.CurrentPromptDevice;
+                nearbyStation.SetPromptDevice(device);
+                if (stationCard) Destroy(stationCard.gameObject);
+                if (statusLabel)
+                    stationCard = CampaignPrompt.Station(statusLabel,
+                        nearbyStation.StationType == BaseStationType.MissionBoard ? "Expedições" : "Habilidades",
+                        device == InputPromptDeviceType.KeyboardMouse ? null : nearbyStation.PromptSprite);
+            }
             shipJourney?.UpdateMoveGlyph();
         }
 
@@ -400,6 +411,7 @@ namespace TINS.Campaign
         public void ClosePanels()
         {
             if (launchingMission || CampaignJourneyPopup.IsOpen) return;
+            if (currentPanel != Panel.None) CampaignInterface.CloseTransition();
             currentPanel = Panel.None;
             enteringShip = true;
             if (mainMenu != null) mainMenu.gameObject.SetActive(false);

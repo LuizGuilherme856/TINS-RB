@@ -21,7 +21,6 @@ namespace TINS.Campaign
         private bool confirmingReset;
         private Button resetProgress;
         private TMP_Text resetNotice;
-        private Vector2 settingsPosition;
         private static bool focusSettingsOnReturn;
         public const string TitleScene = "CampaignTitle";
         private const string SettingsScene = "Settings Menu";
@@ -33,7 +32,6 @@ namespace TINS.Campaign
         {
             if (gameObject.scene.name != TitleScene) return;
             var settingsRect = (RectTransform)titleSettingsButton.transform;
-            settingsPosition = settingsRect.anchoredPosition;
             resetProgress = Instantiate(titleSettingsButton, settingsRect.parent, false);
             resetProgress.name = "Reset Campaign";
             resetProgress.onClick.AddListener(OnResetSelected);
@@ -53,6 +51,7 @@ namespace TINS.Campaign
                 else LoadMenuScene(CampaignTravel.BaseScene);
             }, null, null);
             titleSettingsButton.onClick.AddListener(() => LoadMenuScene(SettingsScene));
+            CampaignMenuStyle.Apply(explore, true);
             ShowTitleOptions(false);
             var firstButton = focusSettingsOnReturn ? titleSettingsButton : explore;
             focusSettingsOnReturn = false;
@@ -64,11 +63,6 @@ namespace TINS.Campaign
             confirmingReset = confirm;
             bool hasSave = CampaignProfile.HasSavedProfile;
             Prepare(true, hasSave);
-            var settingsRect = (RectTransform)titleSettingsButton.transform;
-            var resetRect = (RectTransform)resetProgress.transform;
-            Vector2 offset = Vector2.right * (settingsRect.rect.width * .5f + 8f);
-            settingsRect.anchoredPosition = hasSave ? settingsPosition - offset : settingsPosition;
-            resetRect.anchoredPosition = confirm ? settingsPosition : settingsPosition + offset;
             titleSettingsButton.gameObject.SetActive(!confirm);
             resetProgress.gameObject.SetActive(hasSave || confirm);
             resetProgress.GetComponentInChildren<TMP_Text>(true).text = confirm ? "Sim, apagar tudo" : "Apagar progresso";
@@ -81,6 +75,9 @@ namespace TINS.Campaign
 #if !UNITY_WEBGL || UNITY_EDITOR
             quit.gameObject.SetActive(!confirm);
 #endif
+            CampaignMenuStyle.TitleOptions(titleSettingsButton, resetProgress, resetNotice, confirm, hasSave);
+            CampaignMenuStyle.NavigationGrid(explore, confirm ? resetProgress : titleSettingsButton,
+                hasSave && !confirm ? resetProgress : null, quit.gameObject.activeSelf ? quit : null, null);
             EventSystem.current?.SetSelectedGameObject(explore.gameObject);
         }
 
@@ -105,7 +102,11 @@ namespace TINS.Campaign
             explore.onClick.AddListener(() => leave());
             if (openMissions != null) missions.onClick.AddListener(() => openMissions());
             if (openSkills != null) skills.onClick.AddListener(() => openSkills());
-            if (gameObject.scene.name == CampaignTravel.BaseScene) AddReturnToTitleButton();
+            if (gameObject.scene.name == CampaignTravel.BaseScene)
+            {
+                AddReturnToTitleButton();
+                CampaignMenuStyle.Apply(explore, false);
+            }
 #if UNITY_WEBGL && !UNITY_EDITOR
             quit.gameObject.SetActive(false);
 #else
@@ -130,6 +131,7 @@ namespace TINS.Campaign
             quitRect.anchoredPosition = new Vector2(rightColumn.anchoredPosition.x, quitRect.anchoredPosition.y);
 #endif
             button.gameObject.SetActive(true);
+            CampaignMenuStyle.NavigationGrid(explore,missions,skills,button,quit.gameObject.activeSelf ? quit : null);
         }
 
         internal void Prepare(bool titleScreen, bool hasSave)
@@ -149,6 +151,15 @@ namespace TINS.Campaign
 
         private void Update()
         {
+            var events = EventSystem.current;
+            var pad = UnityEngine.InputSystem.Gamepad.current;
+            var keyboard = UnityEngine.InputSystem.Keyboard.current;
+            if (confirmingReset && (keyboard?.escapeKey.wasPressedThisFrame == true ||
+                pad?.buttonEast.wasPressedThisFrame == true)) ShowTitleOptions(false);
+            if (events && !events.currentSelectedGameObject && (pad?.dpad.ReadValue().sqrMagnitude > 0f ||
+                pad?.leftStick.ReadValue().sqrMagnitude > .25f || keyboard?.upArrowKey.wasPressedThisFrame == true ||
+                keyboard?.downArrowKey.wasPressedThisFrame == true || keyboard?.tabKey.wasPressedThisFrame == true))
+                events.SetSelectedGameObject(explore.gameObject);
             if (!entering) return;
             overlay.alpha = Mathf.MoveTowards(overlay.alpha, 1f, Time.unscaledDeltaTime / .26f);
             entering = overlay.alpha < 1f;

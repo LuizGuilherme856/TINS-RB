@@ -6,13 +6,11 @@ namespace TINS.Campaign
     public sealed class CampaignTowerHealthHUD : MonoBehaviour
     {
         [SerializeField] private UnityEngine.UI.Image[] healthSlots;
-        [SerializeField] private Sprite[] damageFrames;
-        [SerializeField, Min(0.01f)] private float frameDuration = 0.1f;
         [SerializeField, Min(1f)] private float extraSlotSpacing = 28f;
 
         private readonly List<UnityEngine.UI.Image> slots = new();
         private readonly List<float> lostAt = new();
-        private readonly List<float> fullSlotHeights = new();
+        private readonly List<float> healedAt = new();
         private TowerController tower;
         private int visibleSlots;
         private int previousLife;
@@ -47,7 +45,7 @@ namespace TINS.Campaign
             if (!capacityChanged)
             {
                 for (int i = life; i < previousLife; i++) lostAt[i] = now;
-                for (int i = previousLife; i < life; i++) lostAt[i] = float.NegativeInfinity;
+                for (int i = previousLife; i < life; i++) healedAt[i] = now;
             }
 
             previousLife = life;
@@ -58,7 +56,8 @@ namespace TINS.Campaign
         {
             slots.Add(slot);
             lostAt.Add(float.NegativeInfinity);
-            fullSlotHeights.Add(slot.rectTransform.sizeDelta.y);
+            healedAt.Add(float.NegativeInfinity);
+            UIChrome.Icon(slot, UIChrome.T.heart, Color.white);
         }
 
         private void Resize(int maximum)
@@ -70,7 +69,6 @@ namespace TINS.Campaign
                 UnityEngine.UI.Image slot = Instantiate(template, template.transform.parent, false);
                 slot.name = $"HP {index + 1:00}";
                 slot.rectTransform.anchoredPosition += Vector2.right * ((index - healthSlots.Length + 1) * extraSlotSpacing);
-                slot.rectTransform.sizeDelta = new Vector2(slot.rectTransform.sizeDelta.x, fullSlotHeights[healthSlots.Length - 1]);
                 AddSlot(slot);
             }
 
@@ -84,27 +82,16 @@ namespace TINS.Campaign
 
         private void Draw(int life, float now)
         {
-            int emptyFrame = damageFrames.Length - 1;
-            float duration = Mathf.Max(0.01f, frameDuration);
+            var theme = UIChrome.T;
             for (int i = 0; i < visibleSlots; i++)
             {
-                int frame = 0;
-                if (i >= life)
-                {
-                    float elapsed = now - lostAt[i];
-                    frame = elapsed < (emptyFrame - 1) * duration
-                        ? 1 + Mathf.FloorToInt(elapsed / duration)
-                        : emptyFrame;
-                }
-
-                UnityEngine.UI.Image slot = slots[i];
-                Sprite sprite = damageFrames[frame];
-                if (slot.sprite == sprite) continue;
-
-                slot.sprite = sprite;
-                Vector2 size = slot.rectTransform.sizeDelta;
-                size.y = fullSlotHeights[i] * (sprite.rect.height / damageFrames[0].rect.height);
-                slot.rectTransform.sizeDelta = size;
+                bool alive = i < life;
+                var sequence = alive ? theme.healFrames : theme.damageFrames;
+                float elapsed = now - (alive ? healedAt[i] : lostAt[i]);
+                Sprite sprite = elapsed < sequence.Length * theme.frameDuration
+                    ? sequence[Mathf.FloorToInt(elapsed / theme.frameDuration)]
+                    : alive ? theme.heart : theme.heartEmpty;
+                if (slots[i].sprite != sprite) slots[i].sprite = sprite;
             }
         }
     }

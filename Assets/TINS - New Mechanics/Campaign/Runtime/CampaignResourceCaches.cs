@@ -45,13 +45,13 @@ namespace TINS.Campaign
             var promptObject = new GameObject("Cache Interaction Prompt", typeof(RectTransform), typeof(TextMeshProUGUI));
             promptObject.transform.SetParent(hud, false);
             prompt = promptObject.GetComponent<TextMeshProUGUI>();
-            prompt.text = "<mark=#1C1429EE>  [F] ABRIR CACHE  </mark>";
             prompt.font = hudLabel.font;
             prompt.fontSize = 21f;
             prompt.raycastTarget = false;
             prompt.alignment = TextAlignmentOptions.Center;
             prompt.color = Color.white;
             prompt.rectTransform.sizeDelta = new Vector2(240f, 38f);
+            CampaignPrompt.Cache(prompt);
             prompt.gameObject.SetActive(false);
 
             skillCheck = timing;

@@ -1,0 +1,99 @@
+using TMPro;
+using UnityEngine;
+using UnityEngine.EventSystems;
+using UnityEngine.UI;
+using static TINS.Campaign.UIChrome;
+
+namespace TINS.Campaign
+{
+    [DisallowMultipleComponent]
+    internal sealed class UIActionSkin : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler,
+        IPointerDownHandler, IPointerUpHandler, ISubmitHandler, ISelectHandler, IDeselectHandler
+    {
+        private Button button;
+        private Image face, focus;
+        private TMP_Text label;
+        private bool primary, hover, held, selected;
+        private float pressUntil;
+        private int state = -1;
+        private Color? hint;
+
+        internal void Bind(Button owner, Image background, bool important)
+        {
+            button = owner;
+            primary = important;
+            face = background;
+            button.transition = Selectable.Transition.None;
+            if (button.targetGraphic) button.targetGraphic.canvasRenderer.SetColor(Color.white);
+            face.CrossFadeColor(Color.white,0,true,true);
+            face.canvasRenderer.SetColor(Color.white);
+            label = button.GetComponentInChildren<TMP_Text>(true);
+            if (label != null)
+            {
+                float size = Mathf.Min(T.buttonSize * UIPixelMetric.Unit(face.rectTransform), face.rectTransform.rect.height * .73f);
+                label.textWrappingMode = TextWrappingModes.NoWrap;
+                Type(label, Mathf.Max(16, size), true);
+                label.fontSizeMin = Mathf.Min(14f,label.fontSizeMin);
+            }
+            Slice(face, primary ? T.primary : T.button, Color.white);
+            focus = Layer(face.transform, "Foco", T.gold);
+            Stretch(focus.rectTransform, -UIPixelMetric.Unit(face.rectTransform) * 2);
+            Slice(focus, T.focusFrames[0], T.gold);
+            selected = EventSystem.current && EventSystem.current.currentSelectedGameObject == gameObject;
+            Redraw();
+        }
+
+        internal void Accent(Color? color)
+        {
+            hint = color;
+            state = -1;
+        }
+
+        private void OnEnable()
+        {
+            state = -1;
+            selected = EventSystem.current && EventSystem.current.currentSelectedGameObject == gameObject;
+        }
+
+        private void OnDisable()
+        {
+            hover = held = selected = false;
+            pressUntil = 0;
+        }
+
+        public void OnSelect(BaseEventData e) => selected = true;
+        public void OnDeselect(BaseEventData e) => selected = false;
+        public void OnPointerEnter(PointerEventData e) => hover = true;
+        public void OnPointerExit(PointerEventData e) => hover = false;
+        public void OnPointerDown(PointerEventData e) => held = e.button == PointerEventData.InputButton.Left;
+        public void OnPointerUp(PointerEventData e) => held = false;
+        public void OnSubmit(BaseEventData e) => pressUntil = Time.unscaledTime + T.transition;
+        private void LateUpdate() => Redraw();
+
+        private void Redraw()
+        {
+            if (!button) return;
+            int next = !button.IsInteractable() ? 4 : held || Time.unscaledTime < pressUntil ? 3 :
+                hover ? 2 : selected ? 1 : 0;
+            if (next != state)
+            {
+                state = next;
+                bool active = next == 1 || next == 2;
+                bool down = next == 3;
+                bool disabled = next == 4;
+                bool bright = primary && !disabled && !hint.HasValue;
+                face.sprite = bright ? down ? T.primaryDown : active ? T.primaryHover : T.primary :
+                    down ? T.buttonDown : active ? T.buttonHover : T.button;
+                face.color = disabled ? new Color(.72f,.68f,.85f) : Color.white;
+                if (label) label.color = disabled ? T.muted : hint ?? (active && !primary ? T.gold : T.ink);
+                focus.enabled = active;
+                focus.color = next == 2 ? T.light : T.gold;
+            }
+            if (focus.enabled)
+            {
+                var frames = T.focusFrames;
+                focus.sprite = frames[(int)(Time.unscaledTime / (3 * T.frameDuration)) % frames.Length];
+            }
+        }
+    }
+}

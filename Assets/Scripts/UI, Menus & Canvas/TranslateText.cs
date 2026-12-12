@@ -6,6 +6,7 @@ using UnityEngine;
 public class TranslateText : MonoBehaviour
 {
     [SerializeField] private LanguageData languageData;
+    internal LanguageData LanguageSource => languageData;
     private TextMeshProUGUI textMesh;
 
     [SerializeField] private bool changeFontOnly = false, fontWithTexture = false, simpleFont = false,
@@ -28,6 +29,11 @@ public class TranslateText : MonoBehaviour
     void Start()
     {
         languageData.OnLanguageChange += SetCurrentLanguageText;
+    }
+
+    private void OnDestroy()
+    {
+        if (languageData) languageData.OnLanguageChange -= SetCurrentLanguageText;
     }
 
     private void OnEnable()

@@ -11,7 +11,7 @@ namespace TINS.Campaign
     internal sealed class CampaignMissionVignette : MonoBehaviour
     {
         private const string ResourceFolder = "Mission Travel/";
-        private const string LoadingText = "Loading";
+        private const string LoadingText = "Carregando";
         private const string LoadingDots = "...";
 
         private static CampaignMissionVignette active;
@@ -221,7 +221,17 @@ namespace TINS.Campaign
             RectTransform rect = label.rectTransform;
             rect.anchorMin = rect.anchorMax = rect.pivot = Vector2.right;
             rect.anchoredPosition = new Vector2(-32f, 24f);
-            rect.sizeDelta = new Vector2(160f, 48f);
+            rect.sizeDelta = new Vector2(194f, 48f);
+            UIChrome.Type(label,28,true);
+            label.alignment = TextAlignmentOptions.Center;
+            var badge = UIChrome.Layer(label.transform,"Viagem",Color.white);
+            badge.transform.SetParent(overlay.transform,false);
+            badge.transform.SetSiblingIndex(label.transform.GetSiblingIndex());
+            UIChrome.Place(badge.rectTransform,Vector2.right,-146f,48f,230,50);
+            UIChrome.Slice(badge,UIChrome.T.inset,Color.white);
+            var hourglass = UIChrome.Layer(badge.transform,"Aguarde",Color.white);
+            UIChrome.Place(hourglass.rectTransform,new Vector2(0,.5f),21,0,16,26);
+            UIChrome.Icon(hourglass,UIChrome.T.hourglassBusy,UIChrome.T.gold);
             label.StartCoroutine(AnimateLoadingDots(label));
             return transition;
         }

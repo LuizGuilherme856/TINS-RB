@@ -28,6 +28,12 @@ namespace TINS.Campaign
             screenCanvas = GetComponent<Canvas>();
             CampaignButtonFeedback.Attach(returnButton);
             returnButton.onClick.AddListener(Continue);
+            UIChrome.Action(returnButton,true);
+            UIChrome.Type(reason,26,true);
+            UIChrome.Type(reward,30,true,UIChrome.T.light);
+            UIChrome.Type(unlockHint,21,false,UIChrome.T.secondary);
+            foreach (var image in summary.GetComponentsInChildren<UnityEngine.UI.Image>(true))
+                if (image.name == "Result Rule") UIChrome.Rule(image);
         }
 
         internal void Present(string destination, string failureReason, int souls, string materials, CampaignSkill availableUpgrade, Action onReturn)

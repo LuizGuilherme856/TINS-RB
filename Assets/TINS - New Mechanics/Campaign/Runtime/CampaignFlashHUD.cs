@@ -7,14 +7,16 @@ namespace TINS.Campaign
     public sealed class CampaignFlashHUD : MonoBehaviour
     {
         [SerializeField] private UnityEngine.UI.RawImage[] chargeSlots;
-        [SerializeField] private Sprite chargeStrip;
         [SerializeField, Min(0f)] private float headGap = 0.12f;
 
         private const int SlotsPerRow = 8;
-        private const float SlotWidth = 16f;
-        private const float SlotHeight = 16f;
-        private const float SlotStep = 21f;
-        private const float RowStep = 20f;
+        private float SlotWidth => UIChrome.T.jewel.rect.width * unit;
+        private float SlotHeight => UIChrome.T.jewel.rect.height * unit;
+        private float SlotStep => SlotWidth + unit;
+        private float RowStep => SlotHeight + unit;
+        private float unit;
+        private Vector2Int screen;
+        private float canvasScale;
         private const float ReadyPulseDuration = .24f;
 
         private readonly List<UnityEngine.UI.RawImage> slots = new();
@@ -48,8 +50,8 @@ namespace TINS.Campaign
 
             panel = (RectTransform)transform.Find("Flash Panel");
             var backdrop = panel.GetComponent<UnityEngine.UI.Image>();
-            backdrop.sprite = null;
-            backdrop.color = new Color32(18, 15, 35, 235);
+            UIChrome.Slice(backdrop, UIChrome.T.inset, Color.white);
+            unit = UIPixelMetric.Unit(root);
             panel.Find("Flash Icon").gameObject.SetActive(false);
         }
 
@@ -94,14 +96,14 @@ namespace TINS.Campaign
                     if (i >= maximum) continue;
                     int row = i / SlotsPerRow;
                     int countInRow = Mathf.Min(SlotsPerRow, maximum - row * SlotsPerRow);
-                    Layout(slots[i].rectTransform, row * RowStep + SlotHeight * .5f, SlotWidth, SlotHeight);
-                    slots[i].rectTransform.pivot = new Vector2(.5f, .5f);
+                    Layout(slots[i].rectTransform, row * RowStep, SlotWidth, SlotHeight);
+                    slots[i].rectTransform.pivot = new Vector2(.5f, 0f);
                     slots[i].rectTransform.anchoredPosition += Vector2.right * ((i % SlotsPerRow - (countInRow - 1) * 0.5f) * SlotStep);
                 }
 
                 int rows = (maximum + SlotsPerRow - 1) / SlotsPerRow;
-                Layout(chargeRow, 3f, width, 0f);
-                Layout(panel, 0f, width + 8f, (rows - 1) * RowStep + SlotHeight + 6f);
+                Layout(chargeRow, unit * 2, width, 0f);
+                Layout(panel, 0f, width + 6*unit, (rows - 1) * RowStep + SlotHeight + 4*unit);
                 root.sizeDelta = panel.sizeDelta;
             }
 
@@ -114,15 +116,22 @@ namespace TINS.Campaign
         {
             slots.Add(slot);
             slot.raycastTarget = false;
-            // Sample the full charge icon from the original pixel-art strip.
-            slot.texture = chargeStrip.texture;
-            slot.uvRect = FrameUv(chargeStrip, 12, 10);
+            slot.texture = UIChrome.T.jewel.texture;
+            slot.uvRect = new Rect(0,0,1,1);
             readyTimes.Add(float.NegativeInfinity);
         }
 
         private void LateUpdate()
         {
             if (manager == null) return;
+            if (screen.x != Screen.width || screen.y != Screen.height || !Mathf.Approximately(canvasScale,canvas.scaleFactor))
+            {
+                screen = new Vector2Int(Screen.width, Screen.height);
+                canvasScale = canvas.scaleFactor;
+                unit = UIPixelMetric.Unit(root);
+                visibleSlots = -1;
+                RefreshCapacity(manager.UsesRemaining,manager.MaxUses);
+            }
             Redraw();
         }
 
@@ -179,17 +188,23 @@ namespace TINS.Campaign
                 float scale;
                 if (available)
                 {
+                    slot.uvRect = new Rect(0,0,1,1);
+                    slot.rectTransform.sizeDelta = new Vector2(SlotWidth,SlotHeight);
                     float pulse = 1f - Mathf.Clamp01((Time.time - readyTimes[i]) / ReadyPulseDuration);
                     scale = 1f + .25f * pulse;
-                    slot.color = Color.Lerp(new Color32(177, 244, 230, 255), Color.white, pulse);
+                    slot.color = Color.Lerp(UIChrome.T.light, Color.white, pulse);
                 }
                 else
                 {
                     float progress = charging ? manager.RechargeProgress : 0f;
-                    scale = Mathf.Lerp(.4f, 1f, progress);
+                    scale = 1f;
                     bool timingWindow = charging && manager.IsSkillCheckAvailable &&
                         Mathf.Abs(progress - manager.SkillCheckTarget) <= manager.SkillCheckWidth * .5f;
-                    slot.color = timingWindow ? new Color32(121, 105, 151, 255) : new Color32(89, 93, 115, 255);
+                    slot.color = timingWindow ? UIChrome.T.gold : Color.Lerp(new Color32(74,65,97,255),UIChrome.T.violet,progress);
+                    // Fill from the bottom, cropping the jewel instead of distorting its pixels.
+                    float visible = Mathf.Max(.33f,progress);
+                    slot.uvRect = new Rect(0,0,1,visible);
+                    slot.rectTransform.sizeDelta = new Vector2(SlotWidth,SlotHeight * visible);
                 }
                 slot.rectTransform.localScale = Vector3.one * scale;
             }
@@ -203,12 +218,5 @@ namespace TINS.Campaign
             rect.sizeDelta = new Vector2(width, height);
         }
 
-        private static Rect FrameUv(Sprite sprite, int x, int height)
-        {
-            Rect rect = sprite.rect;
-            Texture texture = sprite.texture;
-            return new Rect((rect.x + x) / texture.width, rect.y / texture.height,
-                4f / texture.width, (float)height / texture.height);
-        }
     }
 }

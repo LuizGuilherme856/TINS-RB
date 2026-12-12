@@ -77,13 +77,13 @@ namespace TINS.Campaign
             hovered = true;
             if (!button.IsInteractable()) return;
             Sound(false);
-            Animate(1.045f);
+            if (!TryGetComponent<UIActionSkin>(out _)) Animate(1.045f);
         }
 
         public void OnPointerExit(PointerEventData e)
         {
             hovered = false;
-            Animate(1f);
+            if (!TryGetComponent<UIActionSkin>(out _)) Animate(1f);
         }
 
         public void OnPointerDown(PointerEventData e)
@@ -91,7 +91,7 @@ namespace TINS.Campaign
             if (e.button != PointerEventData.InputButton.Left || !button.IsInteractable()) return;
             if (tween != null) StopCoroutine(tween);
             tween = null;
-            transform.localScale = restScale * .94f;
+            if (!TryGetComponent<UIActionSkin>(out _)) transform.localScale = restScale * .94f;
             if (!TryGetComponent<CampaignPlanetMarker>(out _)) Sound(true);
         }
 
@@ -105,13 +105,13 @@ namespace TINS.Campaign
             if (!button.IsInteractable()) return;
             if (!TryGetComponent<CampaignPlanetMarker>(out _)) Sound(true);
             if (!isActiveAndEnabled) return;
-            transform.localScale = restScale * .94f;
+            if (!TryGetComponent<UIActionSkin>(out _)) transform.localScale = restScale * .94f;
             Animate(1f);
         }
 
         private void Animate(float multiplier)
         {
-            if (!isActiveAndEnabled) return;
+            if (!isActiveAndEnabled || TryGetComponent<UIActionSkin>(out _)) return;
             if (tween != null) StopCoroutine(tween);
             tween = StartCoroutine(Ease(restScale * multiplier));
         }

@@ -1,0 +1,117 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0f9bc7cf71a3d3a49bf928b6beefc42c, type: 3}
+  m_Name: CampaignUITheme
+  m_EditorClassIdentifier: Assembly-CSharp::TINS.Campaign.CampaignUITheme
+  referenceHeight: 360
+  margin: 8
+  transition: 0.14
+  frameDuration: 0.075
+  rewardDuration: 0.42
+  space: {r: 0.039215688, g: 0.03529412, b: 0.09411765, a: 1}
+  surface: {r: 0.09019608, g: 0.07058824, b: 0.16470589, a: 1}
+  raised: {r: 0.15686275, g: 0.12156863, b: 0.25490198, a: 1}
+  ink: {r: 0.96862745, g: 0.9490196, b: 1, a: 1}
+  secondary: {r: 0.76862746, g: 0.7294118, b: 0.8627451, a: 1}
+  violet: {r: 0.73333335, g: 0.6, b: 1, a: 1}
+  muted: {r: 0.49019608, g: 0.44705883, b: 0.6039216, a: 1}
+  gold: {r: 1, g: 0.79607844, b: 0.4392157, a: 1}
+  light: {r: 0.44705883, g: 0.92941177, b: 0.8352941, a: 1}
+  danger: {r: 1, g: 0.45490196, b: 0.5686275, a: 1}
+  forecast: {r: 0.1882353, g: 0.11764706, b: 0.27450982, a: 1}
+  display: {fileID: 11400000, guid: 7dc27e0ca734cf242b72506f9b28df65, type: 2}
+  heading: {fileID: 11400000, guid: ac206b2582a254242b7194822fbd36f0, type: 2}
+  body: {fileID: 11400000, guid: ea00fec96ed06a14ba946c8733720c86, type: 2}
+  fallback: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
+  titleSize: 18
+  buttonSize: 13
+  copySize: 11
+  captionSize: 10
+  frame: {fileID: 21300000, guid: bb74ffe59f3e00d498680d216780511f, type: 3}
+  inset: {fileID: 21300000, guid: ced245f8916b8b54c95eff7f2fc1190d, type: 3}
+  plate: {fileID: 21300000, guid: 27228db92b4f6484b9aae2446bc8066a, type: 3}
+  speech: {fileID: 21300000, guid: a068c3a06e2010f46bf4cc6e50b908cb, type: 3}
+  divider: {fileID: 21300000, guid: e66eb0f52996a5541879675201d3c007, type: 3}
+  crest: {fileID: 21300000, guid: b4c1fb7b34f900b4987b5872b55d9d81, type: 3}
+  button: {fileID: 21300000, guid: 17a505af342293749a6631673fdcc74a, type: 3}
+  buttonHover: {fileID: 21300000, guid: f2444ea2b532cb24aad829cea0c8f1fc, type: 3}
+  buttonDown: {fileID: 21300000, guid: 63c56b24b3547ae4996aa2dfe043209c, type: 3}
+  primary: {fileID: 21300000, guid: 435beb1074722fd4291295e681cfef5e, type: 3}
+  primaryHover: {fileID: 21300000, guid: f4b446019d43e5d439e652296afad4cb, type: 3}
+  primaryDown: {fileID: 21300000, guid: e620cace0af98f44c85c79c4d95ad9e3, type: 3}
+  key: {fileID: 21300000, guid: d2ce20acb762a0e498afb02477d24ed2, type: 3}
+  slider: {fileID: 21300000, guid: 55919ca754100e64581c6b6f0c57ad05, type: 3}
+  sliderFill: {fileID: 21300000, guid: 73da4c822e6df1445a1c2dc1e99f8e93, type: 3}
+  sliderDiamondHandle: {fileID: 21300000, guid: 8cdcc15cf421c13469d509740fe58c1f, type: 3}
+  checkboxOutline: {fileID: 21300000, guid: 192405ead3afae942aeb27c154bd38dc, type: 3}
+  checkedBox: {fileID: 21300000, guid: e92ef381abffc9a44a23a7e4ebb70168, type: 3}
+  selectorNextHighlighted: {fileID: 21300000, guid: 88ac1548a131df24095ec3f67ce64496, type: 3}
+  selectorPreviousHighlighted: {fileID: 21300000, guid: a8ac7196fb24b9d4c88fe7d2f8518b3a, type: 3}
+  skillSlotLarge: {fileID: 21300000, guid: 9382281798a63f347b63526195becdab, type: 3}
+  selectorLarge: {fileID: 21300000, guid: 540e2b925ae027f4e91e53f40d322097, type: 3}
+  connectorHorizontal: {fileID: 21300000, guid: a34160cbd2f98f743a4c87c11f426c8f, type: 3}
+  locked: {fileID: 21300000, guid: 38b9427e41a35f9449eb71fbaaf5529f, type: 3}
+  lockUnlocked: {fileID: 21300000, guid: e4d65a6a88d34f84c8ac7551b19bfbba, type: 3}
+  arrowLarge: {fileID: 21300000, guid: 6a122202944891b47bf32a78d20f1534, type: 3}
+  handUp: {fileID: 21300000, guid: 342144f873bdb824b9ef4a9bb69a0cbf, type: 3}
+  grab: {fileID: 21300000, guid: f6c3c9f4064b4274283afff57ef76452, type: 3}
+  pointerUnavailable: {fileID: 21300000, guid: 32208bc174ab2a145acce7ae0bbf78df, type: 3}
+  moveAll: {fileID: 21300000, guid: bd247a6aac89bf745ac2e8607f02f82a, type: 3}
+  crosshairs: {fileID: 21300000, guid: d8e8cb162d8da6d41ba83598018500bf, type: 3}
+  hourglassBusy: {fileID: 21300000, guid: a256e32770e7e18429558062e12bc212, type: 3}
+  track: {fileID: 21300000, guid: 901871dc77cb3eb488e252470f5262f2, type: 3}
+  fill: {fileID: 21300000, guid: e1b5c746582853e41b68cee5d21cb691, type: 3}
+  ammoLargeSlot: {fileID: 21300000, guid: ce6bd6439eaa3b748a4324e795f6772b, type: 3}
+  ammoLargeSlotEmpty: {fileID: 21300000, guid: dbc3fd361d6029e4e98f5121d63f2ccd, type: 3}
+  jewel: {fileID: 21300000, guid: b47fc65aba2db2642a06edddb2a92351, type: 3}
+  diamondFull: {fileID: 21300000, guid: 8c61fdba59d5021408541dcf05c1d895, type: 3}
+  heart: {fileID: 21300000, guid: 9b2d37aaeb031c547b36613cc584eb9f, type: 3}
+  heartEmpty: {fileID: 21300000, guid: 316ee4c8230e25b42901d452f09ae085, type: 3}
+  arrowFrames:
+  - {fileID: -4782306163733089368, guid: 1824c589b15bfd84abdfb98cfec9ba4b, type: 3}
+  - {fileID: -4053510654365095075, guid: 1824c589b15bfd84abdfb98cfec9ba4b, type: 3}
+  - {fileID: -1972057632283544325, guid: 1824c589b15bfd84abdfb98cfec9ba4b, type: 3}
+  - {fileID: -1586960361036699510, guid: 1824c589b15bfd84abdfb98cfec9ba4b, type: 3}
+  focusFrames:
+  - {fileID: -1147088685151776826, guid: 8c8328c1cdb0a634bb091bca84cfc02c, type: 3}
+  - {fileID: -2370380137649581, guid: 8c8328c1cdb0a634bb091bca84cfc02c, type: 3}
+  - {fileID: 1183335546478997091, guid: 8c8328c1cdb0a634bb091bca84cfc02c, type: 3}
+  - {fileID: 1132145584476225815, guid: 8c8328c1cdb0a634bb091bca84cfc02c, type: 3}
+  clickFrames:
+  - {fileID: -7050000816844086912, guid: f66db6d7b6f0de8448f197554660e465, type: 3}
+  - {fileID: 1446605121478343535, guid: f66db6d7b6f0de8448f197554660e465, type: 3}
+  - {fileID: 2002527465852719285, guid: f66db6d7b6f0de8448f197554660e465, type: 3}
+  - {fileID: -8551504465634367381, guid: f66db6d7b6f0de8448f197554660e465, type: 3}
+  - {fileID: 1966408102, guid: f66db6d7b6f0de8448f197554660e465, type: 3}
+  purchaseFrames:
+  - {fileID: -7700622819666155968, guid: ff960d591a263ab438f447b26609f723, type: 3}
+  - {fileID: 1810452355913144885, guid: ff960d591a263ab438f447b26609f723, type: 3}
+  - {fileID: 3350938185895053745, guid: ff960d591a263ab438f447b26609f723, type: 3}
+  - {fileID: 8139237572987595119, guid: ff960d591a263ab438f447b26609f723, type: 3}
+  - {fileID: -5664097480037305289, guid: ff960d591a263ab438f447b26609f723, type: 3}
+  skillFrames:
+  - {fileID: 1575071571045320445, guid: 8778b154cb2fb5348b204354cd85d3a7, type: 3}
+  - {fileID: 6553965826973511102, guid: 8778b154cb2fb5348b204354cd85d3a7, type: 3}
+  - {fileID: -4995489315936057658, guid: 8778b154cb2fb5348b204354cd85d3a7, type: 3}
+  healFrames:
+  - {fileID: 441533231300774781, guid: 3ec373015b732a74c8eaa9eae1383f23, type: 3}
+  - {fileID: -2295383560594583702, guid: 3ec373015b732a74c8eaa9eae1383f23, type: 3}
+  - {fileID: -6161156096727163544, guid: 3ec373015b732a74c8eaa9eae1383f23, type: 3}
+  - {fileID: -7851168639731972111, guid: 3ec373015b732a74c8eaa9eae1383f23, type: 3}
+  - {fileID: -1275319536, guid: 3ec373015b732a74c8eaa9eae1383f23, type: 3}
+  damageFrames:
+  - {fileID: 7692913562381316115, guid: 447a9888269e98040bd2dc60d68aaea5, type: 3}
+  - {fileID: 2043805329882992821, guid: 447a9888269e98040bd2dc60d68aaea5, type: 3}
+  - {fileID: 1493847167308257168, guid: 447a9888269e98040bd2dc60d68aaea5, type: 3}
+  - {fileID: 2374622215578443354, guid: 447a9888269e98040bd2dc60d68aaea5, type: 3}
+  - {fileID: -768003788420176027, guid: 447a9888269e98040bd2dc60d68aaea5, type: 3}
+  - {fileID: 3445617812287239758, guid: 447a9888269e98040bd2dc60d68aaea5, type: 3}

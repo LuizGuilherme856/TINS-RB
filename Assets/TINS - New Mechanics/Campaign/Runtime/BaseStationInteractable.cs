@@ -26,6 +26,7 @@ namespace TINS.Campaign
         private float pulseStart;
 
         public BaseStationType StationType => stationType;
+        internal Sprite PromptSprite => promptIcon != null ? promptIcon.sprite : null;
 
         public float InteractionRadiusSquared => interactionRadius * interactionRadius;
 
@@ -44,7 +45,7 @@ namespace TINS.Campaign
         public void SetPromptVisible(bool visible)
         {
             promptVisible = visible;
-            if (promptIcon != null) promptIcon.enabled = visible;
+            if (promptIcon != null) promptIcon.enabled = visible && baseController == null;
             ApplyOutline();
         }
 

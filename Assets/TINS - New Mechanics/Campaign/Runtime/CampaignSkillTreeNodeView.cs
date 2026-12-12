@@ -20,10 +20,8 @@ namespace TINS.Campaign
         [SerializeField] private CanvasGroup canvasGroup;
         [SerializeField] private MMF_Player revealFeedback;
 
-        private static readonly Color Dim = new Color32(126, 107, 136, 255);
-        private static readonly Color Ready = new Color32(244, 116, 146, 255);
-        private static readonly Color Owned = new Color32(106, 215, 190, 255);
-        private static readonly Color Maxed = new Color32(247, 193, 112, 255);
+        private UnityEngine.UI.Image stateBadge;
+        private bool selectedNode;
 
         public string SkillId => skill != null ? skill.id : skillId;
         public CampaignSkill SkillAsset => skill;
@@ -41,6 +39,23 @@ namespace TINS.Campaign
         private void Awake()
         {
             if (button != null) button.onClick.AddListener(Click);
+            var theme = UIChrome.T;
+            UIChrome.Type(label,19,true);
+            UIChrome.Type(rankLabel,17,true);
+            frame.sprite = theme.skillSlotLarge;
+            frame.type = UnityEngine.UI.Image.Type.Simple;
+            frame.preserveAspect = true;
+            selectionRing.sprite = theme.skillFrames[0];
+            selectionRing.type = UnityEngine.UI.Image.Type.Simple;
+            selectionRing.preserveAspect = true;
+            var plate = UIChrome.Layer(art,"Núcleo",theme.raised);
+            UIChrome.Place(plate.rectTransform,UIChrome.Center,0,0,frame.rectTransform.rect.width * .58f,frame.rectTransform.rect.height * .58f);
+            plate.transform.localRotation = Quaternion.Euler(0,0,45);
+            plate.transform.SetAsFirstSibling();
+            stateBadge = UIChrome.Layer(art,"Estado",theme.gold);
+            UIChrome.Place(stateBadge.rectTransform,new Vector2(1,1),-5,-5,18,22);
+            stateBadge.preserveAspect = true;
+            icon.rectTransform.sizeDelta *= .9f;
         }
 
         public void Bind(CampaignSkill data, CampaignProfile profile, Action<CampaignSkillTreeNodeView> select,
@@ -80,7 +95,14 @@ namespace TINS.Campaign
 
         public void SetSelected(int rank, bool canPurchase, bool selected)
         {
-            Color accent = rank >= skill.maximumRank ? Maxed : rank > 0 ? Owned : canPurchase ? Ready : Dim;
+            var t = UIChrome.T;
+            bool maxed = rank >= skill.maximumRank;
+            Color accent = maxed ? t.gold : rank > 0 ? t.light : canPurchase ? t.violet : t.muted;
+            selectedNode = selected;
+            stateBadge.sprite = maxed ? t.jewel : rank > 0 ? t.lockUnlocked : canPurchase ? t.diamondFull : t.locked;
+            stateBadge.color = canPurchase && rank == 0 ? Color.white : accent;
+            if (maxed) rankLabel.text = "MÁX.";
+            else if (rank == 0 && canPurchase) rankLabel.color = t.violet;
             if (frame != null) frame.color = accent;
             if (rankLabel != null) rankLabel.color = accent;
             if (icon != null) icon.color = rank > 0 || canPurchase ? Color.white : new Color(.7f, .65f, .76f);
@@ -109,6 +131,7 @@ namespace TINS.Campaign
         public void Pulse(bool success)
         {
             pulse = success ? .22f : -.10f;
+            if (success) UIChrome.Burst((RectTransform)art,true);
         }
 
         private void Update()
@@ -118,6 +141,14 @@ namespace TINS.Campaign
             pulse = Mathf.MoveTowards(pulse, 0f, delta * .9f);
             if (canvasGroup != null && canvasGroup.alpha != reveal) canvasGroup.alpha = reveal;
             if (art == null) return;
+            selectionRing.enabled = selectedNode || hovered;
+            if (selectionRing.enabled)
+            {
+                var frames = UIChrome.T.skillFrames;
+                // Only the outer rings loop. The solid frame belongs to the unlock flash.
+                selectionRing.sprite = hovered && !selectedNode ? UIChrome.T.selectorLarge :
+                    frames[(int)(Time.unscaledTime/.24f) % 2 == 0 ? 0 : frames.Length-1];
+            }
             float target = Mathf.Lerp(.68f, hovered ? 1.12f : 1f, reveal) + pulse;
             float scale = Mathf.Lerp(art.localScale.x, target, 1f - Mathf.Exp(-22f * delta));
             if (!Mathf.Approximately(scale, art.localScale.x)) art.localScale = Vector3.one * scale;
@@ -154,7 +185,7 @@ namespace TINS.Campaign
 
         private void Click()
         {
-            Pulse(true);
+            pulse = .12f;
             selectHandler?.Invoke(this);
         }
 
