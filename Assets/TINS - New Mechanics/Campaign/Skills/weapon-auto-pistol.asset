@@ -14,10 +14,10 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::TINS.Campaign.CampaignSkill
   id: weapon-auto-pistol
   displayName: Automatic Pistol
-  description: Libera a pistola automática e os dois ramos de armas.
+  description: "Disparo contínuo. Abre os dois ramos de armas."
   icon: {fileID: -878650329, guid: d39e7a8dfdd900047818b39a594485c4, type: 3}
   maximumRank: 1
-  soulCost: 20
+  soulCost: 100
   unlockCost: 0
   soulCostGrowth: 1.75
   soulCostsByRank: []
@@ -37,4 +37,4 @@ MonoBehaviour:
   requireAllPrerequisites: 1
   prerequisites: []
   revealPrerequisites: []
-  editorPosition: {x: 392, y: 42}
+  editorPosition: {x: 408, y: -164}

@@ -2,12 +2,25 @@ using UnityEngine;
 
 namespace TINS.Campaign
 {
-    public enum BaseStationType { MissionBoard, SkillTree }
+    public enum BaseStationType { MissionBoard, SkillTree, WeaponRack }
 
     [RequireComponent(typeof(CircleCollider2D))]
     public sealed class BaseStationInteractable : MonoBehaviour
     {
         private static readonly int OutlineFade = Shader.PropertyToID("_InnerOutlineFade");
+        internal Vector3 HintAnchor
+        {
+            get
+            {
+                if (!outlinedSprite) return transform.position;
+                var bounds = outlinedSprite.bounds;
+                // The 71 x 88 console sprite has 30 transparent rows above the artwork.
+                if (stationType == BaseStationType.SkillTree)
+                    return new Vector3(bounds.min.x + bounds.size.x * (39f / 71f),
+                        bounds.max.y - bounds.size.y * (30f / 88f), bounds.center.z);
+                return new Vector3(bounds.center.x, bounds.max.y, bounds.center.z);
+            }
+        }
 
         [SerializeField] private BaseStationType stationType;
         [SerializeField] private CampaignBaseController baseController;
@@ -24,6 +37,8 @@ namespace TINS.Campaign
         private bool promptVisible;
         private bool journeyTarget;
         private float pulseStart;
+        private SpriteRenderer[] layers;
+        private float opacity = 1f;
 
         public BaseStationType StationType => stationType;
         internal Sprite PromptSprite => promptIcon != null ? promptIcon.sprite : null;
@@ -35,6 +50,7 @@ namespace TINS.Campaign
             if (baseController == null) baseController = GetComponentInParent<CampaignBaseController>();
             if (baseController == null) baseController = FindFirstObjectByType<CampaignBaseController>();
             if (promptIcon != null) promptCenter = promptIcon.transform.localPosition;
+            if (outlinedSprite) layers = outlinedSprite.GetComponentsInChildren<SpriteRenderer>();
             SetPromptVisible(false);
         }
 
@@ -82,6 +98,23 @@ namespace TINS.Campaign
             outlinedSprite.SetPropertyBlock(outlineProperties);
         }
 
+        internal void ShowPlayerBehind(Vector2 player)
+        {
+            if (!outlinedSprite || layers == null) return;
+            var area = outlinedSprite.bounds;
+            bool obscured = player.y > transform.position.y &&
+                player.y < area.max.y + .25f && Mathf.Abs(player.x - area.center.x) < area.extents.x;
+            float target = obscured ? .42f : 1f;
+            if (opacity == target) return;
+            opacity = Mathf.MoveTowards(opacity, target, Time.unscaledDeltaTime * 5f);
+            foreach (var layer in layers)
+            {
+                var tint = layer.color;
+                tint.a = opacity;
+                layer.color = tint;
+            }
+        }
+
         public void SetPromptDevice(InputPromptDeviceType device)
         {
             if (promptIcon == null) return;
@@ -103,6 +136,7 @@ namespace TINS.Campaign
         {
             if (baseController == null) return;
             if (stationType == BaseStationType.MissionBoard) baseController.ShowMissionBoard();
+            else if (stationType == BaseStationType.WeaponRack) baseController.ShowWeaponRack();
             else baseController.ShowSkillTree();
         }
 

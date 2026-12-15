@@ -1,9 +1,10 @@
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.Rendering.Universal;
 
 namespace TINS.Campaign
 {
-    /// <summary>Draws the three pixel-stepped levels: Iluminado, Penumbra and Breu; the Breu edge blocks the player.</summary>
+    /// <summary>Draws pixel-stepped levels: Iluminado, Penumbra and Breu; the Breu edge blocks the player.</summary>
     [DefaultExecutionOrder(1000)]
     [RequireComponent(typeof(SpriteRenderer))]
     public sealed class CampaignDarknessBands : MonoBehaviour
@@ -14,17 +15,33 @@ namespace TINS.Campaign
         [SerializeField] private Camera targetCamera;
         [SerializeField, Min(0.1f)] private float penumbraWidth = 2.5f;
         [SerializeField, Min(0.01f)] private float pixelStepWorld = 0.0625f;
-        [SerializeField, Range(0f, 1f)] private float penumbraOpacity = 0.62f;
+        [Header("Penumbra da cidade")]
+        [SerializeField, Range(1, 4), Tooltip("Faixas entre a luz e o breu. Não altera a área jogável.")]
+        private int penumbraSteps = 2;
+        [SerializeField, Range(.1f, .9f), Tooltip("Fração ocupada pela primeira faixa. As demais dividem o espaço restante.")]
+        private float firstStepWidth = .45f;
+        [SerializeField, Range(0f, 1f), Tooltip("Escuridão da primeira faixa. Com uma faixa, vale para toda a penumbra.")]
+        private float penumbraOpacity = .62f;
+        [SerializeField, Range(0f, 1f), Tooltip("Escuridão da última faixa antes do breu. No mínimo igual à primeira.")]
+        private float outerPenumbraOpacity = .92f;
+
+        [Header("Renderização")]
         [SerializeField] private Material darknessMaterial;
         [SerializeField] private Transform legacyFloorRoot;
         [SerializeField] private Renderer[] legacyGroundTilemaps;
+        [Header("Cenário montado na cena")]
+        [SerializeField] private SpriteRenderer sceneFloor;
+        [SerializeField] private Transform sceneScenery;
+        public bool HasAuthoredFloor => sceneFloor != null;
 
+        private static readonly int SceneSpriteId = Shader.PropertyToID("_SceneSprite");
         private static readonly int CenterId = Shader.PropertyToID("_Center");
         private static readonly int LightRadiusId = Shader.PropertyToID("_LightRadius");
         private static readonly int PenumbraWidthId = Shader.PropertyToID("_PenumbraWidth");
         private static readonly int BandSizeId = Shader.PropertyToID("_BandSize");
         private static readonly int TerrainTilesId = Shader.PropertyToID("_TerrainTiles");
         private static readonly int TerrainAtlasSizeId = Shader.PropertyToID("_TerrainAtlasSize");
+        private static readonly int FloorMapParamsId = Shader.PropertyToID("_FloorMapParams");
         private static readonly int TerrainEnabledId = Shader.PropertyToID("_TerrainEnabled");
         private static readonly int TerrainOnlyId = Shader.PropertyToID("_TerrainOnly");
         private static readonly int PurifiedRadiusId = Shader.PropertyToID("_PurifiedRadius");
@@ -44,6 +61,8 @@ namespace TINS.Campaign
         private Sprite generatedSprite;
         private bool ownsDarknessMaterial;
         private CampaignFlashTrail flashTrail;
+        private SpriteRenderer[] scenerySprites;
+        private ShadowCaster2D[] mapCasters;
 
         private CampaignPlanet configuredPlanet;
         private float CurrentPenumbraWidth => configuredPlanet != null
@@ -57,7 +76,22 @@ namespace TINS.Campaign
             flashTrail?.Dispose();
             flashTrail = null;
             configuredPlanet = planet;
-            bool useTerrain = planet?.floorTiles != null;
+            bool useTerrain = HasAuthoredFloor || planet?.floorTiles != null;
+            if (lightReveal != null)
+                lightReveal.SetVisualFalloff(useTerrain && planet != null ? planet.PenumbraWidthAt : null, HasAuthoredFloor);
+
+            // In a hand-built scene the renderers, positions and shadow shapes belong to the scene.
+            if (HasAuthoredFloor)
+            {
+                terrain = sceneFloor;
+                if (sceneScenery != null)
+                {
+                    scenerySprites = sceneScenery.GetComponentsInChildren<SpriteRenderer>(true);
+                    mapCasters = System.Array.FindAll(sceneScenery.GetComponentsInChildren<ShadowCaster2D>(true), c => c.enabled);
+                }
+                return;
+            }
+
             if (useTerrain && terrain == null)
             {
                 var ground = new GameObject("Mission terrain");
@@ -69,11 +103,8 @@ namespace TINS.Campaign
             }
             if (terrain != null) terrain.enabled = useTerrain;
 
-            if (!useTerrain)
-            {
-                RestoreLegacyFloor();
-            }
-            else if (hiddenFloor.Count == 0)
+            RestoreLegacyFloor();
+            if (useTerrain)
             {
                 if (legacyFloorRoot != null)
                     foreach (var renderer in legacyFloorRoot.GetComponentsInChildren<SpriteRenderer>(true))
@@ -91,7 +122,7 @@ namespace TINS.Campaign
             // Cover the playable area at its largest plus the reach of the upgraded flash.
             flashTrail ??= new CampaignFlashTrail(lightReveal.transform.position,
                 Mathf.Max(BreuRadius, configuredPlanet.finalPenumbraRadius) + Mathf.Max(12f, fullRange),
-                FlashData.Shared.trailLifetime);
+                FlashData.Shared.trailLifetime, mapCasters);
             flashTrail.Stamp(origin, direction, radius, halfAngle);
         }
 
@@ -112,6 +143,7 @@ namespace TINS.Campaign
         private void Awake()
         {
             overlay = GetComponent<SpriteRenderer>();
+            if (HasAuthoredFloor) overlay.enabled = true;
             if (targetCamera == null) targetCamera = Camera.main;
             if (lightReveal == null) lightReveal = FindFirstObjectByType<PurificationReveal>();
             if (player == null)
@@ -148,6 +180,7 @@ namespace TINS.Campaign
             ResolveReferences();
             FitToCamera();
             ClampPlayerAtBreu();
+            UpdateSceneryShadows();
             UpdateMaterialProperties();
         }
 
@@ -170,13 +203,30 @@ namespace TINS.Campaign
             transform.localScale = new Vector3(targetCamera.orthographicSize * 2f * targetCamera.aspect, targetCamera.orthographicSize * 2f, 1f);
         }
 
+        private bool boundarySounded;
+
         private void ClampPlayerAtBreu()
         {
             if (player == null || lightReveal == null) return;
             Vector2 center = lightReveal.transform.position;
             Vector2 offset = (Vector2)player.position - center;
-            float limit = Mathf.Max(0.1f, BreuRadius - 0.05f);
-            if (offset.sqrMagnitude <= limit * limit) return;
+            var mission = CampaignMissionRuntime.Active;
+            float limit = mission && mission.AwaitingExtraction
+                ? mission.ExtractionBoundary : Mathf.Max(0.1f, BreuRadius - 0.05f);
+            if (offset.sqrMagnitude <= limit * limit)
+            {
+                if (boundarySounded && offset.sqrMagnitude < (limit - .4f) * (limit - .4f))
+                {
+                    boundarySounded = false;
+                    CampaignAudio.Stop(CampaignSound.Boundary);
+                }
+                return;
+            }
+            if (!boundarySounded && mission && !mission.IsResolved)
+            {
+                boundarySounded = true;
+                CampaignAudio.Play(CampaignSound.Boundary, .15f, interval: 2.5f);
+            }
             Vector2 corrected = center + offset.normalized * limit;
             player.position = new Vector3(corrected.x, corrected.y, player.position.z);
             if (playerBody != null)
@@ -186,6 +236,30 @@ namespace TINS.Campaign
                 if (Vector2.Dot(velocity, offset.normalized) > 0f)
                     playerBody.linearVelocity = velocity - Vector2.Dot(velocity, offset.normalized) * offset.normalized;
             }
+        }
+
+        private void UpdateSceneryShadows()
+        {
+            if (mapCasters == null || player == null) return;
+            // Match the sprite fade around the player so a faded prop cannot swallow the flash.
+            Vector2 focus = player.position;
+            foreach (var caster in mapCasters)
+            {
+                if (caster == null) continue;
+                bool visible = ((Vector2)caster.transform.position - focus).sqrMagnitude > 1.15f * 1.15f;
+                if (caster.enabled != visible) caster.enabled = visible;
+            }
+        }
+
+        // Shared by the Scene preview and gameplay as the tower grows.
+        public void ApplyPenumbraSettings(MaterialPropertyBlock block)
+        {
+            float opacity = Mathf.Clamp01(penumbraOpacity);
+            block.SetFloat("_PenumbraOpacity", opacity);
+            block.SetVector("_PenumbraSteps", new Vector4(
+                HasAuthoredFloor ? Mathf.Clamp(penumbraSteps, 1, 4) : 1,
+                Mathf.Clamp(firstStepWidth, .1f, .9f),
+                Mathf.Clamp(outerPenumbraOpacity, opacity, 1f), 0f));
         }
 
         private void UpdateMaterialProperties()
@@ -200,16 +274,21 @@ namespace TINS.Campaign
             properties.SetFloat(PenumbraWidthId, width);
             properties.SetFloat(BandSizeId, Mathf.Max(0.01f, pixelStepWorld));
             properties.SetColor("_Color", Color.black);
-            properties.SetFloat("_PenumbraOpacity", Mathf.Clamp01(penumbraOpacity));
+            ApplyPenumbraSettings(properties);
             properties.SetVector(PurificationWaveId, purificationWave);
             Texture2D tiles = configuredPlanet?.floorTiles;
-            bool useTerrain = terrain != null && terrain.enabled && tiles != null;
+            bool useTerrain = terrain != null && terrain.enabled && (HasAuthoredFloor || tiles != null);
             properties.SetFloat(TerrainEnabledId, useTerrain ? 1f : 0f);
             properties.SetFloat(TerrainOnlyId, 0f);
+            Vector2 focus = player != null ? (Vector2)player.position : center;
+            properties.SetVector(FloorMapParamsId, new Vector4(focus.x, focus.y, HasAuthoredFloor ? 1f : 0f, 0f));
             if (useTerrain)
             {
-                properties.SetTexture(TerrainTilesId, tiles);
-                properties.SetVector(TerrainAtlasSizeId, new Vector4(tiles.width, tiles.height, 0f, 0f));
+                if (!HasAuthoredFloor)
+                {
+                    properties.SetTexture(TerrainTilesId, tiles);
+                    properties.SetVector(TerrainAtlasSizeId, new Vector4(tiles.width, tiles.height, 0f, 0f));
+                }
                 properties.SetFloat(PurifiedRadiusId, radius * configuredPlanet.purifiedGrassRadiusRatio);
             }
             if (flashTrail != null)
@@ -217,17 +296,25 @@ namespace TINS.Campaign
             else
                 properties.SetVector(CampaignFlashTrail.BoundsId, Vector4.zero);
 
+            // Share one material for the whole city so noise and breathing stay in sync.
+            properties.SetFloat(SceneSpriteId, 0f);
             overlay.SetPropertyBlock(properties);
             if (useTerrain)
             {
                 properties.SetFloat(TerrainOnlyId, 1f);
+                properties.SetFloat(SceneSpriteId, HasAuthoredFloor ? 1f : 0f);
                 terrain.SetPropertyBlock(properties);
+                if (scenerySprites == null) return;
+                properties.SetVector(FloorMapParamsId, new Vector4(focus.x, focus.y, 1f, 1f));
+                foreach (var sprite in scenerySprites)
+                    if (sprite != null) sprite.SetPropertyBlock(properties);
             }
         }
 
         private void OnDestroy()
         {
             flashTrail?.Dispose();
+            if (lightReveal != null) lightReveal.SetVisualFalloff(null);
             RestoreLegacyFloor();
             if (generatedSprite != null) Destroy(generatedSprite);
             if (ownsDarknessMaterial && darknessMaterial != null) Destroy(darknessMaterial);

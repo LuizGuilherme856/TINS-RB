@@ -14,10 +14,10 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::TINS.Campaign.CampaignSkill
   id: solar-vigor
   displayName: Vigor Solar
-  description: +1 de vida inicial e máxima por nível.
+  description: "Aumenta sua vida máxima e inicial em 1 ponto por nível."
   icon: {fileID: -1894353090, guid: 9605c09272d0f6343b7f9cd60331c4c0, type: 3}
   maximumRank: 5
-  soulCost: 60
+  soulCost: 115
   unlockCost: 0
   soulCostGrowth: 2
   soulCostsByRank: []
@@ -36,7 +36,7 @@ MonoBehaviour:
   requireAllRevealPrerequisites: 1
   requireAllPrerequisites: 1
   prerequisites:
-  - skill: {fileID: 11400000, guid: 2c01afba9fd0535a88955d41a2ee3cdf, type: 2}
+  - skill: {fileID: 11400000, guid: 8c522b9b302a4328af8fc802bbac0da5, type: 2}
     minimumRank: 1
   revealPrerequisites: []
-  editorPosition: {x: -517, y: -241}
+  editorPosition: {x: -666, y: -183}

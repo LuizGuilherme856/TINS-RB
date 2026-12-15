@@ -192,14 +192,6 @@ PrefabInstance:
       propertyPath: managedReferences[8795275181764640774].OriginalLabel
       value: Floating Text
       objectReference: {fileID: 0}
-    - target: {fileID: 6440892599530722635, guid: d7e1db5e77e2f9243a8f21705dfc631a, type: 3}
-      propertyPath: managedReferences[5570990274295889920].RandomSfx.Array.size
-      value: 1
-      objectReference: {fileID: 0}
-    - target: {fileID: 6440892599530722635, guid: d7e1db5e77e2f9243a8f21705dfc631a, type: 3}
-      propertyPath: 'managedReferences[5570990274295889920].RandomSfx.Array.data[0]'
-      value: 
-      objectReference: {fileID: 8300000, guid: 4497ca18105d52442a118df410c6b5a7, type: 3}
     - target: {fileID: 7203787002272207403, guid: d7e1db5e77e2f9243a8f21705dfc631a, type: 3}
       propertyPath: m_LocalScale.x
       value: 1.6249
@@ -215,6 +207,38 @@ PrefabInstance:
     - target: {fileID: 7203787002272207403, guid: d7e1db5e77e2f9243a8f21705dfc631a, type: 3}
       propertyPath: m_LocalPosition.y
       value: 0.912
+      objectReference: {fileID: 0}
+    - target: {fileID: 289438348, guid: d7e1db5e77e2f9243a8f21705dfc631a, type: 3}
+      propertyPath: deathSound
+      value:
+      objectReference: {fileID: 8300000, guid: 5757d590cff344c58bb1bed74f206e06, type: 3}
+    - target: {fileID: 6440892599530722635, guid: d7e1db5e77e2f9243a8f21705dfc631a, type: 3}
+      propertyPath: managedReferences[5570990274295889920].Sfx
+      value:
+      objectReference: {fileID: 8300000, guid: d2d67e0b020e4a2487d881a4cec7b678, type: 3}
+    - target: {fileID: 6440892599530722635, guid: d7e1db5e77e2f9243a8f21705dfc631a, type: 3}
+      propertyPath: managedReferences[5570990274295889920].RandomSfx.Array.size
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6440892599530722635, guid: d7e1db5e77e2f9243a8f21705dfc631a, type: 3}
+      propertyPath: managedReferences[5570990274295889920].MinPitch
+      value: 0.96
+      objectReference: {fileID: 0}
+    - target: {fileID: 6440892599530722635, guid: d7e1db5e77e2f9243a8f21705dfc631a, type: 3}
+      propertyPath: managedReferences[5570990274295889920].MaxPitch
+      value: 1.04
+      objectReference: {fileID: 0}
+    - target: {fileID: 6440892599530722635, guid: d7e1db5e77e2f9243a8f21705dfc631a, type: 3}
+      propertyPath: managedReferences[5570990274295889920].MinVolume
+      value: 0.32
+      objectReference: {fileID: 0}
+    - target: {fileID: 6440892599530722635, guid: d7e1db5e77e2f9243a8f21705dfc631a, type: 3}
+      propertyPath: managedReferences[5570990274295889920].MaxVolume
+      value: 0.32
+      objectReference: {fileID: 0}
+    - target: {fileID: 6440892599530722635, guid: d7e1db5e77e2f9243a8f21705dfc631a, type: 3}
+      propertyPath: managedReferences[5570990274295889920].StopSoundOnFeedbackStop
+      value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []

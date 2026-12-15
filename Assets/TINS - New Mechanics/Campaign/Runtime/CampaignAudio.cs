@@ -1,0 +1,111 @@
+using UnityEngine;
+using UnityEngine.Audio;
+
+namespace TINS.Campaign
+{
+    // One UI cue per frame. A specific result takes precedence over its button click.
+    internal enum CampaignCue { None, Hover, Forward, Back, Popup, Purchase, Equip, MissionStart, Error }
+
+    [DefaultExecutionOrder(12000)]
+    internal sealed partial class CampaignAudio : MonoBehaviour
+    {
+        private static CampaignAudio instance;
+        private CampaignCatalog catalog;
+        private AudioSource ui, mission;
+        private CampaignCue pending;
+        private float nextHover;
+
+        private static CampaignAudio Instance
+        {
+            get
+            {
+                if (instance) return instance;
+                var data = Resources.Load<CampaignCatalog>("CampaignCatalog");
+                if (!data) return null;
+                var host = new GameObject("Áudio da campanha");
+                DontDestroyOnLoad(host);
+                instance = host.AddComponent<CampaignAudio>();
+                instance.catalog = data;
+                instance.ui = instance.CreateSource(data.buttonMixer);
+                instance.mission = instance.CreateSource(data.missionMixer);
+                return instance;
+            }
+        }
+
+        private AudioSource CreateSource(AudioMixerGroup output)
+        {
+            var source = gameObject.AddComponent<AudioSource>();
+            source.playOnAwake = false;
+            source.spatialBlend = 0f;
+            source.ignoreListenerPause = true;
+            source.outputAudioMixerGroup = output;
+            return source;
+        }
+
+        internal static void Request(CampaignCue cue)
+        {
+            var audio = Instance;
+            if (!audio || cue <= audio.pending) return;
+            if (cue == CampaignCue.Hover && Time.unscaledTime < audio.nextHover) return;
+            audio.pending = cue;
+        }
+
+        private void LateUpdate()
+        {
+            if (pending == CampaignCue.None) return;
+            if (uiResultFrame == Time.frameCount && pending <= CampaignCue.Popup)
+            {
+                pending = CampaignCue.None;
+                return;
+            }
+            (AudioClip clip, float gain) = pending switch
+            {
+                CampaignCue.Hover => (catalog.buttonHover, .32f),
+                CampaignCue.Forward => (catalog.buttonClick, .41f),
+                CampaignCue.Back => (catalog.buttonBack, .55f),
+                CampaignCue.Popup => (catalog.popupSound, .34f),
+                CampaignCue.Purchase => (catalog.skillPurchase, .62f),
+                CampaignCue.Equip => (catalog.equipSound, .45f),
+                CampaignCue.MissionStart => (catalog.missionStartSound, .55f),
+                CampaignCue.Error => (catalog.buttonError, .38f),
+                _ => (null, 0f)
+            };
+            nextHover = Time.unscaledTime + (pending == CampaignCue.Hover ? .075f : .14f);
+            pending = CampaignCue.None;
+            if (clip) ui.PlayOneShot(clip, gain);
+        }
+
+        // Keep the long tails audible during defeat slow motion and the return to the ship.
+        internal static void PlayFlight()
+        {
+            var audio = Instance;
+            if (audio && audio.catalog.flightSound) audio.mission.PlayOneShot(audio.catalog.flightSound, .5f);
+        }
+
+        internal static void TowerHealed()
+        {
+            var audio = Instance;
+            if (audio && audio.catalog.towerHealSound)
+                audio.mission.PlayOneShot(audio.catalog.towerHealSound, .48f);
+        }
+
+        internal static void TowerCollapsed()
+        {
+            var audio = Instance;
+            if (audio && audio.catalog.towerExplosionSound)
+                audio.mission.PlayOneShot(audio.catalog.towerExplosionSound, .72f);
+        }
+
+        internal static void Defeat()
+        {
+            var audio = Instance;
+            if (audio && audio.catalog.defeatSound) audio.mission.PlayOneShot(audio.catalog.defeatSound, 1f);
+        }
+
+        internal static void Extract()
+        {
+            var audio = Instance;
+            if (audio && audio.catalog.extractionSound) audio.mission.PlayOneShot(audio.catalog.extractionSound, .55f);
+        }
+    }
+}

@@ -62,12 +62,22 @@ public class SceneLoader : MonoBehaviour
 
     public void LoadSpecificScene(int cena)
     {
+        if (cena == 0 && SceneManager.GetActiveScene().name == "Settings Menu")
+        {
+            TINS.Campaign.CampaignMissionVignette.LoadScene(TINS.Campaign.CampaignMainMenu.TitleScene);
+            return;
+        }
         if (TryBeginSceneLoad() == false) return;
         StartCoroutine(SceneWithTransition(cena));
     }
 
     public void LoadSpecificScene(string name)
     {
+        if (name == TINS.Campaign.CampaignMainMenu.TitleScene && SceneManager.GetActiveScene().name == "Settings Menu")
+        {
+            TINS.Campaign.CampaignMissionVignette.LoadScene(TINS.Campaign.CampaignMainMenu.TitleScene);
+            return;
+        }
         if (TryBeginSceneLoad() == false) return;
         StartCoroutine(SceneWithTransition(name));
     }

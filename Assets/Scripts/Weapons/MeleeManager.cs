@@ -149,7 +149,17 @@ public class MeleeManager : MonoBehaviour
           */
         if (currentAttackRateTimer < statsCalculator.CalculateMaxTimeCoolDown(meleeData.attackRate, playerAction))
         {
+        {
+            float before = currentAttackRateTimer;
             currentAttackRateTimer += Time.deltaTime;
+            if (playerAction == PlayerAction.dash && CampaignMissionRuntime.Active?.IsResolved == false &&
+                CampaignMissionRuntime.Active.SkillEffect(CampaignSkillEffectType.ExtraDash).x > 0f)
+            {
+                float charge = statsCalculator.CalculatePerActionCoolDown(meleeData.attackRate, playerAction);
+                if (before < charge && currentAttackRateTimer >= charge)
+                    CampaignAudio.Play(CampaignSound.Dash, .21f, .02f);
+            }
+        }
         }
     }
     private void Attack()

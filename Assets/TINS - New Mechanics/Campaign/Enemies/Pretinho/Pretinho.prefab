@@ -625,6 +625,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   hitFeedback: {fileID: 6440892599530722635}
+  deathSound: {fileID: 8300000, guid: 450b6463c5644f2e83ce887996a76d3a, type: 3}
   moveParticleSystemToImpact: 0
   particleSystemGameObj: {fileID: 7337009163089968270}
   wallDetectionPadding_TechBooh: 0.08
@@ -1496,11 +1497,8 @@ MonoBehaviour:
           ButtonText: Automatic Shaker Setup
         Owner: {fileID: 6440892599530722635}
         DebugActive: 0
-        Sfx: {fileID: 0}
-        RandomSfx:
-        - {fileID: 8300000, guid: af701313ad37afb4fb5750efc9fc02d2, type: 3}
-        - {fileID: 8300000, guid: de248f8cb22545b41a6d13bd7f3de120, type: 3}
-        - {fileID: 8300000, guid: 9ca81a47b79108f4bb31f5fe7f9be59e, type: 3}
+        Sfx: {fileID: 8300000, guid: 9a3b8e9fbdb14595b17b4a66ecb891ec, type: 3}
+        RandomSfx: []
         TestPlayButton:
           ButtonText: Debug Play Sound
         TestStopButton:
@@ -1508,11 +1506,11 @@ MonoBehaviour:
         PlayMethod: 3
         PoolSize: 4
         UseLegacyEventsMode: 0
-        StopSoundOnFeedbackStop: 1
-        MinVolume: 0.2
-        MaxVolume: 0.3
-        MinPitch: 0.4
-        MaxPitch: 0.4
+        StopSoundOnFeedbackStop: 0
+        MinVolume: 0.32
+        MaxVolume: 0.32
+        MinPitch: 0.96
+        MaxPitch: 1.04
         SfxAudioMixerGroup: {fileID: -3165942800488051908, guid: 7e984f512e89b60468e829489e8883e3, type: 2}
         Priority: 128
         PanStereo: 0

@@ -114,6 +114,7 @@ namespace TINS.Campaign
         internal IEnumerator Lift(Health passenger)
         {
             lifting = true;
+            CampaignAudio.Extract();
             Transform actor = passenger.transform;
             actor.GetComponent<PlayerMovement>()?.StopImmediately();
             if (actor.TryGetComponent(out Rigidbody2D body)) body.simulated = false;

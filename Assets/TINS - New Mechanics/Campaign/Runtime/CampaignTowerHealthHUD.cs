@@ -6,7 +6,8 @@ namespace TINS.Campaign
     public sealed class CampaignTowerHealthHUD : MonoBehaviour
     {
         [SerializeField] private UnityEngine.UI.Image[] healthSlots;
-        [SerializeField, Min(1f)] private float extraSlotSpacing = 28f;
+        private TMPro.TMP_Text treeLabel;
+        private float lastUnit;
 
         private readonly List<UnityEngine.UI.Image> slots = new();
         private readonly List<float> lostAt = new();
@@ -18,6 +19,14 @@ namespace TINS.Campaign
         private void Awake()
         {
             foreach (UnityEngine.UI.Image slot in healthSlots) AddSlot(slot);
+            treeLabel = new GameObject("Vida da árvore", typeof(RectTransform), typeof(TMPro.TextMeshProUGUI))
+                .GetComponent<TMPro.TMP_Text>();
+            treeLabel.rectTransform.SetParent(transform, false);
+            treeLabel.text = "ÁRVORE";
+            treeLabel.raycastTarget = false;
+            treeLabel.alignment = TMPro.TextAlignmentOptions.Center;
+            UIChrome.Type(treeLabel, 25, true, UIChrome.T.gold);
+            UIChrome.Shadow(treeLabel);
         }
 
         public void Bind(TowerController source)
@@ -57,7 +66,11 @@ namespace TINS.Campaign
             slots.Add(slot);
             lostAt.Add(float.NegativeInfinity);
             healedAt.Add(float.NegativeInfinity);
-            UIChrome.Icon(slot, UIChrome.T.heart, Color.white);
+            slot.sprite = UIChrome.T.heart;
+            slot.type = UnityEngine.UI.Image.Type.Simple;
+            slot.preserveAspect = true;
+            slot.color = Color.white;
+            slot.raycastTarget = false;
         }
 
         private void Resize(int maximum)
@@ -68,11 +81,11 @@ namespace TINS.Campaign
                 UnityEngine.UI.Image template = healthSlots[healthSlots.Length - 1];
                 UnityEngine.UI.Image slot = Instantiate(template, template.transform.parent, false);
                 slot.name = $"HP {index + 1:00}";
-                slot.rectTransform.anchoredPosition += Vector2.right * ((index - healthSlots.Length + 1) * extraSlotSpacing);
                 AddSlot(slot);
             }
 
             visibleSlots = Mathf.Max(0, maximum);
+            lastUnit = 0f;
             for (int i = 0; i < slots.Count; i++)
             {
                 slots[i].gameObject.SetActive(i < visibleSlots);
@@ -80,8 +93,30 @@ namespace TINS.Campaign
             }
         }
 
+        private void LayoutHearts()
+        {
+            // Keep each sprite pixel on an integer screen scale, including after resizing.
+            var root = (RectTransform)transform;
+            float scale = UIPixelMetric.Unit(root) / UIChrome.T.Pixel;
+            float unit = scale * Mathf.Max(1, Mathf.RoundToInt(Mathf.Min(Screen.height, Screen.width * .5625f) / 270f));
+            if (Mathf.Approximately(lastUnit, unit)) return;
+            lastUnit = unit;
+            var size = UIChrome.T.heart.rect.size * unit;
+            float stride = size.x + unit;
+            for (int i = 0; i < visibleSlots; i++)
+            {
+                var r = slots[i].rectTransform;
+                r.pivot = r.anchorMin = r.anchorMax = Vector2.up;
+                r.sizeDelta = size;
+                r.anchoredPosition = new Vector2(stride * i, -8f);
+            }
+            float middle = (visibleSlots * stride - unit) * .5f;
+            UIChrome.Place(treeLabel.rectTransform, Vector2.up, middle, -size.y - 30f, 165, 32);
+        }
+
         private void Draw(int life, float now)
         {
+            LayoutHearts();
             var theme = UIChrome.T;
             for (int i = 0; i < visibleSlots; i++)
             {

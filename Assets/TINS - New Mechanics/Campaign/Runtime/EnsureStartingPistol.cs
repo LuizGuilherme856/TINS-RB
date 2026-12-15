@@ -1,7 +1,8 @@
+using System.Collections.Generic;
 using UnityEngine;
 using TINS.Campaign;
 
-/// <summary>Ensures the player begins with the configured Simple Pistol equipped.</summary>
+/// <summary>Builds the campaign inventory and equips the player's choice from the ship.</summary>
 [DefaultExecutionOrder(900)]
 public sealed class EnsureStartingPistol : MonoBehaviour
 {
@@ -15,28 +16,50 @@ public sealed class EnsureStartingPistol : MonoBehaviour
         if (ship != null) Equip(ship.Catalog, ship.Profile);
     }
 
+    internal readonly struct Choice
+    {
+        public readonly GunData Gun;
+        public readonly CampaignSkill Unlock;
+        public string Id => Unlock ? Unlock.id : string.Empty;
+        public string Name => Unlock ? Unlock.displayName : "Pistola inicial";
+        public Sprite Icon => Unlock && Unlock.icon ? Unlock.icon : Gun.buyIcon ? Gun.buyIcon : Gun.sprite;
+
+        public Choice(GunData gun, CampaignSkill unlock = null)
+        {
+            Gun = gun;
+            Unlock = unlock;
+        }
+    }
+
+    // The rack and the mission must agree even after a refund in the same visit to the ship.
+    internal List<Choice> Available(CampaignCatalog catalog, CampaignProfile profile)
+    {
+        var choices = new List<Choice>();
+        if (!startingPistol) return choices;
+        choices.Add(new Choice(startingPistol));
+        if (catalog == null || catalog.skills == null || profile == null) return choices;
+        var seen = new HashSet<GunData> { startingPistol };
+        foreach (var skill in catalog.skills)
+        {
+            if (!skill || skill.effectType != CampaignSkillEffectType.WeaponUnlock || profile.Rank(skill.id) <= 0) continue;
+            var gun = skill.GetUnlockedWeapon();
+            if (gun && seen.Add(gun)) choices.Add(new Choice(gun, skill));
+        }
+        return choices;
+    }
+
     public void Equip(CampaignCatalog catalog = null, CampaignProfile profile = null)
     {
         if (gunInventory == null) gunInventory = GetComponent<GunInventory>();
         if (gunInventory == null || startingPistol == null) return;
         gunInventory.BeginCampaignLoadout(startingPistol);
-        if (catalog != null && catalog.skills != null && profile != null)
+        GunData selected = startingPistol;
+        foreach (var choice in Available(catalog, profile))
         {
-            foreach (CampaignSkill skill in catalog.skills)
-            {
-                if (skill == null) continue;
-                if (skill.effectType != CampaignSkillEffectType.WeaponUnlock || profile.Rank(skill.id) <= 0) continue;
-                GunData weapon = skill.GetUnlockedWeapon();
-                if (weapon == null)
-                {
-                    Debug.LogWarning($"Configure a arma desbloqueada por {skill.displayName}.", skill);
-                    continue;
-                }
-                if (gunInventory.HasThisGun(weapon)) continue;
-
-                gunInventory.GetGuns().Add(weapon);
-            }
+            if (choice.Gun == startingPistol) continue;
+            gunInventory.GetGuns().Add(choice.Gun);
+            if (choice.Id == profile.SelectedWeaponSkillId) selected = choice.Gun;
         }
-        gunInventory.EnsureStartingGunEquipped(startingPistol);
+        gunInventory.EnsureStartingGunEquipped(selected);
     }
 }

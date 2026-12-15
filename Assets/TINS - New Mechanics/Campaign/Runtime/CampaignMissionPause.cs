@@ -43,7 +43,7 @@ namespace TINS.Campaign
             menu.resume = button.GetComponent<Button>();
             menu.resume.onClick.AddListener(menu.Toggle);
             CampaignButtonFeedback.Attach(menu.resume);
-            UIChrome.Panel(panel, animate:true);
+            UIChrome.Panel(panel);
             UIChrome.Type(title,36,true);
             UIChrome.Action(menu.resume,true);
             screen.SetActive(false);
@@ -54,11 +54,12 @@ namespace TINS.Campaign
         {
             if (gameObject.activeSelf)
             {
-                CampaignInterface.CloseTransition();
-                gameObject.SetActive(false);
+                CampaignAudio.Play(CampaignSound.Resume, .3f, replacesClick: true);
+                CampaignInterface.SwitchPanel(() => gameObject.SetActive(false));
                 return;
             }
             if (Time.timeScale <= 0f) return;
+            CampaignAudio.Play(CampaignSound.Pause, .3f, replacesClick: true);
             previousTimeScale = Time.timeScale;
             couldMove = player.MovementInputEnabled;
             previousSelection = EventSystem.current?.currentSelectedGameObject;

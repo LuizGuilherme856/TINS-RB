@@ -17,11 +17,11 @@ MonoBehaviour:
   description: +5% de velocidade de movimento por nível.
   icon: {fileID: 1971644549, guid: 9605c09272d0f6343b7f9cd60331c4c0, type: 3}
   maximumRank: 6
-  soulCost: 35
+  soulCost: 70
   unlockCost: 0
   soulCostGrowth: 2
   soulCostsByRank: []
-  requiresFlash: 0
+  requiresFlash: 1
   requiredResourceId: ""
   requiredResourceAmount: 0
   resourceStartsAtRank: 1
@@ -32,11 +32,9 @@ MonoBehaviour:
   effectPerRank: 0.05
   secondaryEffectPerRank: 0
   effectStartsAtRank: 1
-  visibleAtStart: 0
+  visibleAtStart: 1
   requireAllRevealPrerequisites: 1
   requireAllPrerequisites: 1
-  prerequisites:
-  - skill: {fileID: 11400000, guid: 2c01afba9fd0535a88955d41a2ee3cdf, type: 2}
-    minimumRank: 1
+  prerequisites: []
   revealPrerequisites: []
-  editorPosition: {x: -754, y: -167}
+  editorPosition: {x: -209, y: 14}

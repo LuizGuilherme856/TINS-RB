@@ -9,6 +9,16 @@ namespace TINS.Campaign
         [SerializeField] private CampaignSkillTreeNodeView from;
         [SerializeField] private CampaignSkillTreeNodeView to;
         [SerializeField, Min(1f)] private float thickness = 4f;
+        private float progress = 1f;
+        internal CampaignSkillTreeNodeView Source => from;
+        internal CampaignSkillTreeNodeView Destination => to;
+
+        internal void DrawUntil(float fraction)
+        {
+            if (progress == fraction) return;
+            progress = fraction;
+            SetVerticesDirty();
+        }
 
         public override Texture mainTexture => Application.isPlaying && UIChrome.T && UIChrome.T.connectorHorizontal
             ? UIChrome.T.connectorHorizontal.texture : base.mainTexture;
@@ -24,13 +34,38 @@ namespace TINS.Campaign
         protected override void OnPopulateMesh(VertexHelper vertexHelper)
         {
             vertexHelper.Clear();
-            if (from == null || to == null) return;
+            if (from == null || to == null || progress <= 0f) return;
             Vector2 start = rectTransform.InverseTransformPoint(from.ConnectionPointToward(to.transform.position));
             Vector2 end = rectTransform.InverseTransformPoint(to.ConnectionPointToward(from.transform.position));
+            if (from.SkillId == CampaignProfile.FlashSkillId)
+            {
+                DrawBranch(vertexHelper, start, end, thickness * .825f, new Color32(42, 22, 48, 255));
+                DrawBranch(vertexHelper, start, end, thickness * .5f, color);
+                return;
+            }
             Vector2 control = start + Vector2.Scale(end - start, new Vector2(.3f, .7f));
             float halfWidth = thickness * .5f;
             AddCurve(vertexHelper, start, control, end, halfWidth * 1.65f, new Color32(42, 22, 48, 255));
             AddCurve(vertexHelper, start, control, end, halfWidth, color);
+        }
+
+        private void DrawBranch(VertexHelper mesh, Vector2 start, Vector2 end, float width, Color tint)
+        {
+            Vector2 delta = end - start;
+            Vector2 half = Mathf.Abs(delta.x) > Mathf.Abs(delta.y)
+                ? new Vector2(delta.x * .5f, 0f) : new Vector2(0f, delta.y * .5f);
+            float remaining = (Mathf.Abs(delta.x) + Mathf.Abs(delta.y)) * progress;
+            Segment(start, start + half);
+            Segment(start + half, end - half);
+            Segment(end - half, end);
+
+            void Segment(Vector2 a, Vector2 b)
+            {
+                if (remaining <= 0f || a == b) return;
+                Vector2 tip = Vector2.MoveTowards(a, b, remaining);
+                AddCurve(mesh, a, (a + tip) * .5f, tip, width, tint);
+                remaining -= Vector2.Distance(a, b);
+            }
         }
 
         private static void AddCurve(VertexHelper mesh, Vector2 start, Vector2 control, Vector2 end,

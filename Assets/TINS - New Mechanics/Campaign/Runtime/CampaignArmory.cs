@@ -1,0 +1,281 @@
+using System;
+using System.Collections.Generic;
+using TMPro;
+using UnityEngine;
+using UnityEngine.EventSystems;
+using UnityEngine.InputSystem;
+using UnityEngine.UI;
+using static TINS.Campaign.UIChrome;
+using Choice = EnsureStartingPistol.Choice;
+
+namespace TINS.Campaign
+{
+    // Compare the same base values in the rack and on the purchase card.
+    // Sustained DPS includes reloads but excludes skill effects and critical hits.
+    internal readonly struct CampaignWeaponStats
+    {
+        private readonly float damage, shots, dps, reload;
+        private readonly int magazine;
+        internal readonly string Type;
+
+        internal CampaignWeaponStats(GunData gun)
+        {
+            damage = gun.damage;
+            magazine = Mathf.Max(1, gun.maxAmmoOnClip);
+            reload = gun.reloadTime;
+            int projectiles = Mathf.Max(1, gun.scatteredBulletsPerShot) * (1 + Mathf.Max(0, gun.linedUpBulletsPerShot));
+            int burst = gun.gunType == GunType.burst ? Mathf.Max(1, gun.burstSize) : 1;
+            shots = burst / Mathf.Max(.01f, gun.fireRate + (burst - 1) * gun.burstRate);
+            int pulls = Mathf.CeilToInt((float)magazine / Mathf.Max(1, gun.ammoConsumedPerShot));
+            dps = damage * projectiles * pulls / (pulls / shots + reload);
+            Type = projectiles > 1 ? $"{projectiles} projéteis por disparo" : gun.gunType switch
+            {
+                GunType.automatic => "Disparo contínuo",
+                GunType.burst => $"Rajadas de {burst}",
+                GunType.laser => "Feixe de energia",
+                GunType.hoveringShot => "Disparo flutuante",
+                _ => "Semiautomática"
+            };
+        }
+
+        private static string Compare(float a, float b, string unit = "", bool lower = false)
+        {
+            string value = $"{a:0.##}{unit}";
+            if (Mathf.Approximately(a,b)) return value;
+            string tint = (a > b) != lower ? "#88E6AD" : "#FF858D";
+            return $"<color={tint}>{value}</color>";
+        }
+
+        internal string Damage(CampaignWeaponStats b) => Compare(damage,b.damage);
+        internal string Rate(CampaignWeaponStats b) => Compare(shots,b.shots,"/s");
+        internal string Capacity(CampaignWeaponStats b) => Compare(magazine,b.magazine);
+        internal string Reload(CampaignWeaponStats b) => Compare(reload,b.reload," s",true);
+        internal string Dps(CampaignWeaponStats b) => Compare(dps,b.dps);
+        internal string Card(CampaignWeaponStats b) =>
+            $"{Type}\nDano {Damage(b)}   ·   Ritmo {Rate(b)}\nPente {Capacity(b)}   ·   Recarga {Reload(b)}\nDPS base {Dps(b)}";
+    }
+
+    internal sealed class CampaignArmory : MonoBehaviour
+    {
+        private sealed class Row
+        {
+            public Button button;
+            public Image icon, stripe;
+            public TMP_Text label, marker;
+        }
+
+        private readonly List<Row> rows = new();
+        private List<Choice> choices;
+        private CampaignProfile profile;
+        private Action onEquipped;
+        private int selected, equipped;
+        private Image preview;
+        private TMP_Text title, count, tip, damage, capacity, reload, rate, dps, trait, status, equipText;
+        private Button equip, back;
+        private RectTransform panel;
+
+        internal static CampaignArmory Create(Transform parent, Action close)
+        {
+            var cover = Layer(parent, "Armaria", new Color(.02f, .015f, .06f, .86f));
+            cover.raycastTarget = true;
+            var view = cover.gameObject.AddComponent<CampaignArmory>();
+            view.Build(close);
+            return view;
+        }
+
+        private void Build(Action close)
+        {
+            var frame = Layer(transform, "Arsenal", T.surface);
+            panel = frame.rectTransform;
+            Place(panel, Center, 0, 0, 1040, 590);
+            Panel(frame);
+            Label(panel, "ARMARIA", -308, 240, 330, 58, 42, T.ink, TextAlignmentOptions.MidlineLeft);
+            back = ActionButton("Voltar", 394, 239, 158, 48, false);
+            back.onClick.AddListener(() => close());
+            var line = Layer(panel, "Divisor", T.muted);
+            Place(line.rectTransform, Center, 0, 197, 950, 4);
+            Rule(line);
+
+            Label(panel, "ARMAS DISPONÍVEIS", -327, 161, 290, 32, 22, T.violet, TextAlignmentOptions.MidlineLeft);
+            count = Label(panel, "", -110, 161, 70, 32, 21, T.secondary, TextAlignmentOptions.MidlineRight);
+            tip = Label(panel, "Desbloqueie mais armas no console de habilidades da nave.",
+                -274, -10, 340, 100, 23, T.secondary);
+            tip.textWrappingMode = TextWrappingModes.Normal;
+
+            var display = Layer(panel, "Expositor", T.raised);
+            Place(display.rectTransform, Center, 222, 74, 500, 196);
+            Slice(display, T.inset, Color.white);
+            title = Label(panel, "", 222, 129, 452, 48, 33, T.ink);
+            preview = Layer(panel, "Arma", Color.white);
+            Place(preview.rectTransform, Center, 222, 44, 274, 100);
+            preview.preserveAspect = true;
+            trait = Label(panel, "", 222, -44, 490, 28, 19, T.secondary);
+            damage = Stat("DANO", 18);
+            rate = Stat("TIROS/S", 120);
+            capacity = Stat("PENTE", 222);
+            reload = Stat("RECARGA", 324);
+            dps = Stat("DPS BASE", 426);
+            status = Label(panel, "", 222, -158, 508, 33, 20, T.light);
+            equip = ActionButton("Equipar", 222, -218, 354, 58, true);
+            equipText = equip.GetComponentInChildren<TMP_Text>();
+            equip.onClick.AddListener(Equip);
+        }
+
+        private TMP_Text Stat(string name, int x)
+        {
+            Label(panel, name, x, -80, 100, 26, 17, T.secondary);
+            return Label(panel, "", x, -111, 100, 35, 23, T.gold);
+        }
+
+        private static TMP_Text Label(Transform parent, string value, float x, float y, float width,
+            float height, float size, Color color, TextAlignmentOptions alignment = TextAlignmentOptions.Center)
+        {
+            var label = new GameObject("Texto", typeof(RectTransform), typeof(TextMeshProUGUI)).GetComponent<TMP_Text>();
+            label.transform.SetParent(parent, false);
+            Place(label.rectTransform, Center, x, y, width, height);
+            label.text = value;
+            label.alignment = alignment;
+            label.raycastTarget = false;
+            label.textWrappingMode = TextWrappingModes.NoWrap;
+            Type(label, size, true, color);
+            return label;
+        }
+
+        private Button MakeButton(string caption, float x, float y, float width, float height)
+        {
+            var face = Layer(panel, caption, Color.white);
+            Place(face.rectTransform, Center, x, y, width, height);
+            face.raycastTarget = true;
+            var button = face.gameObject.AddComponent<Button>();
+            button.targetGraphic = face;
+            CampaignButtonFeedback.Attach(button);
+            return button;
+        }
+
+        private Button ActionButton(string caption, float x, float y, float width, float height, bool primary)
+        {
+            var button = MakeButton(caption, x, y, width, height);
+            Label(button.transform, caption.ToUpperInvariant(), 0, 0, width - 16, height - 6, 24, T.ink);
+            UIChrome.Action(button, primary);
+            return button;
+        }
+
+        private Row MakeRow(int index)
+        {
+            var button = MakeButton("Opção", -274, 112 - index * 56, 398, 50);
+            button.onClick.AddListener(() => Preview(index));
+            var parent = button.transform;
+            var stripe = Layer(parent, "Seleção", T.violet);
+            Place(stripe.rectTransform, Center, -196, 0, 5, 50);
+            var icon = Layer(parent, "Ícone", Color.white);
+            Place(icon.rectTransform, Center, -148, 0, 70, 40);
+            icon.preserveAspect = true;
+            return new Row
+            {
+                button = button, icon = icon, stripe = stripe,
+                label = Label(parent, "", 16, 0, 230, 38, 23, T.ink, TextAlignmentOptions.MidlineLeft),
+                marker = Label(parent, "EM USO", 157, 0, 75, 30, 17, T.light)
+            };
+        }
+
+        internal void Open(List<Choice> available, CampaignProfile owner, Action apply)
+        {
+            profile = owner;
+            choices = available;
+            onEquipped = apply;
+            gameObject.SetActive(true);
+            transform.SetAsLastSibling();
+            equipped = Mathf.Max(0, choices.FindIndex(c => c.Id == profile.SelectedWeaponSkillId));
+            count.text = choices.Count.ToString("00");
+            tip.gameObject.SetActive(choices.Count == 1);
+            while (rows.Count < choices.Count) rows.Add(MakeRow(rows.Count));
+            for (int i = 0; i < rows.Count; i++)
+            {
+                var row = rows[i];
+                row.button.gameObject.SetActive(i < choices.Count);
+                if (i >= choices.Count) continue;
+                row.button.name = row.label.text = choices[i].Name;
+                row.icon.sprite = choices[i].Icon;
+                row.icon.enabled = row.icon.sprite != null;
+            }
+            Preview(equipped);
+            EventSystem.current?.SetSelectedGameObject(rows[selected].button.gameObject);
+        }
+
+        private void Preview(int index)
+        {
+            selected = index;
+            var choice = choices[index];
+            var gun = choice.Gun;
+            title.text = choice.Name;
+            preview.sprite = choice.Icon;
+            preview.enabled = preview.sprite != null;
+            var stats = new CampaignWeaponStats(gun);
+            var baseline = new CampaignWeaponStats(choices[equipped].Gun);
+            damage.text = stats.Damage(baseline);
+            rate.text = stats.Rate(baseline);
+            capacity.text = stats.Capacity(baseline);
+            reload.text = stats.Reload(baseline);
+            dps.text = stats.Dps(baseline);
+            trait.text = stats.Type;
+            status.color = T.light;
+            status.text = selected == equipped ? "Equipada para a próxima missão"
+                : $"Comparação com {choices[equipped].Name}";
+            equipText.text = selected == equipped ? "EQUIPADA" : "EQUIPAR";
+            equip.interactable = selected != equipped;
+            var action = equip.interactable ? equip : back;
+            for (int i = 0; i < choices.Count; i++)
+            {
+                var row = rows[i];
+                row.stripe.enabled = i == selected;
+                row.marker.enabled = i == equipped;
+                row.button.image.color = i == selected ? T.raised : T.space;
+                row.label.color = i == selected ? T.ink : T.secondary;
+                row.button.navigation = new Navigation
+                {
+                    mode = Navigation.Mode.Explicit,
+                    selectOnUp = i == 0 ? back : rows[i - 1].button,
+                    selectOnDown = i + 1 < choices.Count ? rows[i + 1].button : action,
+                    selectOnRight = action
+                };
+            }
+            var current = rows[selected].button;
+            back.navigation = new Navigation { mode = Navigation.Mode.Explicit, selectOnLeft = current,
+                selectOnDown = equip.interactable ? equip : current };
+            equip.navigation = new Navigation { mode = Navigation.Mode.Explicit, selectOnLeft = current, selectOnUp = back };
+        }
+
+        private void Update()
+        {
+            var events = EventSystem.current;
+            if (!events) return;
+            var focus = events.currentSelectedGameObject;
+            if (!focus)
+            {
+                if (Gamepad.current != null || Keyboard.current?.anyKey.wasPressedThisFrame == true)
+                    events.SetSelectedGameObject(rows[selected].button.gameObject);
+                return;
+            }
+            for (int i = 0; i < choices.Count; i++)
+                if (i != selected && focus == rows[i].button.gameObject) Preview(i);
+        }
+
+        private void Equip()
+        {
+            if (selected == equipped) return;
+            if (!profile.TrySelectWeapon(choices[selected].Unlock))
+            {
+                CampaignAudio.Request(CampaignCue.Error);
+                status.color = T.danger;
+                status.text = "Não foi possível salvar a escolha.";
+                return;
+            }
+            CampaignAudio.Request(CampaignCue.Equip);
+            equipped = selected;
+            onEquipped();
+            Preview(equipped);
+            EventSystem.current?.SetSelectedGameObject(rows[selected].button.gameObject);
+            Burst(preview.rectTransform, true);
+        }
+    }
+}

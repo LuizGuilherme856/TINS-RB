@@ -11,9 +11,21 @@ namespace TINS.Campaign
         {
             var key = Layer(parent,"Tecla " + glyph,Color.white);
             Place(key.rectTransform,Center,x,y,38,36);
+            Label(key.transform,glyph,0,0,32,30);
             Slice(key,T.key,Color.white);
-            Label(key.transform,glyph,0,2,32,30);
             return key;
+        }
+
+        internal static void FitKey(RectTransform key, float unit)
+        {
+            var label = key.GetComponentInChildren<TMP_Text>();
+            if (!label) return;
+            // The bottom eight source pixels are the side of the key, below the printable face.
+            float depth = Mathf.Min(8f * unit, key.rect.height * 2f / 3f);
+            float size = Mathf.Min(24f, (key.rect.height - depth) * 1.35f);
+            label.fontSizeMin = Mathf.Min(size, 14f);
+            label.fontSizeMax = size;
+            label.rectTransform.anchoredPosition = Vector2.up * (depth * .5f);
         }
 
         internal static Image Station(TMP_Text owner, string station, Sprite device)
@@ -36,10 +48,10 @@ namespace TINS.Campaign
 
         internal static void Cache(TMP_Text prompt)
         {
-            prompt.text = "ABRIR CACHE";
+            prompt.text = "ABRIR DEPÓSITO";
             prompt.margin = new Vector4(38,0,0,0);
             Type(prompt,23,true);
-            Key(prompt.transform,"F",-78,0);
+            Key(prompt.transform,"F",-100,0);
             Shadow(prompt);
             Enter(prompt.gameObject);
         }

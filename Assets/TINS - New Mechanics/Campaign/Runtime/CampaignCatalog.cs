@@ -23,9 +23,9 @@ namespace TINS.Campaign
         [Min(0.1f), Tooltip("Outer penumbra radius when the light reaches Final Light Radius. Interpolates during purification.")]
         public float finalPenumbraRadius = 14.5f;
         [Header("Mission terrain")]
-        [Tooltip("Optional 16×16 floor atlas. Rows from top to bottom: purified, lit, penumbra, and Breu.")]
+        [Tooltip("Optional 16×16 floor atlas. Used only when the mission scene has no authored floor.")]
         public Texture2D floorTiles;
-        [Range(0f, 1f), Tooltip("Fraction of the illuminated radius that displays purified grass.")]
+        [Range(0f, 1f), Tooltip("Fraction of the illuminated radius that displays the purified terrain.")]
         public float purifiedGrassRadiusRatio = .6f;
         [Min(0.01f), Tooltip("World units of light radius gained for each soul delivered.")]
         public float lightGrowthPerSoul = .15f;
@@ -36,7 +36,21 @@ namespace TINS.Campaign
         public string rewardResourceId = "ether";
         public string rewardResourceName = "Éter";
         [Min(0)] public int rewardPerMission = 1;
-        [Min(0)] public int victorySouls;
+        [Min(0), Tooltip("Minimum total souls on a normal victory, including souls collected.")]
+        public int victorySouls;
+
+        // Deliveries count toward both purification and income. The early part of the
+        // curve pays faster so a short attempt on a new route is worth playing.
+        public int ExpeditionSouls(int collected, bool victory)
+        {
+            collected = Mathf.Max(0, collected);
+            if (victory) return Mathf.Max(collected, victorySouls);
+            float goal = Mathf.Max(1f, (missionTargetRadius - initialLightRadius) / Mathf.Max(.01f, lightGrowthPerSoul));
+            // Velária's shorter missions should not pay more for the same collection.
+            float progress = Mathf.Clamp01(collected / Mathf.Max(52f, goal));
+            int recovery = Mathf.RoundToInt(victorySouls * .8f * Mathf.Sqrt(progress));
+            return Mathf.Max(collected, recovery);
+        }
         [Range(0f, 1f)] public float mapX = .5f;
         [Range(0f, 1f)] public float mapY = .5f;
         [Header("Resource caches")]
@@ -75,12 +89,12 @@ namespace TINS.Campaign
     {
         public CampaignPlanet[] planets =
         {
-            new CampaignPlanet { id="velaria", displayName="Velária", initialLightRadius=4f, initialPenumbraRadius=12.17f, missionTargetRadius=15.4f, finalPenumbraRadius=20.4f, enemySpeedMultiplier=1.65f, victorySouls=22, rewardResourceId="ether", rewardResourceName="Éter", rewardPerMission=5, mapX=.26f, mapY=.65f },
-            new CampaignPlanet { id="nivora", displayName="Nivora", prerequisitePlanetIds=new[] { "velaria" }, missionTargetRadius=20f, finalPenumbraRadius=23.5f, lightGrowthPerSoul=.17f, soulDropChance=.82f, enemySpeedMultiplier=1.68f, victorySouls=55, rewardResourceId="cristal-frio", rewardResourceName="Cristal Frio", rewardPerMission=4, mapX=.42f, mapY=.30f },
-            new CampaignPlanet { id="asterim", displayName="Asterim", prerequisitePlanetIds=new[] { "nivora" }, missionTargetRadius=22f, finalPenumbraRadius=26f, lightGrowthPerSoul=.18f, soulDropChance=.85f, enemySpeedMultiplier=1.7f, victorySouls=76, rewardResourceId="poeira-solar", rewardResourceName="Poeira Estelar", rewardPerMission=2, mapX=.61f, mapY=.68f },
-            new CampaignPlanet { id="dorsalia", displayName="Dorsália", prerequisitePlanetIds=new[] { "marevia" }, missionTargetRadius=24f, finalPenumbraRadius=28.5f, lightGrowthPerSoul=.19f, soulDropChance=.88f, enemySpeedMultiplier=1.72f, victorySouls=98, rewardResourceId="fragmento-umbral", rewardResourceName="Fragmento Umbral", rewardPerMission=3, mapX=.72f, mapY=.43f },
-            new CampaignPlanet { id="varkora", displayName="Varkora", prerequisitePlanetIds=new[] { "asterim", "dorsalia" }, missionTargetRadius=26f, finalPenumbraRadius=31f, lightGrowthPerSoul=.2f, soulDropChance=.9f, enemySpeedMultiplier=1.74f, victorySouls=126, rewardResourceId="nucleo-rubro", rewardResourceName="Núcleo Rubro", rewardPerMission=1, mapX=.83f, mapY=.69f },
-            new CampaignPlanet { id="marevia", displayName="Marévia", prerequisitePlanetIds=new[] { "velaria" }, missionTargetRadius=21f, finalPenumbraRadius=25f, lightGrowthPerSoul=.17f, soulDropChance=.83f, enemySpeedMultiplier=1.68f, victorySouls=60, rewardResourceId="sal-estelar", rewardResourceName="Granalita", rewardPerMission=6, mapX=.18f, mapY=.38f }
+            new CampaignPlanet { id="velaria", displayName="Velária", initialLightRadius=4f, initialPenumbraRadius=12.17f, missionTargetRadius=15.4f, finalPenumbraRadius=20.4f, enemySpeedMultiplier=1.65f, victorySouls=110, rewardResourceId="ether", rewardResourceName="Éter", rewardPerMission=5, mapX=.26f, mapY=.65f },
+            new CampaignPlanet { id="nivora", displayName="Nivora", prerequisitePlanetIds=new[] { "velaria" }, missionTargetRadius=20f, finalPenumbraRadius=23.5f, lightGrowthPerSoul=.17f, soulDropChance=.82f, enemySpeedMultiplier=1.68f, victorySouls=170, rewardResourceId="cristal-frio", rewardResourceName="Cristal Frio", rewardPerMission=4, mapX=.42f, mapY=.30f },
+            new CampaignPlanet { id="asterim", displayName="Asterim", prerequisitePlanetIds=new[] { "nivora" }, missionTargetRadius=22f, finalPenumbraRadius=26f, lightGrowthPerSoul=.18f, soulDropChance=.85f, enemySpeedMultiplier=1.7f, victorySouls=255, rewardResourceId="poeira-solar", rewardResourceName="Poeira Estelar", rewardPerMission=2, mapX=.61f, mapY=.68f },
+            new CampaignPlanet { id="dorsalia", displayName="Dorsália", prerequisitePlanetIds=new[] { "marevia" }, missionTargetRadius=24f, finalPenumbraRadius=28.5f, lightGrowthPerSoul=.19f, soulDropChance=.88f, enemySpeedMultiplier=1.72f, victorySouls=275, rewardResourceId="fragmento-umbral", rewardResourceName="Fragmento Umbral", rewardPerMission=3, mapX=.72f, mapY=.43f },
+            new CampaignPlanet { id="varkora", displayName="Varkora", prerequisitePlanetIds=new[] { "asterim", "dorsalia" }, missionTargetRadius=26f, finalPenumbraRadius=31f, lightGrowthPerSoul=.2f, soulDropChance=.9f, enemySpeedMultiplier=1.74f, victorySouls=320, rewardResourceId="nucleo-rubro", rewardResourceName="Núcleo Rubro", rewardPerMission=1, mapX=.83f, mapY=.69f },
+            new CampaignPlanet { id="marevia", displayName="Marévia", prerequisitePlanetIds=new[] { "velaria" }, missionTargetRadius=21f, finalPenumbraRadius=25f, lightGrowthPerSoul=.17f, soulDropChance=.83f, enemySpeedMultiplier=1.68f, victorySouls=210, rewardResourceId="sal-estelar", rewardResourceName="Granalita", rewardPerMission=6, mapX=.18f, mapY=.38f }
         };
 
         public const string FlashAreaSkillId = "flash-area";
@@ -125,7 +139,20 @@ namespace TINS.Campaign
         [Header("Interface audio")]
         public AudioClip buttonHover;
         public AudioClip buttonClick;
+        public AudioClip buttonBack;
+        public AudioClip buttonError;
+        public AudioClip popupSound;
+        public AudioClip equipSound;
+        public AudioClip skillPurchase;
         public UnityEngine.Audio.AudioMixerGroup buttonMixer;
+        [Header("Mission audio")]
+        public AudioClip missionStartSound;
+        public AudioClip flightSound;
+        public AudioClip towerHealSound;
+        public AudioClip towerExplosionSound;
+        public AudioClip defeatSound;
+        public AudioClip extractionSound;
+        public UnityEngine.Audio.AudioMixerGroup missionMixer;
         public CampaignSkill[] skills = System.Array.Empty<CampaignSkill>();
 
         public CampaignSkill FlashSkill => Array.Find(skills ?? System.Array.Empty<CampaignSkill>(),

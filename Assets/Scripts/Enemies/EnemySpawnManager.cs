@@ -42,6 +42,7 @@ public sealed class EnemySpawnManager : MonoBehaviour
     private Transform inactivePoolRoot;
     private Coroutine spawnRoutine;
     private int activeEnemies;
+    internal int ActiveCampaignEnemies => activeEnemies;
     private CampaignMissionEnemies campaignSettings;
     private float initialLightRadius;
     private float campaignGoalRadius;
@@ -333,6 +334,10 @@ public sealed class EnemySpawnManager : MonoBehaviour
         WaveDirection = direction;
         float warning = Mathf.Max(0.5f, campaignSettings.waveWarningSeconds);
         waveWarningEndsAt = Time.time + warning;
+        if (IsSurroundWaveAnnounced || IsBossWaveAnnounced)
+            CampaignAudio.Play(CampaignSound.Surround, .35f, pan: IsSurroundWaveAnnounced ? 0f : direction.x * .35f);
+        else
+            CampaignAudio.Play(CampaignSound.Wave, .32f, .022f, pan: direction.x * .6f, pitch: 1f + direction.y * .07f);
         yield return new WaitForSeconds(warning);
 
         UpdateAdaptiveWaveSettings();
@@ -386,6 +391,7 @@ public sealed class EnemySpawnManager : MonoBehaviour
             if (!IsHiddenCampaignSpawn(position)) position = FindHiddenSpawn(outward);
             var enemy = ActivateEnemy(pool, true, position, Quaternion.identity).GetComponent<EnemyHealth>();
             if (!final) continue;
+            if (i == 0 && enemy.enemyData) CampaignAudio.HeavyEnemy(enemy.enemyData.EnemyName, true);
             void OnDefeated()
             {
                 enemy.OnZeroHealth -= OnDefeated;

@@ -67,7 +67,7 @@ public sealed class BeamMeleeUsesManager : MonoBehaviour
 
             LastNoChargeAttemptResolvedSkillCheck = true;
             LastNoChargeAttemptSucceeded = Mathf.Abs(RechargeProgress - SkillCheckTarget) <= SkillCheckWidth * 0.5f;
-            if (LastNoChargeAttemptSucceeded) RefillUses();
+            if (LastNoChargeAttemptSucceeded) RefillUses(true);
             else
             {
                 skillCheckFailedThisCharge = true;
@@ -105,7 +105,9 @@ public sealed class BeamMeleeUsesManager : MonoBehaviour
         TowerAudioFeedbacks.Instance?.PlayBeamRecharge();
     }
 
-    public void RefillUses()
+    public void RefillUses() => RefillUses(false);
+
+    private void RefillUses(bool perfect)
     {
         if (!isActiveAndEnabled) return;
         bool needed = UsesRemaining < MaxUses;
@@ -114,7 +116,8 @@ public sealed class BeamMeleeUsesManager : MonoBehaviour
         skillCheckFailedThisCharge = false;
         UpdateHeadAnimation();
         OnUsesChanged?.Invoke(UsesRemaining, MaxUses);
-        if (needed) TowerAudioFeedbacks.Instance?.PlayBeamRecharge();
+        if (needed && perfect) CampaignAudio.Play(CampaignSound.FlashPerfect, .37f);
+        else if (needed) TowerAudioFeedbacks.Instance?.PlayBeamRecharge();
     }
 
     public void ConfigureMaximumUses(int additionalUses)

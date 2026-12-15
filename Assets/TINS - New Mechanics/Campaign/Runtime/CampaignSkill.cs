@@ -28,7 +28,8 @@ namespace TINS.Campaign
         LightGrowth,
         SoulDropChance,
         TowerHealth,
-        FlashConePush
+        FlashConePush,
+        GunDamage
     }
 
     [Serializable]
@@ -109,7 +110,7 @@ namespace TINS.Campaign
                 return effectType switch
                 {
                     CampaignSkillEffectType.FlashDuration =>
-                        $"Desbloqueia o Flash. +{bonus.x * 100f:0.#}% de duração e atordoamento por nível.",
+                        $"O Flash atordoa em cone. Inimigos atordoados recebem dano em dobro. +{bonus.x * 100f:0.#}% de duração por nível.",
                     CampaignSkillEffectType.FlashArea =>
                         $"+{bonus.x:0.#}° de abertura e +{bonus.y * 100f:0.#}% do alcance base por nível.",
                     CampaignSkillEffectType.FlashCapacity =>
@@ -121,8 +122,14 @@ namespace TINS.Campaign
                     CampaignSkillEffectType.BladeTurret =>
                         $"{description} Intervalo de {bonus.x:0.#} s.",
                     CampaignSkillEffectType.TowerHealth =>
-                        $"+{bonus.x:0.#} de vida máxima da torre por nível.",
-                    _ => description
+                        $"+{bonus.x:0.#} de vida máxima da árvore por nível.",
+                    CampaignSkillEffectType.FlashRepulsion =>
+                    "Cada alma entregue dispara uma onda da árvore que afasta os invasores próximos.",
+                CampaignSkillEffectType.LightGrowth =>
+                    "Cada alma expande mais a luz. Purifique a área mais rápido com menos entregas.",
+                CampaignSkillEffectType.GunDamage =>
+                    $"Todos os seus projéteis causam +{bonus.x * 100f:0.#}% de dano por nível.",
+                _ => description
                 };
             }
         }

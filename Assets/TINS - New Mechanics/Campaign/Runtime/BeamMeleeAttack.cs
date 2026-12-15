@@ -36,6 +36,7 @@ public sealed class BeamMeleeAttack : MonoBehaviour
         public float lightIntensity;
         public float lightInnerRadius;
         public readonly HashSet<EnemyHealth> repelledEnemies = new();
+        public bool playedGrunt;
     }
 
     private void Awake()
@@ -73,6 +74,7 @@ public sealed class BeamMeleeAttack : MonoBehaviour
         }
 
         TowerAudioFeedbacks.Instance?.PlayBeamAttack();
+        if (usesManager.UsesRemaining == 0) CampaignAudio.Play(CampaignSound.FlashEmpty, .36f);
 
         // The beam only removes enemy protection; it is deliberately not configured
         // with damage stats and its prefab must not use the "Melee" damage tag.
@@ -254,13 +256,20 @@ public sealed class BeamMeleeAttack : MonoBehaviour
             if (!centerInCone && !colliderInCone) continue;
             bool wasStunned = enemy.IsCampaignFlashStunned;
             enemy.ApplyCampaignFlashStun(FlashData.Shared.stunDuration * campaignDurationMultiplier);
-            if (!wasStunned && enemy.IsCampaignFlashStunned) EnemyStunned?.Invoke(enemy);
+            if (!wasStunned && enemy.IsCampaignFlashStunned)
+            {
+                if (!beam.playedGrunt && CampaignMissionRuntime.Active?.IsResolved == false &&
+                    enemy.TryGetComponent<HandleAttackOnEnemy>(out var target))
+                    beam.playedGrunt = target.TryPlayFlashGrunt();
+                EnemyStunned?.Invoke(enemy);
+            }
             if (peakPush > 0f && beam.repelledEnemies.Add(enemy))
             {
                 Vector2 away = enemy.transform.position - transform.position;
                 // Use the full cone length so the expanding front does not weaken every first contact equally.
                 float distanceFraction = Mathf.Clamp01(away.magnitude / beam.coneRange);
                 float speed = peakPush * Mathf.Lerp(1f, .25f, distanceFraction);
+                if (beam.repelledEnemies.Count == 1) CampaignAudio.Play(CampaignSound.FlashPush, .21f, .035f, .1f);
                 enemy.ApplyCampaignFlashRepulsion(away.sqrMagnitude > .0001f ? away : direction, speed);
             }
         }

@@ -25537,7 +25537,7 @@ Transform:
   m_GameObject: {fileID: 1557138602}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0.936, y: -0.017, z: 0}
+  m_LocalPosition: {x: 1.356, y: 0.267, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -25600,15 +25600,15 @@ SpriteRenderer:
   m_SortingLayer: 1
   m_SortingOrder: 1
   m_MaskInteraction: 0
-  m_Sprite: {fileID: -220298887, guid: f03cd7ca432c41844878c2db8e0ac9d7, type: 3}
+  m_Sprite: {fileID: -1628324852, guid: 3a570bec07cfbfe4885c09973f662bad, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0
   m_DrawMode: 0
-  m_Size: {x: 1.125, y: 0.5}
+  m_Size: {x: 2, y: 2}
   m_AdaptiveModeThreshold: 0.5
   m_SpriteTileMode: 0
-  m_WasSpriteAssigned: 0
+  m_WasSpriteAssigned: 1
   m_SpriteSortPoint: 0
 --- !u!114 &1320646797
 MonoBehaviour:
@@ -34341,12 +34341,12 @@ SpriteRenderer:
   m_SortingLayer: 1
   m_SortingOrder: 0
   m_MaskInteraction: 0
-  m_Sprite: {fileID: 21300000, guid: 51f9148a3d6e489baf02b0ecd084ca42, type: 3}
+  m_Sprite: {fileID: -1343615571, guid: 1719a38d005e1274cbd0312c8bf19a8a, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0
   m_DrawMode: 0
-  m_Size: {x: 2.75, y: 2.75}
+  m_Size: {x: 2, y: 2}
   m_AdaptiveModeThreshold: 0.5
   m_SpriteTileMode: 0
   m_WasSpriteAssigned: 1
@@ -34361,7 +34361,7 @@ Animator:
   m_GameObject: {fileID: 5486224884018677120}
   m_Enabled: 1
   m_Avatar: {fileID: 0}
-  m_Controller: {fileID: 9100000, guid: 02ed73c088bd03b4f9e8acdcf686c86e, type: 2}
+  m_Controller: {fileID: 22100000, guid: 90de7c097315cc240851278939191056, type: 2}
   m_CullingMode: 0
   m_UpdateMode: 0
   m_ApplyRootMotion: 0
@@ -34449,6 +34449,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 5742eabd0b991784485aea1f4ecf73d0, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  mainCamera: {fileID: 0}
   isOnMenu: 0
   showDebug: 0
   playerClone: 0
@@ -34811,6 +34812,10 @@ MonoBehaviour:
         m_CallState: 2
     m_ActionId: 5d1be0b4-93b1-48a7-a5d9-23b957df5220
     m_ActionName: 'Player/Cheats[/Keyboard/f9]'
+  - m_PersistentCalls:
+      m_Calls: []
+    m_ActionId: e32ec7dd-901e-47e0-9801-8e75623c8109
+    m_ActionName: 'Player/Flash[/Mouse/rightButton]'
   m_NeverAutoSwitchControlSchemes: 0
   m_DefaultControlScheme: 
   m_DefaultActionMap: Player
@@ -34829,8 +34834,11 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   globalStats: {fileID: 11400000, guid: 9279a94017906e842a77a5ca9f4e2026, type: 2}
+  cornerCorrectionDistance: 0.15
   obstacleImpactSound: {fileID: 8300000, guid: 9e9f29aaf14b22a42aa64bf853e6af26, type: 3}
   obstacleImpactMixer: {fileID: -3165942800488051908, guid: 7e984f512e89b60468e829489e8883e3, type: 2}
+  obstacleImpactVolume: 0.2
+  obstacleImpactMinSpeed: 2.5
 --- !u!114 &1983159302
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -35080,7 +35088,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   currentCharacterData: {fileID: 11400000, guid: ab67ced511fe3ef489c4968f6a1df255, type: 2}
-  campaignCharacter: {fileID: 11400000, guid: f011224038af401bb8cf87c9c4466c66, type: 2}
+  campaignCharacter: {fileID: 11400000, guid: a956d4a073938aa4890c1a117a14280d, type: 2}
   charactersData:
   - {fileID: 11400000, guid: eb2ab77753ca85649a6995e75c7f218a, type: 2}
   - {fileID: 11400000, guid: ab67ced511fe3ef489c4968f6a1df255, type: 2}
@@ -35145,7 +35153,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 3ad3b7ef6d802584dabb4c470838d5e7, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::BlueCrystalInventory
   count: 0
   playerOrbitRadius: 1.1
@@ -35163,7 +35171,7 @@ MonoBehaviour:
   m_Enabled: 0
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: c1dd3ee69216cd54b99e1416ce54c06a, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::BeamMeleeUsesManager
   headAnimator: {fileID: 0}
   headStateNames:
@@ -35181,7 +35189,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 40d154f1b344ba545a3b0b0f8926d5e2, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::BeamMeleeAttack
   playerInput: {fileID: 5486224884018677144}
   beamOrigin: {fileID: 5486224884018677125}
@@ -35196,7 +35204,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 9b5977b50b6190944aaf57c3fb9a5799, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::EnsureStartingPistol
   gunInventory: {fileID: 9170395124740432100}
   startingPistol: {fileID: 11400000, guid: 13522032fe334e1f862a3ecc601881c9, type: 2}

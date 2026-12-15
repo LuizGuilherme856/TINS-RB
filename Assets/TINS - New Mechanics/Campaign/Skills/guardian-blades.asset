@@ -14,10 +14,10 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::TINS.Campaign.CampaignSkill
   id: guardian-blades
   displayName: "Lâminas Guardiãs"
-  description: "Cada nível coloca uma lâmina em órbita da torre. A torre perde uma lâmina por golpe recebido."
+  description: "Uma lâmina por nível orbita a árvore. Cada golpe na árvore destrói uma lâmina."
   icon: {fileID: -1907998311, guid: 852e340944c9cd6468329e12ce36e914, type: 3}
   maximumRank: 2
-  soulCost: 135
+  soulCost: 180
   unlockCost: 0
   soulCostGrowth: 2
   soulCostsByRank: []
@@ -37,8 +37,8 @@ MonoBehaviour:
   requireAllRevealPrerequisites: 1
   requireAllPrerequisites: 1
   prerequisites:
-  - skill: {fileID: 11400000, guid: bb0d8907094c4f0eba83d5014a915545, type: 2}
+  - skill: {fileID: 11400000, guid: f73c54c6c3ba4954ea493441fc8c4548, type: 2}
     minimumRank: 1
   revealPrerequisites: []
   exclusiveWith: []
-  editorPosition: {x: -364, y: -468}
+  editorPosition: {x: -749, y: -417}

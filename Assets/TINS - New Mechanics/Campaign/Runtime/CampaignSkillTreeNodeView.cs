@@ -35,6 +35,37 @@ namespace TINS.Campaign
         private bool hovered;
         private float reveal = 1f;
         private float pulse;
+        private CampaignUnlockGlint glint;
+        private bool playingUnlock;
+
+        internal void ShowUnlock(float progress, bool root)
+        {
+            if (progress >= 1f && !playingUnlock) return;
+            playingUnlock = progress < 1f;
+            reveal = 1f;
+            canvasGroup.interactable = !playingUnlock || root;
+            canvasGroup.blocksRaycasts = !playingUnlock || root;
+            canvasGroup.alpha = root ? 1f : Mathf.Clamp01(progress * 5f);
+            if (!playingUnlock)
+            {
+                if (glint) Destroy(glint.gameObject);
+                art.localScale = Vector3.one;
+                return;
+            }
+            if (!glint)
+            {
+                glint = new GameObject("Clarão", typeof(RectTransform), typeof(CanvasRenderer), typeof(CampaignUnlockGlint))
+                    .GetComponent<CampaignUnlockGlint>();
+                glint.transform.SetParent(art, false);
+                UIChrome.Place(glint.rectTransform, UIChrome.Center, 0f, 0f,
+                    frame.rectTransform.rect.width, frame.rectTransform.rect.height);
+                glint.raycastTarget = false;
+            }
+            float pop = progress < .32f ? Mathf.SmoothStep(root ? 1f : .25f, 1.22f, progress / .32f)
+                : Mathf.SmoothStep(1.22f, 1f, (progress - .32f) / .68f);
+            art.localScale = Vector3.one * pop;
+            glint.Draw(progress, root);
+        }
 
         private void Awake()
         {
@@ -48,6 +79,7 @@ namespace TINS.Campaign
             selectionRing.sprite = theme.skillFrames[0];
             selectionRing.type = UnityEngine.UI.Image.Type.Simple;
             selectionRing.preserveAspect = true;
+            if (art.TryGetComponent<UnityEngine.UI.Image>(out var square)) square.enabled = false;
             var plate = UIChrome.Layer(art,"Núcleo",theme.raised);
             UIChrome.Place(plate.rectTransform,UIChrome.Center,0,0,frame.rectTransform.rect.width * .58f,frame.rectTransform.rect.height * .58f);
             plate.transform.localRotation = Quaternion.Euler(0,0,45);
@@ -136,6 +168,7 @@ namespace TINS.Campaign
 
         private void Update()
         {
+            if (playingUnlock) return;
             float delta = Time.unscaledDeltaTime;
             reveal = Mathf.MoveTowards(reveal, 1f, delta * 4f);
             pulse = Mathf.MoveTowards(pulse, 0f, delta * .9f);
@@ -156,6 +189,7 @@ namespace TINS.Campaign
 
         private void OnDisable()
         {
+            if (playingUnlock) ShowUnlock(1f, false);
             hovered = false;
             reveal = 1f;
             pulse = 0f;

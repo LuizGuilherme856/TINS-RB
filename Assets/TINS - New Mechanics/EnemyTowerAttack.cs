@@ -68,6 +68,8 @@ public sealed class EnemyTowerAttack : MonoBehaviour
     private void BeginAttack()
     {
         IsAttacking = true;
+        if (CampaignCombatRules.IsCampaignMission && enemyHealth && enemyHealth.enemyData)
+            CampaignAudio.HeavyEnemy(enemyHealth.enemyData.EnemyName, false);
         impactApplied = false;
         SetMovementPaused(true);
         if (body != null && body.bodyType != RigidbodyType2D.Static) body.linearVelocity = Vector2.zero;

@@ -73,6 +73,7 @@ crashlytics-build.properties
 
 # Ignore .mp4 files because they are too big
 *.mp4
+!/Assets/Videos/MenuPrincipal/FundoMenu4x.mp4
 
 # Local Unity tools and backups
 /TechBoohBackups/
@@ -80,3 +81,6 @@ crashlytics-build.properties
 *.slnx
 /UpgradeLog.htm
 /.vscode/
+
+# Microsoft Word lock files
+~$*.docx

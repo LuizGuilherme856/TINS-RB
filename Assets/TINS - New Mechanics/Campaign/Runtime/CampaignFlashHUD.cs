@@ -52,7 +52,8 @@ namespace TINS.Campaign
             var backdrop = panel.GetComponent<UnityEngine.UI.Image>();
             UIChrome.Slice(backdrop, UIChrome.T.inset, Color.white);
             unit = UIPixelMetric.Unit(root);
-            panel.Find("Flash Icon").gameObject.SetActive(false);
+            var icon = panel.Find("Flash Icon");
+            if (icon) icon.gameObject.SetActive(false);
         }
 
         public void Bind(BeamMeleeUsesManager source)
@@ -103,7 +104,8 @@ namespace TINS.Campaign
 
                 int rows = (maximum + SlotsPerRow - 1) / SlotsPerRow;
                 Layout(chargeRow, unit * 2, width, 0f);
-                Layout(panel, 0f, width + 6*unit, (rows - 1) * RowStep + SlotHeight + 4*unit);
+                float height = (rows - 1) * RowStep + SlotHeight + 4 * unit;
+                Layout(panel, 0f, width + 6 * unit, height);
                 root.sizeDelta = panel.sizeDelta;
             }
 

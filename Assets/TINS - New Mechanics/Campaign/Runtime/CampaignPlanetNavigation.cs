@@ -29,10 +29,6 @@ namespace TINS.Campaign
         [SerializeField] private TMP_Text detailStatus;
         [SerializeField] private UnityEngine.UI.Image detailMeter;
         [SerializeField] private CanvasGroup detailCard;
-        [SerializeField] private AudioSource feedbackAudio;
-        [SerializeField] private AudioClip selectSound;
-        [SerializeField] private AudioClip lockedSound;
-        [SerializeField] private AudioClip backSound;
         [SerializeField, Min(0)] private float zoomDuration = .32f;
 
         private CampaignCatalog catalog;
@@ -102,7 +98,7 @@ namespace TINS.Campaign
             gameObject.SetActive(true);
             LoadPlanetRotations();
             ShowOverview(true);
-            if (!profile.IntroVictoryClaimed) return;
+            if (!profile.IntroVictoryClaimed || profile.IsPurified(catalog.GetPlanet("velaria"))) return;
             CampaignPlanetMarker velaria = Array.Find(markers, marker => marker != null && marker.PlanetId == "velaria");
             Transform target = velaria != null ? velaria.Button.transform : null;
             Func<Vector3> meter = velaria != null && routeChart != null ? () => routeChart.ProgressWorldPosition(velaria) : null;
@@ -115,8 +111,8 @@ namespace TINS.Campaign
         public bool TryGoBack()
         {
             if (selectedIndex < 0) return false;
-            PlaySound(backSound);
-            ShowOverview();
+            CampaignAudio.Request(CampaignCue.Back);
+            CampaignInterface.SwitchPanel(() => ShowOverview());
             return true;
         }
 
@@ -153,6 +149,7 @@ namespace TINS.Campaign
         {
             yield return null;
             while (CampaignJourneyPopup.IsOpen) yield return null;
+            int routeNumber = 0;
             for (int i = 0; i < campaignOrder.Length; i++)
             {
                 var marker = campaignOrder[i];
@@ -165,8 +162,15 @@ namespace TINS.Campaign
                 if (index < 0 || campaignOrder[index] == null) continue;
                 mapViewport?.FitOverview();
                 const float travel = .78f, pulse = .58f;
+                bool sounded = false;
+                float routePitch = routeNumber++ % 2 == 0 ? 1f : 1.26f;
                 for (float elapsed = 0; elapsed < travel; elapsed += Time.unscaledDeltaTime)
                 {
+                    if (!sounded && elapsed >= travel - .39f / routePitch)
+                    {
+                        sounded = true;
+                        CampaignAudio.Play(CampaignSound.Route, .3f, pitch: routePitch);
+                    }
                     routeChart?.ShowRouteSignal(campaignOrder[index], marker, elapsed / travel, 0f);
                     yield return null;
                 }
@@ -174,7 +178,7 @@ namespace TINS.Campaign
                     DestinationColor(CampaignDestinationState.Available), 0, planet.missionsToPurify);
                 pulsingMarker = marker;
                 pulseBaseScale = marker.PlanetArt.rectTransform.localScale;
-                PlaySound(selectSound);
+                if (!sounded) CampaignAudio.Play(CampaignSound.Route, .3f, pitch: routePitch);
                 for (float elapsed = 0; elapsed < pulse; elapsed += Time.unscaledDeltaTime)
                 {
                     float t = elapsed / pulse;
@@ -187,6 +191,9 @@ namespace TINS.Campaign
                 profile.Save();
             }
             routeReveal = null;
+            if (!selected && profile.IsPurified(catalog.GetPlanet("velaria")) &&
+                (profile.MissionsOn("nivora") == 0 || profile.MissionsOn("marevia") == 0))
+                CampaignJourneyPopup.Show(profile, "choose-route");
         }
 
         private void ClearRouteEffect()
@@ -270,7 +277,7 @@ namespace TINS.Campaign
             if (PendingRoute(index)) return;
             if (!profile.IsUnlocked(catalog, index))
             {
-                PlaySound(lockedSound);
+                CampaignAudio.Request(CampaignCue.Error);
                 CampaignPlanet required = profile.FirstUnpurifiedPrerequisite(catalog, index);
                 if (mapHint != null)
                     mapHint.text = required != null
@@ -280,7 +287,7 @@ namespace TINS.Campaign
             }
             if (!profile.IntroVictoryClaimed && index == 0)
             {
-                PlaySound(selectSound);
+                CampaignAudio.Request(CampaignCue.Forward);
                 launch(index);
                 return;
             }
@@ -288,16 +295,23 @@ namespace TINS.Campaign
             if (routeReveal != null) StopCoroutine(routeReveal);
             routeReveal = null;
             ClearRouteEffect();
+            CampaignAudio.Request(CampaignCue.Forward);
+            CampaignInterface.SwitchPanel(() => OpenDetails(marker, index, planet));
+        }
+
+        private void OpenDetails(CampaignPlanetMarker marker, int index, CampaignPlanet planet)
+        {
             selected = marker;
             selectedIndex = index;
-            PlaySound(selectSound);
             focusedPlanet.sprite = marker.PlanetArt.sprite;
             focusedPlanet.color = marker.PlanetArt.color;
             detailImage.sprite = marker.DetailImage;
             planetName.text = planet.displayName;
-            description.text = planet.description;
-            rewards.text = CampaignCatalog.Amount("almas", planet.victorySouls) + "     " +
-                CampaignCatalog.Amount(planet.rewardResourceId, planet.rewardPerMission);
+            bool intro = !profile.IntroVictoryClaimed && planet.id == "velaria";
+            description.text = intro ? "Tutorial  ·  Proteja a árvore e entregue três almas para obter o Flash." : planet.description;
+            int minimum = intro ? CampaignProfile.IntroVictoryBonus + CampaignMissionTutorial.SoulGoal : planet.victorySouls;
+            rewards.text = CampaignCatalog.Amount("almas", minimum) + "     " +
+                (intro ? "" : CampaignCatalog.Amount(planet.rewardResourceId, planet.rewardPerMission));
             progress.text = $"Purificação  {profile.MissionsOn(planet.id)}/{planet.missionsToPurify}";
             launchButton.interactable = true;
             if (detailMeter != null)
@@ -328,7 +342,7 @@ namespace TINS.Campaign
             overview.SetActive(false);
             focus.anchoredPosition = start;
             focus.sizeDelta = startSize;
-            if (detailCard != null) detailCard.alpha = 0f;
+            if (detailCard != null) detailCard.alpha = 1f;
             details.SetActive(true);
             ApplyPlanetFrame();
             StartCoroutine(Zoom(focus, start, startSize));
@@ -394,19 +408,12 @@ namespace TINS.Campaign
                 float blend = Mathf.SmoothStep(0, 1, elapsed / zoomDuration);
                 target.anchoredPosition = Vector2.LerpUnclamped(start, focusPosition, blend);
                 target.sizeDelta = Vector2.LerpUnclamped(startSize, focusSize, blend);
-                if (detailCard != null) detailCard.alpha = blend;
                 yield return null;
             }
             target.anchoredPosition = focusPosition;
             target.sizeDelta = focusSize;
-            if (detailCard != null) detailCard.alpha = 1f;
         }
 
-        private void PlaySound(AudioClip clip)
-        {
-            if (feedbackAudio != null && clip != null)
-                feedbackAudio.PlayOneShot(clip);
-        }
 
         private static void Select(UnityEngine.UI.Button button)
             => EventSystem.current?.SetSelectedGameObject(button.gameObject);

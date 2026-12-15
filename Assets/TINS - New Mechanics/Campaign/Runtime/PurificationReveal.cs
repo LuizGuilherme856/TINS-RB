@@ -29,6 +29,8 @@ public sealed class PurificationReveal : MonoBehaviour
     [SerializeField] private SpriteRenderer corruptedFloor;
     [SerializeField] private SpriteRenderer edgeGlow;
     private bool hasInvokedWinGame;
+    private System.Func<float, float> penumbraWidthAt;
+    private bool steppedPenumbra;
 
     public Light2D PurificationLight => purificationLight;
 
@@ -53,6 +55,28 @@ public sealed class PurificationReveal : MonoBehaviour
     {
         radius = Mathf.Max(0.01f, radius);
         ApplyRadius();
+    }
+
+    // Only the Light2D falloff changes. Combat, the reveal mask and the win condition still use Radius.
+    internal void SetVisualFalloff(System.Func<float, float> widthAtRadius, bool stepped = false)
+    {
+        steppedPenumbra = stepped;
+        penumbraWidthAt = widthAtRadius;
+        UpdateLight();
+    }
+
+    private void UpdateLight()
+    {
+        if (purificationLight == null) return;
+        SetLightRadii(purificationLight, radius, penumbraWidthAt?.Invoke(radius) ?? glowLightPadding, steppedPenumbra);
+    }
+
+    public static void SetLightRadii(Light2D light, float radius, float width, bool stepped)
+    {
+        // Keep real 2D shadows. The city shader handles the falloff in discrete bands.
+        float outer = radius + width;
+        light.pointLightOuterRadius = outer;
+        light.pointLightInnerRadius = stepped ? Mathf.Max(radius, outer - .001f) : radius;
     }
 
     private void ApplyRadius()
@@ -89,13 +113,7 @@ public sealed class PurificationReveal : MonoBehaviour
             }
         }
 
-        if (purificationLight != null)
-        {
-            // Keep the fully-lit inner area aligned with the reveal, then fade out
-            // through a wider outer radius. The inner/outer gap defines the penumbra.
-            purificationLight.pointLightOuterRadius = radius + glowLightPadding;
-            purificationLight.pointLightInnerRadius = radius;
-        }
+        UpdateLight();
 
         if (Application.isPlaying && NotifyAtWinRadius && !hasInvokedWinGame && radius >= Mathf.Max(0.01f, WinRadius))
         {

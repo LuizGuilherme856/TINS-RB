@@ -10,11 +10,11 @@ namespace TINS.Campaign
     [DefaultExecutionOrder(950)]
     internal sealed class CampaignPointer : MonoBehaviour
     {
-        private readonly Dictionary<Sprite,Texture2D> textures = new();
+        private readonly Dictionary<Texture2D,Texture2D> textures = new();
         private readonly List<RaycastResult> hits = new();
         private PointerEventData pointer;
         private EventSystem events;
-        private Sprite last;
+        private Texture2D last;
         private int pixel;
         private Vector2 origin;
         private bool canDrag;
@@ -35,9 +35,17 @@ namespace TINS.Campaign
                 pointer = events ? new PointerEventData(events) : null;
             }
             var pos = mouse.position.ReadValue();
-            bool combat = CampaignMissionRuntime.Active != null && Time.timeScale > 0 && !CampaignJourneyPopup.IsOpen;
             if (CampaignMissionVignette.IsLoading) { Set(T.hourglassBusy,3,6); return; }
-            if (combat) { Set(T.crosshairs,7,7); return; }
+            var mission = CampaignMissionRuntime.Active;
+            if (mission && (!mission.IsResolved || mission.AwaitingExtraction) &&
+                Time.timeScale > 0 && !CampaignJourneyPopup.IsOpen)
+            {
+                // The original 320px cursor contains a 16-by-16 pixel design.
+                if (T.missionReticle) SetTexture(T.missionReticle,16,16,8,8);
+                else Set(T.crosshairs,7,7);
+                canDrag = false;
+                return;
+            }
             GameObject hit = null;
             if (events && pointer != null)
             {
@@ -78,22 +86,37 @@ namespace TINS.Campaign
 
         private void Set(Sprite sprite, float x, float y)
         {
-            if (last == sprite) return;
-            last = sprite;
-            if (!textures.TryGetValue(sprite, out var texture))
+            var src = sprite.texture;
+            SetTexture(src,src.width,src.height,x,y);
+        }
+
+        private void SetTexture(Texture2D src, int w, int h, float x, float y)
+        {
+            if (last == src) return;
+            last = src;
+            if (!textures.TryGetValue(src, out var texture))
             {
-                var src = sprite.texture;
-                int width = src.width * pixel, height = src.height * pixel;
-                texture = new Texture2D(width,height,TextureFormat.RGBA32,false) { filterMode = FilterMode.Point };
+                int width = w * pixel, height = h * pixel;
+                texture = new Texture2D(width,height,TextureFormat.RGBA32,false)
+                {
+                    filterMode = FilterMode.Point,
+                    wrapMode = TextureWrapMode.Clamp,
+                    anisoLevel = 0
+                };
                 var original = src.GetPixels32();
                 var data = new Color32[width*height];
                 for (int i=0; i<data.Length; ++i)
-                    data[i] = original[i/width/pixel * src.width + i%width/pixel];
+                {
+                    int sx = (2 * (i % width / pixel) + 1) * src.width / (2 * w);
+                    int sy = (2 * (i / width / pixel) + 1) * src.height / (2 * h);
+                    data[i] = original[sy * src.width + sx];
+                }
                 texture.SetPixels32(data);
                 texture.Apply();
-                textures[sprite] = texture;
+                textures[src] = texture;
             }
-            Cursor.SetCursor(texture,new Vector2(x,y)*pixel,CursorMode.Auto);
+            // Draw at the exact game pixel size, avoiding a second resize by the OS cursor theme.
+            Cursor.SetCursor(texture,new Vector2(x,y)*pixel,CursorMode.ForceSoftware);
         }
 
         private void OnDisable() => Clear();

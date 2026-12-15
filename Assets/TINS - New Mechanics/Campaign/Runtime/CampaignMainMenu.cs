@@ -1,9 +1,10 @@
 using System;
+using System.Collections;
 using TMPro;
 using UnityEngine;
 using UnityEngine.EventSystems;
-using UnityEngine.SceneManagement;
 using UnityEngine.UI;
+using UnityEngine.Video;
 
 namespace TINS.Campaign
 {
@@ -16,7 +17,6 @@ namespace TINS.Campaign
         [SerializeField] private Button quit;
         [SerializeField] private Button titleSettingsButton;
 
-        private bool entering;
         private bool loadingScene;
         private bool confirmingReset;
         private Button resetProgress;
@@ -31,6 +31,8 @@ namespace TINS.Campaign
         private void Start()
         {
             if (gameObject.scene.name != TitleScene) return;
+            PixelVoidMusic.PlayTitle(transform);
+            StartCoroutine(AnimateTitleIfPaused());
             var settingsRect = (RectTransform)titleSettingsButton.transform;
             resetProgress = Instantiate(titleSettingsButton, settingsRect.parent, false);
             resetProgress.name = "Reset Campaign";
@@ -49,17 +51,45 @@ namespace TINS.Campaign
             {
                 if (confirmingReset) ShowTitleOptions(false);
                 else LoadMenuScene(CampaignTravel.BaseScene);
-            }, null, null);
+            }, null);
             titleSettingsButton.onClick.AddListener(() => LoadMenuScene(SettingsScene));
             CampaignMenuStyle.Apply(explore, true);
             ShowTitleOptions(false);
+            if (focusSettingsOnReturn) CampaignAudio.Play(CampaignSound.ReturnTitle, .26f);
             var firstButton = focusSettingsOnReturn ? titleSettingsButton : explore;
             focusSettingsOnReturn = false;
             EventSystem.current?.SetSelectedGameObject(firstButton.gameObject);
         }
 
+        // Some decoders prepare frame zero but stay paused despite Play On Awake.
+        private IEnumerator AnimateTitleIfPaused()
+        {
+            var video = transform.root.GetComponentInChildren<VideoPlayer>();
+            if (!video || !video.playOnAwake || !video.isLooping) yield break;
+
+            while (video && video.isActiveAndEnabled && !video.isPrepared) yield return null;
+            yield return new WaitForSecondsRealtime(.5f);
+            if (!video || !video.isPaused || video.frame > 0 || !video.canSetTime ||
+                video.frameCount == 0 || video.frameRate <= 0) yield break;
+
+            double start = Time.unscaledTimeAsDouble;
+            long lastFrame = 0;
+            while (video && video.isActiveAndEnabled && video.isPrepared && !video.isPlaying)
+            {
+                long frame = (long)((Time.unscaledTimeAsDouble - start) * video.frameRate) % (long)video.frameCount;
+                if (frame != lastFrame)
+                {
+                    video.frame = frame;
+                    lastFrame = frame;
+                }
+                yield return null;
+            }
+        }
+
         private void ShowTitleOptions(bool confirm)
         {
+            if (confirm) CampaignAudio.Play(CampaignSound.Reset, .31f, replacesClick: true);
+            else if (confirmingReset) CampaignAudio.Request(CampaignCue.Back);
             confirmingReset = confirm;
             bool hasSave = CampaignProfile.HasSavedProfile;
             Prepare(true, hasSave);
@@ -85,23 +115,27 @@ namespace TINS.Campaign
         {
             if (!confirmingReset) ShowTitleOptions(true);
             else if (CampaignProfile.DeleteSavedProfile()) ShowTitleOptions(false);
-            else resetNotice.text = "Falha ao apagar o progresso. Tente novamente.";
+            else
+            {
+                CampaignAudio.Request(CampaignCue.Error);
+                resetNotice.text = "Falha ao apagar o progresso. Tente novamente.";
+            }
         }
 
         private void LoadMenuScene(string scene)
         {
-            if (loadingScene) return;
+            if (loadingScene || CampaignInterface.Switching || CampaignMissionVignette.IsLoading) return;
             loadingScene = true;
             overlay.interactable = false;
             focusSettingsOnReturn = scene == SettingsScene;
-            SceneManager.LoadSceneAsync(scene, LoadSceneMode.Single);
+            CampaignMissionVignette.LoadScene(scene);
         }
 
-        internal void Bind(Action leave, Action openMissions, Action openSkills)
+        internal void Bind(Action leave, Action openMissions)
         {
             explore.onClick.AddListener(() => leave());
             if (openMissions != null) missions.onClick.AddListener(() => openMissions());
-            if (openSkills != null) skills.onClick.AddListener(() => openSkills());
+            skills.gameObject.SetActive(false);
             if (gameObject.scene.name == CampaignTravel.BaseScene)
             {
                 AddReturnToTitleButton();
@@ -131,7 +165,7 @@ namespace TINS.Campaign
             quitRect.anchoredPosition = new Vector2(rightColumn.anchoredPosition.x, quitRect.anchoredPosition.y);
 #endif
             button.gameObject.SetActive(true);
-            CampaignMenuStyle.NavigationGrid(explore,missions,skills,button,quit.gameObject.activeSelf ? quit : null);
+            CampaignMenuStyle.NavigationGrid(explore,missions,null,button,quit.gameObject.activeSelf ? quit : null);
         }
 
         internal void Prepare(bool titleScreen, bool hasSave)
@@ -139,13 +173,11 @@ namespace TINS.Campaign
             TMP_Text label = explore.GetComponentInChildren<TMP_Text>(true);
             if (label != null) label.text = titleScreen && !hasSave ? "Jogar" : "Continuar";
             missions.gameObject.SetActive(!titleScreen || missions == titleSettingsButton);
-            skills.gameObject.SetActive(!titleScreen);
         }
 
         private void OnEnable()
         {
-            overlay.alpha = 0f;
-            entering = true;
+            overlay.alpha = 1f;
             EventSystem.current?.SetSelectedGameObject(explore.gameObject);
         }
 
@@ -160,9 +192,6 @@ namespace TINS.Campaign
                 pad?.leftStick.ReadValue().sqrMagnitude > .25f || keyboard?.upArrowKey.wasPressedThisFrame == true ||
                 keyboard?.downArrowKey.wasPressedThisFrame == true || keyboard?.tabKey.wasPressedThisFrame == true))
                 events.SetSelectedGameObject(explore.gameObject);
-            if (!entering) return;
-            overlay.alpha = Mathf.MoveTowards(overlay.alpha, 1f, Time.unscaledDeltaTime / .26f);
-            entering = overlay.alpha < 1f;
         }
     }
 }

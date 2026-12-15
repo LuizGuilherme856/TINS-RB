@@ -11,7 +11,8 @@ namespace TINS.Campaign
     {
         public static CampaignBaseController Active { get; private set; }
         public event Action<int> SoulsChanged;
-        private enum Panel { None, Menu, Missions, Skills, Results }
+        private enum Panel { None, Menu, Missions, Skills, Armory, Results }
+        private CampaignArmory armory;
 
         [SerializeField] private CampaignCatalog catalog;
         [SerializeField] private PlayerInputHandler playerInput;
@@ -39,11 +40,11 @@ namespace TINS.Campaign
         [SerializeField] private Button originalSkillTreeButton;
         private BaseStationInteractable[] stations;
         private BaseStationInteractable nearbyStation;
+        private BaseStationInteractable lastAudibleStation;
         private Image stationCard;
         private CampaignProfile profile;
         private CampaignMissionVignette.FlightAssets flightAssets;
         private Panel currentPanel;
-        private PauseMenuManager legacyMenus;
         private bool pauseRequested;
         private CampaignShipJourney shipJourney;
         private bool enteringShip;
@@ -51,6 +52,7 @@ namespace TINS.Campaign
         private bool launchingMission;
         private string statusMessage;
         private TMP_Text campaignSkillsWallet;
+        private UnityEngine.UI.Image soulPlate;
         private TMP_Text campaignSkillsFeedback;
 
         public CampaignProfile Profile => profile;
@@ -71,7 +73,7 @@ namespace TINS.Campaign
         public void RefundSoulsForTree(int amount, string nodeId)
         {
             if (profile == null || amount <= 0 || !profile.RecordTreeSkillRefund(nodeId)) return;
-            profile.souls += amount;
+            profile.souls += CampaignProfile.NetRefund(amount);
             profile.soulsInvested = Mathf.Max(0, profile.soulsInvested - amount);
             profile.Save();
             Refresh();
@@ -96,8 +98,8 @@ namespace TINS.Campaign
             planetWindow?.Show(catalog, profile);
             if (planetNavigation == null) EnsureMapLayers();
             if (playerInput == null) playerInput = FindFirstObjectByType<PlayerInputHandler>();
-            legacyMenus = FindFirstObjectByType<PauseMenuManager>();
             if (playerMovement == null && playerInput != null) playerMovement = playerInput.GetComponent<PlayerMovement>();
+            CampaignSoundscape.Bind(playerInput);
             if (campaignSkillTree == null && skillPanel != null)
                 campaignSkillTree = skillPanel.GetComponent<CampaignSkillTreeView>();
             stations = FindObjectsByType<BaseStationInteractable>(FindObjectsSortMode.None);
@@ -132,7 +134,7 @@ namespace TINS.Campaign
                 }
             Refresh();
             if (mainMenu != null)
-                mainMenu.Bind(ClosePanels, () => OpenFromMenu(ShowMissionBoard), () => OpenFromMenu(ShowSkillTree));
+                mainMenu.Bind(ClosePanels, () => OpenFromMenu(ShowMissionBoard));
             if (CampaignTravel.ReturnResult != null)
             {
                 var result = CampaignTravel.ReturnResult;
@@ -143,7 +145,7 @@ namespace TINS.Campaign
                 CampaignExpeditionResultScreen.Show(result, soulsLabel, () =>
                 {
                     playerInput?.SetPauseInputBlocked(false);
-                    ClosePanels();
+                    HidePanels();
                     if (result.completed == 2 && result.planet == catalog.GetPlanet("velaria")?.displayName)
                         shipJourney?.SuggestUpgrades();
                 });
@@ -251,9 +253,6 @@ namespace TINS.Campaign
         internal bool TryRequestPause()
         {
             if (!isActiveAndEnabled || mainMenu == null) return false;
-            // An explicitly opened RB inventory still owns its close command.
-            if (legacyMenus != null && (legacyMenus.IsInventoryActive() || legacyMenus.IsPauseMenuActive()))
-                return false;
             pauseRequested = true;
             return true;
         }
@@ -262,18 +261,22 @@ namespace TINS.Campaign
         {
             bool pause = pauseRequested;
             pauseRequested = false;
-            if (launchingMission || CampaignJourneyPopup.IsOpen || currentPanel == Panel.Results) return;
+            if (launchingMission || CampaignInterface.Switching || CampaignMissionVignette.IsLoading || CampaignJourneyPopup.IsOpen || currentPanel == Panel.Results) return;
             if (currentPanel == Panel.None)
             {
                 if (enteringShip)
                 {
                     enteringShip = false;
                     shipJourney?.Enter();
-                    if (CampaignJourneyPopup.IsOpen) return;
+                    if (CampaignJourneyPopup.IsOpen)
+                    {
+                        HandleGameOverScreen.HideEntryCurtain(gameObject.scene);
+                        return;
+                    }
                 }
                 shipJourney?.CheckFirstStep();
             }
-            else if (showPurchaseHint && currentPanel == Panel.Skills)
+            else if (showPurchaseHint && currentPanel == Panel.Skills && campaignSkillTree?.RevealingFlash != true)
             {
                 showPurchaseHint = false;
                 if (CampaignJourneyPopup.Show(profile, "flash-purchased", RestoreSkillFocus, campaignSkillTree?.InitialButton?.transform)) return;
@@ -282,7 +285,11 @@ namespace TINS.Campaign
             bool back = Gamepad.current?.buttonEast.wasPressedThisFrame == true;
             if (currentPanel == Panel.None)
             {
-                if (pause) ShowMainMenu();
+                if (pause && mainMenu && !CampaignMissionVignette.IsLoading)
+                {
+                    SetPlayerPaused(true);
+                    CampaignInterface.SwitchPanel(ShowMainMenu);
+                }
                 return;
             }
             if (currentPanel == Panel.Skills) FitSkillPanelToCanvas();
@@ -303,6 +310,7 @@ namespace TINS.Campaign
                 foreach (BaseStationInteractable station in stations)
                 {
                     if (station == null || !station.isActiveAndEnabled || !station.BelongsTo(this)) continue;
+                    //station.ShowPlayerBehind(playerInput.transform.position);
                     float distance = station.DistanceSquaredTo(playerInput.transform.position);
                     if (distance > station.InteractionRadiusSquared || distance >= nearestDistance) continue;
                     nearest = station;
@@ -310,7 +318,21 @@ namespace TINS.Campaign
                 }
             }
 
+            if (lastAudibleStation && playerInput &&
+                lastAudibleStation.DistanceSquaredTo(playerInput.transform.position) > lastAudibleStation.InteractionRadiusSquared * 1.45f)
+                lastAudibleStation = null;
             if (nearbyStation == nearest) return;
+            if (nearest && nearest != lastAudibleStation)
+            {
+                lastAudibleStation = nearest;
+                var sound = nearest.StationType switch
+                {
+                    BaseStationType.MissionBoard => CampaignSound.Expeditions,
+                    BaseStationType.WeaponRack => CampaignSound.Rack,
+                    _ => CampaignSound.Console
+                };
+                CampaignAudio.Play(sound, .22f, interval: .8f);
+            }
             if (stationCard) Destroy(stationCard.gameObject);
             if (nearbyStation != null) nearbyStation.SetPromptVisible(false);
             nearbyStation = nearest;
@@ -330,7 +352,12 @@ namespace TINS.Campaign
                 if (stationCard) Destroy(stationCard.gameObject);
                 if (statusLabel)
                     stationCard = CampaignPrompt.Station(statusLabel,
-                        nearbyStation.StationType == BaseStationType.MissionBoard ? "Expedições" : "Habilidades",
+                        nearbyStation.StationType switch
+                        {
+                            BaseStationType.MissionBoard => "Setor de expedições",
+                            BaseStationType.WeaponRack => "Armaria",
+                            _ => "Habilidades"
+                        },
                         device == InputPromptDeviceType.KeyboardMouse ? null : nearbyStation.PromptSprite);
             }
             shipJourney?.UpdateMoveGlyph();
@@ -340,7 +367,15 @@ namespace TINS.Campaign
         {
             if (!isActiveAndEnabled || launchingMission || CampaignJourneyPopup.IsOpen) return;
             UpdateNearbyStation();
-            if (nearbyStation != null) nearbyStation.Open();
+            if (!nearbyStation || currentPanel != Panel.None || CampaignInterface.Switching || CampaignMissionVignette.IsLoading) return;
+            var station = nearbyStation;
+            SetPlayerPaused(true);
+            CampaignAudio.Request(CampaignCue.Forward);
+            CampaignInterface.SwitchPanel(() =>
+            {
+                if (station) station.Open();
+                if (currentPanel == Panel.None) SetPlayerPaused(false);
+            });
         }
 
         private void OnDestroy()
@@ -370,6 +405,7 @@ namespace TINS.Campaign
         {
             if (mainMenu == null || currentPanel != Panel.None) return;
             currentPanel = Panel.Menu;
+            CampaignAudio.Play(CampaignSound.Pause, .3f, replacesClick: true);
             shipJourney?.Hide();
             mainMenu.Prepare(false, true);
             SetPlayerPaused(true);
@@ -380,12 +416,31 @@ namespace TINS.Campaign
 
         private void OpenFromMenu(Action open)
         {
-            ClosePanels();
-            open();
+            CampaignInterface.SwitchPanel(() =>
+            {
+                HidePanels();
+                open();
+            });
+        }
+
+        internal void ShowWeaponRack()
+        {
+            if (currentPanel != Panel.None || !playerInput || !statusLabel ||
+                !playerInput.TryGetComponent<EnsureStartingPistol>(out var loadout)) return;
+            var choices = loadout.Available(catalog, profile);
+            if (choices.Count == 0) return;
+            currentPanel = Panel.Armory;
+            shipJourney?.Hide();
+            SetPlayerPaused(true);
+            UpdateNearbyStation();
+            Refresh();
+            if (!armory) armory = CampaignArmory.Create(statusLabel.canvas.rootCanvas.transform, ClosePanels);
+            armory.Open(choices, profile, () => loadout.Equip(catalog, profile));
         }
 
         public void ShowSkillTree()
         {
+            if (!nearbyStation || nearbyStation.StationType != BaseStationType.SkillTree) return;
             if (catalog == null || skillPanel == null || currentPanel != Panel.None) return;
             currentPanel = Panel.Skills;
             shipJourney?.VisitSkillStation();
@@ -410,10 +465,17 @@ namespace TINS.Campaign
 
         public void ClosePanels()
         {
-            if (launchingMission || CampaignJourneyPopup.IsOpen) return;
-            if (currentPanel != Panel.None) CampaignInterface.CloseTransition();
+            if (launchingMission || CampaignJourneyPopup.IsOpen || currentPanel == Panel.None || CampaignInterface.Switching) return;
+            if (currentPanel == Panel.Menu) CampaignAudio.Play(CampaignSound.Resume, .3f, replacesClick: true);
+            else CampaignAudio.Request(CampaignCue.Back);
+            CampaignInterface.SwitchPanel(HidePanels);
+        }
+
+        private void HidePanels()
+        {
             currentPanel = Panel.None;
             enteringShip = true;
+            if (armory) armory.gameObject.SetActive(false);
             if (mainMenu != null) mainMenu.gameObject.SetActive(false);
             if (planetNavigation != null) planetNavigation.gameObject.SetActive(false);
             if (missionPanel != null) missionPanel.SetActive(false);
@@ -426,22 +488,25 @@ namespace TINS.Campaign
 
         private void LaunchMission(int index)
         {
-            if (launchingMission || CampaignMissionVignette.IsLoading) return;
+            if (launchingMission || CampaignInterface.Switching || CampaignMissionVignette.IsLoading) return;
             if (catalog == null || profile == null || index < 0 || index >= catalog.planets.Length || !profile.IsUnlocked(catalog, index))
             {
+                CampaignAudio.Request(CampaignCue.Error);
                 statusMessage = "Purifique os planetas indicados para liberar esta rota.";
                 Refresh();
                 return;
             }
 
-            if (!Application.CanStreamedLevelBeLoaded(CampaignTravel.MissionScene))
+            if (!Application.CanStreamedLevelBeLoaded(CampaignTravel.MissionSceneFor(catalog.planets[index].id)))
             {
+                CampaignAudio.Request(CampaignCue.Error);
                 statusMessage = "A cena da expedição não está disponível.";
                 Refresh();
                 return;
             }
 
             launchingMission = true;
+            CampaignAudio.Request(CampaignCue.MissionStart);
             SetPlayerPaused(true);
             playerInput?.SetPauseInputBlocked(true);
             EventSystem.current?.SetSelectedGameObject(null);
@@ -458,6 +523,7 @@ namespace TINS.Campaign
             launchingMission = false;
             playerInput?.SetPauseInputBlocked(false);
             SetPlayerPaused(currentPanel != Panel.None);
+            CampaignAudio.Request(CampaignCue.Error);
             statusMessage = "Não foi possível carregar a expedição.";
             Refresh();
         }
@@ -469,6 +535,7 @@ namespace TINS.Campaign
             if (skill == null) return;
             if (!profile.TryBuy(skill))
             {
+                CampaignAudio.Request(CampaignCue.Error);
                 statusMessage = $"Não foi possível comprar {skill.displayName}. Confira o custo exibido.";
                 Refresh();
                 return;
@@ -488,7 +555,12 @@ namespace TINS.Campaign
         private void FinishSkillPurchase(CampaignSkill skill)
         {
             profile.Save();
-            statusMessage = $"{skill.displayName} melhorado.";
+            CampaignAudio.Request(skill.effectType == CampaignSkillEffectType.WeaponUnlock
+                ? CampaignCue.Equip : CampaignCue.Purchase);
+            if (skill.effectType == CampaignSkillEffectType.WeaponUnlock)
+                playerInput?.GetComponent<EnsureStartingPistol>()?.Equip(catalog, profile);
+            statusMessage = skill.effectType == CampaignSkillEffectType.WeaponUnlock
+                ? $"{skill.displayName} equipada." : $"{skill.displayName} melhorado.";
             if (skill.id == CampaignProfile.FlashSkillId && profile.Rank(skill.id) == 1 &&
                 !profile.HasJourneyHint("flash-purchased")) showPurchaseHint = true;
             Refresh();
@@ -497,6 +569,8 @@ namespace TINS.Campaign
         private bool TryRefundTreeSkill(CampaignSkill skill)
         {
             if (!profile.TryRefundRank(skill, catalog.skills)) return false;
+            if (skill.effectType == CampaignSkillEffectType.WeaponUnlock)
+                playerInput?.GetComponent<EnsureStartingPistol>()?.Equip(catalog, profile);
             profile.Save();
             Refresh();
             return true;
@@ -506,21 +580,30 @@ namespace TINS.Campaign
         {
             if (profile == null) return;
             profile.ResetCampaignSkills(catalog != null ? catalog.skills : null);
+            playerInput?.GetComponent<EnsureStartingPistol>()?.Equip(catalog, profile);
             profile.Save();
-            statusMessage = "Melhorias reiniciadas; recursos devolvidos.";
+            statusMessage = $"Melhorias reiniciadas. Taxa de {CampaignProfile.RefundFeePercent}% nas almas.";
             Refresh();
         }
 
         private void Refresh()
         {
             if (profile == null || catalog == null) return;
-            bool hideBaseHud = currentPanel is Panel.Skills or Panel.Menu;
+            bool hideBaseHud = currentPanel != Panel.None;
             string souls = CampaignCatalog.Amount("almas", profile.souls);
             string resources = CampaignCatalog.MaterialBalances(profile);
             if (soulsLabel != null)
             {
                 soulsLabel.enabled = !hideBaseHud;
-                soulsLabel.text = souls;
+                soulsLabel.text = $"<color=#FFCB70>ALMAS</color>  {souls}";
+                if (!soulPlate)
+                {
+                    soulPlate = UIChrome.Layer(soulsLabel.transform.parent,"Carteira",Color.white);
+                    UIChrome.Place(soulPlate.rectTransform, Vector2.up, 104,-40,176,48);
+                    UIChrome.Slice(soulPlate,UIChrome.T.inset,Color.white);
+                    soulPlate.transform.SetAsFirstSibling();
+                }
+                soulPlate.enabled = !hideBaseHud;
                 CampaignResourceTooltip.Attach(soulsLabel, catalog);
             }
             SoulsChanged?.Invoke(profile.souls);
@@ -532,7 +615,7 @@ namespace TINS.Campaign
             }
             if (statusLabel != null)
             {
-                statusLabel.enabled = !hideBaseHud;
+                statusLabel.enabled = currentPanel is not (Panel.Skills or Panel.Menu or Panel.Armory);
                 statusLabel.text = statusMessage;
             }
             if (campaignSkillsWallet != null)
@@ -594,7 +677,7 @@ namespace TINS.Campaign
             }
 
             if (resetSkillsButton != null && campaignSkillTree == null) resetSkillsButton.interactable = hasCampaignSkill;
-            campaignSkillTree?.Refresh();
+            if (currentPanel == Panel.Skills) campaignSkillTree?.Refresh();
         }
 
         private void SetPlayerPaused(bool paused)

@@ -12,7 +12,7 @@ namespace TINS.Campaign
         [Header("Escala e ritmo")]
         [Min(180)] public int referenceHeight = 360;
         [Min(1)] public int margin = 8;
-        [Min(.01f)] public float transition = .14f;
+        [Min(.01f)] public float transition = .3f;
         [Min(.01f)] public float frameDuration = .075f;
         [Min(.01f)] public float rewardDuration = .42f;
         [Header("Paleta")]
@@ -34,6 +34,8 @@ namespace TINS.Campaign
 
         [Header("Painéis e ornamentos • Pixel UI & HUD")]
         public Sprite frame, inset, plate, speech, divider, crest;
+        [Tooltip("Recorte do fundo nos cantos superior direito e inferior esquerdo da dica, em pixels do sprite.")]
+        [Min(0f)] public float speechCornerPixels = 15f;
         [Header("Controles")]
         public Sprite button, buttonHover, buttonDown, primary, primaryHover, primaryDown, key;
         public Sprite slider, sliderFill, sliderDiamondHandle, checkboxOutline, checkedBox;
@@ -42,6 +44,7 @@ namespace TINS.Campaign
         public Sprite skillSlotLarge, selectorLarge, connectorHorizontal, locked, lockUnlocked;
         [Header("Cursores")]
         public Sprite arrowLarge, handUp, grab, pointerUnavailable, moveAll, crosshairs, hourglassBusy;
+        public Texture2D missionReticle;
         [Header("Missão")]
         public Sprite track, fill, ammoLargeSlot, ammoLargeSlotEmpty, jewel, diamondFull, heart, heartEmpty;
         [Header("Sequências")]

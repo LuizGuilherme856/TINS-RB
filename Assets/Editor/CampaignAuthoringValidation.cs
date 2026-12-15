@@ -34,12 +34,17 @@ public static class CampaignAuthoringValidation
 
         Scene hub = default;
         Scene mission = default;
+        Scene city = default;
         try
         {
             hub = EditorSceneManager.OpenPreviewScene(BasePath);
             mission = EditorSceneManager.OpenPreviewScene(MissionPath);
             ValidateScene(hub, typeof(CampaignBaseController), issues);
             ValidateScene(mission, typeof(CampaignMissionRuntime), issues);
+            city = EditorSceneManager.OpenPreviewScene($"Assets/Scenes/Campaign/{CampaignTravel.VelariaScene}.unity");
+            ValidateScene(city, typeof(CampaignMissionRuntime), issues);
+            if (!Components<CampaignDarknessBands>(city).Any(b => b.HasAuthoredFloor))
+                issues.Add("Velária — atribua o piso da cidade ao Campaign Darkness Overlay.");
 
             var runtime = Components<CampaignMissionRuntime>(mission).FirstOrDefault();
             if (runtime != null)
@@ -64,6 +69,7 @@ public static class CampaignAuthoringValidation
         }
         finally
         {
+            if (city.IsValid()) EditorSceneManager.ClosePreviewScene(city);
             if (mission.IsValid()) EditorSceneManager.ClosePreviewScene(mission);
             if (hub.IsValid()) EditorSceneManager.ClosePreviewScene(hub);
         }

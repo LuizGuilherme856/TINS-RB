@@ -48,6 +48,7 @@ namespace TINS.Campaign
         {
             if (turretPrefab == null || activeTurret != null || Time.time < nextTurret) return;
             activeTurret = Instantiate(turretPrefab, position, Quaternion.identity);
+            CampaignAudio.Play(CampaignSound.Turret, .28f, .035f);
             nextTurret = Time.time + turretCooldown;
         }
 
@@ -84,6 +85,7 @@ namespace TINS.Campaign
             guardianBlades.RemoveAll(blade => blade == null);
             if (guardianBlades.Count == 0) return;
             int last = guardianBlades.Count - 1;
+            if (tower && tower.currentLife > 0) CampaignAudio.Play(CampaignSound.Blade, .22f, .035f);
             RemoveDefense(guardianBlades[last]);
             guardianBlades.RemoveAt(last);
         }

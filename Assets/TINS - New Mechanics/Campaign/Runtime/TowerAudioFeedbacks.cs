@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using MoreMountains.Feedbacks;
 using UnityEngine;
+using TINS.Campaign;
 using GraveyardShift.Gameplay;
 
 /// <summary>Triggers the scene-authored MMF audio players for tower events.</summary>
@@ -28,7 +29,6 @@ public sealed class TowerAudioFeedbacks : MonoBehaviour
     private MMF_Player skillCheckErrorPlayer;
     private MMF_Player noChargesPlayer;
     private MMF_Player crystalPickupPlayer;
-    private MMF_Player resourceCachePickupPlayer;
     private AudioSource crystalDeliverySource;
     private AudioClip crystalDeliveryClip;
     private SkillCheckBar observedSkillCheck;
@@ -45,11 +45,11 @@ public sealed class TowerAudioFeedbacks : MonoBehaviour
         instance = this;
         skillCheckErrorPlayer = CreateAudioPlayer("MMF - Skill Check Error Audio", "skill check error sound");
         noChargesPlayer = CreateAudioPlayer("MMF - No Charges Audio", "no charges feedback");
-        crystalPickupPlayer = CreateAudioPlayer("MMF - Crystal Pickup Audio", "Magic Chimes 05", soulPickupVolume);
-        resourceCachePickupPlayer = CreateAudioPlayer("MMF - Resource Cache Pickup Audio", "cristal pick up sound");
+        crystalPickupPlayer = CreateAudioPlayer("MMF - Crystal Pickup Audio", "Soul collect SFX", soulPickupVolume);
         crystalDeliveryClip = Resources.Load<AudioClip>("Audio/cristal pick up sound");
         crystalDeliverySource = gameObject.AddComponent<AudioSource>();
         crystalDeliverySource.playOnAwake = false;
+        crystalDeliverySource.outputAudioMixerGroup = CampaignAudio.EffectsMixer;
         crystalDeliverySource.spatialBlend = 0f;
         crystalDeliverySource.volume = 0.65f;
     }
@@ -83,7 +83,7 @@ public sealed class TowerAudioFeedbacks : MonoBehaviour
     public void PlayNoCharges() => Play(noChargesPlayer);
     public void PlaySkillCheckError() => Play(skillCheckErrorPlayer);
     public void PlayCrystalPickup() => Play(crystalPickupPlayer);
-    public void PlayResourceCachePickup() => Play(resourceCachePickupPlayer);
+    public void PlayResourceCachePickup() => CampaignAudio.Play(CampaignSound.Material, .31f, .025f);
     public void PlayCrystalDepositPitch(float pitch)
     {
         if (crystalDeliverySource == null || crystalDeliveryClip == null) return;
@@ -129,6 +129,7 @@ public sealed class TowerAudioFeedbacks : MonoBehaviour
             {
                 Sfx = clip,
                 PlayMethod = MMF_Sound.PlayMethods.OnDemand,
+                SfxAudioMixerGroup = CampaignAudio.EffectsMixer,
                 MinVolume = volume,
                 MaxVolume = volume,
                 SpatialBlend = 0f

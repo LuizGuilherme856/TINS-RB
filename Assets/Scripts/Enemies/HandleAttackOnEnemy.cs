@@ -2,13 +2,89 @@ using MoreMountains.Feedbacks;
 using ND_VariaBULLET;
 using System;
 using UnityEngine;
+using TINS.Campaign;
 using Random = UnityEngine.Random;
 
 
 public class HandleAttackOnEnemy : MonoBehaviour
 {
-    //[SerializeField] MMFeedbacks hitFeedback;
     [SerializeField] MMF_Player hitFeedback;
+    [SerializeField] private AudioClip deathSound;
+    private MMF_Sound hitSound;
+    private static int soundFrame, hitsThisFrame, deathsThisFrame;
+
+    // Limit simultaneous bursts from area hits and the final purification.
+    private static bool AllowSound(bool death)
+    {
+        if (soundFrame != Time.frameCount)
+        {
+            soundFrame = Time.frameCount;
+            hitsThisFrame = deathsThisFrame = 0;
+        }
+        return death ? ++deathsThisFrame <= 3 : ++hitsThisFrame <= 4;
+    }
+
+    // Play only the species voice. A Flash stun must not trigger damage, particles or floating text.
+    internal bool TryPlayFlashGrunt()
+    {
+        if (hitSound == null || !hitSound.Active || !hitSound.Sfx || !isActiveAndEnabled ||
+            enemyHealth.currentHealth <= 0f || !AllowSound(false)) return false;
+        // A single voice competes with the full-volume beam. Keep normal damage levels unchanged.
+        PlayDetachedSound(hitSound.Sfx, Mathf.Min(.60f, hitSound.MinVolume * 2f));
+        return true;
+    }
+
+    private void PlayHitFeedback()
+    {
+        if (!hitFeedback) return;
+        if (hitSound == null) { hitFeedback.PlayFeedbacks(); return; }
+        if (enemyHealth.currentHealth <= 0f || !isActiveAndEnabled) return;
+        bool audible = AllowSound(false);
+        // Some variants disable the visual HitFeedback child, including its pooled sources.
+        // Reuse the same MMF sound without enabling those visuals.
+        if (!hitFeedback.isActiveAndEnabled)
+        {
+            if (audible) PlayDetachedSound(hitSound.Sfx, hitSound.MinVolume);
+            return;
+        }
+        if (audible) { hitFeedback.PlayFeedbacks(); return; }
+
+        // Keep the flash, particles and other feedbacks even when the audio budget is full.
+        bool active = hitSound.Active;
+        hitSound.Active = false;
+        try { hitFeedback.PlayFeedbacks(); }
+        finally { hitSound.Active = active; }
+    }
+
+    internal void PlayDeathSound()
+    {
+        if (hitSound != null && AllowSound(true)) PlayDetachedSound(deathSound, .5f);
+    }
+
+    // The sound must survive pool release without changing the next hit's clip or pitch range.
+    private void PlayDetachedSound(AudioClip sound, float volume)
+    {
+        if (!hitSound.Active || !sound) return;
+        if (hitSound.Owner == null) hitFeedback.Initialization();
+        var clip = hitSound.Sfx;
+        var method = hitSound.PlayMethod;
+        float min = hitSound.MinVolume, max = hitSound.MaxVolume;
+        try
+        {
+            hitSound.Sfx = sound;
+            hitSound.MinVolume = hitSound.MaxVolume = volume;
+            hitSound.PlayMethod = MoreMountains.Tools.MMSoundManager.HasInstance
+                ? MMF_Sound.PlayMethods.Event : MMF_Sound.PlayMethods.OnDemand;
+            hitSound.Play(transform.position);
+        }
+        finally
+        {
+            hitSound.Sfx = clip;
+            hitSound.PlayMethod = method;
+            hitSound.MinVolume = min;
+            hitSound.MaxVolume = max;
+        }
+    }
 
     protected FloatingTextManager floatinTextManager;
 
@@ -38,6 +114,7 @@ public class HandleAttackOnEnemy : MonoBehaviour
     protected virtual void Awake()
     {
         floatinTextManager = FindFirstObjectByType<FloatingTextManager>();
+        if (deathSound && hitFeedback) hitSound = hitFeedback.GetFeedbackOfType<MMF_Sound>();
 
         if(enemyHealth == null) enemyHealth = GetComponent<EnemyHealth>();
         enemyData = enemyHealth.enemyData;
@@ -419,6 +496,7 @@ public class HandleAttackOnEnemy : MonoBehaviour
 
         _damage = (damageCalculation, _damage.critical);
         float displayedDamage = enemyHealth.DamageDuringFlash(damageCalculation, true);
+        float healthBefore = enemyHealth.currentHealth;
 
         if (meleeHit)
         {
@@ -432,7 +510,9 @@ public class HandleAttackOnEnemy : MonoBehaviour
 
         floatinTextManager?.TriggerHitFeedback(displayedDamage, transform.position, _damageType, _damage.critical, damageOnStatus);
 
-        if (triggerHitFeedback) hitFeedback?.PlayFeedbacks();
+        if (CampaignMissionRuntime.Active?.IsResolved == false && enemyHealth.currentHealth < healthBefore)
+            CampaignAudio.Critical(_damage.critical);
+        if (triggerHitFeedback) PlayHitFeedback();
     }
 
     /// <summary>
@@ -484,7 +564,7 @@ public class HandleAttackOnEnemy : MonoBehaviour
     {
 
         floatinTextManager?.TriggerHitFeedback(damage, transform.position, damageType, critical, damageOnStatus);
-        hitFeedback.PlayFeedbacks();
+        PlayHitFeedback();
     }
 
 

@@ -22,12 +22,16 @@ public sealed class TowerCrystalDeposit : MonoBehaviour
     private PlayerInputHandler nearbyPlayer;
     private BlueCrystalInventory nearbyInventory;
     private bool depositSequenceRunning;
+    private bool repulsionHeard;
     private float depositTargetRadius;
     private int soulsPerTowerHeal;
     private int soulsTowardHeal;
     private Vector3 baseScale;
     private readonly Stack<LineRenderer> idleRings = new();
     private Material waveMaterial;
+
+    private LineRenderer deliveryRing;
+    public int UntilNextHeal => Mathf.Max(0, soulsPerTowerHeal - soulsTowardHeal);
 
     public bool IsDepositing => depositSequenceRunning;
     public int SoulsDelivered { get; private set; }
@@ -58,13 +62,41 @@ public sealed class TowerCrystalDeposit : MonoBehaviour
 
     private void Update()
     {
-        if (CampaignMissionRuntime.Active?.IsResolved == true) return;
+        var mission = CampaignMissionRuntime.Active;
+        if (mission)
+        {
+            DrawDeliveryBoundary(!mission.IsResolved && (mission.IsIntroMission || IsDepositing ||
+                (mission.CrystalCollector != null && mission.CrystalCollector.Count > 0)));
+            if (mission.IsResolved || CampaignJourneyPopup.IsOpen) return;
+        }
         if (nearbyPlayer == null || !nearbyPlayer.isActiveAndEnabled || nearbyPlayer.GetIsClone())
             FindNearbyPlayer();
 
         if (!depositSequenceRunning && nearbyPlayer != null && nearbyInventory != null &&
             nearbyInventory.Count > 0 && IsPlayerCloseEnough() && CanTransfer)
             StartCoroutine(DepositAutomatically());
+    }
+
+    private void DrawDeliveryBoundary(bool visible)
+    {
+        if (!visible)
+        {
+            if (deliveryRing) deliveryRing.enabled = false;
+            return;
+        }
+        if (!deliveryRing)
+        {
+            deliveryRing = MakeRing("Limite de entrega");
+            deliveryRing.sortingOrder = 1;
+            deliveryRing.widthMultiplier = .045f;
+        }
+        deliveryRing.enabled = true;
+        var scale = transform.lossyScale;
+        deliveryRing.transform.localScale = new Vector3(interactionRadius / Mathf.Abs(scale.x),
+            interactionRadius / Mathf.Abs(scale.y), 1f);
+        float pulse = .7f + .2f * Mathf.Sin(Time.unscaledTime * 4f);
+        deliveryRing.startColor = deliveryRing.endColor = IsDepositing
+            ? new Color(.55f, 1f, .68f, pulse) : new Color(.37f, .93f, 1f, pulse);
     }
 
     private void FindNearbyPlayer()
@@ -93,6 +125,8 @@ public sealed class TowerCrystalDeposit : MonoBehaviour
     private IEnumerator DepositAutomatically()
     {
         depositSequenceRunning = true;
+        repulsionHeard = false;
+        int before = SoulsDelivered;
         BlueCrystalInventory inventory = nearbyInventory;
         Vector3 targetPosition = purificationReveal != null ? purificationReveal.transform.position : transform.position;
         int deliverySize = inventory.Count;
@@ -104,11 +138,12 @@ public sealed class TowerCrystalDeposit : MonoBehaviour
             if (CampaignMissionRuntime.Active?.IsResolved == true || !CanTransfer ||
                 (CampaignMissionRuntime.Active?.IsIntroMission == true && !IsPlayerCloseEnough())) break;
             float duration = crystalTravelDuration / (1f + delivered * accelerationPerDeliveredCrystal);
-            duration = Mathf.Max(0.04f, duration);
+            duration = Mathf.Max(0.04f, duration * .8f);
             if (!inventory.TryAbsorbOneAt(targetPosition, duration, out IEnumerator transfer)) break;
             yield return transfer;
 
             if (CampaignMissionRuntime.Active?.IsResolved == true) break;
+            SoulsDelivered++;
             HealTowerWithSoul();
             int deliveredCount = delivered + 1;
             TowerAudioFeedbacks.Instance?.PlayCrystalDepositPitch(Mathf.Min(1.8f, 0.86f + deliveredCount * 0.06f));
@@ -119,10 +154,11 @@ public sealed class TowerCrystalDeposit : MonoBehaviour
                 yield return AnimateExpansion(oldRadius, newRadius);
                 PushEnemiesAway(newRadius, 1);
             }
-            SoulsDelivered++;
         }
 
         depositSequenceRunning = false;
+        if (SoulsDelivered > before && CampaignMissionRuntime.Active?.IsResolved == false)
+            CampaignAudio.Play(CampaignSound.Deposit, .19f, interval: .85f);
     }
 
     private void HealTowerWithSoul()
@@ -130,7 +166,10 @@ public sealed class TowerCrystalDeposit : MonoBehaviour
         if (soulsPerTowerHeal <= 0 || ++soulsTowardHeal < soulsPerTowerHeal) return;
         soulsTowardHeal = 0;
         if (tower.currentLife > 0 && tower.currentLife < tower.maxLife)
+        {
             tower.currentLife++;
+            CampaignAudio.TowerHealed();
+        }
     }
 
     private IEnumerator AnimateExpansion(float from, float to)
@@ -169,7 +208,13 @@ public sealed class TowerCrystalDeposit : MonoBehaviour
                 Vector2 direction = (Vector2)enemy.transform.position - center;
                 if (direction.sqrMagnitude < 0.0001f) direction = Vector2.up;
                 float force = speed * (1f - Mathf.Clamp01(direction.magnitude / radius));
-                if (force > 0f) enemy.ApplyCampaignKnockback(direction, force, knockbackMovementLockDuration);
+                if (force <= 0f) continue;
+                enemy.ApplyCampaignKnockback(direction, force, knockbackMovementLockDuration);
+                if (!repulsionHeard)
+                {
+                    repulsionHeard = true;
+                    CampaignAudio.Play(CampaignSound.Repulsion, .27f, .03f, .32f);
+                }
             }
             return;
         }
@@ -192,28 +237,7 @@ public sealed class TowerCrystalDeposit : MonoBehaviour
 
     private IEnumerator ShowDeliveryWave(Vector2 center, float radius)
     {
-        const int segments = 72;
-        LineRenderer ring;
-        if (idleRings.Count > 0) ring = idleRings.Pop();
-        else
-        {
-            var obj = new GameObject("Onda da árvore");
-            obj.transform.SetParent(transform, false);
-            ring = obj.AddComponent<LineRenderer>();
-            if (waveMaterial == null) waveMaterial = new Material(Shader.Find("Sprites/Default"));
-            ring.sharedMaterial = waveMaterial;
-            ring.useWorldSpace = false;
-            ring.loop = true;
-            ring.positionCount = segments;
-            ring.sortingLayerName = "AbovePlayer";
-            ring.sortingOrder = 30;
-            for (int i = 0; i < segments; i++)
-            {
-                float angle = i * Mathf.PI * 2f / segments;
-                ring.SetPosition(i, new Vector3(Mathf.Cos(angle), Mathf.Sin(angle)));
-            }
-        }
-
+        LineRenderer ring = idleRings.Count > 0 ? idleRings.Pop() : MakeRing("Onda da árvore");
         ring.transform.position = center;
         ring.enabled = true;
         for (float elapsed = 0f; elapsed < .38f; elapsed += Time.deltaTime)
@@ -228,6 +252,27 @@ public sealed class TowerCrystalDeposit : MonoBehaviour
         }
         ring.enabled = false;
         idleRings.Push(ring);
+    }
+
+    private LineRenderer MakeRing(string name)
+    {
+        const int segments = 72;
+        var obj = new GameObject(name);
+        obj.transform.SetParent(transform, false);
+        var ring = obj.AddComponent<LineRenderer>();
+        if (waveMaterial == null) waveMaterial = new Material(Shader.Find("Sprites/Default"));
+        ring.sharedMaterial = waveMaterial;
+        ring.useWorldSpace = false;
+        ring.loop = true;
+        ring.positionCount = segments;
+        ring.sortingLayerName = "AbovePlayer";
+        ring.sortingOrder = 30;
+        for (int i = 0; i < segments; i++)
+        {
+            float angle = i * Mathf.PI * 2f / segments;
+            ring.SetPosition(i, new Vector3(Mathf.Cos(angle), Mathf.Sin(angle)));
+        }
+        return ring;
     }
 
     private void OnDestroy()

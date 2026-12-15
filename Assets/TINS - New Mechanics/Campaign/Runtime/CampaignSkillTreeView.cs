@@ -28,11 +28,6 @@ namespace TINS.Campaign
         [SerializeField] private TMP_Text detailTitle;
         [SerializeField] private TMP_Text detailCost;
         [SerializeField] private Image detailIcon;
-        [SerializeField] private AudioSource audioSource;
-        [SerializeField] private AudioClip hoverSound;
-        [SerializeField] private AudioClip selectSound;
-        [SerializeField] private AudioClip purchaseSound;
-        [SerializeField] private AudioClip deniedSound;
         [SerializeField] private MMF_Player selectionFeedback;
         [SerializeField] private MMF_Player purchaseFeedback;
         [SerializeField] private MMF_Player purchaseErrorFeedback;
@@ -48,9 +43,11 @@ namespace TINS.Campaign
         private string status;
         private Coroutine walletFlash;
         private bool showDeficit;
-        private float lastHoverTime = float.NegativeInfinity;
         private float lastPurchaseTime = float.NegativeInfinity;
         public Button InitialButton => selected != null ? selected.NodeButton : null;
+        private readonly List<CampaignSkillTreeConnectionView> flashBranches = new();
+        private float revealStarted;
+        internal bool RevealingFlash { get; private set; }
 
         public void Bind(CampaignCatalog campaignCatalog, CampaignProfile campaignProfile,
             Func<CampaignSkill, bool> purchase, Func<CampaignSkill, bool> refund, Action reset)
@@ -78,8 +75,35 @@ namespace TINS.Campaign
             BindButton(centerTreeButton, CenterTree);
             status = string.Empty;
             if (treeScrollRect == null) treeScrollRect = GetComponentInChildren<CampaignSkillTreeScroll>(true);
+            PrepareFlashBranches();
             Refresh();
             CenterTree();
+        }
+
+        private void PrepareFlashBranches()
+        {
+            if (flashBranches.Count > 0) return;
+            var flash = Array.Find(nodes, node => node && node.SkillId == CampaignProfile.FlashSkillId);
+            if (!flash) return;
+            // The two side branches are gated by requiresFlash, without explicit prerequisite edges.
+            var edges = new List<CampaignSkillTreeConnectionView>(connections);
+            foreach (var node in nodes)
+            {
+                if (!node || node == flash) continue;
+                var edge = edges.Find(link => link && link.Source == flash && link.Destination == node);
+                if (!edge && node.SkillAsset && node.SkillAsset.requiresFlash && node.SkillAsset.visibleAtStart)
+                {
+                    edge = new GameObject("Flash → " + node.SkillId, typeof(RectTransform), typeof(CanvasRenderer),
+                        typeof(CampaignSkillTreeConnectionView)).GetComponent<CampaignSkillTreeConnectionView>();
+                    edge.transform.SetParent(flash.transform.parent, false);
+                    edge.transform.SetAsFirstSibling();
+                    UIChrome.Stretch(edge.rectTransform);
+                    edge.Configure(flash, node);
+                    edges.Add(edge);
+                }
+                if (edge) flashBranches.Add(edge);
+            }
+            connections = edges.ToArray();
         }
 
         private static void BindButton(Button button, UnityAction action)
@@ -105,7 +129,17 @@ namespace TINS.Campaign
             if (selectedSkill != null) selected.SetSelected(profile.Rank(selectedSkill.id), CanPurchase(selectedSkill), true);
             RefreshDetails();
             RefreshWallet();
-            if (resetButton != null) resetButton.interactable = profile.skillPurchases != null && profile.skillPurchases.Count > 0;
+            if (resetButton != null)
+            {
+                resetButton.interactable = profile.skillPurchases != null && profile.skillPurchases.Count > 0;
+                int net = 0;
+                if (profile.skillPurchases != null)
+                    foreach (var purchase in profile.skillPurchases)
+                        if (purchase != null) net += CampaignProfile.NetRefund(purchase.soulsPaid);
+                var label = resetButton.GetComponentInChildren<TMP_Text>();
+                if (label) label.text = resetButton.interactable
+                    ? $"REINICIAR  +{net}\n<size=80%>Taxa de {CampaignProfile.RefundFeePercent}%</size>" : "REINICIAR";
+            }
         }
 
         private CampaignSkill FindCatalogSkill(string id)
@@ -130,7 +164,7 @@ namespace TINS.Campaign
                 status = string.Empty;
                 selectionFeedback?.PlayFeedbacks();
             }
-            PlaySound(selectSound, .42f);
+            CampaignAudio.Request(CampaignCue.Forward);
             ScrollSelectedNodeIntoView();
             Refresh();
         }
@@ -159,7 +193,9 @@ namespace TINS.Campaign
             Vector2 max = new Vector2(float.NegativeInfinity, float.NegativeInfinity);
             foreach (CampaignSkillTreeNodeView node in nodes)
             {
-                if (node == null || !node.gameObject.activeSelf) continue;
+                if (node == null) continue;
+                // Reserve room for the first reveal so the Flash stays still during the purchase.
+                if (!node.gameObject.activeSelf && (profile.HasFlash || !flashBranches.Exists(edge => edge.Destination == node))) continue;
                 Vector2 center = ((RectTransform)node.transform).anchoredPosition;
                 min = Vector2.Min(min, center - new Vector2(95f, 103f));
                 max = Vector2.Max(max, center + new Vector2(95f, 75f));
@@ -168,17 +204,7 @@ namespace TINS.Campaign
             else treeScrollRect.CenterGraph(Rect.MinMaxRect(min.x, min.y, max.x, max.y));
         }
 
-        private void PlayHover()
-        {
-            if (Time.unscaledTime - lastHoverTime < .08f) return;
-            lastHoverTime = Time.unscaledTime;
-            PlaySound(hoverSound, .23f);
-        }
-
-        private void PlaySound(AudioClip clip, float volume)
-        {
-            if (audioSource != null && clip != null) audioSource.PlayOneShot(clip, volume);
-        }
+        private static void PlayHover() => CampaignAudio.Request(CampaignCue.Hover);
 
         private void RefreshDetails()
         {
@@ -202,7 +228,8 @@ namespace TINS.Campaign
                     string effect = FormatEffectProgress(skill, rank);
                     string rankText = skill.id == CampaignProfile.FlashSkillId && rank > 0
                         ? $"Nível {rank} · Ativo" : $"NÍVEL {rank}/{skill.maximumRank}";
-                    detailsLabel.text = $"<color=#C4ABFF>{rankText}</color>\n\n" + skill.Description;
+                    detailsLabel.text = $"<color=#C4ABFF>{rankText}</color>\n\n" + (skill.effectType == CampaignSkillEffectType.WeaponUnlock
+                        ? (rank == 0 ? "Equipada ao comprar." : "Disponível na armaria.") : skill.Description);
                     if (!string.IsNullOrEmpty(effect)) detailsLabel.text += "\n\n" + effect;
                 }
             }
@@ -228,7 +255,12 @@ namespace TINS.Campaign
                 if (label != null) label.text = maxed ? "NÍVEL MÁXIMO" : "COMPRAR";
             }
             if (refundSelectedButton != null)
+            {
                 refundSelectedButton.interactable = profile.HasRefundableRank(skill);
+                var buttonText = refundSelectedButton.GetComponentInChildren<TMP_Text>();
+                if (buttonText) buttonText.text = refundSelectedButton.interactable
+                    ? $"DEVOLVER  +{profile.RefundValue(skill)}\n<size=80%>Taxa de {CampaignProfile.RefundFeePercent}%</size>" : "REEMBOLSAR";
+            }
             if (statusLabel != null)
             {
                 string reason = skill != null && !maxed ? GetRequirementMessage(skill) : string.Empty;
@@ -254,14 +286,20 @@ namespace TINS.Campaign
             return missing.Count > 0 ? "Requer: " + string.Join(skill.requireAllPrerequisites ? " e " : " ou ", missing) : "Pré-requisito indisponível.";
         }
 
-        private static string FormatEffectProgress(CampaignSkill skill, int rank)
+        private string FormatEffectProgress(CampaignSkill skill, int rank)
         {
             if (skill.effectType == CampaignSkillEffectType.None) return string.Empty;
             if (skill.effectType == CampaignSkillEffectType.WeaponUnlock)
-                return rank > 0 ? "Arma liberada para as próximas missões." : "Próxima compra libera uma arma.";
+            {
+                var gun = skill.GetUnlockedWeapon();
+                if (!gun) return string.Empty;
+                var equipped = FindCatalogSkill(profile.SelectedWeaponSkillId)?.GetUnlockedWeapon();
+                if (!equipped) equipped = Resources.Load<GunData>("CampaignGuns/TINS Starting Pistol");
+                return new CampaignWeaponStats(gun).Card(new CampaignWeaponStats(equipped ? equipped : gun));
+            }
 
             if (skill.id == CampaignProfile.FlashSkillId && rank == 0)
-                return "A primeira compra libera o Flash e prolonga o atordoamento.";
+                return "A primeira compra libera o Flash.";
             if (skill.effectType == CampaignSkillEffectType.GunCritical)
             {
                 string text = $"Chance atual: {skill.EffectAtRank(rank).x:0.#}%";
@@ -274,16 +312,17 @@ namespace TINS.Campaign
             string currentText = FormatEffectValue(skill, current.x, current.y);
             if (string.IsNullOrEmpty(currentText)) return string.Empty;
             if (!hasNextEffect) return "Benefício atual: " + currentText;
-            Vector2 nextBonus = skill.EffectAtRank(rank + 1) - current;
-            string nextText = FormatEffectValue(skill, nextBonus.x, nextBonus.y);
-            return "Benefício atual: " + currentText + "\nPróxima compra: " + nextText;
+            Vector2 next = skill.EffectAtRank(rank + 1);
+            string nextText = FormatEffectValue(skill, next.x, next.y);
+            return "Atual   " + currentText + "\nPróximo   " + nextText;
         }
 
         private static string FormatEffectValue(CampaignSkill skill, float primary, float secondary)
         {
             switch (skill.effectType)
             {
-                case CampaignSkillEffectType.FlashRepulsion: return $"{primary:0.#} un./s perto da árvore, raio de {secondary:0.#} un.";
+                case CampaignSkillEffectType.GunDamage: return $"+{primary * 100f:0.#}% de dano";
+                case CampaignSkillEffectType.FlashRepulsion: return $"{primary:0.#} un./s · raio {secondary:0.#}";
                 case CampaignSkillEffectType.FlashConePush: return $"+{primary:0.#} un./s de empurrão máximo";
                 case CampaignSkillEffectType.FlashDuration: return $"+{primary * 100f:0.#}% de duração";
                 case CampaignSkillEffectType.FlashArea: return $"+{primary:0.#}° e +{secondary * 100f:0.#}% de alcance";
@@ -310,6 +349,7 @@ namespace TINS.Campaign
 
         private void BuySelected()
         {
+            if (RevealingFlash) return;
             CampaignSkill skill = selected != null ? (selected.SkillAsset != null ? selected.SkillAsset : FindCatalogSkill(selected.SkillId)) : null;
             if (skill == null) return;
             if (Time.unscaledTime - lastPurchaseTime < purchaseInputCooldown) return;
@@ -319,7 +359,7 @@ namespace TINS.Campaign
                 status = profile.Rank(skill.id) >= skill.maximumRank ? "Esta habilidade já está no máximo." : GetRequirementMessage(skill);
                 if (string.IsNullOrEmpty(status)) status = profile.CanBuy(skill) ? "Compra indisponível." : "Recursos insuficientes.";
                 selected?.Pulse(false);
-                PlaySound(deniedSound, .6f);
+                CampaignAudio.Request(CampaignCue.Error);
                 purchaseErrorFeedback?.PlayFeedbacks();
                 StopWalletFlash();
                 int rank = profile.Rank(skill.id);
@@ -329,31 +369,63 @@ namespace TINS.Campaign
                 Refresh();
                 return;
             }
-            status = skill.displayName + " melhorado.";
+            status = skill.effectType == CampaignSkillEffectType.WeaponUnlock
+                ? "Equipada para a próxima missão." : skill.displayName + " melhorado.";
             selected?.Pulse(true);
-            PlaySound(purchaseSound, .62f);
             purchaseFeedback?.PlayFeedbacks();
             Refresh();
-            if (skill.id == CampaignProfile.FlashSkillId && profile.Rank(skill.id) == 1)
+            if (skill.id == CampaignProfile.FlashSkillId && profile.Rank(skill.id) == 1 && flashBranches.Count > 0)
+            {
                 CenterTree();
+                revealStarted = Time.unscaledTime;
+                CampaignAudio.Play(CampaignSound.Branches, .32f);
+                RevealingFlash = true;
+                AnimateBranches(0f);
+            }
+        }
+
+        private void LateUpdate()
+        {
+            if (RevealingFlash) AnimateBranches(Time.unscaledTime - revealStarted);
+        }
+
+        private void AnimateBranches(float elapsed)
+        {
+            // Reveal the branches in three beats, grouped by direction.
+            const float end = 3.67f;
+            foreach (var edge in flashBranches)
+            {
+                if (!edge.gameObject.activeSelf) continue;
+                var node = edge.Destination;
+                Vector3 offset = node.transform.localPosition - edge.Source.transform.localPosition;
+                bool vertical = Mathf.Abs(offset.y) > Mathf.Abs(offset.x);
+                float start = vertical ? 1.34f : offset.x > 0 ? .07f : 2.47f;
+                float arrival = vertical ? 1.60f : offset.x > 0 ? .44f : 3.34f;
+                edge.DrawUntil(Mathf.InverseLerp(start, arrival, elapsed));
+                node.ShowUnlock(Mathf.Clamp01((elapsed - arrival) / .33f), false);
+            }
+            flashBranches[0].Source.ShowUnlock(Mathf.InverseLerp(.07f, .40f, elapsed), true);
+            RevealingFlash = elapsed < end;
         }
 
         private void RefundSelected()
         {
+            if (RevealingFlash) return;
             CampaignSkill skill = selected != null ? selected.SkillAsset : null;
             if (skill == null || Time.unscaledTime - lastPurchaseTime < purchaseInputCooldown) return;
             lastPurchaseTime = Time.unscaledTime;
+            int value = profile.RefundValue(skill);
             CampaignSkill blocker = profile.GetRefundBlocker(skill, catalog.skills);
             if (blocker != null || tryRefund == null || !tryRefund(skill))
             {
                 status = blocker != null ? $"Reembolse {blocker.displayName} primeiro." : "Nenhum nível pago para reembolsar.";
-                PlaySound(deniedSound, .6f);
+                CampaignAudio.Request(CampaignCue.Error);
                 purchaseErrorFeedback?.PlayFeedbacks();
             }
             else
             {
-                status = "Último nível reembolsado.";
-                PlaySound(selectSound, .45f);
+                status = $"+{value} almas após a taxa.";
+                CampaignAudio.Play(CampaignSound.Refund, .29f, replacesClick: true);
                 resetFeedback?.PlayFeedbacks();
             }
             Refresh();
@@ -362,9 +434,12 @@ namespace TINS.Campaign
 
         private void ResetSkills()
         {
+            if (RevealingFlash) return;
+            int previousBalance = profile.souls;
             resetSkills?.Invoke();
-            status = "Melhorias reiniciadas; recursos devolvidos.";
-            PlaySound(selectSound, .45f);
+            status = $"Reembolso com taxa de {CampaignProfile.RefundFeePercent}% nas almas.";
+            if (profile.souls > previousBalance)
+                CampaignAudio.Play(CampaignSound.RefundAll, .32f, replacesClick: true);
             resetFeedback?.PlayFeedbacks();
             Refresh();
             CenterTree();
@@ -409,7 +484,15 @@ namespace TINS.Campaign
             showDeficit = false;
         }
 
-        private void OnDisable() => StopWalletFlash();
+        private void OnDisable()
+        {
+            StopWalletFlash();
+            if (RevealingFlash)
+            {
+                CampaignAudio.Stop(CampaignSound.Branches);
+                AnimateBranches(float.MaxValue);
+            }
+        }
     }
 
 }

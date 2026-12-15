@@ -3,7 +3,6 @@ using System.Collections.Generic;
 using MoreMountains.Feedbacks;
 using TMPro;
 using UnityEngine;
-using UnityEngine.SceneManagement;
 
 namespace TINS.Campaign
 {
@@ -45,7 +44,6 @@ namespace TINS.Campaign
         [SerializeField] private Sprite extractionArrow;
         [SerializeField] private Vector2 extractionOffset = new Vector2(0f, -3.2f);
         [SerializeField, Min(.25f)] private float extractionRadius = 1f;
-        [SerializeField, Range(0f, 1f)] private float soulsKeptOnFailure = .7f;
         [SerializeField, Min(1)] private int soulsPerDrop = 1;
         [SerializeField] private CampaignFlashHUD flashHud;
         [SerializeField] private CampaignTowerHealthHUD towerHealthHud;
@@ -57,7 +55,9 @@ namespace TINS.Campaign
         [Tooltip("Campaign starting and maximum life, before the Reinforced Tower upgrade. TowerSO controls immunity.")]
         [SerializeField, Min(1)] private int towerBaseMaxLife = 5;
         [SerializeField, Min(1)] private int soulsPerTowerHeal = 10;
-        [Header("Resource Caches")]
+        [Header("Depósitos de recursos")]
+        [SerializeField, Tooltip("Optional scene objects in collection order. The tutorial hides this group.")]
+        private Transform sceneCaches;
         [SerializeField, Min(.01f)] private float cacheInteractionRadius = 1.25f;
         [SerializeField, Min(.1f)] private float cacheTimingDuration = 1.5f;
         [Header("Purification Burst")]
@@ -98,6 +98,7 @@ namespace TINS.Campaign
         private PlayerInputHandler playerInput;
         private CampaignExpeditionResult victory;
         private CampaignExtractionBeam extractionBeam;
+        private PixelVoidMusic music;
         private CampaignMissionPause missionPause;
 
         internal bool TryRequestPause(PlayerInputHandler source)
@@ -113,8 +114,10 @@ namespace TINS.Campaign
         internal bool Boarding { get; private set; }
         private int initialWave;
         private int soulsCollected;
+        private float defenseTime;
         private int lastInventoryCount;
         private bool resolved;
+        private bool newlyPurified;
         private float? timeScaleBeforeDefeat;
         private MMTimeManager defeatTimeManager;
         private GameObject defeatFade;
@@ -140,6 +143,8 @@ namespace TINS.Campaign
         public bool IsResolved => resolved;
         public CampaignProfile Profile => profile;
         public bool IsIntroMission { get; private set; }
+        internal int UntilNextHeal => deposit ? deposit.UntilNextHeal : 0;
+        internal float ExtractionBoundary => Mathf.Max(7f, extractionOffset.magnitude + extractionRadius + 1f);
         public int SoulsDelivered => deposit != null ? deposit.SoulsDelivered : 0;
         private int displayedDeliveries = -1;
 
@@ -175,7 +180,9 @@ namespace TINS.Campaign
             if (catalog == null) catalog = Resources.Load<CampaignCatalog>("CampaignCatalog");
             profile = CampaignProfile.Load();
             string planetId = CampaignTravel.ConsumeMission();
-            if (string.IsNullOrWhiteSpace(planetId)) planetId = catalog != null && catalog.planets != null && catalog.planets.Length > 0 ? catalog.planets[0].id : "velaria";
+            // Direct Play in the editor also uses the planet that belongs to the open scene.
+            if (gameObject.scene.name == CampaignTravel.VelariaScene) planetId = "velaria";
+            else if (string.IsNullOrWhiteSpace(planetId)) planetId = "marevia";
             planet = catalog != null ? catalog.GetPlanet(planetId) : null;
             if (planet == null || tower == null || lightReveal == null || playerHealth == null)
             {
@@ -206,10 +213,12 @@ namespace TINS.Campaign
             lightReveal.Radius = planet.initialLightRadius;
             if (darkness == null) darkness = FindFirstObjectByType<CampaignDarknessBands>();
             darkness?.ConfigurePlanet(planet);
-            if (darkness != null && planet.resourceCacheCount > 0 && planet.resourceCacheSprite != null &&
-                catalog.depletedCacheSprite != null && !string.IsNullOrWhiteSpace(planet.rewardResourceId))
+            bool cachesEnabled = darkness != null && planet.resourceCacheCount > 0 && planet.resourceCacheSprite != null &&
+                catalog.depletedCacheSprite != null && !string.IsNullOrWhiteSpace(planet.rewardResourceId);
+            if (sceneCaches != null) sceneCaches.gameObject.SetActive(cachesEnabled);
+            if (cachesEnabled)
                 resourceCaches = new CampaignResourceCaches(transform, lightReveal.transform.position, planet,
-                    catalog.depletedCacheSprite, cacheInteractionRadius, cacheTimingDuration, cacheTiming, catalog.cacheOutlineMaterial, missionLabel);
+                    catalog.depletedCacheSprite, cacheInteractionRadius, cacheTimingDuration, cacheTiming, catalog.cacheOutlineMaterial, missionLabel, sceneCaches);
             if (!IsIntroMission && planet.enemySettings != null)
             {
                 expeditionEnemies = planet.enemySettings.ForExpedition(profile.MissionsOn(planet.id), planet.missionsToPurify);
@@ -244,11 +253,12 @@ namespace TINS.Campaign
             ApplyCampaignSkills();
             flashHud?.Bind(profile.HasFlash ? playerCharges : null);
             tower.maxLife = Mathf.Max(1, towerBaseMaxLife + Mathf.RoundToInt(SkillEffect(CampaignSkillEffectType.TowerHealth).x));
-            tower.currentLife = tower.maxLife;
+            // The first delivery visibly restores the missing heart in the tutorial.
+            tower.currentLife = IsIntroMission ? Mathf.Max(1, tower.maxLife - 1) : tower.maxLife;
             towerHealthHud?.Bind(tower);
             playerHealth.GetComponent<EnsureStartingPistol>()?.Equip(catalog, profile);
             playerHealth.ResetHealth();
-            CampaignVitals.Create(missionLabel, objectiveLabel, playerHealth, soulInventory, resourceCaches, planet.rewardResourceId);
+            CampaignVitals.Create(missionLabel, objectiveLabel, soulInventory, resourceCaches, planet.rewardResourceId);
             if (spawner == null) spawner = FindFirstObjectByType<EnemySpawnManager>();
             float growth = IsIntroMission ? planet.lightGrowthPerSoul :
                 planet.lightGrowthPerSoul * (1f + SkillEffect(CampaignSkillEffectType.LightGrowth).x);
@@ -257,8 +267,9 @@ namespace TINS.Campaign
             if (!IsIntroMission && pressureOverride != null && pressureOverride.priorVictories > 0 &&
                 victories >= pressureOverride.priorVictories && victories < planet.missionsToPurify)
                 growth /= Mathf.Max(1f, pressureOverride.soulsToPurifyMultiplier);
-            deposit?.Configure(growth, soulsPerTowerHeal);
+            deposit?.Configure(growth, IsIntroMission ? 1 : soulsPerTowerHeal);
             lightReveal.enemySlowDownPercentage = Mathf.Clamp(lightReveal.enemySlowDownPercentage, 0f, 100f);
+            tower.Damaged += OnDefenseCoreDamaged;
             if (tower.OnTowerDeath != null) tower.OnTowerDeath.AddListener(OnDefenseCoreDestroyed);
             EnemyHealth[] existingEnemies = FindObjectsByType<EnemyHealth>(FindObjectsSortMode.None);
             foreach (EnemyHealth enemy in existingEnemies)
@@ -281,6 +292,8 @@ namespace TINS.Campaign
 
             spawner?.StartCampaignSpawning(settings, planet.missionTargetRadius, tower, lightReveal, !IsIntroMission);
             missionTimeline?.Bind(this, planet, spawner);
+            CampaignSoundscape.Bind(playerInput, this, spawner);
+            if (planet.id == "velaria") music = PixelVoidMusic.PlayMission(this, playerHealth, spawner);
             if (IsIntroMission)
             {
                 deposit.GetComponent<TowerRadiusStageAnimation>()?.UseFinalStagesForDeliveries(deposit, CampaignMissionTutorial.SoulGoal);
@@ -289,6 +302,14 @@ namespace TINS.Campaign
             }
             else
             {
+                // The shared scene's landing spot can be outside a small starting light.
+                if (planet.floorTiles != null || (darkness != null && darkness.HasAuthoredFloor))
+                {
+                    Transform hero = playerHealth.transform;
+                    Vector2 offset = (Vector2)hero.position - (Vector2)lightReveal.transform.position;
+                    Vector2 entry = (Vector2)lightReveal.transform.position + Vector2.ClampMagnitude(offset, planet.initialLightRadius * .7f);
+                    CampaignMissionTutorial.PlacePlayerAtLanding(hero, new Vector3(entry.x, entry.y, hero.position.z));
+                }
                 CampaignFlashPractice.Begin(this, profile, playerCharges, spawner);
                 Camera.main?.GetComponentInParent<CameraController>()?.SnapToPlayerFollow();
             }
@@ -372,14 +393,15 @@ namespace TINS.Campaign
         private void Update()
         {
             if (resolved || CampaignMissionVignette.IsLoading) return;
+            defenseTime += Time.deltaTime;
+            if (tower != null && tower.currentLife <= 0)
+            {
+                OnDefenseCoreDestroyed();
+                return;
+            }
             if (playerHealth != null && playerHealth.GetCurrentHealth() <= 0f)
             {
                 Finish(false, "O jogador foi derrotado.");
-                return;
-            }
-            if (tower != null && tower.currentLife <= 0)
-            {
-                Finish(false, "O centro de luz foi destruído.");
                 return;
             }
             if (IsIntroMission) RefreshIntroObjective();
@@ -417,18 +439,31 @@ namespace TINS.Campaign
             lastInventoryCount = currentCount;
         }
 
-        private void OnDefenseCoreDestroyed() => Finish(false, "O centro de luz foi destruído.");
+        private void OnDefenseCoreDamaged()
+        {
+            // The fatal hit has its own collapse sound.
+            if (tower.currentLife > 0) CampaignAudio.Play(CampaignSound.FurnaceHit, .48f, .04f);
+        }
 
-        private void Finish(bool success, string message)
+        private void OnDefenseCoreDestroyed() => Finish(false, "O centro de luz foi destruído.", true);
+
+        private void Finish(bool success, string message, bool towerDestroyed = false)
         {
             if (resolved) return;
             resolved = true;
+            if (music) music.Resolve(success);
+            if (!success)
+                foreach (var manager in FindObjectsByType<MusicManager>(FindObjectsSortMode.None))
+                    if (manager.gameObject.scene == gameObject.scene) manager.StopAllMusic();
+            CampaignAudio.StopCombat();
+            if (towerDestroyed) CampaignAudio.TowerCollapsed();
+            // The tower sequence plays the defeat cue when the summary appears.
+            if (!success && (!towerDestroyed || !deathScreenPrefab)) CampaignAudio.Defeat();
             defenses?.StopDefenses();
             resourceCaches?.Cancel();
             UnbindMissionEvents();
 
-            int returnedSouls = success ? soulsCollected : Mathf.CeilToInt(soulsCollected * soulsKeptOnFailure);
-            if (success && !IsIntroMission) returnedSouls += planet.victorySouls;
+            int returnedSouls = IsIntroMission ? soulsCollected : planet.ExpeditionSouls(soulsCollected, success);
             profile.firstExpeditionSettled = true;
             int returnedMaterials = resourceCaches?.Collected ?? 0;
             profile.AddResource(planet.rewardResourceId, returnedMaterials);
@@ -436,11 +471,15 @@ namespace TINS.Campaign
                 ? profile.SettleFirstNivoraDefeat(catalog.skills, ref returnedSouls)
                 : null;
             profile.souls = Mathf.Max(0, profile.souls + returnedSouls);
+            if (!success && availableUpgrade == null)
+                availableUpgrade = profile.AffordableUpgrade(catalog.skills);
             bool introReward = false;
             if (success)
             {
+                bool wasPurified = profile.IsPurified(planet);
                 if (IsIntroMission) introReward = profile.CompleteIntroMission(planet);
                 else profile.CompleteMission(planet);
+                newlyPurified = !wasPurified && profile.IsPurified(planet);
                 victory = new CampaignExpeditionResult(planet.displayName,
                     returnedSouls + (introReward ? CampaignProfile.IntroVictoryBonus : 0),
                     returnedMaterials + planet.rewardPerMission, planet.rewardResourceId, soulsCollected, returnedMaterials,
@@ -454,6 +493,19 @@ namespace TINS.Campaign
             if (!success && deathScreenPrefab != null)
             {
                 playerInput?.SetPauseInputBlocked(true);
+                if (towerDestroyed)
+                {
+                    BeginDefeatSlowdown();
+                    playerHealth.SetInvulnerableTime(float.PositiveInfinity);
+                    deposit?.StopAllCoroutines();
+                    // The mission and weapon HUDs use separate canvases in the outgoing scene.
+                    foreach (var hud in FindObjectsByType<Canvas>(FindObjectsSortMode.None))
+                        if (hud.gameObject.scene == gameObject.scene && hud.isRootCanvas && hud.renderMode != RenderMode.WorldSpace)
+                            hud.enabled = false;
+                    Instantiate(deathScreenPrefab).PresentTower(this, defenseTime, returnedSouls,
+                        ResourceRewardText(returnedMaterials), availableUpgrade, () => LeaveDefeatScreen(availableUpgrade));
+                    return;
+                }
                 StartCoroutine(PlayDefeatTransition(message, returnedSouls, returnedMaterials, availableUpgrade));
                 return;
             }
@@ -473,12 +525,13 @@ namespace TINS.Campaign
             {
                 playerHealth.SetInvulnerableTime(float.PositiveInfinity);
                 yield return PlayPurificationBurst(spawner);
+                if (newlyPurified) CampaignAudio.Play(CampaignSound.Purified, .34f);
                 yield return WaitForExtraction();
             }
             else if (resultReturnDelay > 0f)
                 yield return new WaitForSecondsRealtime(resultReturnDelay);
             CampaignTravel.ReturnResult = victory;
-            SceneManager.LoadScene(CampaignTravel.BaseScene);
+            CampaignMissionVignette.LoadScene(CampaignTravel.BaseScene);
         }
 
         private IEnumerator WaitForExtraction()
@@ -488,11 +541,22 @@ namespace TINS.Campaign
             var pointer = missionLabel != null && missionLabel.canvas != null && extractionArrow != null
                 ? CampaignExtractionPointer.Create(missionLabel.canvas, extractionArrow, extractionBeam) : null;
             playerInput?.SetCanMove(true);
-            if (objectiveLabel != null) objectiveLabel.text = "Entre no círculo de luz junto à árvore para voltar à nave.";
+            if (objectiveLabel != null) objectiveLabel.text = "Purificação concluída! Entre no feixe ao lado da árvore para voltar à nave.";
 
+            float nextBeacon = 0f;
             while (!extractionBeam.IsReady || OffsetToExtraction.sqrMagnitude > extractionRadius * extractionRadius || Time.timeScale <= 0f || CampaignJourneyPopup.IsOpen ||
                 (playerInput != null && !playerInput.MovementInputEnabled))
+            {
+                if (extractionBeam.IsReady && Time.timeScale > 0f && !CampaignJourneyPopup.IsOpen &&
+                    Time.time >= nextBeacon && OffsetToExtraction.sqrMagnitude > extractionRadius * extractionRadius)
+                {
+                    CampaignAudio.Play(CampaignSound.Beacon, nextBeacon == 0f ? .21f : .12f,
+                        pan: Mathf.Clamp(OffsetToExtraction.x * .075f, -.48f, .48f));
+                    nextBeacon = Time.time + 4f;
+                }
                 yield return null;
+            }
+            CampaignAudio.Stop(CampaignSound.Beacon);
 
             if (pointer != null) Destroy(pointer.gameObject);
             Boarding = true;
@@ -503,10 +567,13 @@ namespace TINS.Campaign
             yield return extractionBeam.Lift(playerHealth);
         }
 
-        private void LeaveDefeatScreen()
+        private void LeaveDefeatScreen(CampaignSkill upgrade)
         {
             RestoreDefeatTimeScale();
-            SceneManager.LoadScene(CampaignTravel.BaseScene);
+            string tip = upgrade
+                ? $"Você já pode comprar {upgrade.displayName} na estação de habilidades."
+                : "As almas entregues à árvore também voltam com você para a nave.";
+            CampaignMissionVignette.LoadScene(CampaignTravel.BaseScene, tip);
         }
 
         private IEnumerator PlayDefeatTransition(string message, int returnedSouls, int returnedMaterials, CampaignSkill availableUpgrade)
@@ -543,7 +610,7 @@ namespace TINS.Campaign
             if (light != null) light.intensity = 0f;
             Time.timeScale = 0f;
             Instantiate(deathScreenPrefab).Present(planet.displayName, message, returnedSouls,
-                ResourceRewardText(returnedMaterials), availableUpgrade, LeaveDefeatScreen);
+                ResourceRewardText(returnedMaterials), availableUpgrade, () => LeaveDefeatScreen(availableUpgrade));
             Destroy(defeatFade);
         }
 
@@ -606,15 +673,23 @@ namespace TINS.Campaign
             if (purificationBurstSound != null)
             {
                 AudioSource audio = gameObject.AddComponent<AudioSource>();
+                audio.outputAudioMixerGroup = CampaignAudio.EffectsMixer;
                 audio.PlayOneShot(purificationBurstSound, 0.75f);
             }
             FindFirstObjectByType<ControlCameraShake>()?.TriggerCameraShake(75f, 2.4f);
+            // Match the preview's delay after the burst. Planet completion has its own cue.
+            bool pendingVictory = !newlyPurified;
             float initialRadius = lightReveal.Radius;
             arenaRadius += 2f; // Keep the final shockwave beyond the visible arena.
             float elapsed = 0f;
             while (true)
             {
                 float progress = Mathf.Clamp01(elapsed / Mathf.Max(0.1f, purificationBurstDuration));
+                if (pendingVictory && (elapsed >= .70f || progress >= 1f))
+                {
+                    pendingVictory = false;
+                    CampaignAudio.Play(CampaignSound.MissionVictory, .36f);
+                }
                 float travel = 1f - Mathf.Pow(1f - progress, 2f);
                 float radius = Mathf.Lerp(initialRadius, arenaRadius, travel);
                 lightReveal.Radius = radius;
@@ -687,7 +762,11 @@ namespace TINS.Campaign
         {
             if (playerInput != null) playerInput.OnInteract -= InteractWithCache;
             if (soulInventory != null) soulInventory.OnCountChanged -= TrackCollectedSouls;
-            if (tower != null) tower.OnTowerDeath?.RemoveListener(OnDefenseCoreDestroyed);
+            if (tower != null)
+            {
+                tower.Damaged -= OnDefenseCoreDamaged;
+                tower.OnTowerDeath?.RemoveListener(OnDefenseCoreDestroyed);
+            }
         }
 
         private void OnDestroy()

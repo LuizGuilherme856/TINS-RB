@@ -29,7 +29,7 @@ namespace TINS.Campaign
         public int Collected { get; private set; }
 
         public CampaignResourceCaches(Transform parent, Vector2 center, CampaignPlanet planet, Sprite depletedSprite,
-            float interactionRadius, float timingDuration, SkillCheckBar timing, Material highlightMaterial, TMP_Text hudLabel)
+            float interactionRadius, float timingDuration, SkillCheckBar timing, Material highlightMaterial, TMP_Text hudLabel, Transform sceneCaches)
         {
             this.center = center;
             this.depletedSprite = depletedSprite;
@@ -37,12 +37,10 @@ namespace TINS.Campaign
             this.interactionRadius = Mathf.Max(.01f, interactionRadius);
             this.timingDuration = Mathf.Max(.1f, timingDuration);
 
-            var group = new GameObject("Resource Caches");
-            group.transform.SetParent(parent);
             resourceId = planet.rewardResourceId;
             camera = Camera.main;
             hud = (RectTransform)hudLabel.canvas.rootCanvas.transform;
-            var promptObject = new GameObject("Cache Interaction Prompt", typeof(RectTransform), typeof(TextMeshProUGUI));
+            var promptObject = new GameObject("Abrir depósito", typeof(RectTransform), typeof(TextMeshProUGUI));
             promptObject.transform.SetParent(hud, false);
             prompt = promptObject.GetComponent<TextMeshProUGUI>();
             prompt.font = hudLabel.font;
@@ -50,13 +48,26 @@ namespace TINS.Campaign
             prompt.raycastTarget = false;
             prompt.alignment = TextAlignmentOptions.Center;
             prompt.color = Color.white;
-            prompt.rectTransform.sizeDelta = new Vector2(240f, 38f);
+            prompt.rectTransform.sizeDelta = new Vector2(280f, 38f);
             CampaignPrompt.Cache(prompt);
             prompt.gameObject.SetActive(false);
 
             skillCheck = timing;
             skillCheck.PrepareManualReward(hudLabel.font);
             skillCheck.ResultResolved += ResolveTiming;
+            if (sceneCaches != null)
+            {
+                foreach (Transform item in sceneCaches)
+                {
+                    if (!item.gameObject.activeSelf || !item.TryGetComponent(out SpriteRenderer cache)) continue;
+                    if (remaining.Count < planet.resourceCacheCount) remaining.Add(cache);
+                    else item.gameObject.SetActive(false);
+                }
+                return;
+            }
+
+            var group = new GameObject("Depósitos");
+            group.transform.SetParent(parent);
             float startAngle = Random.Range(0f, 2f * Mathf.PI);
             float sector = 2f * Mathf.PI / planet.resourceCacheCount;
 
@@ -73,7 +84,7 @@ namespace TINS.Campaign
                 float angle = startAngle + sector * (i + Random.Range(-.15f, .15f));
                 Vector2 position = center + radius * new Vector2(Mathf.Cos(angle), Mathf.Sin(angle));
 
-                var cache = new GameObject($"Cache {i + 1}");
+                var cache = new GameObject($"Depósito {i + 1}");
                 cache.transform.SetParent(group.transform);
                 cache.transform.position = new Vector3(
                     Mathf.Round(position.x * PixelsPerUnit) / PixelsPerUnit,
@@ -89,7 +100,7 @@ namespace TINS.Campaign
 
         public static SkillCheckBar PrepareTiming(Transform parent)
         {
-            var timingObject = new GameObject("Cache Timing");
+            var timingObject = new GameObject("Precisão do depósito");
             timingObject.SetActive(false);
             timingObject.transform.SetParent(parent, false);
             var timing = timingObject.AddComponent<SkillCheckBar>();
@@ -144,11 +155,18 @@ namespace TINS.Campaign
             prompt.gameObject.SetActive(nearbyCache != null);
             if (nearbyCache != null && camera != null)
             {
-                Vector3 screen = camera.WorldToScreenPoint(nearbyCache.bounds.center + Vector3.up * nearbyCache.bounds.extents.y);
+                // Keep the interaction below both sprites, clear of the flash charges above the player.
+                var bounds = nearbyCache.bounds;
+                Vector3 anchor = bounds.center;
+                anchor.y = Mathf.Min(bounds.min.y, playerPosition.y - 1f);
+                Vector3 screen = camera.WorldToScreenPoint(anchor);
                 if (RectTransformUtility.ScreenPointToLocalPointInRectangle(hud, screen, null, out var point))
+                {
+                    Vector2 half = prompt.rectTransform.rect.size * .5f;
                     prompt.rectTransform.localPosition = new Vector3(
-                        Mathf.Clamp(point.x, hud.rect.xMin + 120f, hud.rect.xMax - 120f),
-                        Mathf.Clamp(point.y + 27f, hud.rect.yMin + 19f, hud.rect.yMax - 19f));
+                        Mathf.Clamp(point.x, hud.rect.xMin + half.x, hud.rect.xMax - half.x),
+                        Mathf.Clamp(point.y - half.y - 10f, hud.rect.yMin + half.y, hud.rect.yMax - half.y));
+                }
             }
         }
 
@@ -169,11 +187,13 @@ namespace TINS.Campaign
             activeCache = nearbyCache;
             nearbyCache = null;
             prompt.gameObject.SetActive(false);
+            CampaignAudio.Play(CampaignSound.Timing, .19f);
             skillCheck.BeginSkillCheckAt(Random.Range(.35f, .82f), timingDuration);
         }
 
         public void Cancel()
         {
+            if (activeCache) CampaignAudio.Stop(CampaignSound.Timing);
             Highlight(nearbyCache, false);
             activeCache = null;
             nearbyCache = null;
@@ -191,6 +211,7 @@ namespace TINS.Campaign
 
         private void ResolveTiming(SkillCheckBar.SkillCheckResult result)
         {
+            CampaignAudio.Stop(CampaignSound.Timing);
             if (result.hitTarget && activeCache != null && remaining.Remove(activeCache))
             {
                 Collected += resourcePerCache;

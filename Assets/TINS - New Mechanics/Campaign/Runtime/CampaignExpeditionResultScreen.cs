@@ -46,6 +46,7 @@ namespace TINS.Campaign
             var screen = root.AddComponent<CampaignExpeditionResultScreen>();
             screen.font = style != null ? style.font : TMP_Settings.defaultFontAsset;
             screen.Build(result, onClose);
+            CampaignAudio.Request(CampaignCue.Popup);
         }
 
         private void Build(CampaignExpeditionResult result, Action onClose)
@@ -75,15 +76,12 @@ namespace TINS.Campaign
             {
                 if (!tallyComplete) { fastForward = true; return; }
                 button.interactable = false;
+                CampaignAudio.Request(CampaignCue.Back);
                 Destroy(gameObject);
                 onClose();
             });
             CampaignButtonFeedback.Attach(button);
             UIChrome.Action(button,true);
-            var audio = gameObject.AddComponent<AudioSource>();
-            audio.playOnAwake = false;
-            audio.clip = Resources.Load<AudioClip>("Audio/cristal pick up sound");
-            audio.volume = .36f;
             EventSystem.current?.SetSelectedGameObject(button.gameObject);
             StartCoroutine(Present());
 
@@ -99,24 +97,26 @@ namespace TINS.Campaign
                 }
                 group.alpha = 1f;
                 panel.anchoredPosition = Vector2.zero;
-                soulDetail.text = $"Coleta +{result.collectedSouls}     Bônus +{result.souls - result.collectedSouls}";
-                yield return CountRow("almas", result.souls, souls, audio);
+                soulDetail.text = $"Coleta com entregas +{result.collectedSouls}    Bônus +{result.souls - result.collectedSouls}";
+                yield return CountRow("almas", result.souls, souls);
                 if (hasMaterial)
                 {
-                    materialDetail.text = $"Caches +{result.cacheMaterials}     Vitória +{result.resources - result.cacheMaterials}";
-                    yield return CountRow(result.materialId, result.resources, materials, audio);
+                    materialDetail.text = $"Depósitos +{result.cacheMaterials}     Vitória +{result.resources - result.cacheMaterials}";
+                    yield return CountRow(result.materialId, result.resources, materials);
                 }
                 tallyComplete = true;
                 caption.text = "Continuar";
             }
         }
 
-        private IEnumerator CountRow(string id, int total, TMP_Text label, AudioSource audio)
+        private IEnumerator CountRow(string id, int total, TMP_Text label)
         {
             string icon = CampaignCatalog.ResourceIcon(id);
             float duration = Mathf.Clamp(.8f + total * .018f, 1.05f, 2.2f);
             int previous = -1;
             float nextTick = 0f;
+            bool soulsRow = id == "almas";
+            var tick = soulsRow ? CampaignSound.SoulsTick : CampaignSound.MaterialsTick;
             for (float elapsed = 0; elapsed < duration && !fastForward; elapsed += Time.unscaledDeltaTime)
             {
                 float progress = elapsed / duration;
@@ -124,10 +124,9 @@ namespace TINS.Campaign
                 if (value != previous)
                 {
                     label.text = $"{icon}+{value:N0}";
-                    if (value > 0 && elapsed >= nextTick && audio.clip != null)
+                    if (value > 0 && elapsed >= nextTick)
                     {
-                        audio.pitch = Mathf.Lerp(.9f, 1.30f, progress);
-                        audio.Play();
+                        CampaignAudio.Play(tick, .18f, pitch: Mathf.Lerp(1f, 1.36f, progress));
                         nextTick = elapsed + .12f;
                     }
                     previous = value;
@@ -135,7 +134,9 @@ namespace TINS.Campaign
                 yield return null;
             }
             label.text = $"{icon}+{total:N0}";
-            if (!fastForward && audio.clip != null) { audio.pitch = 1.45f; audio.Play(); }
+            CampaignAudio.Stop(tick);
+            if (total > 0 && (!fastForward || soulsRow))
+                CampaignAudio.Play(soulsRow ? CampaignSound.SoulsTotal : CampaignSound.MaterialsTotal, .28f);
             for (float t = 0; t < .27f && !fastForward; t += Time.unscaledDeltaTime)
             {
                 label.rectTransform.localScale = Vector3.one * (1f + .12f * Mathf.Sin(t / .27f * Mathf.PI));

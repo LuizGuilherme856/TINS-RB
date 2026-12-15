@@ -49,6 +49,20 @@ namespace TINS.Campaign
         public bool firstExpeditionSettled;
         public bool inheritedFlash;
         public string lastVisitedPlanetId;
+        // Empty is the starting pistol, including on profiles saved before the armory.
+        [SerializeField] private string selectedWeaponSkillId = string.Empty;
+        internal string SelectedWeaponSkillId => selectedWeaponSkillId ?? string.Empty;
+
+        internal bool TrySelectWeapon(CampaignSkill unlock)
+        {
+            if (unlock && (unlock.effectType != CampaignSkillEffectType.WeaponUnlock ||
+                Rank(unlock.id) <= 0 || !unlock.GetUnlockedWeapon())) return false;
+            string previous = SelectedWeaponSkillId;
+            selectedWeaponSkillId = unlock ? unlock.id : string.Empty;
+            if (Save()) return true;
+            selectedWeaponSkillId = previous;
+            return false;
+        }
         public bool HasFlash => Rank(FlashSkillId) > 0;
         public int souls;
         public int soulsInvested;
@@ -410,9 +424,22 @@ namespace TINS.Campaign
         public bool CanBuy(CampaignSkill skill) =>
             HasPurchaseRequirements(skill) && souls >= skill.CostForRank(Rank(skill.id));
 
+        internal CampaignSkill AffordableUpgrade(CampaignSkill[] skills)
+        {
+            CampaignSkill choice = null;
+            if (skills == null) return null;
+            foreach (var skill in skills)
+            {
+                if (!CanBuy(skill)) continue;
+                if (skill.effectType == CampaignSkillEffectType.GunDamage) return skill;
+                if (choice == null) choice = skill;
+            }
+            return choice;
+        }
+
         internal CampaignSkill SettleFirstNivoraDefeat(CampaignSkill[] skills, ref int returnedSouls)
         {
-            if (firstNivoraDefeatSettled) return null;
+            if (firstNivoraDefeatSettled || skills == null) return null;
             firstNivoraDefeatSettled = true;
             CampaignSkill cheapest = null;
             int price = int.MaxValue;
@@ -420,6 +447,13 @@ namespace TINS.Campaign
             {
                 if (!HasPurchaseRequirements(skill)) continue;
                 int cost = skill.CostForRank(Rank(skill.id));
+                // Prefer the first offensive improvement when available.
+                if (skill.effectType == CampaignSkillEffectType.GunDamage && Rank(skill.id) == 0)
+                {
+                    cheapest = skill;
+                    price = cost;
+                    break;
+                }
                 if (cost >= price) continue;
                 cheapest = skill;
                 price = cost;
@@ -457,6 +491,8 @@ namespace TINS.Campaign
                 resourcePaid = resourceCost
             });
             FindSkill(skill.id, true).rank++;
+            if (skill.effectType == CampaignSkillEffectType.WeaponUnlock && skill.GetUnlockedWeapon())
+                selectedWeaponSkillId = skill.id;
             return true;
         }
 
@@ -494,13 +530,25 @@ namespace TINS.Campaign
             skillPurchases.RemoveAt(index);
             CampaignSkillRank rank = FindSkill(skill.id, false);
             if (--rank.rank == 0) skillRanks.Remove(rank);
+            if (rank.rank == 0 && skill.id == selectedWeaponSkillId) selectedWeaponSkillId = string.Empty;
             return true;
+        }
+
+        public const int RefundFeePercent = 5;
+
+        public static int NetRefund(int paid) =>
+            Mathf.Max(0, paid - Mathf.CeilToInt(paid * RefundFeePercent / 100f));
+
+        public int RefundValue(CampaignSkill skill)
+        {
+            int index = LastPurchaseIndex(skill);
+            return index < 0 ? 0 : NetRefund(skillPurchases[index].soulsPaid);
         }
 
         private void RefundPurchase(CampaignSkillPurchase purchase)
         {
             int refundedSouls = Mathf.Max(0, purchase.soulsPaid);
-            souls += refundedSouls;
+            souls += NetRefund(refundedSouls);
             soulsInvested = Mathf.Max(0, soulsInvested - refundedSouls);
             if (string.IsNullOrWhiteSpace(purchase.resourceId) || purchase.resourcePaid <= 0) return;
 
@@ -531,6 +579,8 @@ namespace TINS.Campaign
                 rank.rank = FreeSkillRank(id);
                 if (rank.rank <= 0) skillRanks.Remove(rank);
             }
+            if (!string.IsNullOrEmpty(selectedWeaponSkillId) && Rank(selectedWeaponSkillId) <= 0)
+                selectedWeaponSkillId = string.Empty;
         }
 
         private CampaignPlanetProgress FindPlanet(string id, bool create)
@@ -586,6 +636,9 @@ namespace TINS.Campaign
     {
         public const string BaseScene = "CampaignBase";
         public const string MissionScene = "HR Floor one";
+        public const string VelariaScene = "Velaria";
+        public static string MissionSceneFor(string planetId) => planetId == "velaria" ? VelariaScene : MissionScene;
+        public static bool IsMissionScene(string scene) => scene == MissionScene || scene == VelariaScene;
         internal static CampaignExpeditionResult ReturnResult { get; set; }
         private static string pendingPlanet;
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]

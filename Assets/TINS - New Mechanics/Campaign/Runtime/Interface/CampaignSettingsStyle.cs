@@ -91,7 +91,7 @@ namespace TINS.Campaign
                 {
                     Stretch(label.rectTransform,6);
                     label.alignment = TextAlignmentOptions.Center;
-                    Type(label,49,true);
+                    Type(label,60,true);
                 }
             }
             foreach (var text in root.GetComponentsInChildren<TMP_Text>(true))
@@ -99,7 +99,6 @@ namespace TINS.Campaign
                 if (text.name.Contains("name"))
                 {
                     headings.Add(text);
-                    Enter(text.transform.parent.gameObject);
                     text.rectTransform.SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal,1200);
                     text.rectTransform.anchoredPosition += Vector2.down * 12;
                     Type(text,64,true,T.ink);
@@ -165,7 +164,7 @@ namespace TINS.Campaign
                 if (!text.isActiveAndEnabled || string.IsNullOrEmpty(text.text)) continue;
                 bool row = text.name == "TextTf" || text.name == "ValueTf";
                 var font = row ? T.body : T.heading;
-                if (text.font != font && font.HasCharacters(text.text)) Type(text,row ? 50 : 53,!row);
+                if (text.font != font && font.HasCharacters(text.text)) Type(text,row ? 50 : 60,!row);
                 text.canvasRenderer.SetColor(Color.white);
                 if (row)
                 {

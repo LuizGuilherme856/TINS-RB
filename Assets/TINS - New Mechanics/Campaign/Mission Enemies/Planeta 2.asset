@@ -12,16 +12,16 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 9072f0df0242c0b4b9e37d34d45a834c, type: 3}
   m_Name: Planeta 2
   m_EditorClassIdentifier: Assembly-CSharp::TINS.Campaign.CampaignMissionEnemies
-  initialEnemyCount: 4
-  initialActiveEnemyLimit: 14
-  initialSpawnInterval: 1.15
+  initialEnemyCount: 3
+  initialActiveEnemyLimit: 11
+  initialSpawnInterval: 1.25
   movementSpeedMultiplier: 1.68
-  openingSpeedFactor: 0.85
-  openingSpeedRecoveryLightGrowth: 2.5
-  healthMultiplier: 1.15
+  openingSpeedFactor: 0.73
+  openingSpeedRecoveryLightGrowth: 3.5
+  healthMultiplier: 1.05
   maximumActiveEnemies: 40
-  extraActiveEnemiesPerLightUnit: 1.8
-  secondsRemovedPerLightUnit: 0.049
+  extraActiveEnemiesPerLightUnit: 2
+  secondsRemovedPerLightUnit: 0.061
   minimumSpawnInterval: 0.55
   spawnBandWidth: 9.4
   extraHealthPerWave: 0.12
@@ -31,8 +31,8 @@ MonoBehaviour:
   - 18
   eliteWaveSkipWidth: 1
   waveEnemyCount: 8
-  waveWarningSeconds: 3
-  waveRecoverySeconds: 6
+  waveWarningSeconds: 2.4
+  waveRecoverySeconds: 4
   eliteWaveRadius: 14.5
   eliteWave:
   - prefab: {fileID: 6995047779684293138, guid: 97678915f3000a74bb0b5e8597b5a40f, type: 3}

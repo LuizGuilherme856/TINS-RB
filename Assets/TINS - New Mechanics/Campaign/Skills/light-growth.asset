@@ -14,10 +14,10 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::TINS.Campaign.CampaignSkill
   id: light-growth
   displayName: Luz Nutrida
-  description: "Cada alma entregue amplia em 8% o crescimento do raio por n\xEDvel."
+  description: "Purifique mais rápido. Cada alma expande a luz em mais 8% por nível."
   icon: {fileID: 21300000, guid: d9d83804ca88408fa7663b8a86262458, type: 3}
   maximumRank: 4
-  soulCost: 80
+  soulCost: 130
   unlockCost: 0
   soulCostGrowth: 2
   soulCostsByRank: []
@@ -39,7 +39,7 @@ MonoBehaviour:
   requireAllPrerequisites: 1
   revealPrerequisites: []
   prerequisites:
-  - skill: {fileID: 11400000, guid: bb0d8907094c4f0eba83d5014a915545, type: 2}
+  - skill: {fileID: 11400000, guid: 2c01afba9fd0535a88955d41a2ee3cdf, type: 2}
     minimumRank: 1
   exclusiveWith: []
-  editorPosition: {x: -594, y: -422}
+  editorPosition: {x: -509, y: -417}

@@ -51,7 +51,7 @@ public sealed class CampaignPlanetDrawer : PropertyDrawer
         root.TrackPropertyValue(roster, ShowFallbackSpeed);
         AddFields(combat, planet, "soulDropChance", "rewardResourceName",
             "rewardResourceId", "rewardPerMission", "victorySouls");
-        var caches = AddGroup(root, "Caches de recursos");
+        var caches = AddGroup(root, "Depósitos de recursos");
         AddFields(caches, planet, "resourceCacheCount", "resourcePerCache", "resourceCacheSprite");
         var map = AddGroup(root, "Mapa e rotas");
         AddFields(map, planet, "mapX", "mapY", "id");

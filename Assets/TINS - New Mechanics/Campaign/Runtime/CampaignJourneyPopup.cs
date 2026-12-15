@@ -9,7 +9,7 @@ namespace TINS.Campaign
 {
     /// <summary>Hosts Raining Blood's tutorial art, prompt glyphs and tutorial data above the campaign panels.</summary>
     [DefaultExecutionOrder(11000)]
-    public sealed class CampaignJourneyPopup : MonoBehaviour, IPointerClickHandler
+    public sealed class CampaignJourneyPopup : MonoBehaviour
     {
         private static CampaignJourneyPopup active;
         private static int closedFrame = -1;
@@ -22,7 +22,7 @@ namespace TINS.Campaign
         private PopupTutorialManager template;
         private PopupTutorialData hint;
         private TMP_Text body;
-        private Button skip;
+        private TMP_Text advance;
         private GameObject previousSelection;
         private float previousTimeScale;
         private bool couldMove;
@@ -30,6 +30,8 @@ namespace TINS.Campaign
         private int openedFrame;
         private Transform target;
         private RectTransform arrow;
+        private RectTransform messageBox;
+        private BaseStationInteractable station;
         private bool belowTarget;
         private Func<Vector3> targetPoint;
 
@@ -79,6 +81,7 @@ namespace TINS.Campaign
             }
             Time.timeScale = 0f;
             modal.Build();
+            CampaignAudio.Request(CampaignCue.Popup);
             modal.RefreshPrompt();
             return true;
         }
@@ -97,58 +100,36 @@ namespace TINS.Campaign
 
             if (target != null)
             {
-                arrow = new GameObject("Seta da dica", typeof(RectTransform)).GetComponent<RectTransform>();
-                Place(arrow, transform, Vector2.zero, new Vector2(36, 30));
-                for (int side = -1; side <= 1; side += 2)
-                {
-                    var stroke = new GameObject("Traço", typeof(RectTransform), typeof(Image)).GetComponent<Image>();
-                    Place(stroke.rectTransform, arrow, new Vector2(6f * side, 0f), new Vector2(17f, 5f));
-                    stroke.rectTransform.localRotation = Quaternion.Euler(0, 0, 45f * side);
-                    stroke.color = new Color32(255, 219, 135, 255);
-                    stroke.raycastTarget = false;
-                }
-                PositionArrow();
+                station = target.GetComponent<BaseStationInteractable>();
+                var marker = new GameObject("Seta da dica", typeof(RectTransform), typeof(RawImage)).GetComponent<RawImage>();
+                marker.texture = Resources.Load<Texture2D>("Journey/arrow");
+                marker.color = UIChrome.T.gold;
+                marker.raycastTarget = false;
+                arrow = marker.rectTransform;
+                Place(arrow, transform, Vector2.zero, station ? new Vector2(75f, 85f) : new Vector2(60f, 68f));
             }
 
-            var panel = new GameObject("Caixa", typeof(RectTransform), typeof(Image)).GetComponent<Image>();
+            var panel = new GameObject("Caixa", typeof(RectTransform), typeof(UISpeechBackground)).GetComponent<UISpeechBackground>();
             Place(panel.rectTransform, transform, Vector2.zero, new Vector2(558f, 156f));
             panel.rectTransform.anchorMin = panel.rectTransform.anchorMax = new Vector2(.5f, 0f);
-            panel.rectTransform.anchoredPosition = new Vector2(0f, 94f);
-            var frame = template.JourneyPanelSprite;
-            panel.sprite = frame;
-            panel.type = Image.Type.Sliced;
-            panel.pixelsPerUnitMultiplier = 2f;
-            panel.color = frame != null ? Color.white : new Color32(23, 13, 22, 255);
+            messageBox = panel.rectTransform;
+            messageBox.anchoredPosition = new Vector2(0f, 224f);
             panel.raycastTarget = false;
 
             body = Label("Instrução", panel.transform, template.BodyStyle, new Vector2(0, 21), new Vector2(510, 90), 29f);
-            var action = new GameObject("Pular dica", typeof(RectTransform), typeof(Image), typeof(Button));
-            var hit = action.GetComponent<Image>();
-            Place(hit.rectTransform, panel.transform, new Vector2(0, -47), new Vector2(144, 40));
-            hit.sprite = frame;
-            hit.type = Image.Type.Sliced;
-            hit.pixelsPerUnitMultiplier = 2.5f;
-            hit.color = frame != null ? Color.white : new Color32(65, 61, 88, 255);
-            skip = action.GetComponent<Button>();
-            skip.targetGraphic = hit;
-            CampaignButtonFeedback.Attach(skip);
-            var colors = skip.colors;
-            colors.normalColor = Color.white;
-            colors.highlightedColor = Color.white;
-            colors.selectedColor = Color.white;
-            colors.pressedColor = new Color32(192, 177, 209, 255);
-            colors.fadeDuration = .08f;
-            skip.colors = colors;
-            var navigation = skip.navigation;
-            navigation.mode = Navigation.Mode.None;
-            skip.navigation = navigation;
-            skip.onClick.AddListener(Dismiss);
-            var text = Label("Rótulo", action.transform, template.BodyStyle, Vector2.zero, hit.rectTransform.sizeDelta, 22f);
-            text.color = new Color32(191, 183, 204, 255);
-            text.text = "Pular dica";
-            UIChrome.Panel(panel,UIChrome.T.speech,true);
-            UIChrome.Type(body,28);
-            UIChrome.Action(skip,true);
+            advance = Label("Continuar", panel.transform, template.BodyStyle, new Vector2(0, -49), new Vector2(430, 28), 20f);
+            UIChrome.Panel(panel, UIChrome.T.speech, true);
+            UIChrome.Type(body, 25);
+            UIChrome.Type(advance, 19, true, UIChrome.T.gold);
+            if (hintKey == "flash-purchased")
+            {
+                var demo = new GameObject("Demonstração do Flash", typeof(RectTransform), typeof(CanvasRenderer), typeof(CampaignFlashDemo))
+                    .GetComponent<CampaignFlashDemo>();
+                Place(demo.rectTransform, transform, Vector2.zero, new Vector2(326, 106));
+                demo.rectTransform.anchorMin = demo.rectTransform.anchorMax = new Vector2(.5f, 0f);
+                demo.rectTransform.anchoredPosition = new Vector2(0, 366);
+                demo.raycastTarget = false;
+            }
         }
 
         private static TMP_Text Label(string name, Transform parent, TMP_Text style, Vector2 at, Vector2 size, float fontSize)
@@ -172,12 +153,37 @@ namespace TINS.Campaign
             rect.anchoredPosition = position;
         }
 
+        private Image interactionKey;
+
         private void RefreshPrompt()
         {
             var device = player != null ? player.CurrentPromptDevice : InputPromptDeviceType.KeyboardMouse;
-            body.text = template.ReplaceButtonPlaceholders(hint.GetDescription(Language.portuguese), device, frameTextPrompts: true);
+            string message = hint.GetDescription(Language.portuguese);
+            const string interact = "{INTERACTION_BUTTON}";
+            bool keyboard = device == InputPromptDeviceType.KeyboardMouse && message.Contains(interact);
+            if (interactionKey) interactionKey.gameObject.SetActive(false);
+            if (keyboard)
+            {
+                // Reserve a cell on the actual text line, including when the hint wraps.
+                string key = template.ReplaceButtonPlaceholders(interact, device, useTMP: false);
+                const string cell = "<link=key><mspace=46px><color=#FFFFFF00>M</color></mspace></link>";
+                body.text = template.ReplaceButtonPlaceholders(message.Replace(interact, cell), device, frameTextPrompts: true);
+                body.ForceMeshUpdate();
+                if (body.textInfo.linkCount > 0)
+                {
+                    var letter = body.textInfo.characterInfo[body.textInfo.linkInfo[0].linkTextfirstCharacterIndex];
+                    if (!interactionKey) interactionKey = CampaignPrompt.Key(body.transform, key, 0, 0);
+                    interactionKey.rectTransform.anchoredPosition = new Vector2(
+                        letter.xAdvance - 23f, (letter.ascender + letter.descender) * .5f);
+                    interactionKey.gameObject.SetActive(true);
+                }
+            }
+            else body.text = template.ReplaceButtonPlaceholders(message, device, frameTextPrompts: true);
             // Keep submit inside the modal even while the pointer has no button focused.
-            EventSystem.current?.SetSelectedGameObject(device == InputPromptDeviceType.KeyboardMouse ? gameObject : skip.gameObject);
+            advance.text = device == InputPromptDeviceType.KeyboardMouse
+                ? "ESPAÇO   ·   CONTINUAR"
+                : template.ReplaceButtonPlaceholders("{INTERACTION_BUTTON}", device) + "   CONTINUAR";
+            EventSystem.current?.SetSelectedGameObject(gameObject);
         }
 
         private void PositionArrow()
@@ -190,13 +196,21 @@ namespace TINS.Campaign
             }
 
             Camera camera = target is RectTransform rect ? rect.GetComponentInParent<Canvas>()?.worldCamera : Camera.main;
-            Vector2 screen = RectTransformUtility.WorldToScreenPoint(camera, targetPoint?.Invoke() ?? target.position);
+            Vector2 screen = RectTransformUtility.WorldToScreenPoint(camera, targetPoint?.Invoke() ?? (station ? station.HintAnchor : target.position));
             RectTransform root = (RectTransform)transform;
-            RectTransformUtility.ScreenPointToLocalPointInRectangle(root, screen, null, out Vector2 local);
+            var canvas = GetComponent<Canvas>();
+            Camera uiCamera = canvas.renderMode == RenderMode.ScreenSpaceOverlay ? null : canvas.worldCamera;
+            RectTransformUtility.ScreenPointToLocalPointInRectangle(root, screen, uiCamera, out Vector2 local);
             float dir = belowTarget ? -1f : 1f;
-            local.y += dir * (42f + 6f * Mathf.Sin(Time.unscaledTime * 7f));
-            arrow.anchoredPosition = new Vector2(Mathf.Clamp(local.x, root.rect.xMin + 24f, root.rect.xMax - 24f),
-                Mathf.Clamp(local.y, root.rect.yMin + 28f, root.rect.yMax - 28f));
+            float offset = station ? 52f : 66f;
+            local.y += dir * offset;
+            float fromBottom = local.y - root.rect.yMin;
+            local.y += dir * 6f * Mathf.Sin(Time.unscaledTime * 7f);
+            arrow.anchoredPosition = new Vector2(Mathf.Clamp(local.x, root.rect.xMin + 34f, root.rect.xMax - 34f),
+                Mathf.Clamp(local.y, root.rect.yMin + 40f, root.rect.yMax - 40f));
+            // Keep low map markers and enemies visible above the message.
+            if (!station && messageBox && Mathf.Abs(local.x) < 320f && fromBottom < 390f && hintKey != "flash-purchased")
+                messageBox.anchoredPosition = new Vector2(0f, fromBottom < 310f ? root.rect.height - 130f : 150f);
             arrow.localRotation = Quaternion.Euler(0, 0, belowTarget ? 180f : 0f);
         }
 
@@ -205,27 +219,16 @@ namespace TINS.Campaign
             if (active != this) return;
             Time.timeScale = 0f;
             PositionArrow();
-            var keyboard = Keyboard.current;
-            var pad = Gamepad.current;
-            if (keyboard?.tabKey.wasPressedThisFrame == true)
-                EventSystem.current?.SetSelectedGameObject(skip.gameObject);
-            else if ((player == null || player.CurrentPromptDevice == InputPromptDeviceType.KeyboardMouse) &&
-                     Mouse.current != null && Mouse.current.delta.ReadValue() != Vector2.zero &&
-                     EventSystem.current?.currentSelectedGameObject == skip.gameObject)
-                EventSystem.current.SetSelectedGameObject(gameObject);
-            if (keyboard?.escapeKey.wasPressedThisFrame == true || keyboard?.enterKey.wasPressedThisFrame == true ||
-                pad?.buttonEast.wasPressedThisFrame == true || pad?.buttonSouth.wasPressedThisFrame == true)
+            if (Keyboard.current?.spaceKey.wasPressedThisFrame == true ||
+                (player && player.CurrentPromptDevice != InputPromptDeviceType.KeyboardMouse &&
+                 Gamepad.current?.buttonSouth.wasPressedThisFrame == true))
                 Dismiss();
-        }
-
-        public void OnPointerClick(PointerEventData e)
-        {
-            if (e.button == PointerEventData.InputButton.Left) Dismiss();
         }
 
         private void Dismiss()
         {
             if (active != this || Time.frameCount == openedFrame) return;
+            CampaignAudio.Request(CampaignCue.Back);
             profile.MarkJourneyHint(hintKey);
             profile.Save();
             Restore();

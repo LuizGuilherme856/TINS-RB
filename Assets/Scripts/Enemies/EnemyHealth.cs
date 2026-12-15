@@ -62,6 +62,7 @@ public class EnemyHealth : MonoBehaviour
     public bool IsCampaignRepelled => Time.time < campaignRepulsionUntil;
     private bool campaignHealthScaleApplied;
     private bool campaignElite;
+    internal bool IsCampaignElite => campaignElite || (enemyData && enemyData.bossOrElite);
     public void SetCampaignElite(bool value) => campaignElite = value;
     public bool IsCampaignFlashStunned => campaignFlashStunned && campaignFlashStunTimer > 0f;
 
@@ -577,6 +578,7 @@ public class EnemyHealth : MonoBehaviour
             if(enemyData.giveXp) pointManager?.AddXp(enemyData.xp);
             if(enemyData.giveBloodPoints) pointManager?.AddKillPoint(lastDamageType, lastDamageWasMelee);
             hasGivenDeathPoints = true;
+            handleAttackOnEnemy?.PlayDeathSound();
             if (campaignElite || enemyData.bossOrElite)
                 CampaignMissionRuntime.Active?.OnEliteDefeated();
         }

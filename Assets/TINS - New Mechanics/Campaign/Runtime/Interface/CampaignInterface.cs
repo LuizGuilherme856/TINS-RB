@@ -21,45 +21,32 @@ namespace TINS.Campaign
         private static void Install(Scene scene, LoadSceneMode mode)
         {
             if (scene.name != CampaignMainMenu.TitleScene && scene.name != "Settings Menu" &&
-                scene.name != CampaignTravel.MissionScene && scene.name != CampaignTravel.BaseScene) return;
+                !CampaignTravel.IsMissionScene(scene.name) && scene.name != CampaignTravel.BaseScene) return;
             var host = new GameObject("Interface TINS");
             SceneManager.MoveGameObjectToScene(host,scene);
             host.AddComponent<CampaignInterface>();
             host.AddComponent<CampaignPointer>();
         }
 
-        private static CampaignInterface current;
+        internal static bool Switching { get; private set; }
 
-        private void OnDestroy()
+        internal static void SwitchPanel(System.Action show)
         {
-            if (current == this) current = null;
-        }
-
-        internal static void CloseTransition()
-        {
-            if (current) current.StartCoroutine(current.FadeToScene());
-        }
-
-        private System.Collections.IEnumerator FadeToScene()
-        {
-            var cover = new GameObject("Retorno",typeof(RectTransform),typeof(Canvas)).GetComponent<Canvas>();
-            cover.transform.SetParent(transform, false);
-            cover.renderMode = RenderMode.ScreenSpaceOverlay;
-            cover.sortingOrder = 30000;
-            var shade = Layer(cover.transform,"Transição",T.space);
-            for (float elapsed = 0; elapsed < T.transition; elapsed += Time.unscaledDeltaTime)
+            if (Switching || CampaignMissionVignette.IsLoading) return;
+            Switching = true;
+            try
             {
-                var color = T.space;
-                color.a = Mathf.SmoothStep(.48f,0f,elapsed / T.transition);
-                shade.color = color;
-                yield return null;
+                UnityEngine.EventSystems.EventSystem.current?.SetSelectedGameObject(null);
+                show();
             }
-            Destroy(cover.gameObject);
+            finally
+            {
+                Switching = false;
+            }
         }
 
         private void Start()
         {
-            current = this;
             foreach (var root in gameObject.scene.GetRootGameObjects())
             foreach (var canvas in root.GetComponentsInChildren<Canvas>(true))
             {
@@ -84,20 +71,40 @@ namespace TINS.Campaign
 
         private static void Ship(Canvas canvas)
         {
+            var bar = canvas.transform.Find("Campaign Base Profile Bar") as RectTransform;
+            if (bar)
+            {
+                Stretch(bar);
+                bar.GetComponent<Image>().enabled = false;
+            }
             foreach (var text in canvas.GetComponentsInChildren<TMP_Text>(true))
             {
                 switch (text.name)
                 {
                     case "Campaign Base Instructions":
-                        Type(text,21,true,T.gold);
+                        // The journey tips and nearby station already show the relevant action.
+                        text.gameObject.SetActive(false);
                         break;
-                    case "Souls Label": case "Resources Label": Type(text,21,true); break;
-                    case "Campaign Status": Type(text,18,false,T.secondary); break;
+                    case "Souls Label":
+                        Place(text.rectTransform, Vector2.up, 104, -40, 152, 34);
+                        text.alignment = TextAlignmentOptions.Center;
+                        Type(text, 23, true);
+                        break;
+                    case "Resources Label":
+                        Place(text.rectTransform, Vector2.one, -248, -40, 440, 34);
+                        text.alignment = TextAlignmentOptions.MidlineRight;
+                        Type(text, 23, true);
+                        Shadow(text);
+                        break;
+                    case "Campaign Status":
+                        Place(text.rectTransform, new Vector2(.5f,0), 0, 114, 700, 32);
+                        Type(text,20,false,T.secondary);
+                        Shadow(text);
+                        break;
                 }
             }
             var map = canvas.GetComponentInChildren<CampaignPlanetNavigation>(true);
             if (!map) return;
-            Enter(map.gameObject);
             foreach (var image in map.GetComponentsInChildren<Image>(true))
             {
                 switch (image.name)
@@ -140,7 +147,6 @@ namespace TINS.Campaign
 
         private static void Tree(Canvas canvas)
         {
-            Enter(canvas.gameObject);
             foreach (var img in canvas.GetComponentsInChildren<Image>(true))
             {
                 switch (img.name)

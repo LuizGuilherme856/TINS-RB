@@ -57,7 +57,8 @@ public class PlayerInputHandler : MonoBehaviour
     private InputAction flashAction;
     public event Action DashPerformed;
     public void NotifyDashPerformed() => DashPerformed?.Invoke();
-    public bool CanPerformMelee => playerClone || (canMove && health != null && health.GetCurrentHealth() > 0f);
+    // Keep melee disabled for the player and clones, including legacy input overrides.
+    public bool CanPerformMelee => false;
     private bool canMove = true;
     private bool allowPauseInputWhenCantMove = false;
     private bool pauseInputBlocked = false;
@@ -544,7 +545,8 @@ public class PlayerInputHandler : MonoBehaviour
 
     private void ReadFlashInput(InputAction.CallbackContext context)
     {
-        if (!isOnMenu && !playerClone && CanPerformMelee && TINS.Campaign.CampaignCombatRules.IsCampaignMission &&
+        if (!isOnMenu && !playerClone && canMove && health != null && health.GetCurrentHealth() > 0f &&
+            TINS.Campaign.CampaignCombatRules.IsCampaignMission &&
             TryGetComponent(out BeamMeleeAttack flash))
         {
             UpdateInputDeviceFromContext_TechBooh(context);
@@ -552,32 +554,12 @@ public class PlayerInputHandler : MonoBehaviour
         }
     }
 
+    // Existing PlayerInput prefabs still reference this callback.
     public void ReadMeleeInput(InputAction.CallbackContext context)
     {
-        if (context.control?.device is Gamepad && canMove && !playerClone && TINS.Campaign.CampaignCombatRules.IsCampaignMission && TryGetComponent(out BeamMeleeAttack flash))
-        {
-            UpdateInputDeviceFromContext_TechBooh(context);
-            if (context.performed && health.GetCurrentHealth() > 0) flash.FireBeam();
-            return;
-        }
-        UpdateInputDeviceFromContext_TechBooh(context);
-
-        if(playerClone == false) //Clones bypass this check.
-        {
-            if (canMove == false || health.GetCurrentHealth() <= 0)
-            {
-                Debug.Log("Tentou usar o botao de melee quando o player estava morto ou nao podia se mover");
-                return;
-            }
-        }
-        if (context.action.triggered)
-        {
-            OnMeleeButtonDown?.Invoke();
-        }
-        if (context.phase == InputActionPhase.Canceled)
-        {
-            OnMeleeButtonUp?.Invoke();
-        }
+        if (!CanPerformMelee) return;
+        if (context.performed) OnMeleeButtonDown?.Invoke();
+        else if (context.canceled) OnMeleeButtonUp?.Invoke();
     }
 
     public void ReadInteractInput(InputAction.CallbackContext context)
@@ -662,6 +644,8 @@ public class PlayerInputHandler : MonoBehaviour
     {
         UpdateInputDeviceFromContext_TechBooh(context);
 
+        // Tab, I and gamepad Select share RB's InventoryMenu action. The ship has no RB inventory.
+        if (CampaignBaseController.Active != null || CampaignJourneyPopup.IsOpen) return;
         if (!playerClone && CampaignMissionRuntime.Active != null)
         {
             if (context.action.triggered) CampaignMissionRuntime.Active.TryRequestPause(this);

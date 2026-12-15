@@ -46,8 +46,7 @@ namespace TINS.Campaign
                     y = -75; h = 48; w = 152;
                     switch (b.name)
                     {
-                        case "Missions": x = -82; break;
-                        case "Skills": x = 82; break;
+                        case "Missions": w = 316; break;
                         case "Return to Title": x = -82; y = -134; break;
                         case "Quit": x = title ? 0 : 82; y = -134; break;
                     }
@@ -55,6 +54,9 @@ namespace TINS.Campaign
                 Place((RectTransform)b.transform,Center,x,y,w,h);
                 Stretch(b.GetComponentInChildren<TMP_Text>(true).rectTransform, 4);
                 Action(b,b == play);
+                // Keep the two columns at the same reading size, even for short labels like "Sair".
+                if (b != play && w < 200)
+                    b.GetComponentInChildren<TMP_Text>(true).fontSizeMax = T.buttonSize * 2;
             }
         }
 

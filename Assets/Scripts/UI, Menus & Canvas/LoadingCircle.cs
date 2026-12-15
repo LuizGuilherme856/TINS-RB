@@ -1,4 +1,4 @@
-using UnityEngine;
+﻿using UnityEngine;
 using UnityEngine.UI;
 
 public class LoadingCircle : MonoBehaviour
@@ -43,13 +43,6 @@ public class LoadingCircle : MonoBehaviour
     {
         CacheComponents_TechBooh();
 
-        if (gameObject.scene.name == TINS.Campaign.CampaignTravel.MissionScene)
-        {
-            var theme = TINS.Campaign.CampaignUITheme.Current;
-            image.sprite = theme.jewel;
-            image.color = theme.gold;
-            image.preserveAspect = true;
-        }
         image.enabled = true;
         image.fillAmount = 0;
         this.reloadTime = reloadTime;

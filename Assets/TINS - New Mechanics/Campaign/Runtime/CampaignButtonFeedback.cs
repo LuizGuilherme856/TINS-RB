@@ -10,8 +10,6 @@ namespace TINS.Campaign
     public sealed class CampaignButtonFeedback : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler,
         IPointerDownHandler, IPointerUpHandler, ISubmitHandler
     {
-        private static AudioSource speaker;
-        private static CampaignCatalog catalog;
         private Button button;
         private Vector3 restScale;
         private bool hovered;
@@ -26,7 +24,7 @@ namespace TINS.Campaign
 
         private static void AttachScene(Scene scene, LoadSceneMode mode)
         {
-            if (scene.name != CampaignTravel.BaseScene && scene.name != CampaignTravel.MissionScene &&
+            if (scene.name != CampaignTravel.BaseScene && !CampaignTravel.IsMissionScene(scene.name) &&
                 scene.name != CampaignMainMenu.TitleScene && scene.name != "Settings Menu") return;
             foreach (var root in scene.GetRootGameObjects())
                 foreach (var item in root.GetComponentsInChildren<Button>(true)) Attach(item);
@@ -40,9 +38,22 @@ namespace TINS.Campaign
             target.gameObject.AddComponent<CampaignButtonFeedback>();
         }
 
-        private void OnEnable()
+        private void Awake()
         {
             button = GetComponent<Button>();
+            // Use the accepted click for both mouse and submit. Dragging off a button cancels it.
+            if (!TryGetComponent<CampaignPlanetMarker>(out _)) button.onClick.AddListener(Clicked);
+        }
+
+        private void Clicked()
+        {
+            bool back = name.StartsWith("Back button") || name.StartsWith("Main menu button") ||
+                name == "Return to Title";
+            CampaignAudio.Request(back ? CampaignCue.Back : CampaignCue.Forward);
+        }
+
+        private void OnEnable()
+        {
             restScale = transform.localScale;
         }
 
@@ -54,29 +65,11 @@ namespace TINS.Campaign
             transform.localScale = restScale;
         }
 
-        private static void Sound(bool click)
-        {
-            if (catalog == null) catalog = Resources.Load<CampaignCatalog>("CampaignCatalog");
-            if (catalog == null) return;
-            var clip = click ? catalog.buttonClick : catalog.buttonHover;
-            if (clip == null) return;
-            if (speaker == null)
-            {
-                var host = new GameObject("Áudio da interface");
-                DontDestroyOnLoad(host);
-                speaker = host.AddComponent<AudioSource>();
-                speaker.playOnAwake = false;
-                speaker.ignoreListenerPause = true;
-                speaker.outputAudioMixerGroup = catalog.buttonMixer;
-            }
-            speaker.PlayOneShot(clip, click ? .42f : .23f);
-        }
-
         public void OnPointerEnter(PointerEventData e)
         {
             hovered = true;
             if (!button.IsInteractable()) return;
-            Sound(false);
+            CampaignAudio.Request(CampaignCue.Hover);
             if (!TryGetComponent<UIActionSkin>(out _)) Animate(1.045f);
         }
 
@@ -92,7 +85,6 @@ namespace TINS.Campaign
             if (tween != null) StopCoroutine(tween);
             tween = null;
             if (!TryGetComponent<UIActionSkin>(out _)) transform.localScale = restScale * .94f;
-            if (!TryGetComponent<CampaignPlanetMarker>(out _)) Sound(true);
         }
 
         public void OnPointerUp(PointerEventData e)
@@ -103,7 +95,6 @@ namespace TINS.Campaign
         public void OnSubmit(BaseEventData e)
         {
             if (!button.IsInteractable()) return;
-            if (!TryGetComponent<CampaignPlanetMarker>(out _)) Sound(true);
             if (!isActiveAndEnabled) return;
             if (!TryGetComponent<UIActionSkin>(out _)) transform.localScale = restScale * .94f;
             Animate(1f);

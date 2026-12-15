@@ -30,8 +30,11 @@ namespace TINS.Campaign
             label = button.GetComponentInChildren<TMP_Text>(true);
             if (label != null)
             {
-                float size = Mathf.Min(T.buttonSize * UIPixelMetric.Unit(face.rectTransform), face.rectTransform.rect.height * .73f);
+                // Scale the type with the control height, including nested canvases such as the planet card.
+                float size = Mathf.Round(face.rectTransform.rect.height * T.buttonSize / 18f);
                 label.textWrappingMode = TextWrappingModes.NoWrap;
+                label.alignment = TextAlignmentOptions.Center;
+                label.margin = Vector4.zero;
                 Type(label, Mathf.Max(16, size), true);
                 label.fontSizeMin = Mathf.Min(14f,label.fontSizeMin);
             }
@@ -41,6 +44,17 @@ namespace TINS.Campaign
             Slice(focus, T.focusFrames[0], T.gold);
             selected = EventSystem.current && EventSystem.current.currentSelectedGameObject == gameObject;
             Redraw();
+        }
+
+        internal void AlignLabel(float unit)
+        {
+            if (!label || label.rectTransform == face.rectTransform) return;
+            // Center over the printable surface. The primary sprite has a deep lower bevel.
+            float lift = face.sprite == T.primaryDown ? 1.5f :
+                         face.sprite == T.primary || face.sprite == T.primaryHover ? 2.5f : .5f;
+            // PixelOperator sits slightly below the middle of its TMP line box.
+            float baseline = label.font == T.heading ? label.fontSizeMax * .055f : 0f;
+            label.rectTransform.anchoredPosition = Vector2.up * (lift * unit + baseline);
         }
 
         internal void Accent(Color? color)
@@ -85,6 +99,7 @@ namespace TINS.Campaign
                 face.sprite = bright ? down ? T.primaryDown : active ? T.primaryHover : T.primary :
                     down ? T.buttonDown : active ? T.buttonHover : T.button;
                 face.color = disabled ? new Color(.72f,.68f,.85f) : Color.white;
+                AlignLabel(UIPixelMetric.Unit(face.rectTransform));
                 if (label) label.color = disabled ? T.muted : hint ?? (active && !primary ? T.gold : T.ink);
                 focus.enabled = active;
                 focus.color = next == 2 ? T.light : T.gold;

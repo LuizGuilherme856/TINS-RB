@@ -77,7 +77,7 @@ public class CharacterDataManager : MonoBehaviour
     private CharacterData ResolveConsoleCharacter_TechBooh(CharacterData data)
     {
         bool campaignScene = gameObject.scene.name == TINS.Campaign.CampaignTravel.BaseScene ||
-            gameObject.scene.name == TINS.Campaign.CampaignTravel.MissionScene;
+            TINS.Campaign.CampaignTravel.IsMissionScene(gameObject.scene.name);
         if (campaignScene && campaignCharacter != null) return campaignCharacter;
         if (!campaignScene && data != null && data.character != Character.yodista && data.character != Character.lich)
             return data;

@@ -104,6 +104,11 @@ public class ShootingHandler : MonoBehaviour
             int extraShot = UnityEngine.Random.value < extraShotChance ? 1 : 0;
             int scattered = Mathf.RoundToInt(mission?.SkillEffect(CampaignSkillEffectType.ScatterShot).x ?? 0f);
 
+            // Ammo is consumed after this call. Resolve the bonus once for the entire volley.
+            bool empowered = (globalStats.ForCurrentRun.doubleDamageOnLastBullet ||
+                (mission?.SkillEffect(CampaignSkillEffectType.LastShot).x ?? 0f) > 0f) &&
+                magazineRounds <= CampaignCombatRules.RoundsPerShot(gunData);
+
             //Regular discrete projectiles.
             int numberOfBulets = gunData.GetScatteredBulletsPerShot() + scattered + extraShot;
             Projectile[] projectiles = new Projectile[numberOfBulets]; //Return an array because some weapons fire multiple bullets per shot.
@@ -111,7 +116,9 @@ public class ShootingHandler : MonoBehaviour
 
             for (int i = 0; i < numberOfBulets; i++)
             {
-                UpdateProjectileProperties(projectiles, i, magazineRounds);
+                UpdateProjectileProperties(projectiles, i, empowered);
+                if (i == 0 && empowered && !playerClone && mission && !mission.IsResolved)
+                    CampaignAudio.Play(CampaignSound.LastShot, .41f, .025f);
                 float? spread = null;
                 if (scattered > 0) spread = (i - (numberOfBulets - 1) * .5f) * Mathf.Max(9f, gunData.multipleBulletAngleOffset);
                 else if (mission != null && extraShot > 0 && i == numberOfBulets - 1 && numberOfBulets == 2)
@@ -122,7 +129,7 @@ public class ShootingHandler : MonoBehaviour
                 {
                     for (int j = 0; j < gunData.GetLinedUpBulletsPerShot(); j++)
                     {
-                        UpdateProjectileProperties(linedUpProjectiles, j, magazineRounds);
+                        UpdateProjectileProperties(linedUpProjectiles, j, empowered);
                         //Copy shot data from the preceding bullet.
                         //Each trailing bullet retains 90% of its predecessor's value.
                         float speedMultiplier = 90 - j * 3;
@@ -144,7 +151,7 @@ public class ShootingHandler : MonoBehaviour
 
     }
 
-    private void UpdateProjectileProperties(Projectile[] projectiles, int i, int magazineRounds)
+    private void UpdateProjectileProperties(Projectile[] projectiles, int i, bool empowered)
     {
         projectiles[i] = miniObjectPooler.GetPooledGameObject().GetComponent<Projectile>();
         
@@ -157,19 +164,10 @@ public class ShootingHandler : MonoBehaviour
         var bulletStats = projectiles[i].gameObject.GetComponent<BulletStats>();
         CampaignMissionRuntime mission = CampaignMissionRuntime.Active;
         bool hasScatter = (mission?.SkillEffect(CampaignSkillEffectType.ScatterShot).x ?? 0f) > 0f;
-        bulletStats.SetDamageMultiplier_PowerUp(damageMultiplier * (hasScatter ? .60f : 1f));
+        float bonusDamage = mission?.SkillEffect(CampaignSkillEffectType.GunDamage).x ?? 0f;
+            bulletStats.SetDamageMultiplier_PowerUp(damageMultiplier * (1f + bonusDamage) * (hasScatter ? .60f : 1f));
 
-        bool lastShotUpgrade = globalStats.ForCurrentRun.doubleDamageOnLastBullet ||
-            (mission?.SkillEffect(CampaignSkillEffectType.LastShot).x ?? 0f) > 0f;
-        // Instantiation happens before ammo is deducted, so the next consumption identifies the final shot.
-        if (magazineRounds <= CampaignCombatRules.RoundsPerShot(gunData) && lastShotUpgrade)
-        {
-            bulletStats.SetDamageMultiplier_FirstBullet(2);
-        }
-        else
-        {
-            bulletStats.SetDamageMultiplier_FirstBullet(1);
-        }
+        bulletStats.SetDamageMultiplier_FirstBullet(empowered ? 2 : 1);
 
         //Change color for upgraded weapons.
         if (gunData.isGoldenWeapon) projectiles[i].GetComponent<ChangeBulletShader>()?.ChangeBulletColorToBlue();

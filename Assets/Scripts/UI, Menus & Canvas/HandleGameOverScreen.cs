@@ -11,12 +11,20 @@ public class HandleGameOverScreen : MonoBehaviour
 
     [SerializeField] private bool isStartScreen = false;
 
+    // A navigation hint must show the station from its very first paused frame.
+    internal static void HideEntryCurtain(UnityEngine.SceneManagement.Scene scene)
+    {
+        foreach (var screen in FindObjectsByType<HandleGameOverScreen>(FindObjectsSortMode.None))
+            if (screen.isStartScreen && screen.gameObject.scene == scene)
+                screen.gameObject.SetActive(false);
+    }
+
     private void OnEnable()
     {
         if (!isStartScreen) return;
         // The first campaign hint pauses the world immediately. Keep the entry curtain moving.
         if (gameObject.scene.name == TINS.Campaign.CampaignTravel.BaseScene ||
-            gameObject.scene.name == TINS.Campaign.CampaignTravel.MissionScene)
+            TINS.Campaign.CampaignTravel.IsMissionScene(gameObject.scene.name))
         {
             MMF_Player.ForceTimescaleMode = true;
             MMF_Player.ForcedTimescaleMode = TimescaleModes.Unscaled;

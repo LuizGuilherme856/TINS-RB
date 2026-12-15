@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using UnityEngine;
 using UnityEngine.Rendering.Universal;
 
@@ -17,15 +18,15 @@ namespace TINS.Campaign
         private readonly float worldSize;
         private readonly float lifetime;
         private readonly float cellSize;
-        private readonly List<(ShadowCaster2D caster, CircleCollider2D baseCollider)> shadowCasters = new();
-        private readonly List<ShadowFootprint> nearbyShadows = new();
+        private readonly ShadowCaster2D[] shadowCasters;
+        private readonly List<ShadowEdge> nearbyShadows = new();
         private float lastStamp;
         private bool dirty;
 
         // Start at 1 so zero can mean that the ground has never been lit.
         private float Clock => 1f + Time.timeSinceLevelLoad / lifetime;
 
-        public CampaignFlashTrail(Vector2 center, float radius, float lifetime)
+        public CampaignFlashTrail(Vector2 center, float radius, float lifetime, ShadowCaster2D[] mapCasters)
         {
             this.lifetime = lifetime;
             worldSize = 2f * radius;
@@ -42,30 +43,41 @@ namespace TINS.Campaign
             for (int i = 0; i < pixels.Length; i++)
                 pixels[i] = 0f;
 
-            // Velária's tree and prop casters are placed on the circular base of the sprite.
-            foreach (ShadowCaster2D caster in UnityEngine.Object.FindObjectsByType<ShadowCaster2D>(FindObjectsSortMode.None))
+            // Use the same silhouettes as URP. Map props need no gameplay collider.
+            shadowCasters = mapCasters ?? UnityEngine.Object.FindObjectsByType<ShadowCaster2D>(FindObjectsSortMode.None)
+                .Where(c => c.GetComponentInParent<EnemyHealth>() == null).ToArray();
+        }
+
+        private void CollectShadowEdges(Vector2 origin, Vector2 direction, float radius)
+        {
+            nearbyShadows.Clear();
+            foreach (var caster in shadowCasters)
             {
-                if (caster.TryGetComponent(out CircleCollider2D baseCollider))
-                    shadowCasters.Add((caster, baseCollider));
+                if (caster == null || !caster.isActiveAndEnabled || !caster.castsShadows) continue;
+                var bounds = caster.boundingSphere;
+                Vector2 toCaster = (Vector2)bounds.position - origin;
+                float reach = radius + bounds.radius;
+                if (toCaster.sqrMagnitude > reach * reach || Vector2.Dot(direction, toCaster) < -bounds.radius)
+                    continue;
+
+                var path = caster.shapePath;
+                if (path == null || path.Length < 3) continue;
+                Matrix4x4 toWorld = caster.transform.localToWorldMatrix;
+                Vector2 a = (Vector2)toWorld.MultiplyPoint3x4(path[path.Length - 1]) - origin;
+                foreach (var vertex in path)
+                {
+                    Vector2 b = (Vector2)toWorld.MultiplyPoint3x4(vertex) - origin;
+                    // Only the front edges of the clockwise footprints project a shadow.
+                    float area = Cross(a, b);
+                    if (area > 0f) nearbyShadows.Add(new ShadowEdge(a, b, area));
+                    a = b;
+                }
             }
         }
 
         public void Stamp(Vector2 origin, Vector2 direction, float radius, float halfAngle)
         {
-            nearbyShadows.Clear();
-            foreach (var (caster, baseCollider) in shadowCasters)
-            {
-                if (caster == null || baseCollider == null || !caster.isActiveAndEnabled || !caster.castsShadows)
-                    continue;
-
-                Transform footprint = baseCollider.transform;
-                Vector2 center = footprint.TransformPoint(baseCollider.offset);
-                Vector3 scale = footprint.lossyScale;
-                float footprintRadius = baseCollider.radius * 0.96f;
-                float maxDistance = radius + footprintRadius * Mathf.Max(Mathf.Abs(scale.x), Mathf.Abs(scale.y));
-                if ((center - origin).sqrMagnitude <= maxDistance * maxDistance)
-                    nearbyShadows.Add(new ShadowFootprint(footprint, baseCollider.offset, footprintRadius, origin));
-            }
+            CollectShadowEdges(origin, direction, radius);
 
             int size = stamps.width;
             Vector2 bottomLeft = (origin - Vector2.one * radius - minimum) / cellSize;
@@ -90,9 +102,9 @@ namespace TINS.Campaign
                     continue;
 
                 bool shadowed = false;
-                foreach (ShadowFootprint shadow in nearbyShadows)
+                foreach (ShadowEdge shadow in nearbyShadows)
                 {
-                    if (!shadow.Blocks(point)) continue;
+                    if (!shadow.Blocks(offset)) continue;
                     shadowed = true;
                     break;
                 }
@@ -122,31 +134,27 @@ namespace TINS.Campaign
             UnityEngine.Object.Destroy(stamps);
         }
 
-        private readonly struct ShadowFootprint
-        {
-            private readonly Matrix4x4 worldToLocal;
-            private readonly Vector2 center;
-            private readonly Vector2 localOrigin;
-            private readonly float radiusSquared;
+        private static float Cross(Vector2 a, Vector2 b) => a.x * b.y - a.y * b.x;
 
-            public ShadowFootprint(Transform transform, Vector2 center, float radius, Vector2 origin)
+        private readonly struct ShadowEdge
+        {
+            private readonly Vector2 a, b;
+            private readonly float area;
+
+            public ShadowEdge(Vector2 a, Vector2 b, float area)
             {
-                worldToLocal = transform.worldToLocalMatrix;
-                this.center = center;
-                localOrigin = (Vector2)worldToLocal.MultiplyPoint3x4(origin) - center;
-                radiusSquared = radius * radius;
+                this.a = a;
+                this.b = b;
+                this.area = area;
             }
 
-            public bool Blocks(Vector2 point)
+            public bool Blocks(Vector2 offset)
             {
-                if (localOrigin.sqrMagnitude <= radiusSquared) return false;
-
-                Vector2 segment = (Vector2)worldToLocal.MultiplyPoint3x4(point) - center - localOrigin;
-                float lengthSquared = segment.sqrMagnitude;
-                if (lengthSquared <= Mathf.Epsilon) return false;
-                float fraction = Mathf.Clamp01(-Vector2.Dot(localOrigin, segment) / lengthSquared);
-                Vector2 nearest = localOrigin + segment * fraction;
-                return nearest.sqrMagnitude < radiusSquared;
+                // Between the two rays and past their connecting edge, in light-relative coordinates.
+                float left = Cross(a, offset);
+                if (left < 0f) return false;
+                float right = Cross(offset, b);
+                return right >= 0f && left + right >= area;
             }
         }
     }

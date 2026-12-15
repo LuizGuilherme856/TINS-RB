@@ -15,24 +15,23 @@ MonoBehaviour:
   planets:
   - id: velaria
     displayName: "Vel\xE1ria"
-    description: "Vales cobertos por n\xE9voa escondem veios de \xC9ter. As primeiras
-      expedi\xE7\xF5es partiram daqui."
+    description: "Fácil  ·  Cidade abandonada e poucos invasores. Aprenda a proteger a árvore."
     missionsToPurify: 3
     prerequisitePlanetIds: []
     initialLightRadius: 4
     missionTargetRadius: 15.4
     initialPenumbraRadius: 12.17
     finalPenumbraRadius: 20.4
-    floorTiles: {fileID: 2800000, guid: e36264b840274710a224ab73d740f7d9, type: 3}
+    floorTiles: {fileID: 0}
     purifiedGrassRadiusRatio: 0.6
-    lightGrowthPerSoul: 0.5
+    lightGrowthPerSoul: 0.53
     soulDropChance: 0.8
     enemySpeedMultiplier: 1.65
     enemySettings: {fileID: 11400000, guid: 4050b052283d33847a531eb916c11bdf, type: 2}
     rewardResourceId: ether
     rewardResourceName: "\xC9ter"
     rewardPerMission: 5
-    victorySouls: 22
+    victorySouls: 110
     mapX: 0.26
     mapY: 0.65
     resourceCacheSprite: {fileID: 21300000, guid: c23d3f709fc7b664b8dc166502e48d15, type: 3}
@@ -40,8 +39,7 @@ MonoBehaviour:
     resourcePerCache: 1
   - id: nivora
     displayName: Nivora
-    description: Sob as geleiras de Nivora crescem cristais que brilham mesmo
-      longe da luz.
+    description: "Difícil  ·  Geleiras e hordas densas. Use o Flash para abrir caminho."
     missionsToPurify: 5
     prerequisitePlanetIds:
     - velaria
@@ -51,14 +49,14 @@ MonoBehaviour:
     finalPenumbraRadius: 26.5
     floorTiles: {fileID: 0}
     purifiedGrassRadiusRatio: 0.6
-    lightGrowthPerSoul: 0.17
+    lightGrowthPerSoul: 0.2
     soulDropChance: 0.82
     enemySpeedMultiplier: 1.68
     enemySettings: {fileID: 11400000, guid: ee63b83d17f79bf4097033892eafc7ed, type: 2}
     rewardResourceId: cristal-frio
     rewardResourceName: Cristal Frio
     rewardPerMission: 4
-    victorySouls: 55
+    victorySouls: 170
     mapX: 0.42
     mapY: 0.3
     resourceCacheSprite: {fileID: 21300000, guid: 744b9deaecf0c0f46acf314c7cd06360, type: 3}
@@ -66,8 +64,7 @@ MonoBehaviour:
     resourcePerCache: 1
   - id: asterim
     displayName: Asterim
-    description: "Antigos impactos espalharam Poeira Estelar pelos c\xE2nions de
-      Asterim."
+    description: "Muito difícil  ·  Cânions estreitos e ondas mais resistentes."
     missionsToPurify: 5
     prerequisitePlanetIds:
     - nivora
@@ -77,14 +74,14 @@ MonoBehaviour:
     finalPenumbraRadius: 26
     floorTiles: {fileID: 0}
     purifiedGrassRadiusRatio: 0.6
-    lightGrowthPerSoul: 0.18
+    lightGrowthPerSoul: 0.2
     soulDropChance: 0.85
     enemySpeedMultiplier: 1.7
     enemySettings: {fileID: 11400000, guid: 0ea2c6ba3cf0ad947834a9123e8ffdd9, type: 2}
     rewardResourceId: poeira-solar
     rewardResourceName: Poeira Estelar
     rewardPerMission: 2
-    victorySouls: 76
+    victorySouls: 255
     mapX: 0.61
     mapY: 0.68
     resourceCacheSprite: {fileID: 21300000, guid: e6143833913f8ac4eaaf1128bafa6c48, type: 3}
@@ -92,8 +89,7 @@ MonoBehaviour:
     resourcePerCache: 1
   - id: dorsalia
     displayName: "Dors\xE1lia"
-    description: "A infesta\xE7\xE3o tomou as plan\xEDcies de Dors\xE1lia. Seus fragmentos
-      se acumulam nas fendas."
+    description: "Muito difícil  ·  Planícies infestadas e pressão constante na árvore."
     missionsToPurify: 5
     prerequisitePlanetIds:
     - marevia
@@ -103,14 +99,14 @@ MonoBehaviour:
     finalPenumbraRadius: 28.5
     floorTiles: {fileID: 0}
     purifiedGrassRadiusRatio: 0.6
-    lightGrowthPerSoul: 0.19
+    lightGrowthPerSoul: 0.21
     soulDropChance: 0.88
     enemySpeedMultiplier: 1.72
     enemySettings: {fileID: 11400000, guid: 53aebfcc6da0a9545bc829f58fe7983d, type: 2}
     rewardResourceId: fragmento-umbral
     rewardResourceName: Fragmento Umbral
     rewardPerMission: 3
-    victorySouls: 98
+    victorySouls: 275
     mapX: 0.72
     mapY: 0.43
     resourceCacheSprite: {fileID: 21300000, guid: 1102a23837e48d645812338d3eb2b5ef, type: 3}
@@ -118,8 +114,7 @@ MonoBehaviour:
     resourcePerCache: 1
   - id: varkora
     displayName: Varkora
-    description: "Fendas vulc\xE2nicas exp\xF5em N\xFAcleos Rubros sob a crosta de
-      Varkora."
+    description: "Extrema  ·  A maior área para purificar. Prepare-se para um cerco prolongado."
     missionsToPurify: 5
     prerequisitePlanetIds:
     - asterim
@@ -130,14 +125,14 @@ MonoBehaviour:
     finalPenumbraRadius: 31
     floorTiles: {fileID: 0}
     purifiedGrassRadiusRatio: 0.6
-    lightGrowthPerSoul: 0.2
+    lightGrowthPerSoul: 0.22
     soulDropChance: 0.9
     enemySpeedMultiplier: 1.74
     enemySettings: {fileID: 11400000, guid: 09ec12876c955ba448077a70db91c6b0, type: 2}
     rewardResourceId: nucleo-rubro
     rewardResourceName: "N\xFAcleo Rubro"
     rewardPerMission: 1
-    victorySouls: 126
+    victorySouls: 320
     mapX: 0.83
     mapY: 0.69
     resourceCacheSprite: {fileID: 21300000, guid: 52cf2927e6c97b344a4a1691a21ea27b, type: 3}
@@ -145,8 +140,7 @@ MonoBehaviour:
     resourcePerCache: 1
   - id: marevia
     displayName: "Mar\xE9via"
-    description: "As mar\xE9s de Mar\xE9via deixam dep\xF3sitos de Granalita nas ilhas
-      quando recuam."
+    description: "Muito difícil  ·  Vale aberto, pouca luz e inimigos resistentes."
     missionsToPurify: 5
     prerequisitePlanetIds:
     - velaria
@@ -154,16 +148,16 @@ MonoBehaviour:
     missionTargetRadius: 21
     initialPenumbraRadius: 6
     finalPenumbraRadius: 25
-    floorTiles: {fileID: 0}
+    floorTiles: {fileID: 2800000, guid: e36264b840274710a224ab73d740f7d9, type: 3}
     purifiedGrassRadiusRatio: 0.6
-    lightGrowthPerSoul: 0.17
+    lightGrowthPerSoul: 0.19
     soulDropChance: 0.83
     enemySpeedMultiplier: 1.68
     enemySettings: {fileID: 11400000, guid: 270d1f0b1d6bdc248af725822c4991ce, type: 2}
     rewardResourceId: sal-estelar
     rewardResourceName: Granalita
     rewardPerMission: 6
-    victorySouls: 60
+    victorySouls: 210
     mapX: 0.18
     mapY: 0.38
     resourceCacheSprite: {fileID: 21300000, guid: 6421fc0287f44df4684019ab3d460fbf, type: 3}
@@ -172,8 +166,20 @@ MonoBehaviour:
   cacheOutlineMaterial: {fileID: 2100000, guid: d38abf14f60316d4d8f3547008d5846f, type: 2}
   depletedCacheSprite: {fileID: 21300000, guid: 6b870fd4f8740034892fdf03436f7156, type: 3}
   buttonMixer: {fileID: -3783893103257190392, guid: 7e984f512e89b60468e829489e8883e3, type: 2}
-  buttonHover: {fileID: 8300000, guid: a78eb13ea48ece343b7a629646ba9278, type: 3}
-  buttonClick: {fileID: 8300000, guid: 3d8dffdd1ff9ff0458d68ea4df0602bd, type: 3}
+  buttonError: {fileID: 8300000, guid: 9e65ac937e004d2cb03081d0280f525d, type: 3}
+  missionStartSound: {fileID: 8300000, guid: 39431d2a3f194ea5af10292960e693c0, type: 3}
+  flightSound: {fileID: 8300000, guid: 7d2b45a32e7f4d618f12d6a2ca8e6ff6, type: 3}
+  towerHealSound: {fileID: 8300000, guid: 4b04fd86a54d4ec39c2a9f627fed973f, type: 3}
+  towerExplosionSound: {fileID: 8300000, guid: 8cecbf5e0a9147ec9f0d34432d2ddb58, type: 3}
+  defeatSound: {fileID: 8300000, guid: b4f2bff546f3421aa91bf49ff0080e28, type: 3}
+  buttonHover: {fileID: 8300000, guid: e78c1ae59ee344369eddb9e979ee32d6, type: 3}
+  buttonBack: {fileID: 8300000, guid: 595de30afc3144b2b6e910b1f3294852, type: 3}
+  buttonClick: {fileID: 8300000, guid: 16881a927e03497f87151a6454ae9b18, type: 3}
+  popupSound: {fileID: 8300000, guid: 7b3d06adce3f427da8f369028e19c863, type: 3}
+  equipSound: {fileID: 8300000, guid: d022fc270f0a48779033434333a9743f, type: 3}
+  extractionSound: {fileID: 8300000, guid: bcff4edfb3444ce294fe8aad36415418, type: 3}
+  skillPurchase: {fileID: 8300000, guid: 278c163afeb512645a66102d1fb8adf8, type: 3}
+  missionMixer: {fileID: -3165942800488051908, guid: 7e984f512e89b60468e829489e8883e3, type: 2}
   skills:
   - {fileID: 11400000, guid: 0cb72b933761460395d2a6b0071057ea, type: 2}
   - {fileID: 11400000, guid: f6d4a56801cd43589ac9af5ade3f666d, type: 2}
@@ -183,6 +189,7 @@ MonoBehaviour:
   - {fileID: 11400000, guid: bb0d8907094c4f0eba83d5014a915545, type: 2}
   - {fileID: 11400000, guid: 7a7b5440999747b3ab00d7beaf1cd41d, type: 2}
   - {fileID: 11400000, guid: c1af6b475e3e4a45be724daec83ae9ac, type: 2}
+  - {fileID: 11400000, guid: 23c7b371de634898a149b02d33938a75, type: 2}
   - {fileID: 11400000, guid: 43ec0af3717e5bc69a66935c03af5bb3, type: 2}
   - {fileID: 11400000, guid: e80dbf1543125d44bfe4b039f7999b23, type: 2}
   - {fileID: 11400000, guid: e7456d8d37d4530da428c189f61dc3e6, type: 2}

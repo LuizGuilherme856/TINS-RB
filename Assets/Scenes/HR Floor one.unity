@@ -7480,6 +7480,9 @@ MonoBehaviour:
   legacyGroundTilemaps:
   - {fileID: 1797022716}
   - {fileID: 5258124505916484528}
+  legacyScenery:
+  - {fileID: 5479566829249508957}
+  - {fileID: 378238831}
 --- !u!212 &737268294
 SpriteRenderer:
   serializedVersion: 2
@@ -16615,7 +16618,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 7694376886442554095, guid: cb6dbf80457a0914d9eb4b147343f5e2, type: 3}
       propertyPath: m_ShadowSoftness
-      value: 0
+      value: 0.32
       objectReference: {fileID: 0}
     - target: {fileID: 7694376886442554095, guid: cb6dbf80457a0914d9eb4b147343f5e2, type: 3}
       propertyPath: m_ShadowsEnabled
@@ -16623,11 +16626,11 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 7694376886442554095, guid: cb6dbf80457a0914d9eb4b147343f5e2, type: 3}
       propertyPath: m_ShadowIntensity
-      value: 1
+      value: 0.91
       objectReference: {fileID: 0}
     - target: {fileID: 7694376886442554095, guid: cb6dbf80457a0914d9eb4b147343f5e2, type: 3}
       propertyPath: m_FalloffIntensity
-      value: 1
+      value: 0.55
       objectReference: {fileID: 0}
     - target: {fileID: 7694376886442554095, guid: cb6dbf80457a0914d9eb4b147343f5e2, type: 3}
       propertyPath: m_LightVolumeEnabled
@@ -16663,7 +16666,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 7694376886442554095, guid: cb6dbf80457a0914d9eb4b147343f5e2, type: 3}
       propertyPath: m_ShadowSoftnessFalloffIntensity
-      value: 0
+      value: 0.5
       objectReference: {fileID: 0}
     - target: {fileID: 7694376886442554095, guid: cb6dbf80457a0914d9eb4b147343f5e2, type: 3}
       propertyPath: m_ApplyToSortingLayers.Array.size

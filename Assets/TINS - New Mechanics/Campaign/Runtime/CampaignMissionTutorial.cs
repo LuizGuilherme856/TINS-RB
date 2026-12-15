@@ -28,7 +28,12 @@ namespace TINS.Campaign
             var firstEnemy = Spawn(spawner, tree.position + new Vector3(2.4f, .65f));
             while (CampaignMissionVignette.IsLoading) yield return null;
             if (mission.IsResolved) yield break;
+            // Frame both the tree and the player before a hint freezes the camera.
+            Camera.main?.GetComponentInParent<CameraController>()?.SnapToPlayerFollow();
+            yield return null;
             mission.EnableLandingInput();
+            CampaignJourneyPopup.Show(mission.Profile, "intro-life", target: tree);
+            while (CampaignJourneyPopup.IsOpen) yield return null;
             while (firstEnemy != null && firstEnemy.activeInHierarchy && !mission.IsResolved)
             {
                 var camera = Camera.main;
@@ -43,11 +48,18 @@ namespace TINS.Campaign
             }
             while (CampaignJourneyPopup.IsOpen) yield return null;
 
+            // Keep a single target for the aim lesson, then approach in pairs from separate sides.
+            if (mission.IsResolved) yield break;
+            Spawn(spawner, tree.position + new Vector3(-1.5f, -4.6f));
+            Spawn(spawner, tree.position + new Vector3(1.2f, 4.5f));
             yield return WaitForNextInvader(mission, 1);
             if (mission.IsResolved) yield break;
             Spawn(spawner, tree.position + new Vector3(-4.1f, 2.4f));
+            Spawn(spawner, tree.position + new Vector3(3.2f, -3.5f));
             yield return WaitForNextInvader(mission, 2);
-            if (!mission.IsResolved) Spawn(spawner, tree.position + new Vector3(4.5f, -1.4f));
+            if (mission.IsResolved) yield break;
+            Spawn(spawner, tree.position + new Vector3(4.5f, -1.4f));
+            Spawn(spawner, tree.position + new Vector3(-3.7f, -2.8f));
         }
 
         private IEnumerator WaitForNextInvader(CampaignMissionRuntime mission, int requiredDeliveries)
@@ -56,7 +68,7 @@ namespace TINS.Campaign
             while (!mission.IsResolved && mission.SoulsDelivered < requiredDeliveries && Time.time < deadline)
                 yield return null;
 
-            float remaining = Mathf.Min(secondsAfterDelivery, deadline - Time.time);
+            float remaining = Mathf.Min(secondsAfterDelivery * .6f, deadline - Time.time);
             if (!mission.IsResolved && remaining > 0f)
                 yield return new WaitForSeconds(remaining);
         }

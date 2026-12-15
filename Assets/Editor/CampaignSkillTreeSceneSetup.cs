@@ -7,7 +7,6 @@ using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.SceneManagement;
-using UnityEngine.Audio;
 using Image = UnityEngine.UI.Image;
 using Button = UnityEngine.UI.Button;
 using UnityEngine.UI;
@@ -20,7 +19,6 @@ public static class CampaignSkillTreeSceneSetup
 
     private const string Art = "Assets/Sprites/UI/skill tree/";
     private const string Controls = "Assets/Sprites/UI/New HUD/Buttons icons 2.png";
-    private const string Sounds = "Assets/SFX/UI SFX/";
     private static readonly Color Ink = new Color32(13, 10, 20, 255);
     private static readonly Color Dark = new Color32(23, 16, 32, 255);
     private static readonly Color Border = new Color32(83, 44, 72, 255);
@@ -104,18 +102,6 @@ public static class CampaignSkillTreeSceneSetup
             Vector2.zero, new Vector2(192f, 24f), new Vector2(234f, 64f), 25f, Border);
         AddPointerHint(panel.transform, "Drag Hint", 262f, 25, "Arrastar");
         AddPointerHint(panel.transform, "Zoom Hint", 384f, 26, "Zoom");
-
-        AudioSource audio = EnsureComponent<AudioSource>(panel);
-        audio.playOnAwake = false;
-        audio.spatialBlend = 0f;
-        AudioMixer mixer = AssetDatabase.LoadAssetAtPath<AudioMixer>(
-            "Assets/Packages B/Feel/MMTools/Core/MMAudio/MMSoundManager/Settings/MMSoundManagerAudioMixer.mixer");
-        if (mixer != null) audio.outputAudioMixerGroup = mixer.FindMatchingGroups("UI").FirstOrDefault();
-        SetObject(tree, "audioSource", audio);
-        SetObject(tree, "hoverSound", AssetDatabase.LoadAssetAtPath<AudioClip>(Sounds + "Hover over button sound 12.ogg"));
-        SetObject(tree, "selectSound", AssetDatabase.LoadAssetAtPath<AudioClip>(Sounds + "path select - Special Click 04.ogg"));
-        SetObject(tree, "purchaseSound", AssetDatabase.LoadAssetAtPath<AudioClip>(Sounds + "buy sound.ogg"));
-        SetObject(tree, "deniedSound", AssetDatabase.LoadAssetAtPath<AudioClip>(Sounds + "cant buy error sound.ogg"));
 
         List<CampaignSkillTreeNodeView> nodes = new List<CampaignSkillTreeNodeView>();
         Dictionary<CampaignSkill, CampaignSkillTreeNodeView> bySkill = new Dictionary<CampaignSkill, CampaignSkillTreeNodeView>();

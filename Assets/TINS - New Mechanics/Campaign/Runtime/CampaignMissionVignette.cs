@@ -11,11 +11,14 @@ namespace TINS.Campaign
     internal sealed class CampaignMissionVignette : MonoBehaviour
     {
         private const string ResourceFolder = "Mission Travel/";
-        private const string LoadingText = "Carregando";
+        // The engine swell starts at 975 ms (frame 13) and fades over the last 400 ms of the shot.
+        private const int FlightSoundFrame = 13;
+        private const string LoadingText = "Loading";
         private const string LoadingDots = "...";
 
         private static CampaignMissionVignette active;
         private Image matte;
+        private bool isFlight;
         private float resumeTimeScale;
         private ThreadPriority previousLoadingPriority;
         private AsyncOperation sceneLoad;
@@ -36,9 +39,40 @@ namespace TINS.Campaign
 
         internal static bool IsLoading => active != null;
 
+        // Non-flight overlays belong to the outgoing scene and leave with it.
+        internal static void LoadScene(string destination, string tip = null)
+        {
+            if (IsLoading || !Application.CanStreamedLevelBeLoaded(destination)) return;
+            active = CreateOverlay(CampaignUITheme.Current.body, tip);
+            active.StartCoroutine(active.ChangeScene(destination));
+        }
+
+        private IEnumerator ChangeScene(string destination)
+        {
+            yield return FadeOut();
+            Time.timeScale = 1f;
+            var operation = SceneManager.LoadSceneAsync(destination);
+            if (operation == null) Destroy(gameObject);
+        }
+
+        private IEnumerator FadeOut()
+        {
+            var group = GetComponent<CanvasGroup>();
+            float seconds = CampaignUITheme.Current.transition;
+            for (float t = 0f; t < seconds; t += Time.unscaledDeltaTime)
+            {
+                group.alpha = Mathf.SmoothStep(0f, 1f, t / seconds);
+                yield return null;
+            }
+            group.alpha = 1f;
+            // Render a fully black frame with the label before initiating any scene work.
+            yield return null;
+        }
+
         internal static void LoadMission(FlightAssets assets, string planetId, int purificationStage, TMP_FontAsset font, Action onLoadFailed)
         {
-            var transition = CreateOverlay(font);
+            var transition = CreateOverlay(font, FlightTip());
+            transition.isFlight = true;
             transition.resumeTimeScale = Time.timeScale;
             transition.previousLoadingPriority = Application.backgroundLoadingPriority;
             active = transition;
@@ -49,6 +83,7 @@ namespace TINS.Campaign
 
         private IEnumerator Load(FlightAssets assets, string planetId, int purificationStage, Action onLoadFailed)
         {
+            yield return FadeOut();
             while (!assets.IsReady) yield return null;
             Coroutine flight = StartCoroutine(Play(assets, planetId, purificationStage));
             yield return null;
@@ -56,7 +91,7 @@ namespace TINS.Campaign
             Application.backgroundLoadingPriority = ThreadPriority.Low;
             try
             {
-                sceneLoad = SceneManager.LoadSceneAsync(CampaignTravel.MissionScene);
+                sceneLoad = SceneManager.LoadSceneAsync(CampaignTravel.MissionSceneFor(planetId));
                 if (sceneLoad != null) sceneLoad.allowSceneActivation = false;
             }
             catch (Exception exception)
@@ -86,13 +121,14 @@ namespace TINS.Campaign
         private void LateUpdate()
         {
             // A scene's time manager can change the scale during startup.
-            if (Time.timeScale != 0f) Time.timeScale = 0f;
+            if (isFlight && Time.timeScale != 0f) Time.timeScale = 0f;
         }
 
         private void OnDestroy()
         {
             if (active != this) return;
             active = null;
+            if (!isFlight) return;
             if (sceneLoad != null && !sceneLoad.isDone) sceneLoad.allowSceneActivation = true;
             Application.backgroundLoadingPriority = previousLoadingPriority;
             Time.timeScale = resumeTimeScale;
@@ -180,6 +216,7 @@ namespace TINS.Campaign
 
             void DrawFrame(int index)
             {
+                if (displayed < FlightSoundFrame && index >= FlightSoundFrame) CampaignAudio.PlayFlight();
                 FlightFrame frame = frames[index];
                 int[] rect = frame.rect_px;
                 flight.uvRect = AtlasRegion(flightAtlas, rect[0], rect[1], rect[2], rect[3]);
@@ -190,10 +227,30 @@ namespace TINS.Campaign
             }
         }
 
-        private static CampaignMissionVignette CreateOverlay(TMP_FontAsset font)
+        private static int nextTip;
+
+        private static string FlightTip()
+        {
+            var profile = CampaignBaseController.Active?.Profile;
+            if (profile == null || !profile.IntroVictoryClaimed)
+                return "Leve as almas até o círculo azul para curar a árvore e expandir a luz.";
+
+            // Cycle between flights, keeping the same line throughout a load.
+            int index = nextTip++ % (profile.HasFlash ? 4 : 3);
+            return index switch
+            {
+                0 => "A cada 10 almas entregues, a árvore recupera um coração.",
+                1 => "Explore a penumbra para encontrar depósitos de recursos.",
+                2 => "A barra no topo mostra até onde a luz vai crescer com as almas que você carrega.",
+                _ => "Use o Flash para atordoar os invasores. Eles recebem o dobro de dano enquanto estão atordoados."
+            };
+        }
+
+        private static CampaignMissionVignette CreateOverlay(TMP_FontAsset font, string tip)
         {
             var overlay = new GameObject("Mission Travel", typeof(RectTransform), typeof(Canvas), typeof(CanvasScaler),
                 typeof(GraphicRaycaster), typeof(CampaignMissionVignette));
+            overlay.AddComponent<CanvasGroup>().alpha = 0f;
             var transition = overlay.GetComponent<CampaignMissionVignette>();
             var canvas = overlay.GetComponent<Canvas>();
             canvas.renderMode = RenderMode.ScreenSpaceOverlay;
@@ -224,14 +281,19 @@ namespace TINS.Campaign
             rect.sizeDelta = new Vector2(194f, 48f);
             UIChrome.Type(label,28,true);
             label.alignment = TextAlignmentOptions.Center;
-            var badge = UIChrome.Layer(label.transform,"Viagem",Color.white);
-            badge.transform.SetParent(overlay.transform,false);
-            badge.transform.SetSiblingIndex(label.transform.GetSiblingIndex());
-            UIChrome.Place(badge.rectTransform,Vector2.right,-146f,48f,230,50);
-            UIChrome.Slice(badge,UIChrome.T.inset,Color.white);
-            var hourglass = UIChrome.Layer(badge.transform,"Aguarde",Color.white);
-            UIChrome.Place(hourglass.rectTransform,new Vector2(0,.5f),21,0,16,26);
+            UIChrome.Shadow(label);
+            var hourglass = UIChrome.Layer(label.transform,"Aguarde",Color.white);
+            UIChrome.Place(hourglass.rectTransform,new Vector2(0,.5f),-12,0,16,26);
             UIChrome.Icon(hourglass,UIChrome.T.hourglassBusy,UIChrome.T.gold);
+            if (!string.IsNullOrEmpty(tip))
+            {
+                var hint = AddLayer<TextMeshProUGUI>(overlay.transform, "Dica de viagem");
+                hint.text = tip;
+                UIChrome.Place(hint.rectTransform, Vector2.zero, 488, 48, 900, 62);
+                UIChrome.Type(hint, 23, false, UIChrome.T.secondary);
+                hint.alignment = TextAlignmentOptions.MidlineLeft;
+                UIChrome.Shadow(hint);
+            }
             label.StartCoroutine(AnimateLoadingDots(label));
             return transition;
         }

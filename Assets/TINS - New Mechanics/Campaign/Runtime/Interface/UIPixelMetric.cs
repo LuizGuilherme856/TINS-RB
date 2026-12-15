@@ -66,6 +66,9 @@ namespace TINS.Campaign
                     if (!Mathf.Approximately(rect.rect.height,height))
                         rect.SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical,height);
                 }
+                if (image.sprite == CampaignUITheme.Current.key)
+                    CampaignPrompt.FitKey(image.rectTransform, unit);
+                if (TryGetComponent<UIActionSkin>(out var action)) action.AlignLabel(unit);
                 float multiplier = image.canvas.referencePixelsPerUnit / (unit * image.sprite.pixelsPerUnit);
                 if (!Mathf.Approximately(image.pixelsPerUnitMultiplier, multiplier))
                     image.pixelsPerUnitMultiplier = multiplier;
