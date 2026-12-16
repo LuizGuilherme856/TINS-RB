@@ -53,69 +53,70 @@ namespace TINS.Campaign
             summary.interactable = summary.blocksRaycasts = false;
             summary.alpha = 0f;
             summary.transform.SetAsLastSibling();
-            Place((RectTransform)summary.transform, Center, 0, 0, 548, 372);
-            var panel = Layer(summary.transform, "Resultado", T.surface);
-            panel.transform.SetAsFirstSibling();
-            Panel(panel);
-            var shade = Layer(transform, "Penumbra", new Color(.025f, .016f, .06f, .65f));
+            var area = (RectTransform)summary.transform;
+            Stretch(area);
+            var top = new Vector2(.5f, 1f);
+            var bottom = new Vector2(.5f, 0f);
+            var shade = Layer(transform, "Penumbra", new Color(.025f, .016f, .06f, .58f));
             shade.transform.SetSiblingIndex(summary.transform.GetSiblingIndex());
             shade.gameObject.SetActive(false);
 
-            TMP_Text Label(string title, int x, int y, int width, int size, Color color)
+            reason.text = towerDestroyed ? "FORNALHA DESTRUÍDA" : "VOCÊ FOI DERROTADO";
+            Place(reason.rectTransform, top, 0, -52, 860, 60);
+            Type(reason, 44, true, T.danger);
+            Shadow(reason);
+            foreach (int y in new[] { -18, -86 })
             {
-                var label = Instantiate(reason, summary.transform, false);
+                var rule = Layer(area, "Divisor", T.danger);
+                Place(rule.rectTransform, top, 0, y, 864, 2);
+            }
+
+            RectTransform Card(string title, float x)
+            {
+                var card = Layer(area, title, T.surface);
+                Place(card.rectTransform, top, x, -156, 420, 112);
+                Panel(card, T.inset);
+                return card.rectTransform;
+            }
+
+            TMP_Text Label(RectTransform parent, string title, int x, int y, int width, int size, Color color)
+            {
+                var label = Instantiate(reason, parent, false);
                 label.name = label.text = title;
-                Place(label.rectTransform, Center, x, y, width, size + 9);
+                Place(label.rectTransform, Center, x, y, width, size + 8);
                 Type(label, size, true, color);
                 return label;
             }
 
-            reason.text = towerDestroyed ? "ÁRVORE DESTRUÍDA" : "VOCÊ FOI DERROTADO";
-            Place(reason.rectTransform, Center, 0, 116, 504, 44);
-            Type(reason, 34, true, T.danger);
-            Label(mission.Planet.displayName, 0, 153, 465, 21, T.gold);
-            var stats = Layer(summary.transform, "Estatísticas", T.surface);
-            Place(stats.rectTransform, Center, 0, 42, 482, 86);
-            Slice(stats, T.inset, Color.white);
-            var divider = Layer(stats.transform, "Divisor", T.muted);
-            Place(divider.rectTransform, Center, 0, 0, 2, 52);
-            Label("Tempo de defesa", -120, 59, 220, 20, T.secondary);
-            Label("Inimigos abatidos", 120, 59, 220, 20, T.secondary);
-            var clock = Label("00:00", -120, 26, 220, 29, T.ink);
-            var kills = Label("0", 120, 26, 220, 29, T.ink);
+            var defense = Card("Defesa", -222);
+            Label(defense, "Tempo de defesa", -102, 22, 190, 22, T.secondary);
+            Label(defense, "Inimigos abatidos", 102, 22, 190, 22, T.secondary);
+            var clock = Label(defense, "00:00", -102, -14, 190, 35, T.ink);
+            var kills = Label(defense, "0", 102, -14, 190, 35, T.ink);
+            var divider = Layer(defense, "Divisor", T.muted);
+            Place(divider.rectTransform, Center, 0, 0, 2, 70);
 
+            var expedition = Card("Expedição", 222);
             int collected = mission.SoulsCollected;
-            Label($"Coleta  {collected:N0}     ·     Bônus  +{souls - collected:N0}", 0, -23, 490, 21, T.ink);
-            Label($"Almas entregues já incluídas   {mission.SoulsDelivered:N0}", 0, -51, 490, 18, T.secondary);
+            Label(expedition, mission.Planet.displayName, 0, 30, 388, 25, T.gold);
+            Label(expedition, $"Coleta  {collected:N0}     ·     Bônus  +{souls - collected:N0}", 0, 0, 388, 23, T.ink);
+            Label(expedition, $"Almas entregues já incluídas   {mission.SoulsDelivered:N0}", 0, -29, 388, 19, T.secondary);
+
             reward.text = "Ganho total   " + CampaignCatalog.ResourceIcon("almas") + $"+{souls:N0}";
             if (!string.IsNullOrEmpty(materials)) reward.text += $"   {materials}";
-            Place(reward.rectTransform, Center, 0, -87, 490, 37);
-            Type(reward, 26, true, T.light);
-            Place((RectTransform)retryButton.transform, Center, -125, -139, 232, 44);
-            Place((RectTransform)returnButton.transform, Center, 125, -139, 232, 44);
+            Place(reward.rectTransform, bottom, 0, 116, 844, 44);
+            Type(reward, 31, true, T.light);
+            Shadow(reward);
+            Place((RectTransform)retryButton.transform, bottom, -154, 53, 284, 54);
+            Place((RectTransform)returnButton.transform, bottom, 154, 53, 284, 54);
 
             StartCoroutine(Sequence());
 
             IEnumerator Sequence()
             {
-                CampaignTowerBurst burst = null;
                 if (towerDestroyed)
                 {
                     foreach (var image in GetComponentsInChildren<RawImage>()) image.enabled = false;
-                    burst = new GameObject("Colapso", typeof(RectTransform), typeof(CanvasRenderer), typeof(CampaignTowerBurst))
-                        .GetComponent<CampaignTowerBurst>();
-                    burst.transform.SetParent(transform, false);
-                    burst.transform.SetAsFirstSibling();
-                    Stretch(burst.rectTransform);
-                    burst.raycastTarget = false;
-                    burst.Begin(mission);
-                    float start = Time.unscaledTime;
-                    for (float t = 0; t < 1.23f; t = Time.unscaledTime - start)
-                    {
-                        burst.Sample(t);
-                        yield return null;
-                    }
-                    burst.Sample(1.23f);
                     CampaignAudio.Defeat();
                     Time.timeScale = 0f;
                 }
@@ -131,7 +132,6 @@ namespace TINS.Campaign
                 int total = Mathf.FloorToInt(seconds);
                 while (true)
                 {
-                    if (burst) burst.Sample(1.23f + elapsed);
                     summary.alpha = Mathf.SmoothStep(0f, 1f, elapsed / .22f);
                     float progress = Mathf.Clamp01(elapsed / .55f);
                     int value = Mathf.RoundToInt(total * progress);
@@ -144,16 +144,6 @@ namespace TINS.Campaign
                 if (upgrade) CampaignAudio.Play(CampaignSound.UpgradeReady, .32f);
                 summary.interactable = summary.blocksRaycasts = true;
                 EventSystem.current?.SetSelectedGameObject(retryButton.gameObject);
-                if (burst)
-                {
-                    while (elapsed < 1.3f)
-                    {
-                        yield return null;
-                        elapsed += Time.unscaledDeltaTime;
-                        burst.Sample(1.23f + elapsed);
-                    }
-                    Destroy(burst.gameObject);
-                }
             }
         }
 

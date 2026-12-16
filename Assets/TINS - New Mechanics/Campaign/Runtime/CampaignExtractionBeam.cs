@@ -111,7 +111,7 @@ namespace TINS.Campaign
             groundLight.intensity = intensity * 1.4f * contact;
         }
 
-        internal IEnumerator Lift(Health passenger)
+        internal IEnumerator Lift(Health passenger, Transform companion = null)
         {
             lifting = true;
             CampaignAudio.Extract();
@@ -130,6 +130,7 @@ namespace TINS.Campaign
             if (shadow != null) shadow.gameObject.SetActive(false);
 
             Vector3 start = actor.position;
+            Vector3 companionStart = companion ? companion.position : Vector3.zero;
             Vector3 center = new Vector3(transform.position.x, transform.position.y, start.z);
             // Keep the passenger visible over the tree as it rises past the canopy.
             var group = actor.GetComponent<UnityEngine.Rendering.SortingGroup>();
@@ -150,6 +151,8 @@ namespace TINS.Campaign
                 float gather = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0f, .32f, t));
                 float ascent = Mathf.InverseLerp(.12f, 1f, t);
                 actor.position = Vector3.Lerp(start, center, gather) + Vector3.up * (ascent * ascent * liftHeight);
+                if (companion)
+                    companion.position = Vector3.Lerp(companionStart, actor.position + Vector3.right * .8f, gather);
                 SetBeam(Mathf.Lerp(.5f, 1f, gather), Mathf.Lerp(1f, .82f, ascent));
                 if (t >= 1f) break;
                 yield return null;

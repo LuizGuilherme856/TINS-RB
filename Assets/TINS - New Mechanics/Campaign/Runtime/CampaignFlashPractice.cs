@@ -78,7 +78,7 @@ namespace TINS.Campaign
                 enabled = false;
                 return;
             }
-            if (CampaignMissionVignette.IsLoading || CampaignJourneyPopup.IsOpen || Time.timeScale == 0f) return;
+            if (!mission.FurnaceReady || CampaignMissionVignette.IsLoading || CampaignJourneyPopup.IsOpen || Time.timeScale == 0f) return;
             if (showStunAt >= 0f)
             {
                 if (Time.time >= showStunAt && CampaignJourneyPopup.Show(profile, StunHint, target: stunnedTarget != null ? stunnedTarget.transform : null))

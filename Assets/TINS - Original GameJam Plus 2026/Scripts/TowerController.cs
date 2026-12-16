@@ -92,6 +92,7 @@ public class TowerController : MonoBehaviour
     /// <summary>Applies one tower hit when an enemy reaches the impact of its attack.</summary>
     public bool TryTakeDamageFromEnemy(int damage = 1)
     {
+        if (CampaignMissionRuntime.Active && !CampaignMissionRuntime.Active.FurnaceReady) return false;
         if (currentLife <= 0 || timeSinceLastHit <= immunityAfterDamage) return false;
 
         timeSinceLastHit = 0f;

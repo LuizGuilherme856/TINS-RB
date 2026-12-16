@@ -22,12 +22,12 @@ public sealed class TowerCrystalDeposit : MonoBehaviour
     private PlayerInputHandler nearbyPlayer;
     private BlueCrystalInventory nearbyInventory;
     private bool depositSequenceRunning;
-    private bool repulsionHeard;
     private float depositTargetRadius;
     private int soulsPerTowerHeal;
     private int soulsTowardHeal;
     private Vector3 baseScale;
-    private readonly Stack<LineRenderer> idleRings = new();
+    private FurnaceVisual furnace;
+    private readonly HashSet<EnemyHealth> repelled = new();
     private Material waveMaterial;
 
     private LineRenderer deliveryRing;
@@ -53,6 +53,8 @@ public sealed class TowerCrystalDeposit : MonoBehaviour
     private void Awake()
     {
         tower = GetComponent<TowerController>();
+        furnace = GetComponentInChildren<FurnaceVisual>();
+        if (furnace) furnace.Impact += OnRepulsionImpact;
         if (purificationReveal == null)
             purificationReveal = FindFirstObjectByType<PurificationReveal>();
         if (purificationReveal != null)
@@ -65,6 +67,8 @@ public sealed class TowerCrystalDeposit : MonoBehaviour
         var mission = CampaignMissionRuntime.Active;
         if (mission)
         {
+            if (!mission.FurnaceReady) return;
+            if (furnace) furnace.SetRepulsion(mission.SkillEffect(CampaignSkillEffectType.FlashRepulsion).x > 0f);
             DrawDeliveryBoundary(!mission.IsResolved && (mission.IsIntroMission || IsDepositing ||
                 (mission.CrystalCollector != null && mission.CrystalCollector.Count > 0)));
             if (mission.IsResolved || CampaignJourneyPopup.IsOpen) return;
@@ -75,6 +79,15 @@ public sealed class TowerCrystalDeposit : MonoBehaviour
         if (!depositSequenceRunning && nearbyPlayer != null && nearbyInventory != null &&
             nearbyInventory.Count > 0 && IsPlayerCloseEnough() && CanTransfer)
             StartCoroutine(DepositAutomatically());
+    }
+
+    internal void StopForDestruction()
+    {
+        StopAllCoroutines();
+        depositSequenceRunning = false;
+        transform.localScale = baseScale;
+        DrawDeliveryBoundary(false);
+        enabled = false;
     }
 
     private void DrawDeliveryBoundary(bool visible)
@@ -125,7 +138,6 @@ public sealed class TowerCrystalDeposit : MonoBehaviour
     private IEnumerator DepositAutomatically()
     {
         depositSequenceRunning = true;
-        repulsionHeard = false;
         int before = SoulsDelivered;
         BlueCrystalInventory inventory = nearbyInventory;
         Vector3 targetPosition = purificationReveal != null ? purificationReveal.transform.position : transform.position;
@@ -152,7 +164,11 @@ public sealed class TowerCrystalDeposit : MonoBehaviour
                 float oldRadius = purificationReveal.Radius;
                 float newRadius = RadiusAfterSouls(startingRadius, deliveredCount);
                 yield return AnimateExpansion(oldRadius, newRadius);
-                PushEnemiesAway(newRadius, 1);
+                if (CampaignCombatRules.IsCampaignMission)
+                {
+                    if (furnace) furnace.Activate();
+                }
+                else PushEnemiesAway(newRadius, 1);
             }
         }
 
@@ -188,6 +204,12 @@ public sealed class TowerCrystalDeposit : MonoBehaviour
         transform.localScale = baseScale;
     }
 
+    private void OnRepulsionImpact()
+    {
+        if (isActiveAndEnabled && CampaignMissionRuntime.Active && !CampaignMissionRuntime.Active.IsResolved)
+            PushEnemiesAway(0f, 1);
+    }
+
     private void PushEnemiesAway(float radius, int deliveredCrystals)
     {
         bool campaign = CampaignCombatRules.IsCampaignMission;
@@ -199,22 +221,16 @@ public sealed class TowerCrystalDeposit : MonoBehaviour
         Collider2D[] colliders = Physics2D.OverlapCircleAll(center, radius);
         if (CampaignCombatRules.IsCampaignMission)
         {
-            StartCoroutine(ShowDeliveryWave(center, radius));
-            var affectedEnemies = new HashSet<EnemyHealth>();
+            repelled.Clear();
             foreach (Collider2D hit in colliders)
             {
                 EnemyHealth enemy = hit.GetComponentInParent<EnemyHealth>();
-                if (enemy == null || !affectedEnemies.Add(enemy)) continue;
+                if (enemy == null || !repelled.Add(enemy)) continue;
                 Vector2 direction = (Vector2)enemy.transform.position - center;
                 if (direction.sqrMagnitude < 0.0001f) direction = Vector2.up;
                 float force = speed * (1f - Mathf.Clamp01(direction.magnitude / radius));
                 if (force <= 0f) continue;
                 enemy.ApplyCampaignKnockback(direction, force, knockbackMovementLockDuration);
-                if (!repulsionHeard)
-                {
-                    repulsionHeard = true;
-                    CampaignAudio.Play(CampaignSound.Repulsion, .27f, .03f, .32f);
-                }
             }
             return;
         }
@@ -233,25 +249,6 @@ public sealed class TowerCrystalDeposit : MonoBehaviour
             else direction.Normalize();
             enemy.ApplyExternalKnockback(direction * knockbackImpulsePerCrystal * deliveredCrystals, knockbackMovementLockDuration);
         }
-    }
-
-    private IEnumerator ShowDeliveryWave(Vector2 center, float radius)
-    {
-        LineRenderer ring = idleRings.Count > 0 ? idleRings.Pop() : MakeRing("Onda da árvore");
-        ring.transform.position = center;
-        ring.enabled = true;
-        for (float elapsed = 0f; elapsed < .38f; elapsed += Time.deltaTime)
-        {
-            float t = elapsed / .38f;
-            float size = Mathf.Lerp(.15f, radius, 1f - (1f - t) * (1f - t));
-            Vector3 parentScale = transform.lossyScale;
-            ring.transform.localScale = new Vector3(size / Mathf.Abs(parentScale.x), size / Mathf.Abs(parentScale.y), 1f);
-            ring.widthMultiplier = Mathf.Lerp(.14f, .04f, t);
-            ring.startColor = ring.endColor = new Color(.76f, 1f, .86f, 1f - t);
-            yield return null;
-        }
-        ring.enabled = false;
-        idleRings.Push(ring);
     }
 
     private LineRenderer MakeRing(string name)
@@ -277,6 +274,7 @@ public sealed class TowerCrystalDeposit : MonoBehaviour
 
     private void OnDestroy()
     {
+        if (furnace) furnace.Impact -= OnRepulsionImpact;
         if (waveMaterial != null) Destroy(waveMaterial);
     }
 

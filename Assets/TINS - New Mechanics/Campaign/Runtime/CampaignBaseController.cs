@@ -47,6 +47,7 @@ namespace TINS.Campaign
         private Panel currentPanel;
         private bool pauseRequested;
         private CampaignShipJourney shipJourney;
+        private CampaignShipCats shipCats;
         private bool enteringShip;
         private bool showPurchaseHint;
         private bool launchingMission;
@@ -104,6 +105,12 @@ namespace TINS.Campaign
                 campaignSkillTree = skillPanel.GetComponent<CampaignSkillTreeView>();
             stations = FindObjectsByType<BaseStationInteractable>(FindObjectsSortMode.None);
             shipJourney = new CampaignShipJourney(this, stations, playerInput, statusLabel, controlGlyphs);
+            if (playerInput && profile.planetProgress.Exists(p => p != null && p.rescued))
+            {
+                var board = System.Array.Find(stations, s => s.StationType == BaseStationType.MissionBoard);
+                Vector2 home = board ? (Vector2)board.transform.position + Vector2.down * 3.4f : playerInput.transform.position;
+                shipCats = new CampaignShipCats(profile, playerInput.transform, statusLabel, home);
+            }
             enteringShip = true;
             if (playerInput != null)
             {
@@ -261,6 +268,8 @@ namespace TINS.Campaign
         {
             bool pause = pauseRequested;
             pauseRequested = false;
+            shipCats?.Tick(currentPanel == Panel.None && !launchingMission && !CampaignInterface.Switching &&
+                !CampaignMissionVignette.IsLoading && !CampaignJourneyPopup.IsOpen && !nearbyStation);
             if (launchingMission || CampaignInterface.Switching || CampaignMissionVignette.IsLoading || CampaignJourneyPopup.IsOpen || currentPanel == Panel.Results) return;
             if (currentPanel == Panel.None)
             {
@@ -367,7 +376,12 @@ namespace TINS.Campaign
         {
             if (!isActiveAndEnabled || launchingMission || CampaignJourneyPopup.IsOpen) return;
             UpdateNearbyStation();
-            if (!nearbyStation || currentPanel != Panel.None || CampaignInterface.Switching || CampaignMissionVignette.IsLoading) return;
+            if (currentPanel != Panel.None || CampaignInterface.Switching || CampaignMissionVignette.IsLoading) return;
+            if (!nearbyStation)
+            {
+                shipCats?.TryPet();
+                return;
+            }
             var station = nearbyStation;
             SetPlayerPaused(true);
             CampaignAudio.Request(CampaignCue.Forward);

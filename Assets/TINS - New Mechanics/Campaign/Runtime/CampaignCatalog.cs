@@ -87,6 +87,9 @@ namespace TINS.Campaign
     [CreateAssetMenu(menuName = "TINS/Campaign/Campaign Catalog")]
     public sealed class CampaignCatalog : ScriptableObject
     {
+        [SerializeField, InspectorName("Câmera dos bosses")]
+        internal CampaignBossCameraSettings bossCamera = new();
+
         public CampaignPlanet[] planets =
         {
             new CampaignPlanet { id="velaria", displayName="Velária", initialLightRadius=4f, initialPenumbraRadius=12.17f, missionTargetRadius=15.4f, finalPenumbraRadius=20.4f, enemySpeedMultiplier=1.65f, victorySouls=110, rewardResourceId="ether", rewardResourceName="Éter", rewardPerMission=5, mapX=.26f, mapY=.65f },

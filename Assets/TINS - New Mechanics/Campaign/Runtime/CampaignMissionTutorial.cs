@@ -25,12 +25,14 @@ namespace TINS.Campaign
             Transform player = mission.CrystalCollector.transform;
             Vector3 landing = tree.position + new Vector3(-1.6f, -.75f);
             PlacePlayerAtLanding(player, landing, suppressCombatTrails: true);
-            var firstEnemy = Spawn(spawner, tree.position + new Vector3(2.4f, .65f));
             while (CampaignMissionVignette.IsLoading) yield return null;
             if (mission.IsResolved) yield break;
             // Frame both the tree and the player before a hint freezes the camera.
             Camera.main?.GetComponentInParent<CameraController>()?.SnapToPlayerFollow();
             yield return null;
+            while (!mission.FurnaceReady && !mission.IsResolved) yield return null;
+            if (mission.IsResolved) yield break;
+            var firstEnemy = Spawn(spawner, tree.position + new Vector3(2.4f, .65f));
             mission.EnableLandingInput();
             CampaignJourneyPopup.Show(mission.Profile, "intro-life", target: tree);
             while (CampaignJourneyPopup.IsOpen) yield return null;

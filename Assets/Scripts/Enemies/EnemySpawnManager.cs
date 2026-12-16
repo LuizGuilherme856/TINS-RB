@@ -393,11 +393,15 @@ public sealed class EnemySpawnManager : MonoBehaviour
             if (!IsHiddenCampaignSpawn(position)) position = FindHiddenSpawn(outward);
             var enemy = ActivateEnemy(pool, true, position, Quaternion.identity).GetComponent<EnemyHealth>();
             if (!final) continue;
+            var introduction = CampaignMissionRuntime.Active?.BossIntroduction;
+            var sprite = enemy.GetComponent<SpriteRenderer>();
+            introduction?.Track(sprite);
             if (i == 0 && enemy.enemyData) CampaignAudio.HeavyEnemy(enemy.enemyData.EnemyName, true);
             void OnDefeated()
             {
                 enemy.OnZeroHealth -= OnDefeated;
                 finalEnemies.Remove(enemy);
+                introduction?.Forget(sprite);
             }
             finalEnemies.Add(enemy, OnDefeated);
             enemy.OnZeroHealth += OnDefeated;

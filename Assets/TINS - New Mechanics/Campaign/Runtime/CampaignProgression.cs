@@ -6,7 +6,14 @@ using UnityEngine.SceneManagement;
 
 namespace TINS.Campaign
 {
-    [Serializable] public sealed class CampaignPlanetProgress { public string planetId; public int missionsCompleted; }
+    [Serializable]
+    public sealed class CampaignPlanetProgress
+    {
+        public string planetId;
+        public int missionsCompleted;
+        public string catCoat;
+        public bool rescued;
+    }
     [Serializable] public sealed class CampaignResourceAmount { public string resourceId; public int amount; }
     [Serializable] public sealed class CampaignSkillRank { public string skillId; public int rank; }
     [Serializable] public sealed class CampaignSkillGrant { public string skillId; public int rank; }
@@ -48,6 +55,28 @@ namespace TINS.Campaign
         }
 
         public bool firstExpeditionSettled;
+        [SerializeField] private bool catRescued; // Legacy single-cat saves.
+
+        // Assign once on the conquest mission. A failed or missed rescue can be retried.
+        internal string PrepareCat(CampaignPlanet planet, ref bool changed)
+        {
+            if (MissionsOn(planet.id) < Mathf.Max(0, planet.missionsToPurify - 1)) return null;
+            var progress = FindPlanet(planet.id, true);
+            if (progress.rescued) return null;
+            if (string.IsNullOrEmpty(progress.catCoat))
+            {
+                var available = new List<string> { "OrangeTabby", "GreyTabby", "Calico", "Tuxedo", "Siamese", "TurkishVan", "Tortoiseshell", "BlackWhite", "Ginger", "White" };
+                foreach (var item in planetProgress)
+                    if (item != null) available.Remove(item.catCoat);
+                if (available.Count == 0) return null;
+                progress.catCoat = available[UnityEngine.Random.Range(0, available.Count)];
+                changed = true;
+            }
+            return progress.catCoat;
+        }
+
+        internal void RescueCat(string planetId) => FindPlanet(planetId, true).rescued = true;
+
         public bool inheritedFlash;
         public string lastVisitedPlanetId;
         public string lastVelariaScene;
@@ -159,6 +188,13 @@ namespace TINS.Campaign
                         firstPlanet.missionsCompleted = Mathf.Min(firstPlanet.missionsCompleted, 3);
                         loaded.introVictoryClaimed = firstPlanet.missionsCompleted > 0;
                     }
+                }
+                if (loaded.catRescued)
+                {
+                    var original = loaded.FindPlanet("velaria", true);
+                    original.rescued = true;
+                    original.catCoat = "Original";
+                    loaded.catRescued = false;
                 }
                 loaded.version = CurrentVersion;
                 return loaded;

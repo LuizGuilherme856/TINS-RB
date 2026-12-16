@@ -27,6 +27,7 @@ namespace TINS.Campaign
         private float hideResultAt;
 
         public int Collected { get; private set; }
+        public bool Busy => activeCache != null || hideResultAt > 0f;
 
         public CampaignResourceCaches(Transform parent, Vector2 center, CampaignPlanet planet, Sprite depletedSprite,
             float interactionRadius, float timingDuration, SkillCheckBar timing, Material highlightMaterial, TMP_Text hudLabel, Transform sceneCaches)
@@ -117,7 +118,7 @@ namespace TINS.Campaign
             cache.SetPropertyBlock(outline);
         }
 
-        public void Update(Vector2 playerPosition, float breuRadius)
+        public void Update(Vector2 playerPosition, float breuRadius, bool suppressPrompt)
         {
             var previous = nearbyCache;
             nearbyCache = null;
@@ -138,7 +139,7 @@ namespace TINS.Campaign
                 hideResultAt = 0f;
             }
 
-            float bestDistance = interactionRadius * interactionRadius;
+            float bestDistance = suppressPrompt ? -1f : interactionRadius * interactionRadius;
             foreach (SpriteRenderer cache in remaining)
             {
                 if (!InRange(cache, playerPosition, reachableRadiusSquared)) continue;
@@ -211,8 +212,9 @@ namespace TINS.Campaign
 
         private void ResolveTiming(SkillCheckBar.SkillCheckResult result)
         {
+            if (!activeCache) return; // The rescue can also own the shared timing bar.
             CampaignAudio.Stop(CampaignSound.Timing);
-            if (result.hitTarget && activeCache != null && remaining.Remove(activeCache))
+            if (result.hitTarget && remaining.Remove(activeCache))
             {
                 Collected += resourcePerCache;
                 skillCheck.ShowManualResult($"{CampaignCatalog.ResourceIcon(resourceId)}+{resourcePerCache}", resourcePerCache);

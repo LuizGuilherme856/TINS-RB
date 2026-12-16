@@ -1,0 +1,253 @@
+using TMPro;
+using UnityEngine;
+using UnityEngine.UI;
+
+namespace TINS.Campaign
+{
+    // The sprite rows run from top to bottom. Each frame is anchored at the paws.
+    internal sealed class CampaignCat
+    {
+        internal enum Pose { Idle, Idle2, Clean, Clean2, Walk, Run, Sleep, Paw, Jump, Hiss }
+        private static readonly int[] First = { 0, 4, 8, 12, 16, 24, 32, 36, 42, 49, 57 };
+        private static readonly float[] Fps = { 4, 4, 6, 6, 10, 14, 3, 10, 10, 9 };
+        private readonly Sprite[] frames;
+        private readonly SpriteRenderer body;
+        private readonly TMP_Text hud;
+        private readonly string action;
+        private Image prompt;
+        private SpriteRenderer[] hearts;
+        private float affection, elapsed;
+        private Pose pose;
+
+        internal Transform Transform => body.transform;
+        internal Vector2 Position => Transform.position;
+        internal bool Happy => affection > 0f;
+
+        internal CampaignCat(Vector2 position, TMP_Text hud, string action, string coat)
+        {
+            this.hud = hud;
+            this.action = action;
+            frames = Resources.LoadAll<Sprite>(coat == "Original" ? "RescueCat" : "CatCoats/" + coat);
+            if (frames.Length != First[First.Length - 1]) frames = Resources.LoadAll<Sprite>("RescueCat");
+            System.Array.Sort(frames, (a, b) => string.CompareOrdinal(a.name, b.name));
+            body = new GameObject("Gato").AddComponent<SpriteRenderer>();
+            body.sortingLayerName = "Player";
+            body.sortingOrder = 2;
+            body.spriteSortPoint = SpriteSortPoint.Pivot;
+            Transform.position = position;
+            body.sprite = frames[0];
+        }
+
+        internal void Prompt(bool show)
+        {
+            if (show && hud && !prompt) prompt = CampaignPrompt.Station(hud, action, null);
+            if (!show && prompt)
+            {
+                Object.Destroy(prompt.gameObject);
+                prompt = null;
+            }
+        }
+
+        internal void Face(float dx)
+        {
+            if (Mathf.Abs(dx) > .04f) body.flipX = dx < 0f;
+        }
+
+        internal void Move(Vector2 target, float speed)
+        {
+            Face(target.x - Position.x);
+            Transform.position = Vector2.MoveTowards(Position, target, speed * Time.deltaTime);
+        }
+
+        internal void Celebrate()
+        {
+            affection = 1.3f;
+            if (hearts != null) return;
+            hearts = new SpriteRenderer[3];
+            for (int i = 0; i < hearts.Length; i++)
+            {
+                var heart = new GameObject("Coração").AddComponent<SpriteRenderer>();
+                heart.transform.SetParent(Transform, false);
+                heart.sprite = UIChrome.T.heart;
+                heart.sortingLayerName = "AbovePlayer";
+                heart.sortingOrder = 12 + i;
+                heart.enabled = false;
+                hearts[i] = heart;
+            }
+        }
+
+        internal void Animate(Pose next)
+        {
+            if (pose != next) { pose = next; elapsed = 0f; }
+            int row = (int)pose;
+            int frame = Mathf.FloorToInt(elapsed * Fps[row]) % (First[row + 1] - First[row]);
+            body.sprite = frames[First[row] + frame];
+            elapsed += Time.deltaTime;
+            if (!Happy) return;
+            affection = Mathf.Max(0f, affection - Time.deltaTime);
+            for (int i = 0; i < hearts.Length; i++)
+            {
+                float t = Mathf.Clamp01((1.3f - affection - i * .16f) / .95f);
+                var heart = hearts[i];
+                heart.enabled = t > 0f && t < 1f;
+                float drift = (i == 0 ? 0 : i == 1 ? -1 : 1) * (.16f + t * .38f);
+                heart.transform.localPosition = new Vector3(drift, .85f + t * 1.05f);
+                float pop = Mathf.SmoothStep(0f, 1f, t * 6f);
+                heart.transform.localScale = Vector3.one * (.42f * pop / heart.sprite.bounds.size.x);
+                heart.color = new Color(1f, 1f, 1f, Mathf.Clamp01((1f - t) * 3f));
+            }
+        }
+    }
+
+    internal sealed class CampaignShipCats
+    {
+        private sealed class Resident
+        {
+            public CampaignCat cat;
+            public int previous = -1;
+            public int destination;
+            public float rest, lookAtPlayer;
+            public bool greeted;
+        }
+
+        private readonly Transform player;
+        private readonly Vector2 home;
+        private readonly System.Collections.Generic.List<Resident> residents = new();
+        // Offsets from the cabin aisle. Keep the three station approaches clear.
+        private static readonly Vector2[] Stops =
+        {
+            new(3.6f, 0f), new(-3.6f, 0f), new(-6.4f, -.45f), new(6.4f, -.45f),
+            new(-3.6f, 2.65f), new(3.6f, 2.65f),
+            new(-5.8f, -2.55f), new(-1.6f, -2.15f), new(1.6f, -2.15f), new(5.8f, -2.55f),
+            new(0f, -.25f), new(-3.7f, -2.9f), new(3.7f, -2.9f)
+        };
+
+        internal CampaignShipCats(CampaignProfile profile, Transform player, TMP_Text hud, Vector2 home)
+        {
+            this.player = player;
+            this.home = home;
+            foreach (var progress in profile.planetProgress)
+            {
+                if (progress == null || !progress.rescued) continue;
+                int slot = residents.Count;
+                if (slot >= Stops.Length) break;
+                var cat = new CampaignCat(home + Stops[slot], hud, "Fazer carinho", progress.catCoat);
+                cat.Animate(CampaignCat.Pose.Sleep);
+                residents.Add(new Resident { cat = cat, destination = slot, rest = 2f + slot * .85f });
+            }
+        }
+
+        private static bool TooClose(Vector2 point, Vector2 start, Vector2 end)
+        {
+            Vector2 path = end - start;
+            float t = Mathf.Clamp01(Vector2.Dot(point - start, path) / Mathf.Max(.0001f, path.sqrMagnitude));
+            return (point - start - t * path).sqrMagnitude < 1.35f * 1.35f;
+        }
+
+        // Reserve the remaining segment, including pauses for petting. A sleeping cat reserves a point.
+        private bool ClearPath(Resident mover, Vector2 goal)
+        {
+            Vector2 start = mover.cat.Position;
+            foreach (var other in residents)
+            {
+                if (other == mover) continue;
+                Vector2 a = other.cat.Position;
+                Vector2 b = home + Stops[other.destination];
+                if (TooClose(a, start, goal) || TooClose(b, start, goal) ||
+                    TooClose(start, a, b) || TooClose(goal, a, b)) return false;
+
+                Vector2 n = Vector2.Perpendicular(goal - start);
+                Vector2 m = Vector2.Perpendicular(b - a);
+                if (Vector2.Dot(a - start, n) * Vector2.Dot(b - start, n) < 0f &&
+                    Vector2.Dot(start - a, m) * Vector2.Dot(goal - a, m) < 0f) return false;
+            }
+            return true;
+        }
+
+        private void ChooseDestination(Resident mover)
+        {
+            int choice = -1, candidates = 0;
+            for (int i = 0; i < Stops.Length; i++)
+            {
+                if (i == mover.destination || i == mover.previous) continue;
+                Vector2 step = Stops[i] - Stops[mover.destination];
+                if (step.sqrMagnitude > 49f || Mathf.Abs(step.y) < 1f || !ClearPath(mover, home + Stops[i])) continue;
+                if (Random.Range(0, ++candidates) == 0) choice = i;
+            }
+            if (choice < 0)
+            {
+                mover.previous = -1;
+                mover.rest = Random.Range(1f, 2f);
+                return;
+            }
+            mover.previous = mover.destination;
+            mover.destination = choice;
+        }
+
+        private Resident Nearest()
+        {
+            Resident nearest = null;
+            float best = 1.25f * 1.25f;
+            foreach (var resident in residents)
+            {
+                float distance = ((Vector2)player.position - resident.cat.Position).sqrMagnitude;
+                if (distance > best) continue;
+                best = distance;
+                nearest = resident;
+            }
+            return nearest;
+        }
+
+        internal void Tick(bool available)
+        {
+            var nearest = available ? Nearest() : null;
+            foreach (var resident in residents)
+            {
+                bool close = resident == nearest;
+                resident.cat.Prompt(close && !resident.cat.Happy);
+                if (available && Time.timeScale > 0f) UpdateResident(resident, close);
+            }
+        }
+
+        private void UpdateResident(Resident resident, bool close)
+        {
+            var cat = resident.cat;
+            Vector2 delta = (Vector2)player.position - cat.Position;
+            if (delta.magnitude > 3f) resident.greeted = false;
+            if (!resident.greeted && delta.magnitude < 2.2f)
+            {
+                resident.greeted = true;
+                resident.lookAtPlayer = 2.5f;
+                CampaignAudio.Meow(.32f, interval: 3f);
+            }
+            resident.lookAtPlayer -= Time.deltaTime;
+            if ((close && resident.lookAtPlayer > 0f) || cat.Happy)
+            {
+                cat.Face(delta.x);
+                cat.Animate(cat.Happy ? CampaignCat.Pose.Paw : CampaignCat.Pose.Idle2);
+            }
+            else if (resident.rest > 0f)
+            {
+                resident.rest -= Time.deltaTime;
+                if (resident.rest <= 0f) ChooseDestination(resident);
+                cat.Animate(resident.rest < 1.25f ? CampaignCat.Pose.Clean : CampaignCat.Pose.Sleep);
+            }
+            else
+            {
+                Vector2 goal = home + Stops[resident.destination];
+                cat.Move(goal, 1.8f);
+                cat.Animate(CampaignCat.Pose.Walk);
+                if (cat.Position == goal) resident.rest = Random.Range(4.5f, 8f);
+            }
+        }
+
+        internal void TryPet()
+        {
+            var cat = Nearest()?.cat;
+            if (cat == null || cat.Happy) return;
+            cat.Prompt(false);
+            cat.Celebrate();
+            CampaignAudio.Play(CampaignSound.CatPurr, .65f, .025f);
+        }
+    }
+}

@@ -11,6 +11,7 @@ namespace TINS.Campaign
         ProphetStrike, ColossusStrike, Prophet, Colossus, Purified, MissionVictory, Beacon,
         Dash, Turret, Blade, Boundary, ShipStep1, ShipStep2, ShipStep3, ShipStep4,
         SoilStep1, SoilStep2, SoilStep3, SoilStep4, FurnaceHit,
+        CatHiss, CatMeow, CatMeow2, CatMeow3, CatMeow4, CatPurr,
         // UI sounds use the same mixer as the existing campaign buttons.
         Branches, Route, SoulsTick, SoulsTotal, MaterialsTick, MaterialsTotal,
         Expeditions, Rack, Console, Pause, Resume, ReturnTitle, Reset, Refund, RefundAll
@@ -27,6 +28,22 @@ namespace TINS.Campaign
         }
 
         private readonly Dictionary<CampaignSound, Voice> voices = new();
+        private static readonly CampaignSound[] Meows =
+            { CampaignSound.CatMeow, CampaignSound.CatMeow2, CampaignSound.CatMeow3, CampaignSound.CatMeow4 };
+        private int lastMeow = -1;
+        private float nextMeow;
+
+        internal static void Meow(float volume, float interval = 0f)
+        {
+            var audio = Instance;
+            if (!audio || Time.unscaledTime < audio.nextMeow) return;
+            int index = Random.Range(0, audio.lastMeow < 0 ? Meows.Length : Meows.Length - 1);
+            if (audio.lastMeow >= 0 && index >= audio.lastMeow) index++;
+            audio.lastMeow = index;
+            audio.nextMeow = Time.unscaledTime + interval;
+            Play(Meows[index], volume, .035f);
+        }
+
         private float nextCritical;
         private int uiResultFrame = -1;
         internal static UnityEngine.Audio.AudioMixerGroup EffectsMixer =>
