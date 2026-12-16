@@ -15,6 +15,12 @@ Shader "TINS/Campaign/Discrete Darkness Bands"
         _PurificationWave ("Purification Wave", Vector) = (0,0,0,0)
         [NoScaleOffset] _TerrainTiles ("16 px Terrain Tiles", 2D) = "white" {}
         [PerRendererData] _MainTex ("Sprite", 2D) = "white" {}
+        [HideInInspector] _VelariaBounds ("Velaria map bounds", Vector) = (0,0,0,0)
+        [HideInInspector] _VelariaProfile ("Velaria receiver", Vector) = (0,0,0,0)
+        [HideInInspector] _VelariaRect ("Velaria sprite bounds", Vector) = (0,0,0,0)
+        [HideInInspector][NoScaleOffset] _VelariaShadows ("Velaria shadows", 2D) = "black" {}
+        [HideInInspector][NoScaleOffset] _VelariaActorShadows ("Velaria actor shadows", 2D) = "black" {}
+        [HideInInspector][NoScaleOffset] _VelariaSurface ("Velaria normal and height", 2D) = "gray" {}
         [HideInInspector] _SceneSprite ("Scene Sprite", Float) = 0
         [HideInInspector] _FloorMapParams ("Player XY, Map, Scenery", Vector) = (0,0,0,0)
         [HideInInspector] _TerrainAtlasSize ("Terrain Atlas Size", Vector) = (112,64,0,0)
@@ -68,6 +74,8 @@ Shader "TINS/Campaign/Discrete Darkness Bands"
             sampler2D _FlashTrail;
             float4 _FlashTrailBounds;
 
+            #include "VelariaLighting.hlsl"
+
             struct appdata { float3 vertex : POSITION; float2 uv : TEXCOORD0; half4 color : COLOR; };
             struct v2f { float4 vertex : SV_POSITION; float2 world : TEXCOORD0; half2 lightingUV : TEXCOORD1; float2 uv : TEXCOORD2; half4 color : COLOR; };
 
@@ -120,13 +128,13 @@ Shader "TINS/Campaign/Discrete Darkness Bands"
 
                 half3 ground = SampleTerrain(world, band, art.rgb);
 
-                // Both passes need the same projected shadows or the overlay paints over them.
+                // Velaria applies its own finite tree shadows after the flash trail.
                 #if USE_SHAPE_LIGHT_TYPE_0
                     half3 irradiance = SAMPLE_TEXTURE2D(_ShapeLightTexture0, sampler_ShapeLightTexture0, lightingUV).rgb * _HDREmulationScale;
                     half3 exposure = saturate(irradiance * (_FloorMapParams.z > 0.5 && band <= 1.0 ? 1.7 : 1.1));
                     // Keep the face of an upright sprite legible in its own projected shadow.
                     half ambient = lerp(0.025, 0.44, art.a);
-                    ground *= lerp(ambient, 1.0, exposure * exposure);
+                    if (_VelariaBounds.z == 0) ground *= lerp(ambient, 1.0, exposure * exposure);
                 #endif
 
                 if (band == 3.0 && flashStrength > 0.0)
@@ -169,9 +177,13 @@ Shader "TINS/Campaign/Discrete Darkness Bands"
                     // Scene view shows each placed sprite in full, even outside the gameplay light.
                     art = tex2D(_MainTex, i.uv) * i.color;
                     if (_TerrainEnabled < 0.5) return art;
+                    // The city atlas uses translucent dark violet for baked contact
+                    // shadows. Replace that ink only, preserving e.g. signal glows.
+                    if (_VelariaBounds.z > 0 && _FloorMapParams.w > 0 && art.a < .99 &&
+                        max(art.r, max(art.g, art.b)) < .045) discard;
                     opacity = art.a;
                     if (_FloorMapParams.w > 0.5)
-                        opacity *= smoothstep(1.15, 4.25, distance(i.world, _FloorMapParams.xy));
+                        opacity *= SceneryVisibility(i.world, _FloorMapParams.xy);
                     art.a *= _FloorMapParams.w;
                     clip(opacity - 0.001);
                 }
@@ -224,6 +236,8 @@ Shader "TINS/Campaign/Discrete Darkness Bands"
                     // The scene's penumbra has a black veil instead of a second copy of the map.
                     if (_SceneSprite > 0.5 && band == 2.0)
                         ground *= 1.0 + 1.5 * exp2(-lightStrength * 3.4);
+                    if (_VelariaBounds.z > 0)
+                        ground = VelariaLight(i.world, ground, _FloorMapParams.xy, light);
                     // Compress the HDR peak so the beam reveals the surface instead of bleaching it.
                     half3 reflectedLight = light / (1.0 + 0.65 * lightStrength) * (0.035 + 0.48 * ground);
                     return half4(ground + reflectedLight, opacity);
@@ -250,6 +264,59 @@ Shader "TINS/Campaign/Discrete Darkness Bands"
                 }
 
                 return overlay;
+            }
+            ENDHLSL
+        }
+
+        // Explicitly drawn into the floor mask, never by the 2D camera.
+        Pass
+        {
+            Name "VelariaActorShadow"
+            Tags { "LightMode"="VelariaActorShadow" }
+            Blend One One
+            BlendOp Max
+            ColorMask R
+
+            HLSLPROGRAM
+            #pragma vertex ProjectActor
+            #pragma fragment ShadowAlpha
+            #include "Packages/com.unity.render-pipelines.universal/Shaders/2D/Include/Core2D.hlsl"
+
+            sampler2D _MainTex;
+            float4 _VelariaActorMap;
+            float4 _VelariaCast; // foot XY, displacement per unit of height ZW
+            float _VelariaCastStrength;
+
+            struct ShadowVertex
+            {
+                float4 positionCS : SV_POSITION;
+                float2 uv : TEXCOORD0;
+                float elevation : TEXCOORD1;
+            };
+
+            ShadowVertex ProjectActor(float3 positionOS : POSITION, float2 uv : TEXCOORD0)
+            {
+                ShadowVertex o;
+                float3 vertex = UnityFlipSprite(positionOS, unity_SpriteProps.xy);
+                float2 delta = TransformObjectToWorld(vertex).xy - _VelariaCast.xy;
+                float2 lateral = normalize(float2(_VelariaCast.w, -_VelariaCast.z));
+                float2 world = _VelariaCast.xy + lateral * delta.x * .92 + _VelariaCast.zw * delta.y;
+                float2 map = (world - _VelariaActorMap.xy) * _VelariaActorMap.zw;
+                o.positionCS = float4(map * 2 - 1, 0, 1);
+                #if UNITY_UV_STARTS_AT_TOP
+                    o.positionCS.y = -o.positionCS.y;
+                #endif
+                o.uv = uv;
+                o.elevation = delta.y;
+                return o;
+            }
+
+            half4 ShadowAlpha(ShadowVertex i) : SV_Target
+            {
+                clip(i.elevation + .06);
+                half alpha = tex2D(_MainTex, i.uv).a;
+                half fade = i.elevation < 1.05 ? 1 : (i.elevation < 1.3 ? .85 : .68);
+                return half4(alpha * _VelariaCastStrength * fade, 0, 0, 1);
             }
             ENDHLSL
         }

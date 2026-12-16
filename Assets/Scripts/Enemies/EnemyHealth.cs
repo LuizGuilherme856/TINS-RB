@@ -503,8 +503,11 @@ public class EnemyHealth : MonoBehaviour
         invulnerableTimer = time;
     }
 
+    internal static event Action<EnemyHealth> CampaignActivated;
+
     public void BeginCampaignMissionState()
     {
+        CampaignActivated?.Invoke(this);
         if (CompareTag("Enemy") && !TryGetComponent<EnemyTowerAttack>(out _))
             gameObject.AddComponent<EnemyTowerAttack>();
         IsProtectedUntilPlayerMelee = false;

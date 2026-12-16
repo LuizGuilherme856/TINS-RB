@@ -10,6 +10,8 @@ using UnityEngine.SceneManagement;
 internal static class VelariaLightingPreview
 {
     private const string Menu = "Tools/TINS/Prévia da iluminação de Velária";
+    private const string FullLightMenu = "Tools/TINS/Velária - Luz máxima na prévia";
+    private static bool FullLight => SessionState.GetBool(FullLightMenu, false);
     private static bool Enabled => SessionState.GetBool(Menu, true);
     private static SpriteRenderer veil;
     private static Sprite pixel;
@@ -17,7 +19,9 @@ internal static class VelariaLightingPreview
     private static CampaignCatalog catalog;
     private static SerializedObject fields;
     private static Light2D lamp;
+    private static VelariaLighting cityLighting;
     private static float inner, outer;
+    private static bool originalTowerShadows;
     private static readonly MaterialPropertyBlock block = new();
     private static readonly System.Collections.Generic.List<SpriteRenderer> sprites = new();
     private static double nextRefresh;
@@ -25,6 +29,13 @@ internal static class VelariaLightingPreview
     static VelariaLightingPreview()
     {
         EditorApplication.update += Tick;
+        Undo.undoRedoPerformed += InvalidateLighting;
+        Undo.postprocessModifications += changes =>
+        {
+            if (cityLighting != null) InvalidateLighting();
+            return changes;
+        };
+        EditorApplication.hierarchyChanged += InvalidateLighting;
         AssemblyReloadEvents.beforeAssemblyReload += Clear;
         EditorApplication.playModeStateChanged += _ => Clear();
         EditorSceneManagerHook();
@@ -55,6 +66,21 @@ internal static class VelariaLightingPreview
         return true;
     }
 
+    [MenuItem(FullLightMenu)]
+    private static void ToggleFullLight()
+    {
+        SessionState.SetBool(FullLightMenu, !FullLight);
+        SceneView.RepaintAll();
+    }
+
+    [MenuItem(FullLightMenu, true)]
+    private static bool ValidateFullLight()
+    {
+        UnityEditor.Menu.SetChecked(FullLightMenu, FullLight);
+        return Enabled && !EditorApplication.isPlayingOrWillChangePlaymode &&
+            CampaignTravel.IsVelariaScene(SceneManager.GetActiveScene().name);
+    }
+
     private static void Tick()
     {
         if (EditorApplication.isPlayingOrWillChangePlaymode || EditorApplication.isCompiling ||
@@ -65,10 +91,14 @@ internal static class VelariaLightingPreview
         }
         if (EditorApplication.timeSinceStartup < nextRefresh) return;
         nextRefresh = EditorApplication.timeSinceStartup + .066;
-        if (!bands || !veil)
+        if (!bands || !veil || bands.gameObject.scene != SceneManager.GetActiveScene())
         {
             Clear();
-            bands = Object.FindFirstObjectByType<CampaignDarknessBands>();
+            foreach (var root in SceneManager.GetActiveScene().GetRootGameObjects())
+            {
+                bands = root.GetComponentInChildren<CampaignDarknessBands>();
+                if (bands) break;
+            }
             if (!bands || !bands.HasAuthoredFloor) return;
             catalog = Resources.Load<CampaignCatalog>("CampaignCatalog");
             fields = new SerializedObject(bands);
@@ -98,13 +128,16 @@ internal static class VelariaLightingPreview
         var player = fields.FindProperty("player").objectReferenceValue as Transform;
         var planet = catalog.GetPlanet("velaria");
         if (!floor || !props || !reveal || !reveal.PurificationLight || planet == null) return;
-        var center = reveal.transform.position;
+        // TowerCrystalDeposit aligns the light with the tower during Awake.
+        var center = reveal.transform.parent ? reveal.transform.parent.position : reveal.transform.position;
         var focus = player ? player.position : center;
-        float radius = planet.initialLightRadius;
+        float radius = FullLight ? planet.missionTargetRadius : planet.initialLightRadius;
         float width = planet.PenumbraWidthAt(radius);
         lamp = reveal.PurificationLight;
         inner = lamp.pointLightInnerRadius;
         outer = lamp.pointLightOuterRadius;
+        originalTowerShadows = lamp.shadowsEnabled;
+        lamp.shadowsEnabled = false;
         PurificationReveal.SetLightRadii(lamp, radius, width, true);
         veil.sharedMaterial = fields.FindProperty("darknessMaterial").objectReferenceValue as Material;
         veil.transform.position = center;
@@ -125,11 +158,9 @@ internal static class VelariaLightingPreview
         veil.enabled = true;
         block.SetFloat("_SceneSprite", 1);
         block.SetFloat("_TerrainOnly", 1);
+        cityLighting ??= new VelariaLighting(props, center, planet.finalPenumbraRadius, floor.sharedMaterial);
+        cityLighting.Apply(block, floor, player, center, radius, width);
         props.GetComponentsInChildren(true, sprites);
-        block.SetVector("_FloorMapParams", new Vector4(focus.x, focus.y, 1, 1));
-        foreach (var sr in sprites) sr.SetPropertyBlock(block);
-        block.SetVector("_FloorMapParams", new Vector4(focus.x, focus.y, 1, 0));
-        floor.SetPropertyBlock(block);
         sprites.Add(floor);
     }
 
@@ -145,15 +176,23 @@ internal static class VelariaLightingPreview
         {
             lamp.pointLightInnerRadius = inner;
             lamp.pointLightOuterRadius = outer;
+            lamp.shadowsEnabled = originalTowerShadows;
         }
         lamp = null;
         foreach (var sr in sprites) if (sr) sr.SetPropertyBlock(null);
         sprites.Clear();
     }
 
+    private static void InvalidateLighting()
+    {
+        cityLighting?.Dispose();
+        cityLighting = null;
+    }
+
     private static void Clear()
     {
         Restore();
+        InvalidateLighting();
         if (veil) Object.DestroyImmediate(veil.gameObject);
         if (pixel) Object.DestroyImmediate(pixel);
         fields?.Dispose();

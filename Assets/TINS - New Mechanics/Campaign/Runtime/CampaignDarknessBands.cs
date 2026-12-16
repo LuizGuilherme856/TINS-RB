@@ -64,6 +64,8 @@ namespace TINS.Campaign
         private CampaignFlashTrail flashTrail;
         private SpriteRenderer[] scenerySprites;
         private ShadowCaster2D[] mapCasters;
+        private VelariaLighting cityLighting;
+        private bool originalTowerShadows;
 
         private CampaignPlanet configuredPlanet;
         private float CurrentPenumbraWidth => configuredPlanet != null
@@ -76,6 +78,7 @@ namespace TINS.Campaign
         {
             flashTrail?.Dispose();
             flashTrail = null;
+            ReleaseCityLighting();
             configuredPlanet = planet;
             bool useTerrain = HasAuthoredFloor || planet?.floorTiles != null;
             if (lightReveal != null)
@@ -87,7 +90,18 @@ namespace TINS.Campaign
                 terrain = sceneFloor;
                 if (sceneScenery != null)
                 {
-                    scenerySprites = sceneScenery.GetComponentsInChildren<SpriteRenderer>(true);
+                    if (CampaignTravel.IsVelariaScene(gameObject.scene.name) && lightReveal && planet != null)
+                    {
+                        cityLighting = new VelariaLighting(sceneScenery, lightReveal.transform.position,
+                            planet.finalPenumbraRadius, terrain.sharedMaterial);
+                        // Leave the casters enabled for the flash and its gameplay trail.
+                        if (lightReveal.PurificationLight)
+                        {
+                            originalTowerShadows = lightReveal.PurificationLight.shadowsEnabled;
+                            lightReveal.PurificationLight.shadowsEnabled = false;
+                        }
+                    }
+                    else scenerySprites = sceneScenery.GetComponentsInChildren<SpriteRenderer>(true);
                     mapCasters = System.Array.FindAll(sceneScenery.GetComponentsInChildren<ShadowCaster2D>(true), c => c.enabled);
                 }
                 return;
@@ -304,6 +318,11 @@ namespace TINS.Campaign
             {
                 properties.SetFloat(TerrainOnlyId, 1f);
                 properties.SetFloat(SceneSpriteId, HasAuthoredFloor ? 1f : 0f);
+                if (cityLighting != null)
+                {
+                    cityLighting.Apply(properties, terrain, player, center, radius, width);
+                    return;
+                }
                 terrain.SetPropertyBlock(properties);
                 if (scenerySprites == null) return;
                 properties.SetVector(FloorMapParamsId, new Vector4(focus.x, focus.y, 1f, 1f));
@@ -312,8 +331,18 @@ namespace TINS.Campaign
             }
         }
 
+        private void ReleaseCityLighting()
+        {
+            if (cityLighting == null) return;
+            if (lightReveal && lightReveal.PurificationLight)
+                lightReveal.PurificationLight.shadowsEnabled = originalTowerShadows;
+            cityLighting.Dispose();
+            cityLighting = null;
+        }
+
         private void OnDestroy()
         {
+            ReleaseCityLighting();
             flashTrail?.Dispose();
             if (lightReveal != null) lightReveal.SetVisualFalloff(null);
             RestoreLegacyFloor();
