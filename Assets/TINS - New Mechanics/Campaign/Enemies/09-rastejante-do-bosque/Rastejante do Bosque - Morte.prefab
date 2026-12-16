@@ -12,6 +12,7 @@ GameObject:
   - component: {fileID: 6389387140301888993}
   - component: {fileID: 3942649350816545880}
   - component: {fileID: 592348260505042665}
+  - component: {fileID: 1384467271181685741}
   m_Layer: 6
   m_Name: Rastejante do Bosque - Morte
   m_TagString: Untagged
@@ -141,3 +142,30 @@ MonoBehaviour:
   decreaseLifeTimeBasedOnCurrentWave: 0
   goBackToOriginalPosition: 0
   debug: 0
+--- !u!50 &1384467271181685741
+Rigidbody2D:
+  serializedVersion: 5
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6040645835485087266}
+  m_BodyType: 0
+  m_Simulated: 1
+  m_UseFullKinematicContacts: 0
+  m_UseAutoMass: 1
+  m_Mass: 1
+  m_LinearDamping: 0
+  m_AngularDamping: 0.05
+  m_GravityScale: 1
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_Interpolate: 0
+  m_SleepingMode: 1
+  m_CollisionDetection: 0
+  m_Constraints: 4
