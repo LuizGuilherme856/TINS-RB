@@ -141,6 +141,13 @@ namespace TINS.Campaign
         public CampaignPlanet Planet => planet;
         public int SoulsCollected => soulsCollected;
         public bool IsResolved => resolved;
+        internal int EnemiesDefeated { get; private set; }
+        internal CampaignCityRoutes CityRoutes { get; private set; }
+
+        internal void RegisterKill()
+        {
+            if (!resolved) EnemiesDefeated++;
+        }
         public CampaignProfile Profile => profile;
         public bool IsIntroMission { get; private set; }
         internal int UntilNextHeal => deposit ? deposit.UntilNextHeal : 0;
@@ -181,7 +188,8 @@ namespace TINS.Campaign
             profile = CampaignProfile.Load();
             string planetId = CampaignTravel.ConsumeMission();
             // Direct Play in the editor also uses the planet that belongs to the open scene.
-            if (gameObject.scene.name == CampaignTravel.VelariaScene) planetId = "velaria";
+            bool isVelaria = CampaignTravel.IsVelariaScene(gameObject.scene.name);
+            if (isVelaria) planetId = "velaria";
             else if (string.IsNullOrWhiteSpace(planetId)) planetId = "marevia";
             planet = catalog != null ? catalog.GetPlanet(planetId) : null;
             if (planet == null || tower == null || lightReveal == null || playerHealth == null)
@@ -192,6 +200,11 @@ namespace TINS.Campaign
                 return;
             }
             bool profileChanged = profile.EnsurePurchaseLedger(catalog.skills);
+            if (isVelaria && profile.lastVelariaScene != gameObject.scene.name)
+            {
+                profile.lastVelariaScene = gameObject.scene.name;
+                profileChanged = true;
+            }
             if (profile.lastVisitedPlanetId != planet.id)
             {
                 profile.lastVisitedPlanetId = planet.id;
@@ -213,6 +226,8 @@ namespace TINS.Campaign
             lightReveal.Radius = planet.initialLightRadius;
             if (darkness == null) darkness = FindFirstObjectByType<CampaignDarknessBands>();
             darkness?.ConfigurePlanet(planet);
+            if (darkness != null && darkness.SceneScenery != null)
+                CityRoutes = CampaignCityRoutes.Build(darkness.SceneScenery, tower.transform.position);
             bool cachesEnabled = darkness != null && planet.resourceCacheCount > 0 && planet.resourceCacheSprite != null &&
                 catalog.depletedCacheSprite != null && !string.IsNullOrWhiteSpace(planet.rewardResourceId);
             if (sceneCaches != null) sceneCaches.gameObject.SetActive(cachesEnabled);
@@ -483,7 +498,7 @@ namespace TINS.Campaign
                 victory = new CampaignExpeditionResult(planet.displayName,
                     returnedSouls + (introReward ? CampaignProfile.IntroVictoryBonus : 0),
                     returnedMaterials + planet.rewardPerMission, planet.rewardResourceId, soulsCollected, returnedMaterials,
-                    profile.MissionsOn(planet.id), planet.missionsToPurify);
+                    profile.MissionsOn(planet.id), planet.missionsToPurify, EnemiesDefeated);
             }
             profile.Save();
 
@@ -502,11 +517,11 @@ namespace TINS.Campaign
                     foreach (var hud in FindObjectsByType<Canvas>(FindObjectsSortMode.None))
                         if (hud.gameObject.scene == gameObject.scene && hud.isRootCanvas && hud.renderMode != RenderMode.WorldSpace)
                             hud.enabled = false;
-                    Instantiate(deathScreenPrefab).PresentTower(this, defenseTime, returnedSouls,
+                    Instantiate(deathScreenPrefab).Present(this, true, defenseTime, returnedSouls,
                         ResourceRewardText(returnedMaterials), availableUpgrade, () => LeaveDefeatScreen(availableUpgrade));
                     return;
                 }
-                StartCoroutine(PlayDefeatTransition(message, returnedSouls, returnedMaterials, availableUpgrade));
+                StartCoroutine(PlayDefeatTransition(returnedSouls, returnedMaterials, availableUpgrade));
                 return;
             }
 
@@ -567,6 +582,15 @@ namespace TINS.Campaign
             yield return extractionBeam.Lift(playerHealth);
         }
 
+        internal void RetryMission()
+        {
+            if (!resolved || CampaignMissionVignette.IsLoading) return;
+            RestoreDefeatTimeScale();
+            CampaignTravel.QueueMission(planet.id);
+            string destination = CampaignTravel.ChooseMissionScene(planet.id, profile.lastVelariaScene);
+            CampaignMissionVignette.LoadScene(destination);
+        }
+
         private void LeaveDefeatScreen(CampaignSkill upgrade)
         {
             RestoreDefeatTimeScale();
@@ -576,7 +600,7 @@ namespace TINS.Campaign
             CampaignMissionVignette.LoadScene(CampaignTravel.BaseScene, tip);
         }
 
-        private IEnumerator PlayDefeatTransition(string message, int returnedSouls, int returnedMaterials, CampaignSkill availableUpgrade)
+        private IEnumerator PlayDefeatTransition(int returnedSouls, int returnedMaterials, CampaignSkill availableUpgrade)
         {
             BeginDefeatSlowdown();
             defeatFade = new GameObject("Defeat Fade", typeof(RectTransform), typeof(Canvas));
@@ -609,7 +633,7 @@ namespace TINS.Campaign
 
             if (light != null) light.intensity = 0f;
             Time.timeScale = 0f;
-            Instantiate(deathScreenPrefab).Present(planet.displayName, message, returnedSouls,
+            Instantiate(deathScreenPrefab).Present(this, false, defenseTime, returnedSouls,
                 ResourceRewardText(returnedMaterials), availableUpgrade, () => LeaveDefeatScreen(availableUpgrade));
             Destroy(defeatFade);
         }

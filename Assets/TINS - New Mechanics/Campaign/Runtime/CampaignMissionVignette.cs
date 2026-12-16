@@ -69,7 +69,8 @@ namespace TINS.Campaign
             yield return null;
         }
 
-        internal static void LoadMission(FlightAssets assets, string planetId, int purificationStage, TMP_FontAsset font, Action onLoadFailed)
+        internal static void LoadMission(FlightAssets assets, string planetId, string destination,
+            int purificationStage, TMP_FontAsset font, Action onLoadFailed)
         {
             var transition = CreateOverlay(font, FlightTip());
             transition.isFlight = true;
@@ -78,10 +79,11 @@ namespace TINS.Campaign
             active = transition;
             DontDestroyOnLoad(transition.gameObject);
             Time.timeScale = 0f;
-            transition.StartCoroutine(transition.Load(assets, planetId, purificationStage, onLoadFailed));
+            transition.StartCoroutine(transition.Load(assets, planetId, destination, purificationStage, onLoadFailed));
         }
 
-        private IEnumerator Load(FlightAssets assets, string planetId, int purificationStage, Action onLoadFailed)
+        private IEnumerator Load(FlightAssets assets, string planetId, string destination,
+            int purificationStage, Action onLoadFailed)
         {
             yield return FadeOut();
             while (!assets.IsReady) yield return null;
@@ -91,7 +93,7 @@ namespace TINS.Campaign
             Application.backgroundLoadingPriority = ThreadPriority.Low;
             try
             {
-                sceneLoad = SceneManager.LoadSceneAsync(CampaignTravel.MissionSceneFor(planetId));
+                sceneLoad = SceneManager.LoadSceneAsync(destination);
                 if (sceneLoad != null) sceneLoad.allowSceneActivation = false;
             }
             catch (Exception exception)
@@ -288,7 +290,7 @@ namespace TINS.Campaign
             if (!string.IsNullOrEmpty(tip))
             {
                 var hint = AddLayer<TextMeshProUGUI>(overlay.transform, "Dica de viagem");
-                hint.text = tip;
+                hint.text = "Dica: " + tip;
                 UIChrome.Place(hint.rectTransform, Vector2.zero, 488, 48, 900, 62);
                 UIChrome.Type(hint, 23, false, UIChrome.T.secondary);
                 hint.alignment = TextAlignmentOptions.MidlineLeft;

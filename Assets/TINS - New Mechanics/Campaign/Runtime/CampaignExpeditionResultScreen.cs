@@ -10,9 +10,9 @@ namespace TINS.Campaign
     internal sealed class CampaignExpeditionResult
     {
         internal readonly string planet, materialId;
-        internal readonly int souls, resources, collectedSouls, cacheMaterials, completed, goal;
+        internal readonly int souls, resources, collectedSouls, cacheMaterials, completed, goal, kills;
 
-        internal CampaignExpeditionResult(string planet, int souls, int resources, string materialId, int collectedSouls, int cacheMaterials, int completed, int goal)
+        internal CampaignExpeditionResult(string planet, int souls, int resources, string materialId, int collectedSouls, int cacheMaterials, int completed, int goal, int kills)
         {
             this.planet = planet;
             this.souls = souls;
@@ -22,6 +22,7 @@ namespace TINS.Campaign
             this.cacheMaterials = cacheMaterials;
             this.completed = completed;
             this.goal = goal;
+            this.kills = kills;
         }
     }
 
@@ -40,8 +41,8 @@ namespace TINS.Campaign
             canvas.sortingOrder = 31000;
             var scaler = root.GetComponent<CanvasScaler>();
             scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
-            scaler.referenceResolution = new Vector2(1280f, 900f);
-            scaler.matchWidthOrHeight = .5f;
+            scaler.referenceResolution = new Vector2(960f, 540f);
+            scaler.screenMatchMode = CanvasScaler.ScreenMatchMode.Expand;
             root.GetComponent<Image>().color = new Color32(13, 10, 23, 226);
             var screen = root.AddComponent<CampaignExpeditionResultScreen>();
             screen.font = style != null ? style.font : TMP_Settings.defaultFontAsset;
@@ -53,13 +54,13 @@ namespace TINS.Campaign
         {
             bool hasMaterial = result.resources > 0;
             float halfHeight = hasMaterial ? 207f : 166f;
-            var panel = Box("Resumo", transform, Vector2.zero, new Vector2(490f, halfHeight * 2f), new Color32(39, 28, 48, 255));
+            var panel = Box("Resumo", transform, Vector2.zero, new Vector2(548f, halfHeight * 2f), new Color32(39, 28, 48, 255));
             UIChrome.Panel(panel.GetComponent<Image>());
             var divider = Box("Faixa",panel,new Vector2(0,halfHeight - 144f),new Vector2(412,8),Color.white);
             UIChrome.Rule(divider.GetComponent<Image>());
             Label(panel, "EXPEDIÇÃO CONCLUÍDA", halfHeight - 37f, 19f).color = new Color32(246, 217, 154, 255);
             Label(panel, result.planet, halfHeight - 78f, 37f);
-            Label(panel, $"Purificação   {result.completed}/{result.goal}", halfHeight - 117f, 19f);
+            Label(panel, $"Purificação  {result.completed}/{result.goal}    ·    Inimigos abatidos  {result.kills:N0}", halfHeight - 117f, 19f);
             var souls = Label(panel, "", halfHeight - 180f, 34f);
             souls.color = new Color32(145, 243, 229, 255);
             var soulDetail = Label(panel, "", halfHeight - 214f, 18f);
@@ -153,7 +154,7 @@ namespace TINS.Campaign
             rect.sizeDelta = new Vector2(parent.sizeDelta.x - 20f, size * 1.4f);
             rect.anchoredPosition = new Vector2(0f, y);
             label.font = font;
-            UIChrome.Type(label,size * 1.12f,size >= 22f);
+            UIChrome.Type(label, size * 1.12f, true);
             label.alignment = TextAlignmentOptions.Center;
             label.raycastTarget = false;
             label.text = value;

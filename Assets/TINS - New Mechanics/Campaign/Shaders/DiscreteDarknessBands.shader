@@ -98,8 +98,7 @@ Shader "TINS/Campaign/Discrete Darkness Bands"
                 half3 ground = 0.0;
                 if (_FloorMapParams.z > 0.5)
                 {
-                    if (band == 0.0) ground = art * half3(0.57, 1.00, 0.98) + half3(0.003, 0.061, 0.053);
-                    else if (band == 1.0) ground = art * half3(0.49, 0.68, 0.89) + half3(0.002, 0.017, 0.032);
+                    if (band <= 1.0) ground = art;
                     else ground = art * half3(0.27, 0.20, 0.46) + half3(0.009, 0.004, 0.027);
                 }
                 else
@@ -124,7 +123,7 @@ Shader "TINS/Campaign/Discrete Darkness Bands"
                 // Both passes need the same projected shadows or the overlay paints over them.
                 #if USE_SHAPE_LIGHT_TYPE_0
                     half3 irradiance = SAMPLE_TEXTURE2D(_ShapeLightTexture0, sampler_ShapeLightTexture0, lightingUV).rgb * _HDREmulationScale;
-                    half3 exposure = saturate(irradiance * 1.1);
+                    half3 exposure = saturate(irradiance * (_FloorMapParams.z > 0.5 && band <= 1.0 ? 1.7 : 1.1));
                     // Keep the face of an upright sprite legible in its own projected shadow.
                     half ambient = lerp(0.025, 0.44, art.a);
                     ground *= lerp(ambient, 1.0, exposure * exposure);
@@ -225,8 +224,8 @@ Shader "TINS/Campaign/Discrete Darkness Bands"
                     // The scene's penumbra has a black veil instead of a second copy of the map.
                     if (_SceneSprite > 0.5 && band == 2.0)
                         ground *= 1.0 + 1.5 * exp2(-lightStrength * 3.4);
-                    // The same light lifts pale blades more than dark soil.
-                    half3 reflectedLight = light * (0.34 + 0.90 * ground);
+                    // Compress the HDR peak so the beam reveals the surface instead of bleaching it.
+                    half3 reflectedLight = light / (1.0 + 0.65 * lightStrength) * (0.035 + 0.48 * ground);
                     return half4(ground + reflectedLight, opacity);
                 }
 

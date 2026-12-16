@@ -23,135 +23,137 @@ namespace TINS.Campaign
         [SerializeField, Min(.01f)] private float secondsPerFrame = .115f;
 
         private Canvas screenCanvas;
+        private Button retryButton;
+        private CampaignMissionRuntime mission;
         private Action returnToBase;
 
         private void Awake()
         {
             screenCanvas = GetComponent<Canvas>();
+            retryButton = Instantiate(returnButton, summary.transform, false);
+            retryButton.name = "Tentar de novo";
+            retryButton.GetComponentInChildren<TMP_Text>(true).text = retryButton.name;
+            CampaignButtonFeedback.Attach(retryButton);
             CampaignButtonFeedback.Attach(returnButton);
-            returnButton.onClick.AddListener(Continue);
-            UIChrome.Action(returnButton,true);
-            UIChrome.Type(reason,26,true);
-            UIChrome.Type(reward,30,true,UIChrome.T.light);
+            retryButton.onClick.AddListener(() => Continue(true));
+            returnButton.onClick.AddListener(() => Continue(false));
+            UIChrome.Action(retryButton, true);
+            UIChrome.Action(returnButton);
             if (unlockHint) unlockHint.gameObject.SetActive(false);
-            foreach (var image in summary.GetComponentsInChildren<UnityEngine.UI.Image>(true))
-                if (image.name == "Result Rule") UIChrome.Rule(image);
+            foreach (var image in summary.GetComponentsInChildren<Image>(true))
+                if (image.name == "Result Rule") image.enabled = false;
         }
 
-        internal void Present(string destination, string failureReason, int souls, string materials, CampaignSkill availableUpgrade, Action onReturn)
+        internal void Present(CampaignMissionRuntime current, bool towerDestroyed, float seconds, int souls,
+            string materials, CampaignSkill upgrade, Action onReturn)
         {
-            returnToBase = onReturn;
-            reason.text = $"{destination}  ·  {failureReason}";
-            reward.text = "Ganho total   " + CampaignCatalog.ResourceIcon("almas") + $"+{souls:N0}";
-            if (!string.IsNullOrEmpty(materials)) reward.text += $"  ·  {materials}";
-            summary.alpha = 0f;
-            summary.interactable = false;
-            summary.blocksRaycasts = false;
-            EventSystem.current?.SetSelectedGameObject(null);
-            SetFrame(0);
-            FitArtwork();
-            StartCoroutine(Reveal(availableUpgrade));
-        }
-
-        internal void PresentTower(CampaignMissionRuntime mission, float seconds, int souls, string materials,
-            CampaignSkill upgrade, Action onReturn)
-        {
+            mission = current;
             returnToBase = onReturn;
             EventSystem.current?.SetSelectedGameObject(null);
-            foreach (var image in GetComponentsInChildren<RawImage>()) image.enabled = false;
             summary.interactable = summary.blocksRaycasts = false;
             summary.alpha = 0f;
-            var burst = new GameObject("Colapso", typeof(RectTransform), typeof(CanvasRenderer), typeof(CampaignTowerBurst))
-                .GetComponent<CampaignTowerBurst>();
-            burst.transform.SetParent(transform, false);
-            burst.transform.SetAsFirstSibling();
-            Stretch(burst.rectTransform);
-            burst.raycastTarget = false;
-            burst.Begin(mission);
-            var shade = Layer(transform, "Penumbra", new Color(.025f, .016f, .06f, .63f));
-            shade.transform.SetSiblingIndex(1);
-            shade.gameObject.SetActive(false);
             summary.transform.SetAsLastSibling();
-            foreach (var rule in summary.GetComponentsInChildren<Image>())
-                if (rule.name == "Result Rule") rule.enabled = false;
+            Place((RectTransform)summary.transform, Center, 0, 0, 548, 372);
+            var panel = Layer(summary.transform, "Resultado", T.surface);
+            panel.transform.SetAsFirstSibling();
+            Panel(panel);
+            var shade = Layer(transform, "Penumbra", new Color(.025f, .016f, .06f, .65f));
+            shade.transform.SetSiblingIndex(summary.transform.GetSiblingIndex());
+            shade.gameObject.SetActive(false);
 
-            var top = new Vector2(.5f, 1f);
-            Stretch((RectTransform)summary.transform);
-            Place(reason.rectTransform, top, 0, -49, 850, 45);
-            reason.text = "ÁRVORE DESTRUÍDA";
-            Type(reason, 36, true, T.danger);
-            foreach (int y in new[] { -20, -78 })
+            TMP_Text Label(string title, int x, int y, int width, int size, Color color)
             {
-                var rule = Layer(summary.transform, "Divisor", T.danger);
-                Place(rule.rectTransform, top, 0, y, 840, 2);
-            }
-            CanvasGroup Card(string name, float x)
-            {
-                var panel = Layer(summary.transform, name, T.surface);
-                Place(panel.rectTransform, top, x, -147, 340, 108);
-                Panel(panel, T.inset);
-                var group = panel.gameObject.AddComponent<CanvasGroup>();
-                group.alpha = 0f;
-                return group;
-            }
-            TMP_Text Row(CanvasGroup group, string value, int y, Color tint)
-            {
-                var label = Instantiate(reason, group.transform, false);
-                label.name = value;
-                label.text = value;
-                Place(label.rectTransform, Center, 0, y, 310, 28);
-                Type(label, 21, true, tint);
+                var label = Instantiate(reason, summary.transform, false);
+                label.name = label.text = title;
+                Place(label.rectTransform, Center, x, y, width, size + 9);
+                Type(label, size, true, color);
                 return label;
             }
-            var report = Card("Defesa", -177);
-            Row(report, mission.Planet.displayName, 30, T.gold);
-            var collected = Row(report, $"Coleta {mission.SoulsCollected}   ·   Bônus +{souls - mission.SoulsCollected}", 0, T.ink);
-            var delivered = Row(report, $"Já entregues   {mission.SoulsDelivered}  ·  sem perda", -29, T.secondary);
-            var results = Card("Expedição", 177);
-            Row(results, "Tempo de defesa", 30, T.ink);
-            var clock = Row(results, "0 s", 0, T.gold);
-            reward.transform.SetParent(results.transform, false);
-            Place(reward.rectTransform, Center, 0, -29, 308, 28);
-            Type(reward, 23, true, T.light);
+
+            reason.text = towerDestroyed ? "ÁRVORE DESTRUÍDA" : "VOCÊ FOI DERROTADO";
+            Place(reason.rectTransform, Center, 0, 116, 504, 44);
+            Type(reason, 34, true, T.danger);
+            Label(mission.Planet.displayName, 0, 153, 465, 21, T.gold);
+            var stats = Layer(summary.transform, "Estatísticas", T.surface);
+            Place(stats.rectTransform, Center, 0, 42, 482, 86);
+            Slice(stats, T.inset, Color.white);
+            var divider = Layer(stats.transform, "Divisor", T.muted);
+            Place(divider.rectTransform, Center, 0, 0, 2, 52);
+            Label("Tempo de defesa", -120, 59, 220, 20, T.secondary);
+            Label("Inimigos abatidos", 120, 59, 220, 20, T.secondary);
+            var clock = Label("00:00", -120, 26, 220, 29, T.ink);
+            var kills = Label("0", 120, 26, 220, 29, T.ink);
+
+            int collected = mission.SoulsCollected;
+            Label($"Coleta  {collected:N0}     ·     Bônus  +{souls - collected:N0}", 0, -23, 490, 21, T.ink);
+            Label($"Almas entregues já incluídas   {mission.SoulsDelivered:N0}", 0, -51, 490, 18, T.secondary);
             reward.text = "Ganho total   " + CampaignCatalog.ResourceIcon("almas") + $"+{souls:N0}";
             if (!string.IsNullOrEmpty(materials)) reward.text += $"   {materials}";
-            reward.enabled = false;
-            Place((RectTransform)returnButton.transform, new Vector2(.5f, 0), 0, 54, 242, 42);
-            returnButton.gameObject.SetActive(false);
+            Place(reward.rectTransform, Center, 0, -87, 490, 37);
+            Type(reward, 26, true, T.light);
+            Place((RectTransform)retryButton.transform, Center, -125, -139, 232, 44);
+            Place((RectTransform)returnButton.transform, Center, 125, -139, 232, 44);
+
             StartCoroutine(Sequence());
 
             IEnumerator Sequence()
             {
-                float start = Time.unscaledTime;
-                int last = -1;
+                CampaignTowerBurst burst = null;
+                if (towerDestroyed)
+                {
+                    foreach (var image in GetComponentsInChildren<RawImage>()) image.enabled = false;
+                    burst = new GameObject("Colapso", typeof(RectTransform), typeof(CanvasRenderer), typeof(CampaignTowerBurst))
+                        .GetComponent<CampaignTowerBurst>();
+                    burst.transform.SetParent(transform, false);
+                    burst.transform.SetAsFirstSibling();
+                    Stretch(burst.rectTransform);
+                    burst.raycastTarget = false;
+                    burst.Begin(mission);
+                    float start = Time.unscaledTime;
+                    for (float t = 0; t < 1.23f; t = Time.unscaledTime - start)
+                    {
+                        burst.Sample(t);
+                        yield return null;
+                    }
+                    burst.Sample(1.23f);
+                    CampaignAudio.Defeat();
+                    Time.timeScale = 0f;
+                }
+                else
+                {
+                    SetFrame(0);
+                    FitArtwork();
+                    yield return PlayAnimation();
+                }
+
+                shade.gameObject.SetActive(true);
+                float elapsed = 0f;
                 int total = Mathf.FloorToInt(seconds);
                 while (true)
                 {
-                    float t = Time.unscaledTime - start;
-                    burst.Sample(t);
-                    if (t >= 1.23f && !shade.gameObject.activeSelf)
-                    {
-                        CampaignAudio.Defeat();
-                        Time.timeScale = 0f;
-                        shade.gameObject.SetActive(true);
-                        summary.alpha = 1f;
-                    }
-                    report.alpha = Mathf.InverseLerp(1.60f, 1.77f, t);
-                    collected.alpha = Mathf.InverseLerp(1.80f, 1.90f, t);
-                    delivered.alpha = Mathf.InverseLerp(1.85f, 1.95f, t);
-                    results.alpha = Mathf.InverseLerp(2.07f, 2.19f, t);
-                    int value = Mathf.RoundToInt(total * Mathf.InverseLerp(2.07f, 2.57f, t));
-                    if (value != last) clock.text = $"{value} s";
-                    last = value;
-                    if (t >= 2.57f) break;
+                    if (burst) burst.Sample(1.23f + elapsed);
+                    summary.alpha = Mathf.SmoothStep(0f, 1f, elapsed / .22f);
+                    float progress = Mathf.Clamp01(elapsed / .55f);
+                    int value = Mathf.RoundToInt(total * progress);
+                    clock.text = $"{value / 60:00}:{value % 60:00}";
+                    kills.text = Mathf.RoundToInt(mission.EnemiesDefeated * progress).ToString("N0");
+                    if (progress >= 1f) break;
                     yield return null;
+                    elapsed += Time.unscaledDeltaTime;
                 }
-                Destroy(burst.gameObject);
-                reward.enabled = true;
                 if (upgrade) CampaignAudio.Play(CampaignSound.UpgradeReady, .32f);
-                returnButton.gameObject.SetActive(true);
                 summary.interactable = summary.blocksRaycasts = true;
-                EventSystem.current?.SetSelectedGameObject(returnButton.gameObject);
+                EventSystem.current?.SetSelectedGameObject(retryButton.gameObject);
+                if (burst)
+                {
+                    while (elapsed < 1.3f)
+                    {
+                        yield return null;
+                        elapsed += Time.unscaledDeltaTime;
+                        burst.Sample(1.23f + elapsed);
+                    }
+                    Destroy(burst.gameObject);
+                }
             }
         }
 
@@ -182,7 +184,7 @@ namespace TINS.Campaign
                 1f / Columns, 1f / Rows);
         }
 
-        private IEnumerator Reveal(CampaignSkill availableUpgrade)
+        private IEnumerator PlayAnimation()
         {
             float elapsed = 0f;
             int last = 0;
@@ -195,29 +197,15 @@ namespace TINS.Campaign
                 SetFrame(frame);
                 last = frame;
             }
-
-            const float revealDuration = .22f;
-            for (elapsed = 0f; elapsed < revealDuration; elapsed += Time.unscaledDeltaTime)
-            {
-                summary.alpha = Mathf.SmoothStep(0f, 1f, elapsed / revealDuration);
-                yield return null;
-            }
-
-            summary.alpha = 1f;
-            if (availableUpgrade) CampaignAudio.Play(CampaignSound.UpgradeReady, .32f);
-            summary.interactable = true;
-            summary.blocksRaycasts = true;
-            EventSystem.current?.SetSelectedGameObject(returnButton.gameObject);
         }
 
-        private void Continue()
+        private void Continue(bool retry)
         {
-            if (!summary.interactable) return;
-            CampaignAudio.Request(CampaignCue.Back);
-            var action = returnToBase;
-            returnToBase = null;
+            if (!summary.interactable || CampaignMissionVignette.IsLoading) return;
             summary.interactable = false;
-            action?.Invoke();
+            CampaignAudio.Request(retry ? CampaignCue.Forward : CampaignCue.Back);
+            if (retry) mission.RetryMission();
+            else returnToBase?.Invoke();
         }
     }
 }

@@ -1,5 +1,16 @@
 # Backlog do TINS
 
+## Retorno do playtest de 15/12/2026
+
+- [x] Permitir **Tentar de novo** ou **Voltar à Base** após a destruição da árvore ou a derrota do jogador. Repetir a missão mantém o planeta e as recompensas já recebidas.
+- [x] Reorganizar o resumo de derrota com tempo de defesa, abates, almas e materiais. Mostrar os abates também na vitória.
+- [x] Usar capturas das missões nos cartões dos seis planetas e identificar as dicas de viagem.
+- [x] Igualar os tons de preto da janela e do espaço ao redor da nave.
+- [x] Aumentar o volume de erro em 30% e reforçar os sons da interface, especialmente a contagem das recompensas.
+- [x] Preservar as cores da cidade na área iluminada e reduzir o brilho do flash para revelar os detalhes do chão.
+- [x] Adicionar colisão aos 42 prédios e 16 carros de Velária. Manter as placas livres e desviar os invasores dos obstáculos desde o nascimento.
+- [x] Dobrar o raio inicial da Onda de Repulsão. Os quatro níveis alcançam 6, 9, 12 e 15 unidades.
+
 ## Ordem sugerida no playtest
 
 1. Ajustar o balanceamento dentro da missão e a leitura da recarga do flash.

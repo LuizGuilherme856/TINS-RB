@@ -45,7 +45,7 @@ A primeira compra é **Flash Prolongado**, liberada ao concluir a primeira exped
 | Área do Flash | Aumenta a abertura e o alcance do cone. | 4 |
 | Célula de Luz | Aumenta o número de cargas. | 6 |
 | Foco Restaurado | Reduz o tempo de recarga. | 3 |
-| Onda de Repulsão | Libera a onda por 25 almas. Cada nível soma 0,9 un./s no centro e 3 unidades ao raio. A força cai até zero na borda. | 4 |
+| Onda de Repulsão | Libera a onda por 25 almas. O raio começa em 6 unidades e aumenta 3 por nível. Cada nível soma 0,9 un./s no centro. A força cai até zero na borda. | 4 |
 | Impulso do Flash | Após comprar Área do Flash, o cone empurra os alvos atingidos para longe do jogador. Cada nível soma até 6 un./s perto do jogador e 1,5 un./s na ponta do cone. Custa 85, 170 e 340 almas. | 3 |
 | Torreta de Lâminas | Usar Flash instala uma torreta por 11 s, com intervalo de 22 s. | 1 |
 | Recuperação por Abate | Recarrega Flash ao derrotar elites ou chefes. | 1 |

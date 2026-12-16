@@ -170,6 +170,8 @@ public sealed class EnemySpawnManager : MonoBehaviour
         {
             if (body.bodyType == RigidbodyType2D.Static)
                 body.bodyType = RigidbodyType2D.Dynamic;
+            if (CampaignMissionRuntime.Active?.CityRoutes != null)
+                body.collisionDetectionMode = CollisionDetectionMode2D.Continuous;
             body.linearVelocity = Vector2.zero;
             body.angularVelocity = 0f;
         }
@@ -553,6 +555,8 @@ public sealed class EnemySpawnManager : MonoBehaviour
     private bool IsHiddenCampaignSpawn(Vector3 position)
     {
         if (Vector2.Distance(SpawnCenter, position) < MinimumSpawnDistance) return false;
+        var routes = CampaignMissionRuntime.Active?.CityRoutes;
+        if (routes != null && !routes.CanSpawn(position)) return false;
         var player = CampaignMissionRuntime.Active?.SpawnPlayer;
         if (player != null && Vector2.Distance(player.position, position) < 5f) return false;
         var camera = Camera.main;

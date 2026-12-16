@@ -32,6 +32,7 @@ namespace TINS.Campaign
         [Header("Cenário montado na cena")]
         [SerializeField] private SpriteRenderer sceneFloor;
         [SerializeField] private Transform sceneScenery;
+        internal Transform SceneScenery => sceneScenery;
         public bool HasAuthoredFloor => sceneFloor != null;
 
         private static readonly int SceneSpriteId = Shader.PropertyToID("_SceneSprite");

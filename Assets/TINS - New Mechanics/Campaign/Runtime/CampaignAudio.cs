@@ -70,6 +70,7 @@ namespace TINS.Campaign
                 CampaignCue.Error => (catalog.buttonError, .38f),
                 _ => (null, 0f)
             };
+            gain *= pending == CampaignCue.Error ? 1.30f : 1.20f;
             nextHover = Time.unscaledTime + (pending == CampaignCue.Hover ? .075f : .14f);
             pending = CampaignCue.None;
             if (clip) ui.PlayOneShot(clip, gain);

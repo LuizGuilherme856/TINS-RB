@@ -77,10 +77,8 @@ public class MoveTowardsPlayer : MonoBehaviour
         if (CampaignCombatRules.IsCampaignMission && purificationReveal == null)
             purificationReveal = CampaignMissionRuntime.Active?.TowerLight;
         if (currentStatusEffect == StatusEffect.Frozen || canMove == false || currentStatusEffect == StatusEffect.Electrocuted) return;
-        
-            //Find direction
-        Vector2 direction = (target.transform.position - rb2d.transform.position).normalized;
-        //Use Vector2 to ignore Z distance.
+        Vector2 direction = isEnemy ? CampaignCityRoutes.Direction(rb2d.position, target)
+            : ((Vector2)target.position - rb2d.position).normalized;
 
         float walkSpeed = 0;
 

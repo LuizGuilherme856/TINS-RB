@@ -68,7 +68,11 @@ namespace TINS.Campaign
             if (Time.unscaledTime < voice.readyAt) return;
             if (replacesClick) audio.uiResultFrame = Time.frameCount;
             voice.readyAt = Time.unscaledTime + interval;
-            voice.sound.MinVolume = voice.sound.MaxVolume = volume;
+            if (cue is CampaignSound.SoulsTick or CampaignSound.MaterialsTick) volume *= 2f;
+            else if (cue is CampaignSound.SoulsTotal or CampaignSound.MaterialsTotal) volume *= 1.7f;
+            else if (cue >= CampaignSound.Branches || cue is CampaignSound.MissionVictory or CampaignSound.Purified)
+                volume *= 1.2f;
+            voice.sound.MinVolume = voice.sound.MaxVolume = Mathf.Clamp01(volume);
             voice.sound.MinPitch = pitch - variation;
             voice.sound.MaxPitch = pitch + variation;
             voice.sound.PanStereo = pan;

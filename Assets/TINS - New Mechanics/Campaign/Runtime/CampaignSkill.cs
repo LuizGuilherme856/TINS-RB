@@ -137,7 +137,12 @@ namespace TINS.Campaign
         public Vector2 EffectAtRank(int rank)
         {
             int activeRanks = Mathf.Max(0, Mathf.Min(rank, maximumRank) - Mathf.Max(1, effectStartsAtRank) + 1);
-            return EffectPerRank * activeRanks;
+            Vector2 step = EffectPerRank;
+            Vector2 total = step * activeRanks;
+            // Repulsion starts at twice the normal radius increment.
+            if (effectType == CampaignSkillEffectType.FlashRepulsion && activeRanks > 0)
+                total.y += step.y;
+            return total;
         }
 
         public int CostForRank(int currentRank)

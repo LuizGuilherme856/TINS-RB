@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 
 namespace TINS.Campaign
 {
@@ -49,6 +50,7 @@ namespace TINS.Campaign
         public bool firstExpeditionSettled;
         public bool inheritedFlash;
         public string lastVisitedPlanetId;
+        public string lastVelariaScene;
         // Empty is the starting pistol, including on profiles saved before the armory.
         [SerializeField] private string selectedWeaponSkillId = string.Empty;
         internal string SelectedWeaponSkillId => selectedWeaponSkillId ?? string.Empty;
@@ -127,6 +129,9 @@ namespace TINS.Campaign
                 JsonUtility.FromJsonOverwrite(File.ReadAllText(path), loaded);
                 if (loaded.version < 1 || loaded.version > CurrentVersion)
                     throw new InvalidDataException("Versão do perfil de campanha inválida ou incompatível.");
+                // Older profiles always travelled to the original city.
+                if (loaded.lastVisitedPlanetId == "velaria" && string.IsNullOrEmpty(loaded.lastVelariaScene))
+                    loaded.lastVelariaScene = CampaignTravel.VelariaScene;
                 loaded.planetProgress ??= new List<CampaignPlanetProgress>();
                 loaded.resources ??= new List<CampaignResourceAmount>();
                 loaded.skillRanks ??= new List<CampaignSkillRank>();
@@ -637,8 +642,25 @@ namespace TINS.Campaign
         public const string BaseScene = "CampaignBase";
         public const string MissionScene = "HR Floor one";
         public const string VelariaScene = "Velaria";
-        public static string MissionSceneFor(string planetId) => planetId == "velaria" ? VelariaScene : MissionScene;
-        public static bool IsMissionScene(string scene) => scene == MissionScene || scene == VelariaScene;
+        public static string ChooseMissionScene(string planetId, string lastVelariaScene)
+        {
+            if (planetId != "velaria") return MissionScene;
+
+            var cities = new List<string>();
+            for (int i = 0; i < SceneManager.sceneCountInBuildSettings; i++)
+            {
+                string name = Path.GetFileNameWithoutExtension(SceneUtility.GetScenePathByBuildIndex(i));
+                if (IsVelariaScene(name)) cities.Add(name);
+            }
+
+            if (cities.Count == 0) return VelariaScene;
+            if (cities.Count > 1) cities.Remove(lastVelariaScene);
+            return cities[UnityEngine.Random.Range(0, cities.Count)];
+        }
+
+        public static bool IsVelariaScene(string scene) => scene == VelariaScene ||
+            (scene != null && scene.StartsWith(VelariaScene + " - ", StringComparison.Ordinal));
+        public static bool IsMissionScene(string scene) => scene == MissionScene || IsVelariaScene(scene);
         internal static CampaignExpeditionResult ReturnResult { get; set; }
         private static string pendingPlanet;
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]

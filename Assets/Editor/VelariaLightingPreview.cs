@@ -58,7 +58,7 @@ internal static class VelariaLightingPreview
     private static void Tick()
     {
         if (EditorApplication.isPlayingOrWillChangePlaymode || EditorApplication.isCompiling ||
-            !Enabled || SceneManager.GetActiveScene().name != CampaignTravel.VelariaScene)
+            !Enabled || !CampaignTravel.IsVelariaScene(SceneManager.GetActiveScene().name))
         {
             if (veil) Clear();
             return;

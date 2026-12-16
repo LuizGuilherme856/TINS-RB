@@ -578,6 +578,7 @@ public class EnemyHealth : MonoBehaviour
             if(enemyData.giveXp) pointManager?.AddXp(enemyData.xp);
             if(enemyData.giveBloodPoints) pointManager?.AddKillPoint(lastDamageType, lastDamageWasMelee);
             hasGivenDeathPoints = true;
+            CampaignMissionRuntime.Active?.RegisterKill();
             handleAttackOnEnemy?.PlayDeathSound();
             if (campaignElite || enemyData.bossOrElite)
                 CampaignMissionRuntime.Active?.OnEliteDefeated();

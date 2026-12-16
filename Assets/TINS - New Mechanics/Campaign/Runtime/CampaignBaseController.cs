@@ -497,7 +497,9 @@ namespace TINS.Campaign
                 return;
             }
 
-            if (!Application.CanStreamedLevelBeLoaded(CampaignTravel.MissionSceneFor(catalog.planets[index].id)))
+            CampaignPlanet planet = catalog.planets[index];
+            string destination = CampaignTravel.ChooseMissionScene(planet.id, profile.lastVelariaScene);
+            if (!Application.CanStreamedLevelBeLoaded(destination))
             {
                 CampaignAudio.Request(CampaignCue.Error);
                 statusMessage = "A cena da expedição não está disponível.";
@@ -510,11 +512,10 @@ namespace TINS.Campaign
             SetPlayerPaused(true);
             playerInput?.SetPauseInputBlocked(true);
             EventSystem.current?.SetSelectedGameObject(null);
-            CampaignPlanet planet = catalog.planets[index];
             CampaignTravel.QueueMission(planet.id);
             int stage = CampaignPlanetRotation.StageFor(profile.MissionsOn(planet.id), planet.missionsToPurify);
             TMP_FontAsset font = statusLabel != null ? statusLabel.font : null;
-            CampaignMissionVignette.LoadMission(flightAssets, planet.id, stage, font, OnMissionLoadFailed);
+            CampaignMissionVignette.LoadMission(flightAssets, planet.id, destination, stage, font, OnMissionLoadFailed);
         }
 
         private void OnMissionLoadFailed()

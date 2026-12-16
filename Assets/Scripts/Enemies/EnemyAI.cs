@@ -139,7 +139,7 @@ public class EnemyAI : MonoBehaviour
                 currentStatusEffect == StatusEffect.Electrocuted) return;
             Vector2 offset = (Vector2)target.position - myRigidbody.position;
             if (offset.sqrMagnitude <= 0.64f) return;
-            desiredDirection = offset.normalized;
+            desiredDirection = CampaignCityRoutes.Direction(myRigidbody.position, target);
             walkSpeed = GetWalkSpeed() * CampaignCombatRules.EnemySpeedMultiplier * towerLightSpeedMultiplier;
             if (currentStatusEffect == StatusEffect.Concussion) walkSpeed *= 0.2f;
             float mass = myRigidbody.mass;
