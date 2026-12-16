@@ -15,9 +15,9 @@ namespace TINS.Campaign
 
         [Header("Pouso")]
         [SerializeField] private Cue descent = new(.31f);
-        [SerializeField] private Cue impact = new(.48f);
+        [SerializeField] private Cue impact = new(.60f);
         [SerializeField] private Cue anchor = new(.38f);
-        [SerializeField] private Cue power = new(.13f);
+        [SerializeField] private Cue power = new(.17f);
         [SerializeField] private Cue hatch = new(.21f);
         [SerializeField] private Cue ignition = new(.37f);
 
@@ -27,11 +27,11 @@ namespace TINS.Campaign
         [SerializeField] private Cue growth = new(.29f);
         [SerializeField] private Cue charge = new(.16f);
         [SerializeField] private Cue release = new(.27f);
-        [SerializeField, Min(0f)] private float pulseInterval = .55f;
+        [SerializeField, Min(0f)] private float pulseInterval = .86f;
 
         [Header("Destruição • explosão principal no CampaignCatalog")]
         [SerializeField] private Cue extinguish = new(.32f);
-        [SerializeField] private Cue buckle = new(.32f);
+        [SerializeField] private Cue buckle = new(.38f);
         [SerializeField] private Cue shards = new(.55f);
         [SerializeField] private Cue settle = new(.42f);
 

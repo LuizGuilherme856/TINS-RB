@@ -46,12 +46,12 @@ public sealed class TowerAudioFeedbacks : MonoBehaviour
         skillCheckErrorPlayer = CreateAudioPlayer("MMF - Skill Check Error Audio", "skill check error sound");
         noChargesPlayer = CreateAudioPlayer("MMF - No Charges Audio", "no charges feedback");
         crystalPickupPlayer = CreateAudioPlayer("MMF - Crystal Pickup Audio", "Soul collect SFX", soulPickupVolume);
-        crystalDeliveryClip = Resources.Load<AudioClip>("Audio/cristal pick up sound");
+        crystalDeliveryClip = Resources.Load<AudioClip>("Audio/FurnaceDelivery");
         crystalDeliverySource = gameObject.AddComponent<AudioSource>();
         crystalDeliverySource.playOnAwake = false;
         crystalDeliverySource.outputAudioMixerGroup = CampaignAudio.EffectsMixer;
         crystalDeliverySource.spatialBlend = 0f;
-        crystalDeliverySource.volume = 0.65f;
+        crystalDeliverySource.volume = .23f;
     }
 
     private void OnEnable()
@@ -84,11 +84,13 @@ public sealed class TowerAudioFeedbacks : MonoBehaviour
     public void PlaySkillCheckError() => Play(skillCheckErrorPlayer);
     public void PlayCrystalPickup() => Play(crystalPickupPlayer);
     public void PlayResourceCachePickup() => CampaignAudio.Play(CampaignSound.Material, .31f, .025f);
-    public void PlayCrystalDepositPitch(float pitch)
+    public void PlayCrystalDeposit(int deliveredCount)
     {
         if (crystalDeliverySource == null || crystalDeliveryClip == null) return;
-        crystalDeliverySource.pitch = Mathf.Clamp(pitch, 0.5f, 2f);
-        crystalDeliverySource.PlayOneShot(crystalDeliveryClip);
+        // As transfers accelerate, keep the rising notes clear of the repulsion and heal cues.
+        crystalDeliverySource.pitch = Mathf.Min(1.8f, .86f + deliveredCount * .06f);
+        float gain = deliveredCount == 1 ? 1f : deliveredCount <= 7 ? .81f : .75f;
+        crystalDeliverySource.PlayOneShot(crystalDeliveryClip, gain);
     }
 
     private void BindSkillCheck()

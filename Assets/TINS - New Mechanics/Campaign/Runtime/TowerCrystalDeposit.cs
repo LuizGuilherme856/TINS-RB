@@ -158,7 +158,7 @@ public sealed class TowerCrystalDeposit : MonoBehaviour
             SoulsDelivered++;
             HealTowerWithSoul();
             int deliveredCount = delivered + 1;
-            TowerAudioFeedbacks.Instance?.PlayCrystalDepositPitch(Mathf.Min(1.8f, 0.86f + deliveredCount * 0.06f));
+            TowerAudioFeedbacks.Instance?.PlayCrystalDeposit(deliveredCount);
             if (purificationReveal != null)
             {
                 float oldRadius = purificationReveal.Radius;
@@ -174,7 +174,7 @@ public sealed class TowerCrystalDeposit : MonoBehaviour
 
         depositSequenceRunning = false;
         if (SoulsDelivered > before && CampaignMissionRuntime.Active?.IsResolved == false)
-            CampaignAudio.Play(CampaignSound.Deposit, .19f, interval: .85f);
+            CampaignAudio.Play(CampaignSound.Deposit, .142f, interval: .85f);
     }
 
     private void HealTowerWithSoul()
