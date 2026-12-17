@@ -15,12 +15,10 @@ namespace TINS.Campaign
         [SerializeField] private Camera targetCamera;
         [SerializeField, Min(0.1f)] private float penumbraWidth = 2.5f;
         [SerializeField, Min(0.01f)] private float pixelStepWorld = 0.0625f;
-        [Header("Penumbra da cidade")]
-        [SerializeField, Range(1, 4), Tooltip("Faixas entre a luz e o breu. Não altera a área jogável.")]
-        private int penumbraSteps = 2;
-        [SerializeField, Range(.1f, .9f), Tooltip("Fração ocupada pela primeira faixa. As demais dividem o espaço restante.")]
-        private float firstStepWidth = .45f;
-        [SerializeField, Range(0f, 1f), Tooltip("Escuridão da primeira faixa. Com uma faixa, vale para toda a penumbra.")]
+        private const float FinalCoreFraction = .51f;
+        private const float FirstBandFraction = .45f;
+        [Header("Penumbra")]
+        [SerializeField, Range(0f, 1f), Tooltip("Escuridão da primeira faixa.")]
         private float penumbraOpacity = .62f;
         [SerializeField, Range(0f, 1f), Tooltip("Escuridão da última faixa antes do breu. No mínimo igual à primeira.")]
         private float outerPenumbraOpacity = .92f;
@@ -29,6 +27,7 @@ namespace TINS.Campaign
         [SerializeField] private Material darknessMaterial;
         [SerializeField] private Transform legacyFloorRoot;
         [SerializeField] private Renderer[] legacyGroundTilemaps;
+        [SerializeField] private Transform[] legacyScenery = System.Array.Empty<Transform>();
         [Header("Cenário montado na cena")]
         [SerializeField] private SpriteRenderer sceneFloor;
         [SerializeField] private Transform sceneScenery;
@@ -48,8 +47,22 @@ namespace TINS.Campaign
         private static readonly int PurifiedRadiusId = Shader.PropertyToID("_PurifiedRadius");
 
         private static readonly int PurificationWaveId = Shader.PropertyToID("_PurificationWave");
+        private static readonly int FurnaceHitId = Shader.PropertyToID("_FurnaceHit");
+        private float lastFurnaceHit = float.NegativeInfinity;
+        internal void PulseFurnaceHit() => lastFurnaceHit = Time.time;
+
+        // A short dip and a weaker echo are visible even on floors with custom lighting.
+        private float FurnaceFlicker()
+        {
+            float elapsed = Time.time - lastFurnaceHit;
+            if (elapsed >= .28f || PurificationProgress > 0f) return 0f;
+            float dip = Mathf.Clamp01(1f - elapsed / .12f);
+            float echo = Mathf.Clamp01(1f - Mathf.Abs(elapsed - .19f) / .09f);
+            return .55f * dip + .26f * echo;
+        }
+
         private Vector4 purificationWave;
-        internal float ShadowStrength { get; set; } = 1f;
+        internal float PurificationProgress { get; set; }
 
         public void SetPurificationWave(float radius, float width, float strength)
         {
@@ -75,15 +88,57 @@ namespace TINS.Campaign
 
         public float BreuRadius => (lightReveal != null ? lightReveal.Radius : 0f) + CurrentPenumbraWidth;
 
-        public void ConfigurePlanet(CampaignPlanet planet)
+        // Only redistribute the visible light inside BreuRadius. Combat and spawns use the original radii.
+        public static (float core, float width) VisualRadiiAt(CampaignPlanet planet, float radius)
+        {
+            float width = planet.PenumbraWidthAt(radius);
+            if (radius <= planet.initialLightRadius) return (radius, width);
+
+            float t = Mathf.InverseLerp(planet.initialLightRadius, planet.missionTargetRadius, radius);
+            float finalCore = planet.finalPenumbraRadius * FinalCoreFraction;
+            // The preview uses t^1.5. Use linear growth on tight maps (Dumont) where
+            // its final slope would otherwise make the bands shrink near the goal.
+            if (1.5f * (finalCore - planet.initialLightRadius) <= planet.finalPenumbraRadius - planet.initialPenumbraRadius)
+                t *= Mathf.Sqrt(t);
+
+            float core = Mathf.Lerp(planet.initialLightRadius, finalCore, t);
+            core += Mathf.Max(0f, radius - planet.missionTargetRadius);
+            return (core, radius + width - core);
+        }
+
+        private (float core, float width) MissionRadii(float radius)
+        {
+            if (configuredPlanet == null) return (radius, CurrentPenumbraWidth);
+            var (core, width) = VisualRadiiAt(configuredPlanet, radius);
+            // The victory burst clears the penumbra together with the projected shadows.
+            float cleared = (radius - core) * PurificationProgress;
+            return (core + cleared, width - cleared);
+        }
+
+        internal string Location { get; private set; }
+
+        public void ConfigurePlanet(CampaignPlanet planet, int victories = 0)
         {
             flashTrail?.Dispose();
             flashTrail = null;
             ReleaseCityLighting();
             configuredPlanet = planet;
+            if (planet?.id == "nivora" && !sceneFloor && lightReveal)
+            {
+                var ice = KeplerTerrain.Create(victories, lightReveal.transform, darknessMaterial);
+                if (ice)
+                {
+                    sceneFloor = ice.Floor;
+                    sceneScenery = ice.transform;
+                    Location = ice.Location;
+                    foreach (var group in legacyScenery)
+                        if (group) group.gameObject.SetActive(false);
+                    HideLegacyTerrain();
+                }
+            }
             bool useTerrain = HasAuthoredFloor || planet?.floorTiles != null;
             if (lightReveal != null)
-                lightReveal.SetVisualFalloff(useTerrain && planet != null ? planet.PenumbraWidthAt : null, HasAuthoredFloor);
+                lightReveal.SetVisualRadii(planet != null ? MissionRadii : null);
 
             // In a hand-built scene the renderers, positions and shadow shapes belong to the scene.
             if (HasAuthoredFloor)
@@ -120,15 +175,17 @@ namespace TINS.Campaign
             if (terrain != null) terrain.enabled = useTerrain;
 
             RestoreLegacyFloor();
-            if (useTerrain)
-            {
-                if (legacyFloorRoot != null)
-                    foreach (var renderer in legacyFloorRoot.GetComponentsInChildren<SpriteRenderer>(true))
-                        if (renderer.name == "Purified Floor" || renderer.name == "Corrupted Floor")
-                            HideLegacyFloor(renderer);
-                if (legacyGroundTilemaps != null)
-                    foreach (var tilemap in legacyGroundTilemaps) HideLegacyFloor(tilemap);
-            }
+            if (useTerrain) HideLegacyTerrain();
+        }
+
+        private void HideLegacyTerrain()
+        {
+            if (legacyFloorRoot != null)
+                foreach (var renderer in legacyFloorRoot.GetComponentsInChildren<SpriteRenderer>(true))
+                    if (renderer.name == "Purified Floor" || renderer.name == "Corrupted Floor")
+                        HideLegacyFloor(renderer);
+            if (legacyGroundTilemaps != null)
+                foreach (var tilemap in legacyGroundTilemaps) HideLegacyFloor(tilemap);
         }
 
         public void StampFlashTrail(Vector2 origin, Vector2 direction, float radius, float halfAngle, float fullRange)
@@ -259,9 +316,7 @@ namespace TINS.Campaign
         {
             float opacity = Mathf.Clamp01(penumbraOpacity);
             block.SetFloat("_PenumbraOpacity", opacity);
-            block.SetVector("_PenumbraSteps", new Vector4(
-                HasAuthoredFloor ? Mathf.Clamp(penumbraSteps, 1, 4) : 1,
-                Mathf.Clamp(firstStepWidth, .1f, .9f),
+            block.SetVector("_PenumbraSteps", new Vector4(2f, FirstBandFraction,
                 Mathf.Clamp(outerPenumbraOpacity, opacity, 1f), 0f));
         }
 
@@ -269,8 +324,7 @@ namespace TINS.Campaign
         {
             if (overlay == null || darknessMaterial == null) return;
             Vector2 center = lightReveal != null ? (Vector2)lightReveal.transform.position : Vector2.zero;
-            float radius = lightReveal != null ? lightReveal.Radius : 0f;
-            float width = CurrentPenumbraWidth;
+            var (radius, width) = MissionRadii(lightReveal != null ? lightReveal.Radius : 0f);
             overlay.GetPropertyBlock(properties);
             properties.SetVector(CenterId, center);
             properties.SetFloat(LightRadiusId, radius);
@@ -279,6 +333,7 @@ namespace TINS.Campaign
             properties.SetColor("_Color", Color.black);
             ApplyPenumbraSettings(properties);
             properties.SetVector(PurificationWaveId, purificationWave);
+            properties.SetFloat(FurnaceHitId, FurnaceFlicker());
             Texture2D tiles = configuredPlanet?.floorTiles;
             bool useTerrain = terrain != null && terrain.enabled && (HasAuthoredFloor || tiles != null);
             properties.SetFloat(TerrainEnabledId, useTerrain ? 1f : 0f);
@@ -308,7 +363,7 @@ namespace TINS.Campaign
                 properties.SetFloat(SceneSpriteId, HasAuthoredFloor ? 1f : 0f);
                 if (cityLighting != null)
                 {
-                    cityLighting.Apply(properties, terrain, player, center, radius, width, ShadowStrength);
+                    cityLighting.Apply(properties, terrain, player, center, radius, width, 1f - PurificationProgress);
                     return;
                 }
                 terrain.SetPropertyBlock(properties);
@@ -332,7 +387,7 @@ namespace TINS.Campaign
         {
             ReleaseCityLighting();
             flashTrail?.Dispose();
-            if (lightReveal != null) lightReveal.SetVisualFalloff(null);
+            if (lightReveal != null) lightReveal.SetVisualRadii(null);
             RestoreLegacyFloor();
             if (generatedSprite != null) Destroy(generatedSprite);
             if (ownsDarknessMaterial && darknessMaterial != null) Destroy(darknessMaterial);

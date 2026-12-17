@@ -28,9 +28,7 @@ public sealed class TowerCrystalDeposit : MonoBehaviour
     private Vector3 baseScale;
     private FurnaceVisual furnace;
     private readonly HashSet<EnemyHealth> repelled = new();
-    private Material waveMaterial;
-
-    private LineRenderer deliveryRing;
+    private float DeliveryRadius => CampaignCombatRules.IsCampaignMission ? interactionRadius * 1.15f : interactionRadius;
     public int UntilNextHeal => Mathf.Max(0, soulsPerTowerHeal - soulsTowardHeal);
 
     public bool IsDepositing => depositSequenceRunning;
@@ -69,8 +67,6 @@ public sealed class TowerCrystalDeposit : MonoBehaviour
         {
             if (!mission.FurnaceReady) return;
             if (furnace) furnace.SetRepulsion(mission.FurnaceRank);
-            DrawDeliveryBoundary(!mission.IsResolved && !IsDepositing &&
-                (mission.IsIntroMission || (mission.CrystalCollector != null && mission.CrystalCollector.Count > 0)));
             if (mission.IsResolved || CampaignJourneyPopup.IsOpen) return;
         }
         if (nearbyPlayer == null || !nearbyPlayer.isActiveAndEnabled || nearbyPlayer.GetIsClone())
@@ -86,28 +82,7 @@ public sealed class TowerCrystalDeposit : MonoBehaviour
         StopAllCoroutines();
         depositSequenceRunning = false;
         transform.localScale = baseScale;
-        DrawDeliveryBoundary(false);
         enabled = false;
-    }
-
-    private void DrawDeliveryBoundary(bool visible)
-    {
-        if (!visible)
-        {
-            if (deliveryRing) deliveryRing.enabled = false;
-            return;
-        }
-        if (!deliveryRing)
-        {
-            deliveryRing = MakeRing("Limite de entrega");
-            deliveryRing.sortingOrder = 1;
-            deliveryRing.widthMultiplier = .045f;
-        }
-        deliveryRing.enabled = true;
-        var scale = transform.lossyScale;
-        deliveryRing.transform.localScale = new Vector3(interactionRadius / Mathf.Abs(scale.x),
-            interactionRadius / Mathf.Abs(scale.y), 1f);
-        deliveryRing.startColor = deliveryRing.endColor = new Color(.37f, .93f, 1f, .72f);
     }
 
     private void FindNearbyPlayer()
@@ -115,7 +90,7 @@ public sealed class TowerCrystalDeposit : MonoBehaviour
         nearbyPlayer = null;
         nearbyInventory = null;
         PlayerInputHandler[] players = FindObjectsByType<PlayerInputHandler>(FindObjectsSortMode.None);
-        float bestDistance = interactionRadius;
+        float bestDistance = DeliveryRadius;
         foreach (PlayerInputHandler candidate in players)
         {
             if (candidate == null || !candidate.isActiveAndEnabled || candidate.GetIsClone()) continue;
@@ -131,7 +106,7 @@ public sealed class TowerCrystalDeposit : MonoBehaviour
     }
 
     private bool IsPlayerCloseEnough() => nearbyPlayer != null &&
-        Vector2.Distance(nearbyPlayer.transform.position, transform.position) <= interactionRadius;
+        Vector2.Distance(nearbyPlayer.transform.position, transform.position) <= DeliveryRadius;
 
     private IEnumerator DepositAutomatically()
     {
@@ -172,7 +147,7 @@ public sealed class TowerCrystalDeposit : MonoBehaviour
 
         depositSequenceRunning = false;
         if (SoulsDelivered > before && CampaignMissionRuntime.Active?.IsResolved == false)
-            CampaignAudio.Play(CampaignSound.Deposit, .142f, interval: .85f);
+            CampaignAudio.Play(CampaignSound.Deposit, .32f, interval: .85f);
     }
 
     private void HealTowerWithSoul()
@@ -249,36 +224,14 @@ public sealed class TowerCrystalDeposit : MonoBehaviour
         }
     }
 
-    private LineRenderer MakeRing(string name)
-    {
-        const int segments = 72;
-        var obj = new GameObject(name);
-        obj.transform.SetParent(transform, false);
-        var ring = obj.AddComponent<LineRenderer>();
-        if (waveMaterial == null) waveMaterial = new Material(Shader.Find("Sprites/Default"));
-        ring.sharedMaterial = waveMaterial;
-        ring.useWorldSpace = false;
-        ring.loop = true;
-        ring.positionCount = segments;
-        ring.sortingLayerName = "AbovePlayer";
-        ring.sortingOrder = 30;
-        for (int i = 0; i < segments; i++)
-        {
-            float angle = i * Mathf.PI * 2f / segments;
-            ring.SetPosition(i, new Vector3(Mathf.Cos(angle), Mathf.Sin(angle)));
-        }
-        return ring;
-    }
-
     private void OnDestroy()
     {
         if (furnace) furnace.Impact -= OnRepulsionImpact;
-        if (waveMaterial != null) Destroy(waveMaterial);
     }
 
     private void OnDrawGizmosSelected()
     {
         Gizmos.color = Color.cyan;
-        Gizmos.DrawWireSphere(transform.position, interactionRadius);
+        Gizmos.DrawWireSphere(transform.position, DeliveryRadius);
     }
 }

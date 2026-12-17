@@ -42,13 +42,13 @@ namespace TINS.Campaign
             var theme = UIChrome.T;
             var frame = fill.transform.parent.parent.GetComponent<Image>();
             if (frame) UIChrome.Slice(frame,theme.track,theme.muted);
-            UIChrome.Slice(fill,theme.fill,theme.light);
+            UIChrome.SolidFill(fill, theme.light);
             UIChrome.Type(status,20,true,theme.gold);
             status.rectTransform.SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical,28f);
             status.rectTransform.anchoredPosition += Vector2.down*8f;
             UIChrome.Shadow(status);
-            preview = CreateSpan("Carried Souls Preview", theme.forecast);
-            UIChrome.Slice(preview,theme.fill,theme.forecast);
+            // The diamond separates delivered souls from the projected end of the same solid fill.
+            preview = CreateSpan("Carried Souls Preview", theme.light);
             preview.rectTransform.SetSiblingIndex(fill.rectTransform.GetSiblingIndex() + 1);
 
             if (spawner != null)
@@ -60,17 +60,18 @@ namespace TINS.Campaign
                     Image marker = Instantiate(template, template.transform.parent, false);
                     marker.name = $"Onda {i + 1}";
                     marker.rectTransform.anchorMin = marker.rectTransform.anchorMax = new Vector2(position, .5f);
-                    marker.rectTransform.anchoredPosition = Vector2.zero;
+                    // Keep upcoming waves above the track instead of striping the filled area.
+                    marker.rectTransform.anchoredPosition = Vector2.up * 10f;
+                    marker.rectTransform.sizeDelta = new Vector2(4f, 4f);
                     marker.gameObject.SetActive(true);
                     bool elite = spawner.IsEliteWave(i);
-                    var tone = elite ? theme.danger : theme.muted;
-                    tone.a = .6f;
-                    UIChrome.Slice(marker,theme.fill,tone);
+                    UIChrome.SolidFill(marker, theme.muted);
                     if (elite)
                     {
+                        marker.enabled = false;
                         var em = UIChrome.Layer(marker.transform,"Elite",theme.danger);
-                        UIChrome.Place(em.rectTransform,UIChrome.Center,0,0,18,18);
-                        UIChrome.Icon(em,theme.jewel,theme.danger);
+                        UIChrome.Place(em.rectTransform,UIChrome.Center,0,0,10,10);
+                        em.sprite = theme.jewel;
                     }
                     markers.Add(marker);
                 }
@@ -105,14 +106,14 @@ namespace TINS.Campaign
             string format = string.Empty;
             int value = 0;
             if (mission.Boarding)
-                format = "EMBARCANDO";
+                format = CampaignText.Pick("EMBARCANDO", "BOARDING");
             else if (mission.AwaitingExtraction)
             {
                 Vector2 offset = mission.OffsetToExtraction;
                 if (Mathf.Abs(offset.x) > Mathf.Abs(offset.y))
-                    format = offset.x > 0f ? "EXTRAÇÃO A LESTE  ·  {0} m" : "EXTRAÇÃO A OESTE  ·  {0} m";
+                    format = offset.x > 0f ? CampaignText.Pick("EXTRAÇÃO A LESTE  ·  {0} m", "EXTRACTION EAST  ·  {0} m") : CampaignText.Pick("EXTRAÇÃO A OESTE  ·  {0} m", "EXTRACTION WEST  ·  {0} m");
                 else
-                    format = offset.y > 0f ? "EXTRAÇÃO AO NORTE  ·  {0} m" : "EXTRAÇÃO AO SUL  ·  {0} m";
+                    format = offset.y > 0f ? CampaignText.Pick("EXTRAÇÃO AO NORTE  ·  {0} m", "EXTRACTION NORTH  ·  {0} m") : CampaignText.Pick("EXTRAÇÃO AO SUL  ·  {0} m", "EXTRACTION SOUTH  ·  {0} m");
                 value = Mathf.CeilToInt(offset.magnitude);
             }
             else if (spawner != null && !string.IsNullOrEmpty(spawner.ActiveBossName))
@@ -121,7 +122,7 @@ namespace TINS.Campaign
                 if (previousBossName != bossName)
                 {
                     previousBossName = bossName;
-                    bossFormat = $"CHEFE  ·  {bossName.ToUpperInvariant()}";
+                    bossFormat = (CampaignText.English ? $"BOSS  ·  {bossName.ToUpperInvariant()}" : $"CHEFE  ·  {bossName.ToUpperInvariant()}");
                 }
                 format = bossFormat;
             }
@@ -136,8 +137,8 @@ namespace TINS.Campaign
                     previousDirection = direction;
                     previousFinalWave = finalWave;
                     previousCountdown = countdown;
-                    string side = spawner.IsSurroundWaveAnnounced ? "CERCO" : direction.y > 0 ? "NORTE" : direction.y < 0 ? "SUL" : direction.x > 0 ? "LESTE" : "OESTE";
-                    string wave = finalWave ? "ONDA FINAL" : "ONDA";
+                    string side = spawner.IsSurroundWaveAnnounced ? CampaignText.Pick("CERCO", "SURROUNDED") : direction.y > 0 ? CampaignText.Pick("NORTE", "NORTH") : direction.y < 0 ? CampaignText.Pick("SUL", "SOUTH") : direction.x > 0 ? CampaignText.Pick("LESTE", "EAST") : CampaignText.Pick("OESTE", "WEST");
+                    string wave = finalWave ? CampaignText.Pick("ONDA FINAL", "FINAL WAVE") : CampaignText.Pick("ONDA", "WAVE");
                     waveFormat = countdown ? $"{wave}  ·  {side}  {{0}} s" : $"{wave}  ·  {side}";
                 }
                 format = waveFormat;

@@ -163,12 +163,12 @@ namespace TINS.Campaign
         {
             if (skillPanel == null) return;
             if (originalSkillTreeButton != null) originalSkillTreeButton.gameObject.SetActive(false);
-            if (campaignSkillTree == null) SetButtonLabel(resetSkillsButton, "Reiniciar melhorias do TINS");
+            if (campaignSkillTree == null) SetButtonLabel(resetSkillsButton, CampaignText.Pick("Reiniciar melhorias do TINS", "Reset TINS upgrades"));
 
             Transform title = skillPanel.transform.Find("Skill Panel Title");
             if (campaignSkillTree == null && title != null && title.TryGetComponent(out TMP_Text titleText))
             {
-                titleText.text = "MELHORIAS DO TINS";
+                titleText.text = CampaignText.Pick("MELHORIAS DO TINS", "TINS UPGRADES");
                 campaignSkillsWallet = Instantiate(titleText, title.parent, false);
                 campaignSkillsWallet.name = "Campaign Skills Wallet";
                 campaignSkillsWallet.fontSize = 18f;
@@ -363,9 +363,9 @@ namespace TINS.Campaign
                     stationCard = CampaignPrompt.Station(statusLabel,
                         nearbyStation.StationType switch
                         {
-                            BaseStationType.MissionBoard => "Setor de expedições",
-                            BaseStationType.WeaponRack => "Armaria",
-                            _ => "Habilidades"
+                            BaseStationType.MissionBoard => CampaignText.Pick("Setor de expedições", "Mission station"),
+                            BaseStationType.WeaponRack => CampaignText.Pick("Armaria", "Armory"),
+                            _ => CampaignText.Pick("Habilidades", "Skills")
                         },
                         device == InputPromptDeviceType.KeyboardMouse ? null : nearbyStation.PromptSprite);
             }
@@ -507,7 +507,7 @@ namespace TINS.Campaign
             if (catalog == null || profile == null || index < 0 || index >= catalog.planets.Length || !profile.IsUnlocked(catalog, index))
             {
                 CampaignAudio.Request(CampaignCue.Error);
-                statusMessage = "Purifique os planetas indicados para liberar esta rota.";
+                statusMessage = CampaignText.Pick("Purifique os planetas indicados para liberar esta rota.", "Purify the required planets to unlock this route.");
                 Refresh();
                 return;
             }
@@ -517,7 +517,7 @@ namespace TINS.Campaign
             if (!Application.CanStreamedLevelBeLoaded(destination))
             {
                 CampaignAudio.Request(CampaignCue.Error);
-                statusMessage = "A cena da expedição não está disponível.";
+                statusMessage = CampaignText.Pick("A cena da expedição não está disponível.", "This mission is unavailable.");
                 Refresh();
                 return;
             }
@@ -540,7 +540,7 @@ namespace TINS.Campaign
             playerInput?.SetPauseInputBlocked(false);
             SetPlayerPaused(currentPanel != Panel.None);
             CampaignAudio.Request(CampaignCue.Error);
-            statusMessage = "Não foi possível carregar a expedição.";
+            statusMessage = CampaignText.Pick("Não foi possível carregar a expedição.", "Could not load the mission.");
             Refresh();
         }
 
@@ -552,7 +552,7 @@ namespace TINS.Campaign
             if (!profile.TryBuy(skill))
             {
                 CampaignAudio.Request(CampaignCue.Error);
-                statusMessage = $"Não foi possível comprar {skill.displayName}. Confira o custo exibido.";
+                statusMessage = (CampaignText.English ? $"Could not buy {skill.DisplayName}. Check the price." : $"Não foi possível comprar {skill.DisplayName}. Confira o custo exibido.");
                 Refresh();
                 return;
             }
@@ -576,7 +576,7 @@ namespace TINS.Campaign
             if (skill.effectType == CampaignSkillEffectType.WeaponUnlock)
                 playerInput?.GetComponent<EnsureStartingPistol>()?.Equip(catalog, profile);
             statusMessage = skill.effectType == CampaignSkillEffectType.WeaponUnlock
-                ? $"{skill.displayName} equipada." : $"{skill.displayName} melhorado.";
+                ? (CampaignText.English ? $"{skill.DisplayName} equipped." : $"{skill.DisplayName} equipada.") : (CampaignText.English ? $"{skill.DisplayName} upgraded." : $"{skill.DisplayName} melhorado.");
             if (skill.id == CampaignProfile.FlashSkillId && profile.Rank(skill.id) == 1 &&
                 !profile.HasJourneyHint("flash-purchased")) showPurchaseHint = true;
             Refresh();
@@ -598,7 +598,7 @@ namespace TINS.Campaign
             profile.ResetCampaignSkills(catalog != null ? catalog.skills : null);
             playerInput?.GetComponent<EnsureStartingPistol>()?.Equip(catalog, profile);
             profile.Save();
-            statusMessage = $"Melhorias reiniciadas. Taxa de {CampaignProfile.RefundFeePercent}% nas almas.";
+            statusMessage = (CampaignText.English ? $"Skills reset. A {CampaignProfile.RefundFeePercent}% soul fee was applied." : $"Melhorias reiniciadas. Taxa de {CampaignProfile.RefundFeePercent}% nas almas.");
             Refresh();
         }
 
@@ -606,12 +606,12 @@ namespace TINS.Campaign
         {
             if (profile == null || catalog == null) return;
             bool hideBaseHud = currentPanel != Panel.None;
-            string souls = CampaignCatalog.Amount("almas", profile.souls);
+            string souls = CampaignCatalog.SoulBalance(profile.souls);
             string resources = CampaignCatalog.MaterialBalances(profile);
             if (soulsLabel != null)
             {
                 soulsLabel.enabled = !hideBaseHud;
-                soulsLabel.text = $"<color=#FFCB70>ALMAS</color>  {souls}";
+                soulsLabel.text = (CampaignText.English ? $"<color=#FFCB70>SOULS</color>  {souls}" : $"<color=#FFCB70>ALMAS</color>  {souls}");
                 if (!soulPlate)
                 {
                     soulPlate = UIChrome.Layer(soulsLabel.transform.parent,"Carteira",Color.white);
@@ -649,7 +649,7 @@ namespace TINS.Campaign
                 int done = profile.MissionsOn(planet.id);
                 float purificationProgress = Mathf.Clamp01(done / (float)Mathf.Max(1, planet.missionsToPurify));
                 if (planetLabels[i] != null)
-                    planetLabels[i].text = $"{planet.displayName}\n{(purified ? "PURIFICADO" : unlocked ? $"MISSÕES {done}/{planet.missionsToPurify}" : "BLOQUEADO")}";
+                    planetLabels[i].text = $"{planet.displayName}\n{(purified ? CampaignText.Pick("PURIFICADO", "PURIFIED") : unlocked ? (CampaignText.English ? $"MISSIONS {done}/{planet.missionsToPurify}" : $"MISSÕES {done}/{planet.missionsToPurify}") : CampaignText.Pick("BLOQUEADO", "LOCKED"))}";
                 if (planetPurificationMasks != null && i < planetPurificationMasks.Length && planetPurificationMasks[i] != null)
                     planetPurificationMasks[i].SetProgress(purificationProgress);
                 planetButtons[i].interactable = unlocked;
@@ -682,13 +682,13 @@ namespace TINS.Campaign
                 int resourceCost = skill.ResourceCostForRank(rank);
                 string materialText = resourceCost == 0 || string.IsNullOrWhiteSpace(skill.requiredResourceId) ? string.Empty : "  +  " + CampaignCatalog.Price(skill.requiredResourceId, resourceCost, profile.Resource(skill.requiredResourceId));
                 bool canBuy = profile.CanBuy(skill);
-                string costText = maxed ? "MÁXIMO" : $"{(canBuy ? "Comprar" : "Custo")} · {CampaignCatalog.Price("almas", skill.CostForRank(rank), profile.souls)}{materialText}";
+                string costText = maxed ? CampaignText.Pick("MÁXIMO", "MAX") : $"{(canBuy ? CampaignText.Pick("Comprar", "Buy") : CampaignText.Pick("Custo", "Cost"))} · {CampaignCatalog.Price("almas", skill.CostForRank(rank), profile.souls)}{materialText}";
                 if (skill.id == CampaignProfile.FlashSkillId && !profile.IntroVictoryClaimed && !profile.HasFlash)
                     costText = "Conclua Primeira luz em Dumont 14b.";
                 else if (skill.requiresFlash && !profile.HasFlash && catalog.FlashSkill != null)
-                    costText = $"Requer {catalog.FlashSkill.displayName}";
+                    costText = (CampaignText.English ? $"Requires {catalog.FlashSkill.DisplayName}" : $"Requer {catalog.FlashSkill.DisplayName}");
                 if (skillLabels[i] != null)
-                    skillLabels[i].text = $"{skill.displayName}  {rank}/{skill.maximumRank}\n{skill.Description}\n{costText}";
+                    skillLabels[i].text = $"{skill.DisplayName}  {rank}/{skill.maximumRank}\n{skill.Description}\n{costText}";
                 skillButtons[i].interactable = canBuy;
             }
 

@@ -45,6 +45,9 @@ namespace TINS.Campaign
         [Header("Identity")]
         public string id;
         public string displayName;
+        [SerializeField] private string englishName;
+        [SerializeField, TextArea] private string englishDescription;
+        public string DisplayName => CampaignText.English && !string.IsNullOrEmpty(englishName) ? englishName : displayName;
         [TextArea] public string description;
         public Sprite icon;
         [Min(1)] public int maximumRank = 1;
@@ -106,29 +109,30 @@ namespace TINS.Campaign
         {
             get
             {
+                if (CampaignText.English && !string.IsNullOrEmpty(englishDescription)) return englishDescription;
                 Vector2 bonus = EffectPerRank;
                 return effectType switch
                 {
                     CampaignSkillEffectType.FlashDuration =>
-                        $"O Flash atordoa em cone. Inimigos atordoados recebem dano em dobro. +{bonus.x * 100f:0.#}% de duração por nível.",
+                        (CampaignText.English ? $"Flash stuns enemies in a cone. Stunned enemies take double damage. +{bonus.x * 100f:0.#}% duration per level." : $"O Flash atordoa em cone. Inimigos atordoados recebem dano em dobro. +{bonus.x * 100f:0.#}% de duração por nível."),
                     CampaignSkillEffectType.FlashArea =>
-                        $"+{bonus.x:0.#}° de abertura e +{bonus.y * 100f:0.#}% do alcance base por nível.",
+                        (CampaignText.English ? $"+{bonus.x:0.#}° cone width and +{bonus.y * 100f:0.#}% base range per level." : $"+{bonus.x:0.#}° de abertura e +{bonus.y * 100f:0.#}% do alcance base por nível."),
                     CampaignSkillEffectType.FlashCapacity =>
-                        $"+{bonus.x:0.#} carga(s) do Flash por nível.",
+                        (CampaignText.English ? $"+{bonus.x:0.#} Flash charge per level." : $"+{bonus.x:0.#} carga(s) do Flash por nível."),
                     CampaignSkillEffectType.FlashRecharge =>
-                        $"−{bonus.x * 100f:0.#}% do tempo base de recarga por nível.",
+                        (CampaignText.English ? $"−{bonus.x * 100f:0.#}% base recharge time per level." : $"−{bonus.x * 100f:0.#}% do tempo base de recarga por nível."),
                     CampaignSkillEffectType.EliteFlashRecovery =>
-                        $"Derrotar um elite ou chefe devolve {bonus.x:0.#} carga(s) de Flash, até o limite.",
+                        (CampaignText.English ? $"Defeat an elite or boss to restore {bonus.x:0.#} Flash charge(s), up to capacity." : $"Derrotar um elite ou chefe devolve {bonus.x:0.#} carga(s) de Flash, até o limite."),
                     CampaignSkillEffectType.BladeTurret =>
-                        $"{description} Intervalo de {bonus.x:0.#} s.",
+                        (CampaignText.English ? $"Flash deploys a spinning trap for 11 s. Cooldown {bonus.x:0.#} s." : $"{description} Intervalo de {bonus.x:0.#} s."),
                     CampaignSkillEffectType.TowerHealth =>
-                        $"+{bonus.x:0.#} de vida máxima da Fornalha Cósmica por nível.",
+                        (CampaignText.English ? $"+{bonus.x:0.#} maximum Cosmic Furnace health per level." : $"+{bonus.x:0.#} de vida máxima da Fornalha Cósmica por nível."),
                     CampaignSkillEffectType.FlashRepulsion =>
-                    "Cada alma entregue dispara uma onda da Fornalha Cósmica que afasta os invasores próximos.",
+                    CampaignText.Pick("Cada alma entregue dispara uma onda da Fornalha Cósmica que afasta os invasores próximos.", "Each soul delivered releases a wave from the Cosmic Furnace that pushes nearby invaders back."),
                 CampaignSkillEffectType.LightGrowth =>
-                    "Cada alma expande mais a luz. Purifique a área mais rápido com menos entregas.",
+                    CampaignText.Pick("Cada alma expande mais a luz. Purifique a área mais rápido com menos entregas.", "Each soul expands the light farther. Purify the area with fewer deliveries."),
                 CampaignSkillEffectType.GunDamage =>
-                    $"Todos os seus projéteis causam +{bonus.x * 100f:0.#}% de dano por nível.",
+                    (CampaignText.English ? $"All projectiles deal +{bonus.x * 100f:0.#}% damage per level." : $"Todos os seus projéteis causam +{bonus.x * 100f:0.#}% de dano por nível."),
                 _ => description
                 };
             }

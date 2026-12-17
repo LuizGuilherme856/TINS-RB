@@ -199,8 +199,7 @@ namespace TINS.Campaign
                 profile.Save();
             }
             routeReveal = null;
-            if (!selected && profile.IsPurified(catalog.GetPlanet("nivora")) &&
-                (profile.MissionsOn("marevia") == 0 || profile.MissionsOn("asterim") == 0))
+            if (!selected && profile.IsPurified(catalog.GetPlanet("nivora")))
                 CampaignJourneyPopup.Show(profile, "choose-route");
         }
 
@@ -238,6 +237,7 @@ namespace TINS.Campaign
         private void RefreshMap()
         {
             int purifiedCount = 0;
+            int playableCount = 0;
             int availableCount = 0;
             CampaignPlanet firstAvailable = null;
             for (int i = 0; i < campaignOrder.Length; i++)
@@ -245,7 +245,11 @@ namespace TINS.Campaign
                 CampaignPlanet planet = catalog.planets[i];
                 if (planet == null) continue;
                 bool isPurified = profile.IsPurified(planet);
-                if (isPurified) purifiedCount++;
+                if (planet.AvailableInDemo)
+                {
+                    playableCount++;
+                    if (isPurified) purifiedCount++;
+                }
                 var state = !profile.IsUnlocked(catalog, i) ? CampaignDestinationState.Locked
                     : isPurified ? CampaignDestinationState.Purified : CampaignDestinationState.Available;
                 if (state == CampaignDestinationState.Available)
@@ -262,14 +266,15 @@ namespace TINS.Campaign
             }
 
             if (campaignProgress != null)
-                campaignProgress.text = $"{purifiedCount}/{campaignOrder.Length} planetas purificados";
-            bool allPurified = purifiedCount > 0 && purifiedCount == campaignOrder.Length;
+                campaignProgress.text = (CampaignText.English ? $"{purifiedCount}/{playableCount} planets purified" : $"{purifiedCount}/{playableCount} planetas purificados");
+            // The demo completes after Kepler. Restoring the sun still requires the full campaign.
+            bool allPurified = Array.TrueForAll(catalog.planets, p => p != null && profile.IsPurified(p));
             if (mapHint != null)
-                mapHint.text = !profile.IntroVictoryClaimed && firstAvailable != null ? $"{firstAvailable.displayName} · Primeira luz"
-                    : allPurified ? "O Sol voltou a brilhar."
-                    : availableCount > 1 ? $"{availableCount} rotas abertas. Escolha a próxima expedição."
-                    : firstAvailable != null ? $"Rota aberta para {firstAvailable.displayName}."
-                    : "Nenhuma rota de expedição disponível.";
+                mapHint.text = !profile.IntroVictoryClaimed && firstAvailable != null ? (CampaignText.English ? $"{firstAvailable.displayName} · First light" : $"{firstAvailable.displayName} · Primeira luz")
+                    : purifiedCount == playableCount ? CampaignText.Pick("Você purificou os dois planetas da demo.", "Both demo planets are purified.")
+                    : availableCount > 1 ? (CampaignText.English ? $"{availableCount} routes open. Choose a mission." : $"{availableCount} rotas abertas. Escolha a próxima expedição.")
+                    : firstAvailable != null ? (CampaignText.English ? $"Route open to {firstAvailable.displayName}." : $"Rota aberta para {firstAvailable.displayName}.")
+                    : CampaignText.Pick("Nenhuma rota de expedição disponível.", "No routes available.");
             routeChart?.ShowSun(allPurified);
         }
 
@@ -282,6 +287,13 @@ namespace TINS.Campaign
             if (index < 0 || selectedIndex >= 0) return;
 
             CampaignPlanet planet = catalog.planets[index];
+            if (!planet.AvailableInDemo)
+            {
+                CampaignAudio.Request(CampaignCue.Error);
+                if (mapHint) mapHint.text = CampaignText.Pick($"{planet.displayName} não está disponível na demo.",
+                    $"{planet.displayName} is not available in the demo.");
+                return;
+            }
             if (PendingRoute(index)) return;
             if (!profile.IsUnlocked(catalog, index))
             {
@@ -289,8 +301,8 @@ namespace TINS.Campaign
                 CampaignPlanet required = profile.FirstUnpurifiedPrerequisite(catalog, index);
                 if (mapHint != null)
                     mapHint.text = required != null
-                        ? $"Rota bloqueada. Purifique {required.displayName} ({profile.MissionsOn(required.id)}/{required.missionsToPurify})."
-                        : "Rota bloqueada.";
+                        ? (CampaignText.English ? $"Route locked. Purify {required.displayName} ({profile.MissionsOn(required.id)}/{required.missionsToPurify})." : $"Rota bloqueada. Purifique {required.displayName} ({profile.MissionsOn(required.id)}/{required.missionsToPurify}).")
+                        : CampaignText.Pick("Rota bloqueada.", "Route locked.");
                 return;
             }
             if (!profile.IntroVictoryClaimed && index == 0)
@@ -307,23 +319,29 @@ namespace TINS.Campaign
             CampaignInterface.SwitchPanel(() => OpenDetails(marker, index, planet));
         }
 
+        private Sprite icePreview;
+
         private void OpenDetails(CampaignPlanetMarker marker, int index, CampaignPlanet planet)
         {
             selected = marker;
             selectedIndex = index;
             focusedPlanet.sprite = marker.PlanetArt.sprite;
             focusedPlanet.color = marker.PlanetArt.color;
-            var veins = rotations.TryGetValue(marker, out var rotation) ? rotation.Corruption : null;
-            ShowCorruption(focusedPlanet, veins);
-            ShowCorruption(detailImage, marker.UsesPlanetArtInDetails ? veins : null);
-            detailImage.sprite = marker.DetailImage;
+            if (icePreview) Destroy(icePreview);
+            var size = detailImage.rectTransform.rect.size;
+            icePreview = planet.id == "nivora"
+                ? KeplerTerrain.Preview(profile.MissionsOn(planet.id), size.y > 0f ? size.x / size.y : 3.2f)
+                : null;
+            detailImage.sprite = icePreview ? icePreview : marker.DetailImage;
             planetName.text = planet.displayName;
             bool intro = !profile.IntroVictoryClaimed && planet.id == "velaria";
-            description.text = intro ? "Tutorial  ·  Proteja a Fornalha Cósmica e entregue três almas para obter o Flash." : planet.description;
+            description.text = intro ? CampaignText.Pick("Tutorial  ·  Proteja a Fornalha Cósmica e entregue nove almas para obter o Flash.", "Tutorial  ·  Protect the Cosmic Furnace and deliver nine souls to unlock Flash.") : CampaignText.Pick(planet.description,
+                planet.id == "velaria" ? "Easy  ·  An abandoned city with few invaders. Learn to defend the Cosmic Furnace."
+                : "Hard  ·  Glaciers and dense hordes. Use Flash to clear a path.");
             int minimum = intro ? CampaignProfile.IntroVictoryBonus + CampaignMissionTutorial.SoulGoal : planet.victorySouls;
             rewards.text = CampaignCatalog.Amount("almas", minimum) + "     " +
                 (intro ? "" : CampaignCatalog.Amount(planet.rewardResourceId, planet.rewardPerMission));
-            progress.text = $"Purificação  {profile.MissionsOn(planet.id)}/{planet.missionsToPurify}";
+            progress.text = (CampaignText.English ? $"Purification  {profile.MissionsOn(planet.id)}/{planet.missionsToPurify}" : $"Purificação  {profile.MissionsOn(planet.id)}/{planet.missionsToPurify}");
             launchButton.interactable = true;
             if (detailMeter != null)
             {
@@ -337,13 +355,13 @@ namespace TINS.Campaign
                 detailStatus.color = DestinationColor(marker.State);
                 detailStatus.text = marker.State switch
                 {
-                    CampaignDestinationState.Locked => "ROTA BLOQUEADA",
-                    CampaignDestinationState.Purified => "PLANETA PURIFICADO",
-                    _ => "EXPEDIÇÃO DISPONÍVEL"
+                    CampaignDestinationState.Locked => CampaignText.Pick("ROTA BLOQUEADA", "ROUTE LOCKED"),
+                    CampaignDestinationState.Purified => CampaignText.Pick("PLANETA PURIFICADO", "PLANET PURIFIED"),
+                    _ => CampaignText.Pick("EXPEDIÇÃO DISPONÍVEL", "MISSION AVAILABLE")
                 };
             }
             if (launchButton.GetComponentInChildren<TMP_Text>() is TMP_Text launchLabel)
-                launchLabel.text = "Iniciar missão";
+                launchLabel.text = CampaignText.Pick("Iniciar missão", "Start mission");
 
             RectTransform art = marker.PlanetArt.rectTransform;
             RectTransform focus = focusedPlanet.rectTransform;
@@ -358,19 +376,6 @@ namespace TINS.Campaign
             ApplyPlanetFrame();
             StartCoroutine(Zoom(focus, start, startSize));
             Select(launchButton.interactable ? launchButton : backButton);
-        }
-
-        private static void ShowCorruption(UnityEngine.UI.Image planetArt, Sprite veins)
-        {
-            var child = planetArt.transform.Find("Contaminação");
-            if (!child && !veins) return;
-            var tint = new Color(.66f, .55f, 1f, 1f);
-            var layer = child ? child.GetComponent<UnityEngine.UI.Image>() :
-                UIChrome.Layer(planetArt.transform, "Contaminação", tint);
-            layer.transform.SetAsFirstSibling();
-            layer.preserveAspect = planetArt.preserveAspect;
-            layer.sprite = veins;
-            layer.enabled = veins != null;
         }
 
         private void LoadPlanetRotations()
@@ -388,7 +393,6 @@ namespace TINS.Campaign
                     marker.PlanetArt.sprite = placeholderSprites[marker];
                 }
                 rotations[marker] = new CampaignPlanetRotation(planet.id, stage);
-                ShowCorruption(marker.PlanetArt, rotations[marker].Corruption);
             }
         }
 
@@ -411,7 +415,7 @@ namespace TINS.Campaign
                     rotation.Frame(displayedFrame) is Sprite frame)
                 {
                     focusedPlanet.sprite = frame;
-                    if (selected.UsesPlanetArtInDetails) detailImage.sprite = frame;
+                    if (!icePreview && selected.UsesPlanetArtInDetails) detailImage.sprite = frame;
                 }
                 return;
             }
@@ -423,6 +427,7 @@ namespace TINS.Campaign
 
         private void OnDestroy()
         {
+            if (icePreview) Destroy(icePreview);
             foreach (CampaignPlanetRotation rotation in rotations.Values) rotation.Release();
         }
 

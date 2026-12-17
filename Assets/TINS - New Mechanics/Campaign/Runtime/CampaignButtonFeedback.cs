@@ -59,6 +59,7 @@ namespace TINS.Campaign
 
         private void OnDisable()
         {
+            CampaignAudio.LeaveSettingsRow(gameObject);
             if (tween != null) StopCoroutine(tween);
             tween = null;
             hovered = false;
@@ -69,12 +70,13 @@ namespace TINS.Campaign
         {
             hovered = true;
             if (!button.IsInteractable()) return;
-            CampaignAudio.Request(CampaignCue.Hover);
+            if (!CampaignAudio.TrySettingsHover(this)) CampaignAudio.Request(CampaignCue.Hover);
             if (!TryGetComponent<UIActionSkin>(out _)) Animate(1.045f);
         }
 
         public void OnPointerExit(PointerEventData e)
         {
+            CampaignAudio.LeaveSettingsRow(gameObject);
             hovered = false;
             if (!TryGetComponent<UIActionSkin>(out _)) Animate(1f);
         }

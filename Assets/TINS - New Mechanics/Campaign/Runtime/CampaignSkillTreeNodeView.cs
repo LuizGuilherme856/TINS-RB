@@ -119,7 +119,7 @@ namespace TINS.Campaign
             hoverHandler = hover;
             int rank = profile.Rank(skillId);
             IsPurchased = rank > 0;
-            if (label != null) label.text = skill.displayName;
+            if (label != null) label.text = skill.DisplayName;
             if (rankLabel != null) rankLabel.text = rank + "/" + skill.maximumRank;
             if (icon != null)
             {
@@ -149,7 +149,7 @@ namespace TINS.Campaign
             selectedNode = selected;
             stateBadge.sprite = maxed ? t.jewel : rank > 0 ? t.lockUnlocked : canPurchase ? t.diamondFull : t.locked;
             stateBadge.color = canPurchase && rank == 0 ? Color.white : accent;
-            if (maxed) rankLabel.text = "MÁX.";
+            if (maxed) rankLabel.text = CampaignText.Pick("MÁX.", "MAX");
             else if (rank == 0 && canPurchase) rankLabel.color = t.violet;
             if (frame != null) frame.color = accent;
             if (rankLabel != null) rankLabel.color = accent;

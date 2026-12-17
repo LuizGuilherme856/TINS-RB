@@ -6,7 +6,9 @@ namespace TINS.Campaign
 {
     public sealed class CampaignMissionTutorial : MonoBehaviour
     {
-        public const int SoulGoal = 3;
+        private const int Stages = 3;
+        private const int SoulsPerStage = 3;
+        public const int SoulGoal = Stages * SoulsPerStage;
         [SerializeField, Min(1f)] private float secondsBetweenInvaders = 22.5f;
         [SerializeField, Min(0f)] private float secondsAfterDelivery = 2f;
         [SerializeField, Min(.1f)] private float lightGrowthPerSoul = .85f;
@@ -50,18 +52,29 @@ namespace TINS.Campaign
             }
             while (CampaignJourneyPopup.IsOpen) yield return null;
 
-            // Keep a single target for the aim lesson, then approach in pairs from separate sides.
-            if (mission.IsResolved) yield break;
-            Spawn(spawner, tree.position + new Vector3(-1.5f, -4.6f));
-            Spawn(spawner, tree.position + new Vector3(1.2f, 4.5f));
-            yield return WaitForNextInvader(mission, 1);
-            if (mission.IsResolved) yield break;
-            Spawn(spawner, tree.position + new Vector3(-4.1f, 2.4f));
-            Spawn(spawner, tree.position + new Vector3(3.2f, -3.5f));
-            yield return WaitForNextInvader(mission, 2);
-            if (mission.IsResolved) yield break;
-            Spawn(spawner, tree.position + new Vector3(4.5f, -1.4f));
-            Spawn(spawner, tree.position + new Vector3(-3.7f, -2.8f));
+            // Repeat the original three delivery beats, with the same cadence and no repeated lessons.
+            for (int stage = 0; stage < Stages && !mission.IsResolved; stage++)
+            {
+                int delivered = stage * SoulsPerStage;
+                if (stage > 0) Spawn(spawner, tree.position + new Vector3(2.4f, .65f));
+                Spawn(spawner, tree.position + new Vector3(-1.5f, -4.6f));
+                Spawn(spawner, tree.position + new Vector3(1.2f, 4.5f));
+                yield return WaitForNextInvader(mission, delivered + 1);
+                if (mission.IsResolved) yield break;
+                Spawn(spawner, tree.position + new Vector3(-4.1f, 2.4f));
+                Spawn(spawner, tree.position + new Vector3(3.2f, -3.5f));
+                yield return WaitForNextInvader(mission, delivered + 2);
+                if (mission.IsResolved) yield break;
+                Spawn(spawner, tree.position + new Vector3(4.5f, -1.4f));
+                Spawn(spawner, tree.position + new Vector3(-3.7f, -2.8f));
+                yield return WaitForNextInvader(mission, delivered + SoulsPerStage);
+            }
+            // Missed pickups or failed spawns must never leave an unwinnable tutorial.
+            while (!mission.IsResolved && mission.SoulsDelivered < SoulGoal)
+            {
+                Spawn(spawner, tree.position + new Vector3(-3.7f, -2.8f));
+                yield return WaitForNextInvader(mission, SoulGoal);
+            }
         }
 
         private IEnumerator WaitForNextInvader(CampaignMissionRuntime mission, int requiredDeliveries)

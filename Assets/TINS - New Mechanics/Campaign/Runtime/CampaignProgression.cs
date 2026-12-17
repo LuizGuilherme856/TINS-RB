@@ -57,17 +57,31 @@ namespace TINS.Campaign
         public bool firstExpeditionSettled;
         [SerializeField] private bool catRescued; // Legacy single-cat saves.
 
+        // The orange cat belongs to the story. Keep both orange variants out of ordinary rescues.
+        private static readonly string[] RescueCoats =
+        {
+            "GreyTabby", "Calico", "Tuxedo", "Siamese", "TurkishVan", "Tortoiseshell", "BlackWhite", "White"
+        };
+
+        private static bool StoryCoat(string coat) => coat == "OrangeTabby" || coat == "Ginger";
+
+        private List<string> UnassignedCoats()
+        {
+            var available = new List<string>(RescueCoats);
+            foreach (var item in planetProgress)
+                if (item != null) available.Remove(item.catCoat);
+            return available;
+        }
+
         // Assign once on the conquest mission. A failed or missed rescue can be retried.
         internal string PrepareCat(CampaignPlanet planet, ref bool changed)
         {
             if (MissionsOn(planet.id) < Mathf.Max(0, planet.missionsToPurify - 1)) return null;
             var progress = FindPlanet(planet.id, true);
             if (progress.rescued) return null;
-            if (string.IsNullOrEmpty(progress.catCoat))
+            if (string.IsNullOrEmpty(progress.catCoat) || StoryCoat(progress.catCoat))
             {
-                var available = new List<string> { "OrangeTabby", "GreyTabby", "Calico", "Tuxedo", "Siamese", "TurkishVan", "Tortoiseshell", "BlackWhite", "Ginger", "White" };
-                foreach (var item in planetProgress)
-                    if (item != null) available.Remove(item.catCoat);
+                var available = UnassignedCoats();
                 if (available.Count == 0) return null;
                 progress.catCoat = available[UnityEngine.Random.Range(0, available.Count)];
                 changed = true;
@@ -196,6 +210,13 @@ namespace TINS.Campaign
                     original.catCoat = "Original";
                     loaded.catRescued = false;
                 }
+                // Preserve old rescues and their planets, replacing only the reserved appearance.
+                foreach (var entry in loaded.planetProgress)
+                {
+                    if (entry == null || !entry.rescued || !StoryCoat(entry.catCoat)) continue;
+                    var coats = loaded.UnassignedCoats();
+                    entry.catCoat = coats.Count > 0 ? coats[0] : "Original";
+                }
                 loaded.version = CurrentVersion;
                 return loaded;
             }
@@ -277,7 +298,7 @@ namespace TINS.Campaign
         {
             if (catalog == null || catalog.planets == null || index < 0 || index >= catalog.planets.Length) return false;
             CampaignPlanet planet = catalog.planets[index];
-            if (planet == null) return false;
+            if (planet == null || !planet.AvailableInDemo) return false;
             if (MissionsOn(planet.id) > 0 || planet.prerequisitePlanetIds == null) return true;
             foreach (string requiredId in planet.prerequisitePlanetIds)
                 if (!IsPurified(catalog.GetPlanet(requiredId))) return false;
@@ -320,7 +341,7 @@ namespace TINS.Campaign
 
         public bool TrySpend(string resourceId, int amount)
         {
-            if (amount <= 0) return true;
+            if (amount <= 0 || CampaignOptions.InfiniteResources) return true;
             if (string.IsNullOrWhiteSpace(resourceId))
             {
                 if (souls < amount) return false;
@@ -461,11 +482,11 @@ namespace TINS.Campaign
                 !MeetsSkillRequirements(skill)) return false;
             int rank = Rank(skill.id);
             return rank < Mathf.Max(1, skill.maximumRank) &&
-                (string.IsNullOrWhiteSpace(skill.requiredResourceId) || Resource(skill.requiredResourceId) >= skill.ResourceCostForRank(rank));
+                (CampaignOptions.InfiniteResources || string.IsNullOrWhiteSpace(skill.requiredResourceId) || Resource(skill.requiredResourceId) >= skill.ResourceCostForRank(rank));
         }
 
         public bool CanBuy(CampaignSkill skill) =>
-            HasPurchaseRequirements(skill) && souls >= skill.CostForRank(Rank(skill.id));
+            HasPurchaseRequirements(skill) && (CampaignOptions.InfiniteResources || souls >= skill.CostForRank(Rank(skill.id)));
 
         internal CampaignSkill AffordableUpgrade(CampaignSkill[] skills)
         {
@@ -501,7 +522,7 @@ namespace TINS.Campaign
                 cheapest = skill;
                 price = cost;
             }
-            if (cheapest != null)
+            if (cheapest != null && !CampaignOptions.InfiniteResources)
                 returnedSouls = Mathf.Max(returnedSouls, price - souls);
             return cheapest;
         }
@@ -510,8 +531,9 @@ namespace TINS.Campaign
         {
             if (!CanBuy(skill)) return false;
             int currentRank = Rank(skill.id);
-            int soulCost = skill.CostForRank(currentRank);
-            int resourceCost = skill.ResourceCostForRank(currentRank);
+            // Record the amount actually spent, including zero for cheat purchases.
+            int soulCost = CampaignOptions.InfiniteResources ? 0 : skill.CostForRank(currentRank);
+            int resourceCost = CampaignOptions.InfiniteResources ? 0 : skill.ResourceCostForRank(currentRank);
             souls -= soulCost;
             soulsInvested += soulCost;
             if (resourceCost > 0 && !string.IsNullOrWhiteSpace(skill.requiredResourceId))

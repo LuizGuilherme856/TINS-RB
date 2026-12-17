@@ -311,7 +311,7 @@ public class InteractWithPlayer : MonoBehaviour
         {
             string fallbackButton = deviceType switch
             {
-                InputPromptDeviceType.KeyboardMouse => "F",
+                InputPromptDeviceType.KeyboardMouse => "E",
                 InputPromptDeviceType.NintendoSwitch => "B",
                 _ => "A"
             };

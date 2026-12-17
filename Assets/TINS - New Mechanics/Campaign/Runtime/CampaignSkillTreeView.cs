@@ -138,7 +138,7 @@ namespace TINS.Campaign
                         if (purchase != null) net += CampaignProfile.NetRefund(purchase.soulsPaid);
                 var label = resetButton.GetComponentInChildren<TMP_Text>();
                 if (label) label.text = resetButton.interactable
-                    ? $"REINICIAR  +{net}\n<size=80%>Taxa de {CampaignProfile.RefundFeePercent}%</size>" : "REINICIAR";
+                    ? (CampaignText.English ? $"RESET  +{net}\n<size=80%>{CampaignProfile.RefundFeePercent}% fee</size>" : $"REINICIAR  +{net}\n<size=80%>Taxa de {CampaignProfile.RefundFeePercent}%</size>") : CampaignText.Pick("REINICIAR", "RESET");
             }
         }
 
@@ -215,7 +215,7 @@ namespace TINS.Campaign
 
             bool weapon = skill != null && skill.effectType == CampaignSkillEffectType.WeaponUnlock;
             if (detailTitle != null)
-                detailTitle.text = skill != null ? skill.displayName : "Selecione uma habilidade";
+                detailTitle.text = skill != null ? skill.DisplayName : CampaignText.Pick("Selecione uma habilidade", "Select a skill");
             if (detailIcon != null)
             {
                 if (detailIcon.transform.parent is RectTransform backing)
@@ -230,13 +230,13 @@ namespace TINS.Campaign
             if (detailsLabel != null)
             {
                 detailsLabel.text = string.Empty;
-                UIChrome.Type(detailsLabel, UIChrome.T.copySize * 1.85f, weapon, UIChrome.T.secondary);
+                UIChrome.Type(detailsLabel, UIChrome.T.copySize * 1.85f, true, UIChrome.T.secondary);
                 if (skill != null)
                 {
                     string effect = FormatEffectProgress(skill, rank);
                     string rankText = skill.id == CampaignProfile.FlashSkillId && rank > 0
-                        ? $"Nível {rank} · Ativo" : $"NÍVEL {rank}/{skill.maximumRank}";
-                    string heading = weapon ? (rank == 0 ? "Equipada ao comprar." : "Disponível na armaria.") : rankText;
+                        ? (CampaignText.English ? $"Level {rank} · Active" : $"Nível {rank} · Ativo") : (CampaignText.English ? $"LEVEL {rank}/{skill.maximumRank}" : $"NÍVEL {rank}/{skill.maximumRank}");
+                    string heading = weapon ? (rank == 0 ? CampaignText.Pick("Equipada ao comprar.", "Equipped on purchase.") : CampaignText.Pick("Disponível na armaria.", "Available in the armory.")) : rankText;
                     detailsLabel.text = $"<color=#C4ABFF>{heading}</color>\n\n{skill.Description}";
                     if (!string.IsNullOrEmpty(effect)) detailsLabel.text += "\n\n" + effect;
                 }
@@ -260,20 +260,20 @@ namespace TINS.Campaign
                 if (buySelectedButton.TryGetComponent<UIActionSkin>(out var buy))
                     buy.Accent(maxed ? UIChrome.T.gold : affordable ? null : UIChrome.T.secondary);
                 TMP_Text label = buySelectedButton.GetComponentInChildren<TMP_Text>();
-                if (label != null) label.text = maxed ? "NÍVEL MÁXIMO" : "COMPRAR";
+                if (label != null) label.text = maxed ? CampaignText.Pick("NÍVEL MÁXIMO", "MAX LEVEL") : CampaignText.Pick("COMPRAR", "BUY");
             }
             if (refundSelectedButton != null)
             {
                 refundSelectedButton.interactable = profile.HasRefundableRank(skill);
                 var buttonText = refundSelectedButton.GetComponentInChildren<TMP_Text>();
                 if (buttonText) buttonText.text = refundSelectedButton.interactable
-                    ? $"DEVOLVER  +{profile.RefundValue(skill)}\n<size=80%>Taxa de {CampaignProfile.RefundFeePercent}%</size>" : "REEMBOLSAR";
+                    ? (CampaignText.English ? $"REFUND  +{profile.RefundValue(skill)}\n<size=80%>{CampaignProfile.RefundFeePercent}% fee</size>" : $"DEVOLVER  +{profile.RefundValue(skill)}\n<size=80%>Taxa de {CampaignProfile.RefundFeePercent}%</size>") : CampaignText.Pick("REEMBOLSAR", "REFUND");
             }
             if (statusLabel != null)
             {
                 string reason = skill != null && !maxed ? GetRequirementMessage(skill) : string.Empty;
                 if (skill != null && !maxed && !affordable && string.IsNullOrEmpty(reason))
-                    reason = "Recursos insuficientes";
+                    reason = CampaignText.Pick("Recursos insuficientes", "Not enough resources");
                 statusLabel.text = string.IsNullOrEmpty(status) ? reason : status;
             }
         }
@@ -281,17 +281,17 @@ namespace TINS.Campaign
         private string GetRequirementMessage(CampaignSkill skill)
         {
             CampaignSkill conflictingSkill = profile.ConflictingSkill(skill);
-            if (conflictingSkill != null) return $"Incompatível com {conflictingSkill.displayName}.";
+            if (conflictingSkill != null) return (CampaignText.English ? $"Incompatible with {conflictingSkill.DisplayName}." : $"Incompatível com {conflictingSkill.DisplayName}.");
             if (skill.id == CampaignProfile.FlashSkillId && !profile.IntroVictoryClaimed && !profile.HasFlash)
-                return "Conclua Primeira luz em Dumont 14b.";
+                return CampaignText.Pick("Conclua Primeira luz em Dumont 14b.", "Complete First Light on Dumont 14b.");
             if (skill.requiresFlash && !profile.HasFlash && catalog.FlashSkill != null)
-                return $"Requer: {catalog.FlashSkill.displayName}";
+                return (CampaignText.English ? $"Requires {catalog.FlashSkill.DisplayName}" : $"Requer: {catalog.FlashSkill.DisplayName}");
             if (profile.MeetsSkillRequirements(skill)) return string.Empty;
             List<string> missing = new List<string>();
             foreach (CampaignSkillPrerequisite prerequisite in skill.prerequisites)
                 if (prerequisite != null && prerequisite.skill != null && profile.Rank(prerequisite.skill.id) < prerequisite.minimumRank)
-                    missing.Add(prerequisite.skill.displayName + " nível " + prerequisite.minimumRank);
-            return missing.Count > 0 ? "Requer: " + string.Join(skill.requireAllPrerequisites ? " e " : " ou ", missing) : "Pré-requisito indisponível.";
+                    missing.Add(prerequisite.skill.DisplayName + CampaignText.Pick(" nível ", " level ") + prerequisite.minimumRank);
+            return missing.Count > 0 ? CampaignText.Pick("Requer: ", "Requires ") + string.Join(skill.requireAllPrerequisites ? CampaignText.Pick(" e ", " and ") : CampaignText.Pick(" ou ", " or "), missing) : CampaignText.Pick("Pré-requisito indisponível.", "Prerequisite unavailable.");
         }
 
         private string FormatEffectProgress(CampaignSkill skill, int rank)
@@ -307,44 +307,44 @@ namespace TINS.Campaign
             }
 
             if (skill.id == CampaignProfile.FlashSkillId && rank == 0)
-                return "A primeira compra libera o Flash.";
+                return CampaignText.Pick("A primeira compra libera o Flash.", "The first purchase unlocks Flash.");
             if (skill.effectType == CampaignSkillEffectType.GunCritical)
             {
-                string text = $"Chance atual: {skill.EffectAtRank(rank).x:0.#}%";
-                if (rank >= skill.maximumRank) return text + $"\n{skill.secondaryEffectPerRank * 100f:0.#}% dos críticos são supercríticos.";
-                return text + $"\nPróximo nível: {skill.EffectAtRank(rank + 1).x:0.#}% de crítico.";
+                string text = (CampaignText.English ? $"Current chance  {skill.EffectAtRank(rank).x:0.#}%" : $"Chance atual: {skill.EffectAtRank(rank).x:0.#}%");
+                if (rank >= skill.maximumRank) return text + (CampaignText.English ? $"\n{skill.secondaryEffectPerRank * 100f:0.#}% of critical hits are super critical." : $"\n{skill.secondaryEffectPerRank * 100f:0.#}% dos críticos são supercríticos.");
+                return text + (CampaignText.English ? $"\nNext level  {skill.EffectAtRank(rank + 1).x:0.#}% critical chance." : $"\nPróximo nível: {skill.EffectAtRank(rank + 1).x:0.#}% de crítico.");
             }
 
             Vector2 current = skill.EffectAtRank(rank);
             bool hasNextEffect = rank < skill.maximumRank && rank + 1 >= Mathf.Max(1, skill.effectStartsAtRank);
             string currentText = FormatEffectValue(skill, current.x, current.y);
             if (string.IsNullOrEmpty(currentText)) return string.Empty;
-            if (!hasNextEffect) return "Benefício atual: " + currentText;
+            if (!hasNextEffect) return CampaignText.Pick("Benefício atual: ", "Current bonus  ") + currentText;
             Vector2 next = skill.EffectAtRank(rank + 1);
             string nextText = FormatEffectValue(skill, next.x, next.y);
-            return "Atual   " + currentText + "\nPróximo   " + nextText;
+            return CampaignText.Pick("Atual   ", "Current   ") + currentText + CampaignText.Pick("\nPróximo   ", "\nNext   ") + nextText;
         }
 
         private static string FormatEffectValue(CampaignSkill skill, float primary, float secondary)
         {
             switch (skill.effectType)
             {
-                case CampaignSkillEffectType.GunDamage: return $"+{primary * 100f:0.#}% de dano";
-                case CampaignSkillEffectType.FlashRepulsion: return $"{primary:0.#} un./s · raio {secondary:0.#}";
-                case CampaignSkillEffectType.FlashConePush: return $"+{primary:0.#} un./s de empurrão máximo";
-                case CampaignSkillEffectType.FlashDuration: return $"+{primary * 100f:0.#}% de duração";
-                case CampaignSkillEffectType.FlashArea: return $"+{primary:0.#}° e +{secondary * 100f:0.#}% de alcance";
-                case CampaignSkillEffectType.FlashCapacity: return $"+{primary:0.#} carga(s)";
-                case CampaignSkillEffectType.FlashRecharge: return $"−{primary * 100f:0.#}% de recarga";
-                case CampaignSkillEffectType.MovementSpeed: return $"+{primary * 100f:0.#}% de velocidade";
-                case CampaignSkillEffectType.PlayerHealth: return $"+{primary:0.#} de vida";
-                case CampaignSkillEffectType.TowerHealth: return $"+{primary:0.#} de vida máxima da torre";
-                case CampaignSkillEffectType.ExtraDash: return $"+{primary:0.#} carga de dash";
-                case CampaignSkillEffectType.CrystalMagnet: return $"+{primary:0.#} un. de alcance";
-                case CampaignSkillEffectType.GuardianBlades: return $"{primary:0.#} lâmina(s)";
-                case CampaignSkillEffectType.DoubleTap: return $"{primary * 100f:0.#}% de disparar outra bala";
-                case CampaignSkillEffectType.LightGrowth: return $"+{primary * 100f:0.#}% de raio por alma";
-                case CampaignSkillEffectType.SoulDropChance: return $"+{primary * 100f:0.#} p.p. de chance de cair alma";
+                case CampaignSkillEffectType.GunDamage: return (CampaignText.English ? $"+{primary * 100f:0.#}% damage" : $"+{primary * 100f:0.#}% de dano");
+                case CampaignSkillEffectType.FlashRepulsion: return (CampaignText.English ? $"{primary:0.#} units/s · radius {secondary:0.#}" : $"{primary:0.#} un./s · raio {secondary:0.#}");
+                case CampaignSkillEffectType.FlashConePush: return (CampaignText.English ? $"+{primary:0.#} units/s max push" : $"+{primary:0.#} un./s de empurrão máximo");
+                case CampaignSkillEffectType.FlashDuration: return (CampaignText.English ? $"+{primary * 100f:0.#}% duration" : $"+{primary * 100f:0.#}% de duração");
+                case CampaignSkillEffectType.FlashArea: return (CampaignText.English ? $"+{primary:0.#}° and +{secondary * 100f:0.#}% range" : $"+{primary:0.#}° e +{secondary * 100f:0.#}% de alcance");
+                case CampaignSkillEffectType.FlashCapacity: return (CampaignText.English ? $"+{primary:0.#} charge(s)" : $"+{primary:0.#} carga(s)");
+                case CampaignSkillEffectType.FlashRecharge: return (CampaignText.English ? $"−{primary * 100f:0.#}% recharge time" : $"−{primary * 100f:0.#}% de recarga");
+                case CampaignSkillEffectType.MovementSpeed: return (CampaignText.English ? $"+{primary * 100f:0.#}% speed" : $"+{primary * 100f:0.#}% de velocidade");
+                case CampaignSkillEffectType.PlayerHealth: return (CampaignText.English ? $"+{primary:0.#} health" : $"+{primary:0.#} de vida");
+                case CampaignSkillEffectType.TowerHealth: return (CampaignText.English ? $"+{primary:0.#} max furnace health" : $"+{primary:0.#} de vida máxima da torre");
+                case CampaignSkillEffectType.ExtraDash: return (CampaignText.English ? $"+{primary:0.#} dash charge" : $"+{primary:0.#} carga de dash");
+                case CampaignSkillEffectType.CrystalMagnet: return (CampaignText.English ? $"+{primary:0.#} range" : $"+{primary:0.#} un. de alcance");
+                case CampaignSkillEffectType.GuardianBlades: return (CampaignText.English ? $"{primary:0.#} blade(s)" : $"{primary:0.#} lâmina(s)");
+                case CampaignSkillEffectType.DoubleTap: return (CampaignText.English ? $"{primary * 100f:0.#}% extra shot chance" : $"{primary * 100f:0.#}% de disparar outra bala");
+                case CampaignSkillEffectType.LightGrowth: return (CampaignText.English ? $"+{primary * 100f:0.#}% radius per soul" : $"+{primary * 100f:0.#}% de raio por alma");
+                case CampaignSkillEffectType.SoulDropChance: return (CampaignText.English ? $"+{primary * 100f:0.#} pp soul drop chance" : $"+{primary * 100f:0.#} p.p. de chance de cair alma");
                 default: return string.Empty;
             }
         }
@@ -364,21 +364,21 @@ namespace TINS.Campaign
             lastPurchaseTime = Time.unscaledTime;
             if (!CanPurchase(skill) || tryPurchase == null || !tryPurchase(skill))
             {
-                status = profile.Rank(skill.id) >= skill.maximumRank ? "Esta habilidade já está no máximo." : GetRequirementMessage(skill);
-                if (string.IsNullOrEmpty(status)) status = profile.CanBuy(skill) ? "Compra indisponível." : "Recursos insuficientes.";
+                status = profile.Rank(skill.id) >= skill.maximumRank ? CampaignText.Pick("Esta habilidade já está no máximo.", "This skill is at max level.") : GetRequirementMessage(skill);
+                if (string.IsNullOrEmpty(status)) status = profile.CanBuy(skill) ? CampaignText.Pick("Compra indisponível.", "Purchase unavailable.") : CampaignText.Pick("Recursos insuficientes.", "Not enough resources.");
                 selected?.Pulse(false);
                 CampaignAudio.Request(CampaignCue.Error);
                 purchaseErrorFeedback?.PlayFeedbacks();
                 StopWalletFlash();
                 int rank = profile.Rank(skill.id);
-                if (rank < skill.maximumRank && (profile.souls < skill.CostForRank(rank) ||
+                if (!CampaignOptions.InfiniteResources && rank < skill.maximumRank && (profile.souls < skill.CostForRank(rank) ||
                     profile.Resource(skill.requiredResourceId) < skill.ResourceCostForRank(rank)))
                     walletFlash = StartCoroutine(FlashWallet());
                 Refresh();
                 return;
             }
             status = skill.effectType == CampaignSkillEffectType.WeaponUnlock
-                ? "Equipada para a próxima missão." : skill.displayName + " melhorado.";
+                ? CampaignText.Pick("Equipada para a próxima missão.", "Equipped for the next mission.") : skill.DisplayName + CampaignText.Pick(" melhorado.", " upgraded.");
             selected?.Pulse(true);
             purchaseFeedback?.PlayFeedbacks();
             Refresh();
@@ -450,7 +450,7 @@ namespace TINS.Campaign
             UIChrome.Type(title, 31, true, UIChrome.T.gold);
             var detail = Instantiate(title, panel.transform);
             UIChrome.Place(detail.rectTransform, UIChrome.Center, 0, 0, 540, 62);
-            detail.text = $"Você receberá {souls} almas após a taxa de {CampaignProfile.RefundFeePercent}%.\nOs materiais serão devolvidos integralmente.";
+            detail.text = (CampaignText.English ? $"You will get {souls} souls after the {CampaignProfile.RefundFeePercent}% fee.\nAll materials will be returned." : $"Você receberá {souls} almas após a taxa de {CampaignProfile.RefundFeePercent}%.\nOs materiais serão devolvidos integralmente.");
             UIChrome.Type(detail, 22);
             Button Choice(string label, float x, bool primary, UnityAction action)
             {
@@ -467,8 +467,8 @@ namespace TINS.Campaign
                 button.onClick.AddListener(action);
                 return button;
             }
-            var cancel = Choice("Cancelar", -121, true, () => CancelConfirmation());
-            var accept = Choice("Confirmar", 121, false, () => { if (CancelConfirmation()) confirm(); });
+            var cancel = Choice(CampaignText.Pick("Cancelar", "Cancel"), -121, true, () => CancelConfirmation());
+            var accept = Choice(CampaignText.Pick("Confirmar", "Confirm"), 121, false, () => { if (CancelConfirmation()) confirm(); });
             cancel.navigation = new Navigation { mode = Navigation.Mode.Explicit, selectOnRight = accept };
             accept.navigation = new Navigation { mode = Navigation.Mode.Explicit, selectOnLeft = cancel };
             EventSystem.current?.SetSelectedGameObject(cancel.gameObject);
@@ -484,7 +484,7 @@ namespace TINS.Campaign
                 ApplyRefund(skill);
                 return;
             }
-            ConfirmReturn($"Reembolsar um nível de {skill.displayName}?", profile.RefundValue(skill),
+            ConfirmReturn((CampaignText.English ? $"Refund one level of {skill.DisplayName}?" : $"Reembolsar um nível de {skill.DisplayName}?"), profile.RefundValue(skill),
                 () => ApplyRefund(skill));
         }
 
@@ -495,13 +495,13 @@ namespace TINS.Campaign
             CampaignSkill blocker = profile.GetRefundBlocker(skill, catalog.skills);
             if (blocker != null || tryRefund == null || !tryRefund(skill))
             {
-                status = blocker != null ? $"Reembolse {blocker.displayName} primeiro." : "Nenhum nível pago para reembolsar.";
+                status = blocker != null ? (CampaignText.English ? $"Refund {blocker.DisplayName} first." : $"Reembolse {blocker.DisplayName} primeiro.") : CampaignText.Pick("Nenhum nível pago para reembolsar.", "No purchased levels to refund.");
                 CampaignAudio.Request(CampaignCue.Error);
                 purchaseErrorFeedback?.PlayFeedbacks();
             }
             else
             {
-                status = $"+{value} almas após a taxa.";
+                status = (CampaignText.English ? $"+{value} souls after fees." : $"+{value} almas após a taxa.");
                 CampaignAudio.Play(CampaignSound.Refund, .29f, replacesClick: true);
                 resetFeedback?.PlayFeedbacks();
             }
@@ -515,14 +515,14 @@ namespace TINS.Campaign
             int net = 0;
             foreach (var paid in profile.skillPurchases)
                 if (paid != null) net += CampaignProfile.NetRefund(paid.soulsPaid);
-            ConfirmReturn("Reiniciar todas as habilidades compradas?", net, ApplyReset);
+            ConfirmReturn(CampaignText.Pick("Reiniciar todas as habilidades compradas?", "Reset all purchased skills?"), net, ApplyReset);
         }
 
         private void ApplyReset()
         {
             int previousBalance = profile.souls;
             resetSkills?.Invoke();
-            status = $"Reembolso com taxa de {CampaignProfile.RefundFeePercent}% nas almas.";
+            status = (CampaignText.English ? $"Souls refunded with a {CampaignProfile.RefundFeePercent}% fee." : $"Reembolso com taxa de {CampaignProfile.RefundFeePercent}% nas almas.");
             if (profile.souls > previousBalance)
                 CampaignAudio.Play(CampaignSound.RefundAll, .32f, replacesClick: true);
             resetFeedback?.PlayFeedbacks();
@@ -542,12 +542,12 @@ namespace TINS.Campaign
             if (walletLabel == null || profile == null) return;
             var skill = selected != null ? selected.SkillAsset : null;
             int rank = skill != null ? profile.Rank(skill.id) : 0;
-            bool buying = skill != null && rank < skill.maximumRank;
+            bool buying = !CampaignOptions.InfiniteResources && skill != null && rank < skill.maximumRank;
             string material = buying && skill.ResourceCostForRank(rank) > 0 ? skill.requiredResourceId : null;
             bool lowSouls = showDeficit && buying && profile.souls < skill.CostForRank(rank);
             string lowMaterial = showDeficit && material != null && profile.Resource(material) < skill.ResourceCostForRank(rank)
                 ? material : null;
-            walletLabel.text = CampaignCatalog.Amount("almas", profile.souls, lowSouls ? "#FF535F" : null)
+            walletLabel.text = CampaignCatalog.SoulBalance(profile.souls, lowSouls ? "#FF535F" : null)
                 + "    " + CampaignCatalog.MaterialBalances(profile, material, lowMaterial);
         }
 

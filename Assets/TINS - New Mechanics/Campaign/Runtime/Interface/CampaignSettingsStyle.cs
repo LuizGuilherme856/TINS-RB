@@ -39,7 +39,7 @@ namespace TINS.Campaign
                         Slice(img,T.slider,Color.white);
                         break;
                     case "Fill" when img.transform.parent.name == "Fill Area":
-                        Slice(img,T.sliderFill,Color.white);
+                        SolidFill(img, T.light);
                         break;
                     case "Bg" when img.transform.parent.name == "Handle":
                         Icon(img,T.sliderDiamondHandle,Color.white);
@@ -69,6 +69,10 @@ namespace TINS.Campaign
                         break;
                 }
             }
+            // A held slider emits multiple value changes per frame. Only rate-limit its sound.
+            foreach (var slider in root.GetComponentsInChildren<Slider>(true))
+                if (slider.TryGetComponent<MoreMountains.Feedbacks.MMF_Player>(out var feedback))
+                    feedback.CooldownDuration = Mathf.Max(feedback.CooldownDuration, .16f);
             foreach (var b in root.GetComponentsInChildren<Button>(true))
             {
                 if (!b.name.Contains("Settings button") && !b.name.StartsWith("Back button") &&

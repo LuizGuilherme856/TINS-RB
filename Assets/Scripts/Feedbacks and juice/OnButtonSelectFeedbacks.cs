@@ -1,4 +1,5 @@
 using MoreMountains.Feedbacks;
+using TINS.Campaign;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.EventSystems;
@@ -63,6 +64,7 @@ public class OnButtonSelectFeedbacks : MonoBehaviour, ISelectHandler, IDeselectH
 
     private void OnDisable()
     {
+        CampaignAudio.LeaveSettingsRow(gameObject);
         if (playerInputHandler != null)
         {
             playerInputHandler.OnControllerChange -= HandleControllerChange;
@@ -74,7 +76,7 @@ public class OnButtonSelectFeedbacks : MonoBehaviour, ISelectHandler, IDeselectH
 
     public void OnSelect(BaseEventData eventData)
     {
-        OnSelectFeedbacks.PlayFeedbacks();
+        if (!CampaignAudio.TrySettingsHover(this)) OnSelectFeedbacks.PlayFeedbacks();
         if (enableGameObjectOnSelect)
         {
             foreach (var obj in selectGameObjects)
@@ -100,7 +102,7 @@ public class OnButtonSelectFeedbacks : MonoBehaviour, ISelectHandler, IDeselectH
 
     public void HandlePointerEnter()
     {
-        if (onHoverFeedbacks != null)
+        if (!CampaignAudio.TrySettingsHover(this) && onHoverFeedbacks != null)
         {
             onHoverFeedbacks.PlayFeedbacks();
         }
@@ -130,6 +132,7 @@ public class OnButtonSelectFeedbacks : MonoBehaviour, ISelectHandler, IDeselectH
 
     public void HandlePointerExit()
     {
+        CampaignAudio.LeaveSettingsRow(gameObject);
         if (onHoverScaleMultiplier != 1f)
         {
             transform.localScale = defaultScale;

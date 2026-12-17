@@ -108,7 +108,7 @@ namespace TINS.Campaign
             if (source == playerInput && !source.PauseInputBlocked && !CampaignJourneyPopup.IsOpen &&
                 !CampaignMissionVignette.IsLoading && (!resolved || AwaitingExtraction))
             {
-                if (missionPause == null) missionPause = CampaignMissionPause.Create(transform, source, missionLabel);
+                if (missionPause == null) missionPause = CampaignMissionPause.Create(this, source, missionLabel);
                 missionPause.Toggle();
             }
             return true;
@@ -195,7 +195,7 @@ namespace TINS.Campaign
             // Direct Play in the editor also uses the planet that belongs to the open scene.
             bool isVelaria = CampaignTravel.IsVelariaScene(gameObject.scene.name);
             if (isVelaria) planetId = "velaria";
-            else if (string.IsNullOrWhiteSpace(planetId)) planetId = "marevia";
+            else if (planetId != "nivora") planetId = "nivora";
             planet = catalog != null ? catalog.GetPlanet(planetId) : null;
             if (planet == null || tower == null || lightReveal == null || playerHealth == null)
             {
@@ -231,7 +231,8 @@ namespace TINS.Campaign
             lightReveal.WinRadius = planet.missionTargetRadius;
             lightReveal.Radius = planet.initialLightRadius;
             if (darkness == null) darkness = FindFirstObjectByType<CampaignDarknessBands>();
-            darkness?.ConfigurePlanet(planet);
+            int victories = profile.MissionsOn(planet.id);
+            darkness?.ConfigurePlanet(planet, victories);
             if (darkness != null && darkness.SceneScenery != null)
                 CityRoutes = CampaignCityRoutes.Build(darkness.SceneScenery, tower.transform.position);
             bool cachesEnabled = darkness != null && planet.resourceCacheCount > 0 && planet.resourceCacheSprite != null &&
@@ -239,7 +240,7 @@ namespace TINS.Campaign
             if (sceneCaches != null) sceneCaches.gameObject.SetActive(cachesEnabled);
             if (cachesEnabled)
                 resourceCaches = new CampaignResourceCaches(transform, lightReveal.transform.position, planet,
-                    catalog.depletedCacheSprite, cacheInteractionRadius, cacheTimingDuration, cacheTiming, catalog.cacheOutlineMaterial, missionLabel, sceneCaches);
+                    catalog.depletedCacheSprite, cacheInteractionRadius, cacheTimingDuration, cacheTiming, catalog.cacheOutlineMaterial, missionLabel, sceneCaches, CityRoutes);
             if (!IsIntroMission && planet.enemySettings != null)
             {
                 expeditionEnemies = planet.enemySettings.ForExpedition(profile.MissionsOn(planet.id), planet.missionsToPurify);
@@ -287,7 +288,6 @@ namespace TINS.Campaign
             if (spawner == null) spawner = FindFirstObjectByType<EnemySpawnManager>();
             float growth = IsIntroMission ? planet.lightGrowthPerSoul :
                 planet.lightGrowthPerSoul * (1f + SkillEffect(CampaignSkillEffectType.LightGrowth).x);
-            int victories = profile.MissionsOn(planet.id);
             var pressureOverride = settings?.expeditionOverride;
             if (!IsIntroMission && pressureOverride != null && pressureOverride.priorVictories > 0 &&
                 victories >= pressureOverride.priorVictories && victories < planet.missionsToPurify)
@@ -327,7 +327,7 @@ namespace TINS.Campaign
             spawner?.StartCampaignSpawning(settings, planet.missionTargetRadius, tower, lightReveal, !IsIntroMission);
             missionTimeline?.Bind(this, planet, spawner);
             CampaignSoundscape.Bind(playerInput, this, spawner);
-            if (planet.id == "velaria") music = PixelVoidMusic.PlayMission(this, playerHealth, spawner);
+            music = PixelVoidMusic.PlayMission(this, playerHealth, spawner);
             if (IsIntroMission)
             {
                 RefreshIntroObjective();
@@ -377,6 +377,11 @@ namespace TINS.Campaign
             UIChrome.Place(label.rectTransform, UIChrome.Center, 0, -19, 550, 65);
             label.alignment = TextAlignmentOptions.Center;
             label.text = planet.displayName.ToUpperInvariant();
+            if (darkness && !string.IsNullOrEmpty(darkness.Location))
+            {
+                UIChrome.Place(label.rectTransform, UIChrome.Center, 0, -36, 550, 100);
+                label.text += "\n<size=56%>" + darkness.Location.ToUpperInvariant() + "</size>";
+            }
             UIChrome.Type(label, 56, true, new Color32(255, 225, 171, 255));
             label.characterSpacing = 6f;
             label.raycastTarget = false;
@@ -431,7 +436,7 @@ namespace TINS.Campaign
             }
             if (playerHealth != null && playerHealth.GetCurrentHealth() <= 0f)
             {
-                Finish(false, "O jogador foi derrotado.");
+                Finish(false, CampaignText.Pick("O jogador foi derrotado.", "You were defeated."));
                 return;
             }
             if (IsIntroMission) RefreshIntroObjective();
@@ -439,7 +444,7 @@ namespace TINS.Campaign
                 planet != null && lightReveal.Radius >= planet.missionTargetRadius && spawner?.CanFinishCampaign != false;
             if (objectiveComplete)
             {
-                Finish(true, "A área foi purificada.");
+                Finish(true, CampaignText.Pick("A área foi purificada.", "Area purified."));
                 return;
             }
             if (resourceCaches != null && darkness != null)
@@ -457,7 +462,7 @@ namespace TINS.Campaign
         {
             if (objectiveLabel == null || displayedDeliveries == SoulsDelivered) return;
             displayedDeliveries = SoulsDelivered;
-            objectiveLabel.text = $"Entregue almas à Fornalha Cósmica · {displayedDeliveries}/{CampaignMissionTutorial.SoulGoal}";
+            objectiveLabel.text = (CampaignText.English ? $"Deliver souls to the Cosmic Furnace · {displayedDeliveries}/{CampaignMissionTutorial.SoulGoal}" : $"Entregue almas à Fornalha Cósmica · {displayedDeliveries}/{CampaignMissionTutorial.SoulGoal}");
         }
 
         private void InteractWithNearbyObject()
@@ -481,10 +486,19 @@ namespace TINS.Campaign
         private void OnDefenseCoreDamaged()
         {
             // The fatal hit has its own collapse sound.
-            if (tower.currentLife > 0) CampaignAudio.Play(CampaignSound.FurnaceHit, .48f, .04f);
+            if (tower.currentLife <= 0 || resolved) return;
+            CampaignAudio.Play(CampaignSound.FurnaceHit, .82f, .04f);
+            if (darkness) darkness.PulseFurnaceHit();
+            var rig = Camera.main?.GetComponentInParent<CameraController>();
+            if (rig)
+            {
+                var settings = FindFirstObjectByType<GameDataAndSettings>();
+                float strength = settings ? Mathf.Clamp01(settings.cameraShakeIntensity) : 1f;
+                if (strength > 0f) rig.Shake(Vector3.down, .48f * strength, .12f);
+            }
         }
 
-        private void OnDefenseCoreDestroyed() => Finish(false, "A Fornalha Cósmica foi destruída.", true);
+        private void OnDefenseCoreDestroyed() => Finish(false, CampaignText.Pick("A Fornalha Cósmica foi destruída.", "The Cosmic Furnace was destroyed."), true);
 
         private void Finish(bool success, string message, bool towerDestroyed = false)
         {
@@ -551,10 +565,10 @@ namespace TINS.Campaign
                 return;
             }
 
-            if (missionLabel != null) missionLabel.text = success ? "MISSÃO CONCLUÍDA" : "MISSÃO ENCERRADA";
+            if (missionLabel != null) missionLabel.text = success ? CampaignText.Pick("MISSÃO CONCLUÍDA", "MISSION COMPLETE") : CampaignText.Pick("MISSÃO ENCERRADA", "MISSION ENDED");
             if (objectiveLabel != null)
                 objectiveLabel.text = introReward
-                    ? $"{CampaignCatalog.Amount("almas", returnedSouls)} recolhidas + {CampaignProfile.IntroVictoryBonus} de bônus\n{CampaignCatalog.ResourceIcon("almas")}{returnedSouls + CampaignProfile.IntroVictoryBonus}"
+                    ? (CampaignText.English ? $"{CampaignCatalog.Amount("almas", returnedSouls)} collected + {CampaignProfile.IntroVictoryBonus} bonus\n{CampaignCatalog.ResourceIcon("almas")}{returnedSouls + CampaignProfile.IntroVictoryBonus}" : $"{CampaignCatalog.Amount("almas", returnedSouls)} recolhidas + {CampaignProfile.IntroVictoryBonus} de bônus\n{CampaignCatalog.ResourceIcon("almas")}{returnedSouls + CampaignProfile.IntroVictoryBonus}")
                     : $"{planet.displayName}\n{message}\n{CampaignCatalog.ResourceIcon("almas")}+{returnedSouls}" +
                       ResourceRewardText(returnedMaterials + (success ? planet.rewardPerMission : 0), "\n");
             StartCoroutine(ReturnToBase(success, spawner));
@@ -582,7 +596,7 @@ namespace TINS.Campaign
             var pointer = missionLabel != null && missionLabel.canvas != null && extractionArrow != null
                 ? CampaignExtractionPointer.Create(missionLabel.canvas, extractionArrow, extractionBeam) : null;
             playerInput?.SetCanMove(true);
-            if (objectiveLabel != null) objectiveLabel.text = "Purificação concluída! Entre no feixe ao lado da Fornalha Cósmica para voltar à nave.";
+            if (objectiveLabel != null) objectiveLabel.text = CampaignText.Pick("Purificação concluída! Entre no feixe ao lado da Fornalha Cósmica para voltar à nave.", "Purification complete! Step into the beam beside the Cosmic Furnace to return to the ship.");
 
             float nextBeacon = 0f;
             while (!extractionBeam.IsReady || OffsetToExtraction.sqrMagnitude > extractionRadius * extractionRadius || Time.timeScale <= 0f || CampaignJourneyPopup.IsOpen ||
@@ -613,21 +627,57 @@ namespace TINS.Campaign
             }
         }
 
-        internal void RetryMission()
+        internal void ExitPause(bool retry)
         {
-            if (!resolved || CampaignMissionVignette.IsLoading) return;
-            RestoreDefeatTimeScale();
+            if (CampaignMissionVignette.IsLoading || Boarding) return;
+            // Abandon the current attempt without settling rewards or triggering a defeat.
+            resolved = true;
+            Boarding = true;
+            playerInput?.SetCanMove(false);
+            playerInput?.SetPauseInputBlocked(true);
+            spawner?.StopAutomaticSpawning();
+            CampaignAudio.StopCombat();
+            StopAllCoroutines();
+            if (retry) RestartScene();
+            else CampaignMissionVignette.LoadScene(CampaignMainMenu.TitleScene);
+        }
+
+        private void RestartScene()
+        {
             CampaignTravel.QueueMission(planet.id);
-            string destination = CampaignTravel.ChooseMissionScene(planet.id, profile.lastVelariaScene);
-            CampaignMissionVignette.LoadScene(destination);
+            CampaignMissionVignette.LoadScene(gameObject.scene.name);
+        }
+
+        internal void ExtractAfterDefeat(bool retry, System.Action returnToShip)
+        {
+            if (!resolved || Boarding || CampaignMissionVignette.IsLoading) return;
+            Boarding = true;
+            StartCoroutine(EmergencyPickup());
+
+            IEnumerator EmergencyPickup()
+            {
+                // Keep combat frozen while the ship retrieves the player, even after the furnace goes out.
+                Time.timeScale = 0f;
+                foreach (var hud in FindObjectsByType<Canvas>(FindObjectsSortMode.None))
+                    if (hud.gameObject.scene == gameObject.scene && hud.isRootCanvas && hud.renderMode != RenderMode.WorldSpace)
+                        hud.enabled = false;
+                if (playerHealth)
+                {
+                    extractionBeam = CampaignExtractionBeam.Create(playerHealth.transform.position, extractionRadius);
+                    yield return extractionBeam.Lift(playerHealth, emergency: true);
+                }
+                RestoreDefeatTimeScale();
+                if (retry) RestartScene();
+                else returnToShip?.Invoke();
+            }
         }
 
         private void LeaveDefeatScreen(CampaignSkill upgrade)
         {
             RestoreDefeatTimeScale();
             string tip = upgrade
-                ? $"Você já pode comprar {upgrade.displayName} na estação de habilidades."
-                : "As almas entregues à Fornalha Cósmica também voltam com você para a nave.";
+                ? (CampaignText.English ? $"You can now buy {upgrade.DisplayName} at the skill station." : $"Você já pode comprar {upgrade.DisplayName} na estação de habilidades.")
+                : CampaignText.Pick("As almas entregues à Fornalha Cósmica também voltam com você para a nave.", "You keep the souls you delivered to the Cosmic Furnace.");
             CampaignMissionVignette.LoadScene(CampaignTravel.BaseScene, tip);
         }
 
@@ -760,9 +810,9 @@ namespace TINS.Campaign
                 }
                 float travel = 1f - Mathf.Pow(1f - progress, 2f);
                 float radius = Mathf.Lerp(initialRadius, arenaRadius, travel);
+                if (darkness) darkness.PurificationProgress = Mathf.SmoothStep(0f, 1f, progress);
                 lightReveal.Radius = radius;
                 darkness?.SetPurificationWave(radius, 1.35f, 0.9f * (1f - progress));
-                if (darkness) darkness.ShadowStrength = 1f - Mathf.SmoothStep(0f, 1f, progress);
                 foreach (var launched in throws)
                     if (launched.body != null)
                         launched.body.SetPositionAndRotation(launched.start + (Vector3)(launched.direction * launched.distance * travel),

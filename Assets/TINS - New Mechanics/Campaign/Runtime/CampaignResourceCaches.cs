@@ -30,7 +30,7 @@ namespace TINS.Campaign
         public bool Busy => activeCache != null || hideResultAt > 0f;
 
         public CampaignResourceCaches(Transform parent, Vector2 center, CampaignPlanet planet, Sprite depletedSprite,
-            float interactionRadius, float timingDuration, SkillCheckBar timing, Material highlightMaterial, TMP_Text hudLabel, Transform sceneCaches)
+            float interactionRadius, float timingDuration, SkillCheckBar timing, Material highlightMaterial, TMP_Text hudLabel, Transform sceneCaches, CampaignCityRoutes routes = null)
         {
             this.center = center;
             this.depletedSprite = depletedSprite;
@@ -86,6 +86,16 @@ namespace TINS.Campaign
                 float angle = startAngle + sector * (i + Random.Range(-.15f, .15f));
                 Vector2 position = center + radius * new Vector2(Mathf.Cos(angle), Mathf.Sin(angle));
 
+                if (routes != null && routes.Bounded)
+                {
+                    // Keep the reward in the intended band, rotating away from cliffs and scenery.
+                    for (int step = 1; step < 72 && !routes.CanSpawn(position); step++)
+                    {
+                        float offset = (step % 2 == 0 ? -step / 2 : (step + 1) / 2) * 5f * Mathf.Deg2Rad;
+                        position = center + radius * new Vector2(Mathf.Cos(angle + offset), Mathf.Sin(angle + offset));
+                    }
+                }
+
                 var cache = new GameObject($"Depósito {i + 1}");
                 cache.transform.SetParent(group.transform);
                 cache.transform.position = new Vector3(
@@ -106,7 +116,7 @@ namespace TINS.Campaign
             timingObject.SetActive(false);
             timingObject.transform.SetParent(parent, false);
             var timing = timingObject.AddComponent<SkillCheckBar>();
-            timing.ConfigureManualPrompt("F   ·   ACERTE A MARCA");
+            timing.ConfigureManualPrompt(CampaignText.Pick("E   ·   ACERTE A MARCA", "E   ·   HIT THE MARK"));
             timingObject.SetActive(true);
             return timing;
         }

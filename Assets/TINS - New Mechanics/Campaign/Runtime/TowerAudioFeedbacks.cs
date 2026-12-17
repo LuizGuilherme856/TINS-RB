@@ -51,7 +51,7 @@ public sealed class TowerAudioFeedbacks : MonoBehaviour
         crystalDeliverySource.playOnAwake = false;
         crystalDeliverySource.outputAudioMixerGroup = CampaignAudio.EffectsMixer;
         crystalDeliverySource.spatialBlend = 0f;
-        crystalDeliverySource.volume = .23f;
+        crystalDeliverySource.volume = .65f;
     }
 
     private void OnEnable()

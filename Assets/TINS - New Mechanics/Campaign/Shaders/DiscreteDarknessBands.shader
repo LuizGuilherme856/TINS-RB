@@ -13,6 +13,7 @@ Shader "TINS/Campaign/Discrete Darkness Bands"
         _BreathExpansion ("Breathing Expansion", Range(0,0.5)) = 0.18
         _BreathPeriod ("Breathing Period (seconds)", Float) = 4.6
         _PurificationWave ("Purification Wave", Vector) = (0,0,0,0)
+        [HideInInspector] _FurnaceHit ("Furnace dimming", Float) = 0
         [NoScaleOffset] _TerrainTiles ("16 px Terrain Tiles", 2D) = "white" {}
         [PerRendererData] _MainTex ("Sprite", 2D) = "white" {}
         [HideInInspector] _VelariaShadowStrength ("Velaria shadow strength", Float) = 1
@@ -64,6 +65,7 @@ Shader "TINS/Campaign/Discrete Darkness Bands"
             float _BreathExpansion;
             float _BreathPeriod;
             float4 _PurificationWave;
+            float _FurnaceHit;
             sampler2D _TerrainTiles;
             float4 _TerrainAtlasSize;
             sampler2D _MainTex;
@@ -122,12 +124,19 @@ Shader "TINS/Campaign/Discrete Darkness Bands"
                 return ground;
             }
 
-            half3 SampleFlashTerrain(float2 world, float band, half2 lightingUV, half flashStrength, half4 art)
+            half3 SampleFlashTerrain(float2 world, float band, half2 lightingUV, half flashStrength, half4 art, float darkness)
             {
                 if (band == 3.0 && flashStrength <= 0.0 && _FlashTrailBounds.w <= 0.0)
                     return 0.0;
 
                 half3 ground = SampleTerrain(world, band, art.rgb);
+                // Tile maps repeat the same penumbra ink in both passes. Shade the
+                // outer step before applying the flash trail so the two bands differ.
+                if (_FloorMapParams.z < 0.5 && band == 2.0)
+                {
+                    float extraShade = saturate((darkness - _PenumbraOpacity) / max(0.001, 1.0 - _PenumbraOpacity));
+                    ground *= 1.0 - extraShade * exp2(-flashStrength * 3.4);
+                }
 
                 // Velaria applies its own finite tree shadows after the flash trail.
                 #if USE_SHAPE_LIGHT_TYPE_0
@@ -237,7 +246,7 @@ Shader "TINS/Campaign/Discrete Darkness Bands"
 
                 if (_TerrainOnly > 0.5)
                 {
-                    half3 ground = SampleFlashTerrain(i.world, band, i.lightingUV, lightStrength, art);
+                    half3 ground = SampleFlashTerrain(i.world, band, i.lightingUV, lightStrength, art, darkness);
                     // The scene's penumbra has a black veil instead of a second copy of the map.
                     if (_SceneSprite > 0.5 && band == 2.0)
                         ground *= 1.0 + 1.5 * exp2(-lightStrength * 3.4);
@@ -252,11 +261,18 @@ Shader "TINS/Campaign/Discrete Darkness Bands"
                 if (_TerrainEnabled > 0.5 && alpha > 0.0)
                 {
                     if (_FloorMapParams.z < 0.5)
-                        darknessColor = SampleFlashTerrain(i.world, band, i.lightingUV, lightStrength, art);
+                        darknessColor = SampleFlashTerrain(i.world, band, i.lightingUV, lightStrength, art, darkness);
                     else if (band == 3.0)
                         alpha *= smoothstep(0.60, 1.0, TrailAge(i.world));
                 }
                 half4 overlay = half4(darknessColor, alpha * _Color.a);
+                if (_FurnaceHit > 0.0 && band < 3.0)
+                {
+                    float falloff = saturate((distanceFromEdge - _LightRadius) / max(0.001, _PenumbraWidth));
+                    half dip = _FurnaceHit * (1.0 - falloff);
+                    overlay.rgb *= 1.0 - dip;
+                    overlay.a = lerp(overlay.a, 1.0, dip);
+                }
 
                 if (_PurificationWave.z > 0.0)
                 {

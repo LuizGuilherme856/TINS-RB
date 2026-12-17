@@ -28,13 +28,13 @@ namespace TINS.Campaign
             shots = burst / Mathf.Max(.01f, gun.fireRate + (burst - 1) * gun.burstRate);
             int pulls = Mathf.CeilToInt((float)magazine / Mathf.Max(1, gun.ammoConsumedPerShot));
             dps = damage * projectiles * pulls / (pulls / shots + reload);
-            Type = projectiles > 1 ? $"{projectiles} projéteis por disparo" : gun.gunType switch
+            Type = projectiles > 1 ? (CampaignText.English ? $"{projectiles} projectiles per shot" : $"{projectiles} projéteis por disparo") : gun.gunType switch
             {
-                GunType.automatic => "Disparo contínuo",
-                GunType.burst => $"Rajadas de {burst}",
-                GunType.laser => "Feixe de energia",
-                GunType.hoveringShot => "Disparo flutuante",
-                _ => "Semiautomática"
+                GunType.automatic => CampaignText.Pick("Disparo contínuo", "Automatic"),
+                GunType.burst => (CampaignText.English ? $"{burst}-round burst" : $"Rajadas de {burst}"),
+                GunType.laser => CampaignText.Pick("Feixe de energia", "Energy beam"),
+                GunType.hoveringShot => CampaignText.Pick("Disparo flutuante", "Hovering shot"),
+                _ => CampaignText.Pick("Semiautomática", "Semi-automatic")
             };
         }
 
@@ -52,7 +52,7 @@ namespace TINS.Campaign
         internal string Reload(CampaignWeaponStats b) => Compare(reload,b.reload," s",true);
         internal string Dps(CampaignWeaponStats b) => Compare(dps,b.dps);
         internal string Card(CampaignWeaponStats b) =>
-            $"{Type}\nDano {Damage(b)}   ·   Ritmo {Rate(b)}\nPente {Capacity(b)}   ·   Recarga {Reload(b)}\nDPS base {Dps(b)}";
+            (CampaignText.English ? $"{Type}\nDamage {Damage(b)}   ·   Rate {Rate(b)}\nMag {Capacity(b)}   ·   Reload {Reload(b)}\nBase DPS {Dps(b)}" : $"{Type}\nDano {Damage(b)}   ·   Ritmo {Rate(b)}\nPente {Capacity(b)}   ·   Recarga {Reload(b)}\nDPS base {Dps(b)}");
     }
 
     internal sealed class CampaignArmory : MonoBehaviour
@@ -89,16 +89,16 @@ namespace TINS.Campaign
             panel = frame.rectTransform;
             Place(panel, Center, 0, 0, 1040, 590);
             Panel(frame);
-            Label(panel, "ARMARIA", -308, 240, 330, 58, 42, T.ink, TextAlignmentOptions.MidlineLeft);
-            back = ActionButton("Voltar", 394, 239, 158, 48, false);
+            Label(panel, CampaignText.Pick("ARMARIA", "ARMORY"), -308, 240, 330, 58, 42, T.ink, TextAlignmentOptions.MidlineLeft);
+            back = ActionButton(CampaignText.Pick("Voltar", "Back"), 394, 239, 158, 48, false);
             back.onClick.AddListener(() => close());
             var line = Layer(panel, "Divisor", T.muted);
             Place(line.rectTransform, Center, 0, 197, 950, 4);
             Rule(line);
 
-            Label(panel, "ARMAS DISPONÍVEIS", -327, 161, 290, 32, 22, T.violet, TextAlignmentOptions.MidlineLeft);
+            Label(panel, CampaignText.Pick("ARMAS DISPONÍVEIS", "AVAILABLE WEAPONS"), -327, 161, 290, 32, 22, T.violet, TextAlignmentOptions.MidlineLeft);
             count = Label(panel, "", -110, 161, 70, 32, 21, T.secondary, TextAlignmentOptions.MidlineRight);
-            tip = Label(panel, "Desbloqueie mais armas no console de habilidades da nave.",
+            tip = Label(panel, CampaignText.Pick("Desbloqueie mais armas no console de habilidades da nave.", "Unlock more weapons at the ship’s skill station."),
                 -274, -10, 340, 100, 23, T.secondary);
             tip.textWrappingMode = TextWrappingModes.Normal;
 
@@ -112,13 +112,13 @@ namespace TINS.Campaign
             description = Label(panel, "", 222, -36, 390, 48, 22, T.ink);
             description.textWrappingMode = TextWrappingModes.Normal;
             trait = Label(panel, "", 222, -74, 490, 24, 18, T.violet);
-            damage = Stat("DANO", 18);
-            rate = Stat("TIROS/S", 120);
-            capacity = Stat("PENTE", 222);
-            reload = Stat("RECARGA", 324);
-            dps = Stat("DPS BASE", 426);
+            damage = Stat(CampaignText.Pick("DANO", "DAMAGE"), 18);
+            rate = Stat(CampaignText.Pick("TIROS/S", "SHOTS/S"), 120);
+            capacity = Stat(CampaignText.Pick("PENTE", "MAG"), 222);
+            reload = Stat(CampaignText.Pick("RECARGA", "RELOAD"), 324);
+            dps = Stat(CampaignText.Pick("DPS BASE", "BASE DPS"), 426);
             status = Label(panel, "", 222, -174, 508, 30, 20, T.light);
-            equip = ActionButton("Equipar", 222, -226, 354, 56, true);
+            equip = ActionButton(CampaignText.Pick("Equipar", "Equip"), 222, -226, 354, 56, true);
             equipText = equip.GetComponentInChildren<TMP_Text>();
             equip.onClick.AddListener(Equip);
         }
@@ -176,7 +176,7 @@ namespace TINS.Campaign
             {
                 button = button, icon = icon, stripe = stripe,
                 label = Label(parent, "", 16, 0, 230, 38, 23, T.ink, TextAlignmentOptions.MidlineLeft),
-                marker = Label(parent, "EM USO", 157, 0, 75, 30, 17, T.light)
+                marker = Label(parent, CampaignText.Pick("EM USO", "IN USE"), 157, 0, 75, 30, 17, T.light)
             };
         }
 
@@ -222,9 +222,9 @@ namespace TINS.Campaign
             dps.text = stats.Dps(baseline);
             trait.text = stats.Type;
             status.color = T.light;
-            status.text = selected == equipped ? "Equipada para a próxima missão"
-                : $"Comparação com {choices[equipped].Name}";
-            equipText.text = selected == equipped ? "EQUIPADA" : "EQUIPAR";
+            status.text = selected == equipped ? CampaignText.Pick("Equipada para a próxima missão", "Equipped for the next mission")
+                : (CampaignText.English ? $"Compared to {choices[equipped].Name}" : $"Comparação com {choices[equipped].Name}");
+            equipText.text = selected == equipped ? CampaignText.Pick("EQUIPADA", "EQUIPPED") : CampaignText.Pick("EQUIPAR", "EQUIP");
             equip.interactable = selected != equipped;
             var action = equip.interactable ? equip : back;
             for (int i = 0; i < choices.Count; i++)
@@ -270,7 +270,7 @@ namespace TINS.Campaign
             {
                 CampaignAudio.Request(CampaignCue.Error);
                 status.color = T.danger;
-                status.text = "Não foi possível salvar a escolha.";
+                status.text = CampaignText.Pick("Não foi possível salvar a escolha.", "Could not save your selection.");
                 return;
             }
             CampaignAudio.Request(CampaignCue.Equip);

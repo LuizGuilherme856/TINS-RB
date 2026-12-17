@@ -120,12 +120,13 @@ namespace TINS.Campaign
                     case "Card Background": case "Preview Background": image.color = Color.clear; break;
                     case "Preview Frame": Slice(image,T.inset,Color.white); break;
                     case "Purification Meter Track": Slice(image,T.plate,Color.white); break;
-                    case "Purification Meter": Slice(image,T.fill,T.gold); break;
+                    case "Purification Meter": SolidFill(image, T.gold); break;
                 }
             }
             foreach (var text in map.GetComponentsInChildren<TMP_Text>(true))
             {
                 if (text.GetComponentInParent<CampaignPlanetMarker>(true)) continue;
+                text.text = CampaignText.SceneCaption(text.text);
                 switch (text.name)
                 {
                     case "Map Title": case "Planet Name": Type(text, T.titleSize * 2, true); break;
@@ -165,6 +166,7 @@ namespace TINS.Campaign
             }
             foreach (var text in canvas.GetComponentsInChildren<TMP_Text>(true))
             {
+                text.text = CampaignText.SceneCaption(text.text);
                 switch (text.name)
                 {
                     case "Skill Panel Title": Type(text,T.titleSize * 2,true); break;

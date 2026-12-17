@@ -41,17 +41,17 @@ namespace TINS.Campaign
                 glyph.preserveAspect = true;
                 glyph.sprite = device;
             }
-            else Key(card.transform,"F",-112,0);
+            else Key(card.transform,"E",-112,0);
             Enter(card.gameObject);
             return card;
         }
 
         internal static void Cache(TMP_Text prompt)
         {
-            prompt.text = "ABRIR DEPÓSITO";
+            prompt.text = CampaignText.Pick("ABRIR DEPÓSITO", "OPEN CACHE");
             prompt.margin = new Vector4(38,0,0,0);
             Type(prompt,23,true);
-            Key(prompt.transform,"F",-100,0);
+            Key(prompt.transform,"E",-100,0);
             Shadow(prompt);
             Enter(prompt.gameObject);
         }

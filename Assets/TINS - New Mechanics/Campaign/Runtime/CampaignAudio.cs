@@ -14,6 +14,32 @@ namespace TINS.Campaign
         private AudioSource ui, mission;
         private CampaignCue pending;
         private float nextHover;
+        private GameObject settingsFocus;
+        private float releaseFocusAt;
+
+        // A settings row can receive both Select and PointerEnter, also from its child buttons.
+        internal static bool TrySettingsHover(Component source)
+        {
+            if (source.gameObject.scene.name != CampaignMainMenu.SettingsScene &&
+                !source.GetComponentInParent<CampaignOptions>()) return false;
+            var audio = Instance;
+            if (!audio) return true;
+            var parent = source.GetComponentInParent<OnButtonSelectFeedbacks>();
+            var row = parent ? parent.gameObject : source.gameObject;
+            // Moving across a label, arrow or highlight can emit Exit and Enter for the same row.
+            bool repeated = audio.settingsFocus == row && Time.unscaledTime < audio.releaseFocusAt;
+            audio.releaseFocusAt = float.PositiveInfinity;
+            if (repeated) return true;
+            audio.settingsFocus = row;
+            Request(CampaignCue.Hover);
+            return true;
+        }
+
+        internal static void LeaveSettingsRow(GameObject row)
+        {
+            if (instance && instance.settingsFocus == row)
+                instance.releaseFocusAt = Time.unscaledTime + .12f;
+        }
 
         private static CampaignAudio Instance
         {
@@ -52,6 +78,7 @@ namespace TINS.Campaign
 
         private void LateUpdate()
         {
+            if (settingsFocus && Time.unscaledTime >= releaseFocusAt) settingsFocus = null;
             if (pending == CampaignCue.None) return;
             if (uiResultFrame == Time.frameCount && pending <= CampaignCue.Popup)
             {
@@ -71,7 +98,7 @@ namespace TINS.Campaign
                 _ => (null, 0f)
             };
             gain *= pending == CampaignCue.Error ? 1.30f : 1.20f;
-            nextHover = Time.unscaledTime + (pending == CampaignCue.Hover ? .075f : .14f);
+            nextHover = Time.unscaledTime + (pending == CampaignCue.Hover && !settingsFocus ? .075f : .14f);
             pending = CampaignCue.None;
             if (clip) ui.PlayOneShot(clip, gain);
         }

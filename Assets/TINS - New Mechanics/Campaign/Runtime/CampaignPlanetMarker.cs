@@ -91,7 +91,12 @@ namespace TINS.Campaign
         internal void UpdateMapLabels(float zoom)
         {
             if (caption != null) caption.fontSize = Mathf.Clamp(15f / zoom, captionSize, 27f);
-            if (statusLabel != null) statusLabel.enabled = zoom >= .7f;
+            if (statusLabel != null)
+            {
+                bool hiddenRoute = !CampaignPlanet.IsDemoDestination(planetId);
+                statusLabel.enabled = hiddenRoute || zoom >= .7f;
+                if (hiddenRoute) statusLabel.fontSizeMax = Mathf.Clamp(13f / zoom, 16f, 22f);
+            }
         }
 
         internal void ShowProgress(string displayName, CampaignDestinationState state, Color tint, int completed, int goal)
@@ -103,12 +108,13 @@ namespace TINS.Campaign
             planetArt.color = state == CampaignDestinationState.Locked ? new Color32(203, 206, 227, 255) : Color.white;
             if (statusLabel == null) return;
 
-            statusLabel.color = tint;
-            statusLabel.text = state switch
+            statusLabel.color = CampaignPlanet.IsDemoDestination(planetId) ? tint : UIChrome.T.secondary;
+            statusLabel.text = !CampaignPlanet.IsDemoDestination(planetId)
+                ? CampaignText.Pick("Fora da demo", "Not in demo") : state switch
             {
-                CampaignDestinationState.Locked => "Bloqueado",
-                CampaignDestinationState.Purified => "Purificado",
-                _ => $"Disponível  {Completed}/{Goal}"
+                CampaignDestinationState.Locked => CampaignText.Pick("Bloqueado", "Locked"),
+                CampaignDestinationState.Purified => CampaignText.Pick("Purificado", "Purified"),
+                _ => (CampaignText.English ? $"Available  {Completed}/{Goal}" : $"Disponível  {Completed}/{Goal}")
             };
         }
 

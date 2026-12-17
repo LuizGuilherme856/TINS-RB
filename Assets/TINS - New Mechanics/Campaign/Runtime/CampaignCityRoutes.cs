@@ -12,20 +12,26 @@ namespace TINS.Campaign
         private readonly int width;
         private readonly int[] next;
 
+        internal bool Bounded { get; }
+        internal Vector2 FarthestPoint { get; }
+
         internal static CampaignCityRoutes Build(Transform scenery, Vector2 core)
         {
             var boxes = scenery.GetComponentsInChildren<BoxCollider2D>();
             int layer = LayerMask.NameToLayer("Obstacle");
             var obstacles = System.Array.FindAll(boxes, b => b.enabled && !b.isTrigger && b.gameObject.layer == layer);
-            if (obstacles.Length == 0) return null;
+            var rims = scenery.TryGetComponent<KeplerTerrain>(out _) ? scenery.GetComponents<EdgeCollider2D>() : null;
+            if (obstacles.Length == 0 && rims == null) return null;
             var area = new Bounds(core, Vector3.zero);
             foreach (var box in obstacles) area.Encapsulate(box.bounds);
+            if (rims != null)
+                foreach (var rim in rims) area.Encapsulate(rim.bounds);
             Vector2 extent = Vector2.Max((Vector2)area.max - core, core - (Vector2)area.min);
             int half = Mathf.CeilToInt((Mathf.Max(extent.x, extent.y) + 5f) / Step);
-            return new CampaignCityRoutes(core, half, obstacles);
+            return new CampaignCityRoutes(core, half, obstacles, rims);
         }
 
-        private CampaignCityRoutes(Vector2 core, int half, BoxCollider2D[] obstacles)
+        private CampaignCityRoutes(Vector2 core, int half, BoxCollider2D[] obstacles, EdgeCollider2D[] rims)
         {
             origin = core - Vector2.one * (half * Step);
             width = half * 2 + 1;
@@ -42,6 +48,30 @@ namespace TINS.Campaign
                         next[y * width + x] = Blocked;
             }
 
+            // Trace the same closed contours that stop the player's feet, including the hole in Blue Eye.
+            Bounded = rims != null;
+            if (Bounded)
+            {
+                foreach (var rim in rims)
+                {
+                    var points = rim.points;
+                    for (int i = 1; i < points.Length; i++)
+                    {
+                        Vector2 a = rim.transform.TransformPoint(points[i - 1]);
+                        Vector2 b = rim.transform.TransformPoint(points[i]);
+                        int steps = Mathf.Max(1, Mathf.CeilToInt(Vector2.Distance(a, b) / Step));
+                        for (int j = 0; j <= steps; j++)
+                        {
+                            int cell = Cell(Vector2.Lerp(a, b, (float)j / steps));
+                            for (int y = -2; y <= 2; y++)
+                                for (int x = -3; x <= 3; x++)
+                                    next[cell + y * width + x] = Blocked;
+                        }
+                    }
+                }
+            }
+
+            FarthestPoint = core;
             int center = Cell(core);
             next[center] = center;
             var queue = new int[next.Length];
@@ -51,6 +81,8 @@ namespace TINS.Campaign
             for (int head = 0; head < count; head++)
             {
                 int from = queue[head];
+                if (Bounded && (Position(from) - core).sqrMagnitude > (FarthestPoint - core).sqrMagnitude)
+                    FarthestPoint = Position(from);
                 foreach (int offset in offsets)
                 {
                     int to = from + offset;

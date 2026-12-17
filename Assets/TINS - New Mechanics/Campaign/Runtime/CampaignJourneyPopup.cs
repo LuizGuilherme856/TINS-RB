@@ -158,7 +158,7 @@ namespace TINS.Campaign
         private void RefreshPrompt()
         {
             var device = player != null ? player.CurrentPromptDevice : InputPromptDeviceType.KeyboardMouse;
-            string message = hint.GetDescription(Language.portuguese);
+            string message = hint.GetDescription(CampaignText.Current);
             const string interact = "{INTERACTION_BUTTON}";
             bool keyboard = device == InputPromptDeviceType.KeyboardMouse && message.Contains(interact);
             if (interactionKey) interactionKey.gameObject.SetActive(false);
@@ -181,8 +181,8 @@ namespace TINS.Campaign
             else body.text = template.ReplaceButtonPlaceholders(message, device, frameTextPrompts: true);
             // Keep submit inside the modal even while the pointer has no button focused.
             advance.text = device == InputPromptDeviceType.KeyboardMouse
-                ? "ESPAÇO   ·   CONTINUAR"
-                : template.ReplaceButtonPlaceholders("{INTERACTION_BUTTON}", device) + "   CONTINUAR";
+                ? CampaignText.Pick("ESPAÇO   ·   CONTINUAR", "SPACE   ·   CONTINUE")
+                : template.ReplaceButtonPlaceholders("{INTERACTION_BUTTON}", device) + CampaignText.Pick("   CONTINUAR", "   CONTINUE");
             EventSystem.current?.SetSelectedGameObject(gameObject);
         }
 

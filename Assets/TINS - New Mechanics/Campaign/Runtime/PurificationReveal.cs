@@ -29,8 +29,7 @@ public sealed class PurificationReveal : MonoBehaviour
     [SerializeField] private SpriteRenderer corruptedFloor;
     [SerializeField] private SpriteRenderer edgeGlow;
     private bool hasInvokedWinGame;
-    private System.Func<float, float> penumbraWidthAt;
-    private bool steppedPenumbra;
+    private System.Func<float, (float core, float width)> visualRadiiAt;
 
     public Light2D PurificationLight => purificationLight;
 
@@ -57,23 +56,26 @@ public sealed class PurificationReveal : MonoBehaviour
         ApplyRadius();
     }
 
-    // Only the Light2D falloff changes. Combat, the reveal mask and the win condition still use Radius.
-    internal void SetVisualFalloff(System.Func<float, float> widthAtRadius, bool stepped = false)
+    // The mask follows the visible core. Combat and the win condition still use Radius.
+    internal void SetVisualRadii(System.Func<float, (float core, float width)> radiiAt)
     {
-        steppedPenumbra = stepped;
-        penumbraWidthAt = widthAtRadius;
-        UpdateLight();
+        visualRadiiAt = radiiAt;
+        UpdateVisuals();
     }
 
-    private void UpdateLight()
+    private void UpdateVisuals()
     {
-        if (purificationLight == null) return;
-        SetLightRadii(purificationLight, radius, penumbraWidthAt?.Invoke(radius) ?? glowLightPadding, steppedPenumbra);
+        var (core, width) = visualRadiiAt?.Invoke(radius) ?? (radius, glowLightPadding);
+        Vector3 scale = Vector3.one * (core * 2f);
+        if (revealMask != null) revealMask.transform.localScale = scale;
+        if (edgeGlow != null) edgeGlow.transform.localScale = scale;
+        if (purificationLight != null)
+            SetLightRadii(purificationLight, core, width, visualRadiiAt != null);
     }
 
     public static void SetLightRadii(Light2D light, float radius, float width, bool stepped)
     {
-        // Keep real 2D shadows. The city shader handles the falloff in discrete bands.
+        // Keep real 2D shadows. The campaign shader handles the falloff in discrete bands.
         float outer = radius + width;
         light.pointLightOuterRadius = outer;
         light.pointLightInnerRadius = stepped ? Mathf.Max(radius, outer - .001f) : radius;
@@ -100,20 +102,15 @@ public sealed class PurificationReveal : MonoBehaviour
             revealMask.backSortingOrder = short.MinValue;
             revealMask.frontSortingOrder = short.MaxValue;
             revealMask.isCustomRangeActive = true;
-            revealMask.transform.localScale = Vector3.one * (radius * 2f);
         }
 
-        if (edgeGlow != null)
+        if (edgeGlow != null && corruptedFloor != null)
         {
-            edgeGlow.transform.localScale = Vector3.one * (radius * 2f);
-            if (corruptedFloor != null)
-            {
-                edgeGlow.sortingLayerID = corruptedFloor.sortingLayerID;
-                edgeGlow.sortingOrder = corruptedFloor.sortingOrder + 1;
-            }
+            edgeGlow.sortingLayerID = corruptedFloor.sortingLayerID;
+            edgeGlow.sortingOrder = corruptedFloor.sortingOrder + 1;
         }
 
-        UpdateLight();
+        UpdateVisuals();
 
         if (Application.isPlaying && NotifyAtWinRadius && !hasInvokedWinGame && radius >= Mathf.Max(0.01f, WinRadius))
         {

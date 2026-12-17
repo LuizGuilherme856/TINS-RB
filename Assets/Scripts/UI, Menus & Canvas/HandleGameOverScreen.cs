@@ -21,6 +21,10 @@ public class HandleGameOverScreen : MonoBehaviour
 
     private void OnEnable()
     {
+        // Settings keeps the curtain animation, without RB's scene-change impact.
+        if (gameObject.scene.name == TINS.Campaign.CampaignMainMenu.SettingsScene && MMF_Player)
+            foreach (var feedback in MMF_Player.FeedbacksList)
+                if (feedback is MMF_Sound) feedback.Active = false;
         if (!isStartScreen) return;
         // The first campaign hint pauses the world immediately. Keep the entry curtain moving.
         if (gameObject.scene.name == TINS.Campaign.CampaignTravel.BaseScene ||

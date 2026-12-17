@@ -4,10 +4,11 @@ using UnityEngine.Audio;
 
 namespace TINS.Campaign
 {
-    // Scene-owned: leaving the title or Velaria also releases every scheduled voice.
+    // Scene-owned: leaving the title or a mission also releases every scheduled voice.
     internal sealed class PixelVoidMusic : MonoBehaviour
     {
-        private const float Beat = .56f;
+        private float Beat { get; set; }
+        private string folder;
         private const float MissionGain = .32f;
         private readonly List<EnemyHealth> enemies = new(32);
         private readonly List<AudioLowPassFilter> filters = new(5);
@@ -21,7 +22,7 @@ namespace TINS.Campaign
 
         internal static void PlayTitle(Transform owner)
         {
-            var music = Create(owner);
+            var music = Create(owner, "PixelVoid");
             if (!music) return;
             // On a cold start the title precedes the Game Session that applies saved volumes.
             const string key = "MusicVolume";
@@ -32,7 +33,14 @@ namespace TINS.Campaign
 
         internal static PixelVoidMusic PlayMission(CampaignMissionRuntime runtime, Health health, EnemySpawnManager enemies)
         {
-            var music = Create(runtime.transform);
+            string soundtrack = runtime.Planet.id switch
+            {
+                "velaria" => "PixelVoid",
+                "nivora" => "VoidCircuit",
+                _ => null
+            };
+            if (soundtrack == null) return null;
+            var music = Create(runtime.transform, soundtrack);
             if (!music) return null;
             music.mission = runtime;
             music.player = health;
@@ -58,6 +66,7 @@ namespace TINS.Campaign
             music.ending.loop = false;
 
             // All loops share the same downbeat. 32 bars of stems, 16 of boss, 1 of pulse.
+            music.Beat = music.pulse.clip.length / 4f;
             double downbeat = AudioSettings.dspTime + .15;
             music.atmosphere.PlayScheduled(downbeat);
             music.bass.PlayScheduled(downbeat);
@@ -68,16 +77,17 @@ namespace TINS.Campaign
             return music;
         }
 
-        private static PixelVoidMusic Create(Transform owner)
+        private static PixelVoidMusic Create(Transform owner, string soundtrack)
         {
             var catalog = Resources.Load<CampaignCatalog>("CampaignCatalog");
             if (!catalog || !catalog.missionMixer) return null;
             var groups = catalog.missionMixer.audioMixer.FindMatchingGroups("Music");
             if (groups.Length == 0) return null;
-            var host = new GameObject("Pixel Void");
+            var host = new GameObject(soundtrack == "VoidCircuit" ? "Void Circuit" : "Pixel Void");
             host.transform.SetParent(owner, false);
             var music = host.AddComponent<PixelVoidMusic>();
             music.output = groups[0];
+            music.folder = soundtrack + "/";
             return music;
         }
 
@@ -92,7 +102,7 @@ namespace TINS.Campaign
             source.priority = 32;
             source.volume = 0f;
             source.loop = true;
-            source.clip = Resources.Load<AudioClip>("PixelVoid/" + track);
+            source.clip = Resources.Load<AudioClip>(folder + track);
             if (muffle)
             {
                 var filter = channel.AddComponent<AudioLowPassFilter>();

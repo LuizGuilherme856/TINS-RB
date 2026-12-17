@@ -7,6 +7,8 @@ namespace TINS.Campaign
     [Serializable]
     public sealed class CampaignPlanet
     {
+        public static bool IsDemoDestination(string planetId) => planetId == "velaria" || planetId == "nivora";
+        public bool AvailableInDemo => IsDemoDestination(id);
         public string id;
         public string displayName;
         [TextArea] public string description;
@@ -123,11 +125,15 @@ namespace TINS.Campaign
             return string.IsNullOrWhiteSpace(id) ? amount : $"<link=\"{id}\">{amount}</link>";
         }
 
+        internal static string SoulBalance(int souls, string color = null) =>
+            CampaignOptions.InfiniteResources ? ResourceIcon("almas") + "MAX" : Amount("almas", souls, color);
+
         internal static string Price(string id, int cost, int balance) =>
-            Amount(id, cost, balance >= cost ? "#88E6AD" : "#FF858D");
+            Amount(id, cost, CampaignOptions.InfiniteResources || balance >= cost ? "#88E6AD" : "#FF858D");
 
         internal static string MaterialBalances(CampaignProfile profile, string required = null, string flash = null)
         {
+            if (CampaignOptions.InfiniteResources) return CampaignText.Pick("Materiais ilimitados", "Unlimited materials");
             var values = new System.Collections.Generic.List<string>();
             foreach (var item in profile.resources)
             {

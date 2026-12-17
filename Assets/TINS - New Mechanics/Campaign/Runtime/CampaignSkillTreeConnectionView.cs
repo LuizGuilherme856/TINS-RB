@@ -51,10 +51,27 @@ namespace TINS.Campaign
 
         private void DrawBranch(VertexHelper mesh, Vector2 start, Vector2 end, float width, Color tint)
         {
+            float remaining;
+            if (to.SkillId == "flash-capacity")
+            {
+                // Leave the lower edge of the Flash diamond and skirt its name and rank.
+                var node = (RectTransform)from.transform;
+                Vector2 port = rectTransform.InverseTransformPoint(node.TransformPoint(
+                    new Vector2(-node.rect.width * .25f, -node.rect.height * .25f)));
+                Vector2 outside = rectTransform.InverseTransformPoint(node.TransformPoint(new Vector2(-92f, 0f)));
+                float bend = start.y;
+                float length = Mathf.Abs(port.x - outside.x) + Mathf.Abs(outside.x - end.x) + Mathf.Abs(port.y - end.y);
+                remaining = length * progress;
+                Segment(port, new Vector2(outside.x, port.y));
+                Segment(new Vector2(outside.x, port.y), new Vector2(outside.x, bend));
+                Segment(new Vector2(outside.x, bend), new Vector2(end.x, bend));
+                Segment(new Vector2(end.x, bend), end);
+                return;
+            }
             Vector2 delta = end - start;
             Vector2 half = Mathf.Abs(delta.x) > Mathf.Abs(delta.y)
                 ? new Vector2(delta.x * .5f, 0f) : new Vector2(0f, delta.y * .5f);
-            float remaining = (Mathf.Abs(delta.x) + Mathf.Abs(delta.y)) * progress;
+            remaining = (Mathf.Abs(delta.x) + Mathf.Abs(delta.y)) * progress;
             Segment(start, start + half);
             Segment(start + half, end - half);
             Segment(end - half, end);

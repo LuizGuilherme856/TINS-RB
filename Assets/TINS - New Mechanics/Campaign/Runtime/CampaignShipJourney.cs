@@ -17,10 +17,12 @@ namespace TINS.Campaign
         private readonly PlayerInputHandler input;
         private readonly TMP_Text hudTemplate;
         private readonly TMP_SpriteAsset controlGlyphs;
-        private TMP_Text moveGlyph, boardMarker;
+        private TMP_Text moveGlyph;
+        private RectTransform boardMarker;
         private BaseStationInteractable destination;
         private Vector2 walkStart;
         private bool arrived;
+        private bool resumeAfterHint;
 
         public CampaignShipJourney(CampaignBaseController controller, BaseStationInteractable[] stations,
             PlayerInputHandler input, TMP_Text hudTemplate, TMP_SpriteAsset controlGlyphs)
@@ -38,6 +40,12 @@ namespace TINS.Campaign
 
         public void Enter()
         {
+            if (profile.IntroVictoryClaimed && !profile.HasJourneyHint("nav-board") &&
+                !profile.HasJourneyHint(BoardVisited) && !profile.HasFlash)
+            {
+                Highlight(board);
+                if (CampaignJourneyPopup.Show(profile, "nav-board", () => resumeAfterHint = true, board ? board.transform : null)) return;
+            }
             if (!profile.IntroVictoryClaimed)
             {
                 bool firstVisit = !profile.HasJourneyHint(BoardVisited);
@@ -81,7 +89,7 @@ namespace TINS.Campaign
 
         public void VisitBoard()
         {
-            if (!profile.IntroVictoryClaimed) Remember(BoardVisited);
+            Remember(BoardVisited);
             if (profile.HasFlash && !profile.HasJourneyHint(BoardAfterPurchase))
                 Remember(BoardAfterPurchase);
             Hide();
@@ -108,15 +116,23 @@ namespace TINS.Campaign
             destination?.SetJourneyTarget(true);
             if (destination && destination == board && hudTemplate && !boardMarker)
             {
-                boardMarker = UnityEngine.Object.Instantiate(hudTemplate, hudTemplate.canvas.rootCanvas.transform, false);
-                boardMarker.name = "Setor de expedições";
-                boardMarker.text = "EXPEDIÇÕES\n▼";
-                boardMarker.raycastTarget = false;
-                boardMarker.enabled = true;
-                boardMarker.alignment = TextAlignmentOptions.Center;
-                UIChrome.Type(boardMarker, 22, true, UIChrome.T.gold);
-                UIChrome.Shadow(boardMarker);
-                UIChrome.Place(boardMarker.rectTransform, new Vector2(.5f, .5f), 0, 0, 210, 60);
+                boardMarker = UIChrome.Layer(hudTemplate.canvas.rootCanvas.transform,
+                    "Setor de expedições", UIChrome.T.space).rectTransform;
+                UIChrome.Place(boardMarker, UIChrome.Center, 0, 0, 256, 52);
+                var caption = UnityEngine.Object.Instantiate(hudTemplate, boardMarker, false);
+                caption.text = CampaignText.Pick("EXPEDIÇÕES", "EXPEDITIONS");
+                caption.raycastTarget = false;
+                caption.enabled = true;
+                caption.alignment = TextAlignmentOptions.Center;
+                caption.textWrappingMode = TextWrappingModes.NoWrap;
+                caption.margin = Vector4.zero;
+                UIChrome.Type(caption, 36, true, UIChrome.T.gold);
+                UIChrome.Stretch(caption.rectTransform, 4);
+                var arrow = UnityEngine.Object.Instantiate(caption, boardMarker, false);
+                arrow.text = "▼";
+                UIChrome.Type(arrow, 29, true, UIChrome.T.gold);
+                UIChrome.Place(arrow.rectTransform, UIChrome.Center, 0, -42, 48, 36);
+                UIChrome.Shadow(arrow);
             }
             if (boardMarker) boardMarker.gameObject.SetActive(destination == board);
             UpdateMarker();
@@ -125,13 +141,13 @@ namespace TINS.Campaign
         private void UpdateMarker()
         {
             if (!boardMarker || destination != board || !Camera.main) return;
-            var root = (RectTransform)boardMarker.transform.parent;
+            var root = (RectTransform)boardMarker.parent;
             Vector2 screen = Camera.main.WorldToScreenPoint(board.transform.position);
             RectTransformUtility.ScreenPointToLocalPointInRectangle(root, screen, null, out var local);
-            local.y += 101f + 4f * Mathf.Sin(Time.unscaledTime * 4);
-            boardMarker.rectTransform.anchoredPosition = new Vector2(
-                Mathf.Clamp(local.x, root.rect.xMin + 105f, root.rect.xMax - 105f),
-                Mathf.Clamp(local.y, root.rect.yMin + 35f, root.rect.yMax - 35f));
+            local.y += 156f + 4f * Mathf.Sin(Time.unscaledTime * 4);
+            boardMarker.anchoredPosition = new Vector2(
+                Mathf.Clamp(local.x, root.rect.xMin + 132f, root.rect.xMax - 132f),
+                Mathf.Clamp(local.y, root.rect.yMin + 62f, root.rect.yMax - 32f));
         }
 
         public void Hide()
@@ -183,6 +199,12 @@ namespace TINS.Campaign
 
         public void CheckFirstStep()
         {
+            if (resumeAfterHint)
+            {
+                resumeAfterHint = false;
+                Enter();
+                return;
+            }
             if (moveGlyph == null || !moveGlyph.isActiveAndEnabled || input == null ||
                 ((Vector2)input.transform.position - walkStart).sqrMagnitude < .01f) return;
             moveGlyph.gameObject.SetActive(false);

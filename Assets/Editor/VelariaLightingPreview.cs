@@ -131,8 +131,8 @@ internal static class VelariaLightingPreview
         // TowerCrystalDeposit aligns the light with the tower during Awake.
         var center = reveal.transform.parent ? reveal.transform.parent.position : reveal.transform.position;
         var focus = player ? player.position : center;
-        float radius = FullLight ? planet.missionTargetRadius : planet.initialLightRadius;
-        float width = planet.PenumbraWidthAt(radius);
+        var (radius, width) = CampaignDarknessBands.VisualRadiiAt(planet,
+            FullLight ? planet.missionTargetRadius : planet.initialLightRadius);
         lamp = reveal.PurificationLight;
         inner = lamp.pointLightInnerRadius;
         outer = lamp.pointLightOuterRadius;

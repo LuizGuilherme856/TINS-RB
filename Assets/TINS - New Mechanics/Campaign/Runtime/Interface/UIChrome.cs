@@ -37,6 +37,15 @@ namespace TINS.Campaign
             r.anchoredPosition = new Vector2(x,y);
         }
 
+        internal static void SolidFill(Image image, Color color)
+        {
+            image.sprite = image.overrideSprite = null;
+            image.type = Image.Type.Simple;
+            image.color = color;
+            image.preserveAspect = false;
+            image.raycastTarget = false;
+        }
+
         internal static void Slice(Image image, Sprite sprite, Color tint)
         {
             image.sprite = sprite;

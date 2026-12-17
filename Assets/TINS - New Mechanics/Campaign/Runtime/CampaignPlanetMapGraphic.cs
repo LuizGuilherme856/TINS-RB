@@ -32,6 +32,10 @@ namespace TINS.Campaign
         }
 
         private bool sunLit;
+        private RawImage nodoa;
+        private const int NodoaColumns = 12, NodoaRows = 8;
+        private const float NodoaFps = 12f;
+        private const float NodoaScale = 112f / 57f;
         private float animationTime;
         private float screenPixel = 1f;
 
@@ -64,12 +68,46 @@ namespace TINS.Campaign
         {
             sunLit = lit;
             if (sun != null && sun.TryGetComponent(out Image art)) art.enabled = !lit;
+            if (!lit && sun && !nodoa) CreateNodoa();
+            if (nodoa)
+            {
+                nodoa.enabled = !lit;
+                if (!lit) UpdateNodoa();
+            }
             if (sunStatus != null)
             {
-                sunStatus.text = lit ? "Sol restaurado" : "Sol apagado";
+                sunStatus.text = lit ? CampaignText.Pick("Sol restaurado", "Sun restored") : CampaignText.Pick("Sol apagado", "Extinguished sun");
                 sunStatus.color = lit ? new Color32(255, 212, 115, 255) : blocked;
+                if (sun)
+                {
+                    float height = sun.rect.height * (nodoa && !lit ? NodoaScale : 1f);
+                    sunStatus.rectTransform.anchoredPosition = sun.anchoredPosition + Vector2.down * (height * .5f + 12f);
+                }
             }
             SetVerticesDirty();
+        }
+
+        private void CreateNodoa()
+        {
+            // Nodoa-Idle.aseprite without the "Sol apagado" layer. Keep the existing sun and orbit.
+            var sheet = Resources.Load<Texture2D>("PlanetMap/Nodoa-112");
+            if (!sheet) return;
+            nodoa = new GameObject("Nódoa", typeof(RectTransform), typeof(RawImage)).GetComponent<RawImage>();
+            nodoa.texture = sheet;
+            nodoa.raycastTarget = false;
+            var rect = nodoa.rectTransform;
+            rect.SetParent(sun, false);
+            rect.anchorMin = Vector2.one * (.5f - NodoaScale * .5f);
+            rect.anchorMax = Vector2.one * (.5f + NodoaScale * .5f);
+            rect.sizeDelta = rect.anchoredPosition = Vector2.zero;
+        }
+
+        private void UpdateNodoa()
+        {
+            int frame = Mathf.FloorToInt(Time.unscaledTime * NodoaFps) % (NodoaColumns * NodoaRows);
+            int row = NodoaRows - 1 - frame / NodoaColumns;
+            nodoa.uvRect = new Rect((frame % NodoaColumns) / (float)NodoaColumns, row / (float)NodoaRows,
+                1f / NodoaColumns, 1f / NodoaRows);
         }
 
         private void LateUpdate()
@@ -77,6 +115,7 @@ namespace TINS.Campaign
             float time = Mathf.Floor(Time.unscaledTime * 24f) / 24f;
             if (time == animationTime) return;
             animationTime = time;
+            if (nodoa && !sunLit) UpdateNodoa();
             SetVerticesDirty();
         }
 
@@ -203,7 +242,7 @@ namespace TINS.Campaign
             }
 
             Vector2 meter = ProgressPosition(marker);
-            if (marker.Goal <= 0) return;
+            if (marker.Goal <= 0 || !CampaignPlanet.IsDemoDestination(marker.PlanetId)) return;
             int segments = Mathf.Min(marker.Goal, 10);
             int filled = Mathf.FloorToInt((float)marker.Completed / marker.Goal * segments);
             float pitch = Mathf.Min(11f, 66f / segments);

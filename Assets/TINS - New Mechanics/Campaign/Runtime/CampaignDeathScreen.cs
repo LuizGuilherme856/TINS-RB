@@ -31,9 +31,10 @@ namespace TINS.Campaign
         {
             screenCanvas = GetComponent<Canvas>();
             retryButton = Instantiate(returnButton, summary.transform, false);
-            retryButton.name = "Tentar de novo";
+            retryButton.name = CampaignText.Pick("Tentar de novo", "Try again");
             retryButton.GetComponentInChildren<TMP_Text>(true).text = retryButton.name;
             CampaignButtonFeedback.Attach(retryButton);
+            returnButton.GetComponentInChildren<TMP_Text>(true).text = CampaignText.Pick("Voltar à nave", "Return to ship");
             CampaignButtonFeedback.Attach(returnButton);
             retryButton.onClick.AddListener(() => Continue(true));
             returnButton.onClick.AddListener(() => Continue(false));
@@ -61,7 +62,7 @@ namespace TINS.Campaign
             shade.transform.SetSiblingIndex(summary.transform.GetSiblingIndex());
             shade.gameObject.SetActive(false);
 
-            reason.text = towerDestroyed ? "FORNALHA DESTRUÍDA" : "VOCÊ FOI DERROTADO";
+            reason.text = towerDestroyed ? CampaignText.Pick("FORNALHA DESTRUÍDA", "FURNACE DESTROYED") : CampaignText.Pick("VOCÊ FOI DERROTADO", "DEFEAT");
             Place(reason.rectTransform, top, 0, -52, 860, 60);
             Type(reason, 44, true, T.danger);
             Shadow(reason);
@@ -89,8 +90,8 @@ namespace TINS.Campaign
             }
 
             var defense = Card("Defesa", -222);
-            Label(defense, "Tempo de defesa", -102, 22, 190, 22, T.secondary);
-            Label(defense, "Inimigos abatidos", 102, 22, 190, 22, T.secondary);
+            Label(defense, CampaignText.Pick("Tempo de defesa", "Defense time"), -102, 22, 190, 22, T.secondary);
+            Label(defense, CampaignText.Pick("Inimigos abatidos", "Enemies slain"), 102, 22, 190, 22, T.secondary);
             var clock = Label(defense, "00:00", -102, -14, 190, 35, T.ink);
             var kills = Label(defense, "0", 102, -14, 190, 35, T.ink);
             var divider = Layer(defense, "Divisor", T.muted);
@@ -99,10 +100,10 @@ namespace TINS.Campaign
             var expedition = Card("Expedição", 222);
             int collected = mission.SoulsCollected;
             Label(expedition, mission.Planet.displayName, 0, 30, 388, 25, T.gold);
-            Label(expedition, $"Coleta  {collected:N0}     ·     Bônus  +{souls - collected:N0}", 0, 0, 388, 23, T.ink);
-            Label(expedition, $"Almas entregues já incluídas   {mission.SoulsDelivered:N0}", 0, -29, 388, 19, T.secondary);
+            Label(expedition, (CampaignText.English ? $"Collected  {collected:N0}     ·     Bonus  +{souls - collected:N0}" : $"Coleta  {collected:N0}     ·     Bônus  +{souls - collected:N0}"), 0, 0, 388, 23, T.ink);
+            Label(expedition, (CampaignText.English ? $"Includes delivered souls   {mission.SoulsDelivered:N0}" : $"Almas entregues já incluídas   {mission.SoulsDelivered:N0}"), 0, -29, 388, 19, T.secondary);
 
-            reward.text = "Ganho total   " + CampaignCatalog.ResourceIcon("almas") + $"+{souls:N0}";
+            reward.text = CampaignText.Pick("Ganho total   ", "Total earned   ") + CampaignCatalog.ResourceIcon("almas") + $"+{souls:N0}";
             if (!string.IsNullOrEmpty(materials)) reward.text += $"   {materials}";
             Place(reward.rectTransform, bottom, 0, 116, 844, 44);
             Type(reward, 31, true, T.light);
@@ -194,8 +195,9 @@ namespace TINS.Campaign
             if (!summary.interactable || CampaignMissionVignette.IsLoading) return;
             summary.interactable = false;
             CampaignAudio.Request(retry ? CampaignCue.Forward : CampaignCue.Back);
-            if (retry) mission.RetryMission();
-            else returnToBase?.Invoke();
+            EventSystem.current?.SetSelectedGameObject(null);
+            gameObject.SetActive(false);
+            mission.ExtractAfterDefeat(retry, returnToBase);
         }
     }
 }

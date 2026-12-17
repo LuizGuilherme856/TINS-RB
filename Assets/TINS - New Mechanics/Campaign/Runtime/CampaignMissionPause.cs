@@ -13,10 +13,10 @@ namespace TINS.Campaign
         private bool couldMove;
         private GameObject previousSelection;
 
-        internal static CampaignMissionPause Create(Transform parent, PlayerInputHandler player, TMP_Text style)
+        internal static CampaignMissionPause Create(CampaignMissionRuntime mission, PlayerInputHandler player, TMP_Text style)
         {
             var screen = new GameObject("Pausa da expedição", typeof(Canvas), typeof(CanvasScaler), typeof(GraphicRaycaster), typeof(Image));
-            screen.transform.SetParent(parent, false);
+            screen.transform.SetParent(mission.transform, false);
             var menu = screen.AddComponent<CampaignMissionPause>();
             menu.player = player;
             var canvas = screen.GetComponent<Canvas>();
@@ -29,29 +29,38 @@ namespace TINS.Campaign
             screen.GetComponent<Image>().color = new Color(0.04f, 0.025f, 0.065f, .78f);
 
             var panel = new GameObject("Painel", typeof(RectTransform), typeof(Image)).GetComponent<Image>();
-            Place(panel.rectTransform, screen.transform, Vector2.zero, new Vector2(420f, 190f));
+            Place(panel.rectTransform, screen.transform, Vector2.zero, new Vector2(450f, 354f));
             panel.color = new Color32(31, 21, 41, 255);
-            var title = MakeLabel(panel.transform, style, "Expedição pausada", 34f);
-            Place(title.rectTransform, panel.transform, new Vector2(0, 44), new Vector2(380, 58));
+            var title = MakeLabel(panel.transform, style, CampaignText.Pick("Expedição pausada", "Expedition paused"), 34f);
+            Place(title.rectTransform, panel.transform, new Vector2(0, 116), new Vector2(394, 58));
 
-            var button = new GameObject("Continuar", typeof(RectTransform), typeof(Image), typeof(Button));
-            var art = button.GetComponent<Image>();
-            art.color = new Color32(120, 68, 108, 255);
-            Place(art.rectTransform, panel.transform, new Vector2(0, -40), new Vector2(260, 60));
-            var label = MakeLabel(button.transform, style, "Continuar", 27f);
-            Place(label.rectTransform, button.transform, Vector2.zero, new Vector2(250, 56));
-            menu.resume = button.GetComponent<Button>();
-            menu.resume.onClick.AddListener(menu.Toggle);
-            CampaignButtonFeedback.Attach(menu.resume);
             UIChrome.Panel(panel);
             UIChrome.Type(title,36,true);
-            UIChrome.Action(menu.resume,true);
+            menu.resume = AddButton(CampaignText.Pick("Continuar", "Resume"), 38, menu.Toggle, true);
+            AddButton(CampaignText.Pick("Reiniciar missão", "Restart mission"), -35, () => mission.ExitPause(true));
+            AddButton(CampaignText.Pick("Menu principal", "Main menu"), -108, () => mission.ExitPause(false));
+
+            Button AddButton(string caption, float y, UnityEngine.Events.UnityAction click, bool primary = false)
+            {
+                var art = UIChrome.Layer(panel.transform, caption, Color.white);
+                art.raycastTarget = true;
+                UIChrome.Place(art.rectTransform, UIChrome.Center, 0, y, 338, 58);
+                var button = art.gameObject.AddComponent<Button>();
+                button.targetGraphic = art;
+                var label = MakeLabel(art.transform, style, caption, 27f);
+                Place(label.rectTransform, art.transform, Vector2.zero, new Vector2(318, 54));
+                button.onClick.AddListener(click);
+                CampaignButtonFeedback.Attach(button);
+                UIChrome.Action(button, primary);
+                return button;
+            }
             screen.SetActive(false);
             return menu;
         }
 
         internal void Toggle()
         {
+            if (CampaignMissionVignette.IsLoading || CampaignInterface.Switching) return;
             if (gameObject.activeSelf)
             {
                 CampaignAudio.Play(CampaignSound.Resume, .3f, replacesClick: true);

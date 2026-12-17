@@ -111,7 +111,7 @@ namespace TINS.Campaign
             groundLight.intensity = intensity * 1.4f * contact;
         }
 
-        internal IEnumerator Lift(Health passenger, Transform companion = null)
+        internal IEnumerator Lift(Health passenger, Transform companion = null, bool emergency = false)
         {
             lifting = true;
             CampaignAudio.Extract();
@@ -144,8 +144,17 @@ namespace TINS.Campaign
                 Vector3 above = camera.ViewportToWorldPoint(new Vector3(.5f, 1.18f, depth));
                 liftHeight = Mathf.Max(3f, above.y - center.y);
             }
-            const float duration = 1.65f;
-            for (float elapsed = 0f; ; elapsed += Time.deltaTime)
+            if (emergency)
+            {
+                const float arrival = .32f;
+                for (float elapsed = 0f; elapsed < arrival; elapsed += Time.unscaledDeltaTime)
+                {
+                    SetBeam(.8f, 1f, Mathf.SmoothStep(0f, 1f, elapsed / arrival));
+                    yield return null;
+                }
+            }
+            float duration = emergency ? .65f : 1.65f;
+            for (float elapsed = 0f; ; elapsed += emergency ? Time.unscaledDeltaTime : Time.deltaTime)
             {
                 float t = Mathf.Clamp01(elapsed / duration);
                 float gather = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0f, .32f, t));
@@ -157,8 +166,8 @@ namespace TINS.Campaign
                 if (t >= 1f) break;
                 yield return null;
             }
-            const float retractDuration = .35f;
-            for (float elapsed = 0f; elapsed < retractDuration; elapsed += Time.deltaTime)
+            float retractDuration = emergency ? .16f : .35f;
+            for (float elapsed = 0f; elapsed < retractDuration; elapsed += emergency ? Time.unscaledDeltaTime : Time.deltaTime)
             {
                 float left = 1f - elapsed / retractDuration;
                 SetBeam(left, .82f * left);

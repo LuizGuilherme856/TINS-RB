@@ -63,6 +63,14 @@ namespace TINS.Campaign
             if (souls >= 0 && (amount > souls || count > collected)) Burst(wallet.rectTransform,true);
             souls = amount;
             collected = count;
+            if (CampaignText.English)
+            {
+                wallet.text = (count > 0 ? CampaignCatalog.ResourceIcon(resource) + count + "    " : "") +
+                    CampaignCatalog.ResourceIcon("almas") + $" {earned} collected\n" +
+                    $"<color=#8CECE2>{amount} carried   ·   {delivered} delivered</color>\n" +
+                    (resolved ? "" : $"<size=85%>Furnace heals in {mission.UntilNextHeal} {(mission.UntilNextHeal == 1 ? "soul" : "souls")}</size>");
+                return;
+            }
             wallet.text = (count > 0 ? CampaignCatalog.ResourceIcon(resource) + count + "    " : "") +
                 CampaignCatalog.ResourceIcon("almas") + $" {earned} {(earned == 1 ? "coletada" : "coletadas")}\n" +
                 $"<color=#8CECE2>{amount} em mãos   ·   {delivered} {(delivered == 1 ? "entregue" : "entregues")}</color>\n" +

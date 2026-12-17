@@ -158,13 +158,14 @@ namespace TINS.Campaign
         }
 
         // Reserve the remaining segment, including pauses for petting. A sleeping cat reserves a point.
-        private bool ClearPath(Resident mover, Vector2 goal)
+        private bool ClearPath(Resident mover, Vector2 goal, Resident partner = null)
         {
             Vector2 start = mover.cat.Position;
             foreach (var other in residents)
             {
-                if (other == mover) continue;
-                Vector2 a = other.cat.Position;
+                if (other == mover || other == partner || other == chaser) continue;
+                // A playing pair reserves the entire path, including the return chase.
+                Vector2 a = other == runner ? home + Stops[chaser.destination] : other.cat.Position;
                 Vector2 b = home + Stops[other.destination];
                 if (TooClose(a, start, goal) || TooClose(b, start, goal) ||
                     TooClose(start, a, b) || TooClose(goal, a, b)) return false;
@@ -175,6 +176,104 @@ namespace TINS.Campaign
                     Vector2.Dot(start - a, m) * Vector2.Dot(goal - a, m) < 0f) return false;
             }
             return true;
+        }
+
+        private enum PlayPhase { Approach, Paw, Chase }
+        private const float PlayGap = 1.4f;
+        private Resident runner, chaser;
+        private PlayPhase playPhase;
+        private int runsLeft;
+        private float playDelay = 1.6f;
+
+        private bool ReadyToPlay(Resident resident) =>
+            resident.rest > 0f && resident.CanPet && resident.lookAtPlayer <= 0f &&
+            (resident.cat.Position - (Vector2)player.position).sqrMagnitude > 2.2f * 2.2f;
+
+        private void TryStartPlay()
+        {
+            // Pick an unobstructed stretch between two idle cats, away from the player.
+            playDelay = Random.Range(1f, 2f);
+            int pairs = 0;
+            Resident first = null, second = null;
+            for (int i = 0; i < residents.Count; i++)
+            {
+                var a = residents[i];
+                if (!ReadyToPlay(a)) continue;
+                for (int j = i + 1; j < residents.Count; j++)
+                {
+                    var b = residents[j];
+                    if (!ReadyToPlay(b)) continue;
+                    Vector2 start = a.cat.Position, end = b.cat.Position;
+                    float length = Vector2.Distance(start, end);
+                    if (length < 3.8f || length > 7.5f || TooClose(player.position, start, end)) continue;
+                    if (!ClearPath(a, end, b) || Random.Range(0, ++pairs) != 0) continue;
+                    first = a;
+                    second = b;
+                }
+            }
+            if (first == null) return;
+            (runner, chaser) = Random.value < .5f ? (first, second) : (second, first);
+            playPhase = PlayPhase.Approach;
+            runsLeft = Random.Range(1, 3);
+        }
+
+        private void EndPlay()
+        {
+            // Each cat can walk back to its own stop, even after a pet interrupts the game.
+            runner.rest = chaser.rest = 0f;
+            runner = chaser = null;
+            playDelay = Random.Range(14f, 26f);
+        }
+
+        private void UpdatePlay(Resident nearest)
+        {
+            if (runner == null)
+            {
+                playDelay -= Time.deltaTime;
+                if (playDelay <= 0f) TryStartPlay();
+                if (runner == null) return;
+            }
+            if (nearest == runner || nearest == chaser)
+            {
+                EndPlay();
+                return;
+            }
+
+            var lead = runner.cat;
+            var tail = chaser.cat;
+            Vector2 finish = home + Stops[runner.destination];
+            Vector2 direction = (finish - tail.Position).normalized;
+            if (playPhase == PlayPhase.Approach)
+            {
+                Vector2 meeting = tail.Position + direction * PlayGap;
+                lead.Move(meeting, 3.2f);
+                lead.Animate(CampaignCat.Pose.Walk);
+                tail.Face(lead.Position.x - tail.Position.x);
+                tail.Animate(CampaignCat.Pose.Idle2);
+                if (lead.Position == meeting) playPhase = PlayPhase.Paw;
+            }
+            else if (playPhase == PlayPhase.Paw)
+            {
+                lead.Face(tail.Position.x - lead.Position.x);
+                tail.Face(lead.Position.x - tail.Position.x);
+                lead.Animate(CampaignCat.Pose.Paw);
+                tail.Animate(CampaignCat.Pose.Paw);
+                if (lead.FinishedCycle(CampaignCat.Pose.Paw)) playPhase = PlayPhase.Chase;
+            }
+            else
+            {
+                lead.Move(finish, 5f);
+                tail.Move(lead.Position - direction * PlayGap, 5.2f);
+                lead.Animate(CampaignCat.Pose.Run);
+                tail.Animate(CampaignCat.Pose.Run);
+                if (lead.Position != finish) return;
+                if (--runsLeft == 0) EndPlay();
+                else
+                {
+                    (runner, chaser) = (chaser, runner);
+                    playPhase = PlayPhase.Paw;
+                }
+            }
         }
 
         private void ChooseDestination(Resident mover)
@@ -239,13 +338,14 @@ namespace TINS.Campaign
         internal void Tick(bool active, bool nearStation)
         {
             var nearest = active && !nearStation ? Nearest() : null;
+            if (active && Time.timeScale > 0f && residents.Count > 1) UpdatePlay(nearest);
             foreach (var resident in residents)
             {
                 bool close = resident == nearest;
                 resident.cat.Prompt(close && resident.CanPet);
                 if (!active || Time.timeScale <= 0f) continue;
                 if (!close) resident.pets = 0;
-                UpdateResident(resident, close);
+                if (resident != runner && resident != chaser) UpdateResident(resident, close);
             }
         }
 
@@ -306,6 +406,7 @@ namespace TINS.Campaign
         {
             var resident = Nearest();
             if (resident == null || !resident.CanPet || Time.timeScale <= 0f) return;
+            if (resident == runner || resident == chaser) EndPlay();
             var cat = resident.cat;
             cat.Prompt(false);
             if (++resident.pets >= PetLimit)

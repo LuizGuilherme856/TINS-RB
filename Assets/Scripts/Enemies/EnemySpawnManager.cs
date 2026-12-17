@@ -574,17 +574,23 @@ public sealed class EnemySpawnManager : MonoBehaviour
         if (preferred.sqrMagnitude < .01f) preferred = Random.insideUnitCircle.normalized;
         if (preferred.sqrMagnitude < .01f) preferred = Vector2.up;
         float radius = MinimumSpawnDistance + .75f;
+        var routes = CampaignMissionRuntime.Active?.CityRoutes;
+        bool bounded = routes != null && routes.Bounded;
+        int samples = bounded ? 32 : 8;
         Vector3 candidate;
         do
         {
-            for (int i = 0; i < 8; i++)
+            for (int i = 0; i < samples; i++)
             {
-                var direction = Quaternion.Euler(0f, 0f, i * 45f) * preferred.normalized;
+                // Search both sides of the requested heading on a finite ice shelf.
+                int offset = bounded ? ((i % 2 == 0) ? -i / 2 : (i + 1) / 2) : i;
+                var direction = Quaternion.Euler(0f, 0f, offset * (360f / samples)) * preferred.normalized;
                 candidate = SpawnCenter + direction * radius;
                 if (IsHiddenCampaignSpawn(candidate)) return candidate;
             }
             radius += 2f;
-        } while (true);
+        } while (!bounded || radius <= Vector2.Distance(SpawnCenter, routes.FarthestPoint));
+        return routes.FarthestPoint;
     }
 
     private float MinimumSpawnDistance
