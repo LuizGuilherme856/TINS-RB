@@ -8,10 +8,7 @@ sampler2D _VelariaShadows;
 sampler2D _VelariaActorShadows;
 sampler2D _VelariaSurface;
 
-half SceneryVisibility(float2 world, float2 player)
-{
-    return smoothstep(1.15, 4.25, distance(world, player));
-}
+float _VelariaShadowStrength;
 
 half3 VelariaLight(float2 world, half3 albedo, float2 player, inout half3 flash)
 {
@@ -64,9 +61,7 @@ half3 VelariaLight(float2 world, half3 albedo, float2 player, inout half3 flash)
     if (any(uvShadow < 0) || any(uvShadow > 1)) shadows = 0;
     // R = contact and low props, G = cars/signals, B = trees, A = buildings.
     // Each projected volume loses height towards its tip.
-    // Small props fade away near the player. Their contact marks should
-    // follow that fade instead of remaining as detached spots on the road.
-    half shadow = tier == 0 ? shadows.r * SceneryVisibility(world, player) : 0;
+    half shadow = tier == 0 ? shadows.r : 0;
     // Actors receive no proximity fade and cast only onto the road.
     if (tier == 0 && all(uvShadow >= 0) && all(uvShadow <= 1))
         shadow = max(shadow, tex2D(_VelariaActorShadows, uvShadow).r);
@@ -79,7 +74,7 @@ half3 VelariaLight(float2 world, half3 albedo, float2 player, inout half3 flash)
     half luminance = dot(albedo, half3(.2126, .7152, .0722));
     half3 ambient = lerp(albedo, luminance.xxx, .32h) * half3(.18h, .16h, .36h);
     half3 lit = albedo * half3(1.035h, 1, .955h);
-    half visibility = 1 - saturate(shadow * 1.28h);
+    half visibility = 1 - saturate(shadow * _VelariaShadowStrength * 1.28h);
     visibility *= visibility;
     half3 color = lerp(ambient, lit, direct * visibility);
     color += sqrt(max(albedo, 0)) * half3(.88h, .68h, .40h) * (rim * visibility);

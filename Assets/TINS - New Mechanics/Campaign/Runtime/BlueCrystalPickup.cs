@@ -2,7 +2,7 @@ using UnityEngine;
 using TINS.Campaign;
 using MoreMountains.Feedbacks;
 
-/// <summary>Simple generated blue-crystal pickup; no external art asset required.</summary>
+/// <summary>A soul on the ground, orbiting its carrier or travelling to the furnace.</summary>
 [RequireComponent(typeof(Collider2D), typeof(Rigidbody2D))]
 public sealed class BlueCrystalPickup : MonoBehaviour
 {
@@ -29,6 +29,7 @@ public sealed class BlueCrystalPickup : MonoBehaviour
     private Vector3 absorbStart;
     private Vector3 absorbTarget;
     private Vector3 absorbStartScale;
+    private SpriteRenderer[] sparks;
     private MMF_Player skillCheckFailurePlayer;
 
     private void Awake()
@@ -45,7 +46,8 @@ public sealed class BlueCrystalPickup : MonoBehaviour
             // when no sprite was assigned, and preserve the Inspector tint.
             if (spriteRenderer.sprite == null)
                 spriteRenderer.sprite = GetCrystalSprite();
-            spriteRenderer.sortingOrder = 20;
+            spriteRenderer.sortingLayerName = "Player";
+            spriteRenderer.sortingOrder = SpriteLayerByYValue.OrderAt(transform.position.y);
         }
     }
 
@@ -111,7 +113,10 @@ public sealed class BlueCrystalPickup : MonoBehaviour
         if (body != null)
             body.simulated = false;
         if (spriteRenderer != null)
+        {
+            spriteRenderer.sortingLayerName = "AbovePlayer";
             spriteRenderer.sortingOrder = 25 + index;
+        }
 
         if (joiningOrbit && carrier != null)
             carriedOrbitAngle = carrier.GetPlayerOrbitPhase(index);
@@ -135,6 +140,21 @@ public sealed class BlueCrystalPickup : MonoBehaviour
         absorbStart = transform.position;
         absorbTarget = center;
         absorbStartScale = transform.localScale;
+        if (!spriteRenderer) return;
+        // Ghosts reuse only the pixel sprite, never the pickup, its colliders or light.
+        sparks = new SpriteRenderer[5];
+        for (int i = 0; i < sparks.Length; i++)
+        {
+            var spark = new GameObject("Rastro da alma").AddComponent<SpriteRenderer>();
+            spark.transform.SetParent(transform, false);
+            spark.sprite = spriteRenderer.sprite;
+            spark.sharedMaterial = spriteRenderer.sharedMaterial;
+            spark.sortingLayerID = spriteRenderer.sortingLayerID;
+            spark.sortingOrder = spriteRenderer.sortingOrder - 1 - i;
+            spark.transform.localScale = spriteRenderer.transform.localScale * (.86f - .12f * i);
+            spark.enabled = false;
+            sparks[i] = spark;
+        }
     }
 
     public void PlaySkillCheckFailureFeedback()
@@ -152,6 +172,7 @@ public sealed class BlueCrystalPickup : MonoBehaviour
     {
         if (!isCarried)
         {
+            if (spriteRenderer) spriteRenderer.sortingOrder = SpriteLayerByYValue.OrderAt(transform.position.y);
             AttractToCollector();
             return;
         }
@@ -161,11 +182,24 @@ public sealed class BlueCrystalPickup : MonoBehaviour
         {
             absorbElapsed += Time.unscaledDeltaTime;
             float t = Mathf.Clamp01(absorbElapsed / absorbDuration);
-            float eased = 1f - Mathf.Pow(1f - t, 3f);
+            // Keep most of the transfer visible, even for rapidly delivered souls.
+            float eased = t * t;
             transform.position = Vector3.LerpUnclamped(absorbStart, absorbTarget, eased);
-            // Keep the soul readable in flight, then shrink it as it enters the tree.
-            float shrinkProgress = Mathf.InverseLerp(.7f, 1f, t);
+            float shrinkProgress = Mathf.InverseLerp(.88f, 1f, t);
             transform.localScale = absorbStartScale * (1f - Mathf.SmoothStep(0f, 1f, shrinkProgress));
+            if (t >= 1f) return;
+            if (sparks != null)
+            {
+                for (int i = 0; i < sparks.Length; i++)
+                {
+                    float at = t - .065f * (i + 1);
+                    var spark = sparks[i];
+                    spark.enabled = at >= 0f;
+                    if (!spark.enabled) continue;
+                    spark.transform.position = Vector3.Lerp(absorbStart, absorbTarget, at * at);
+                    spark.color = new Color(.55f, .98f, 1f, (.84f - .13f * i) * (1 - Mathf.InverseLerp(.8f, 1f, t)));
+                }
+            }
             return;
         }
 

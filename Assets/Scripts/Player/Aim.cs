@@ -17,25 +17,18 @@ public class Aim : MonoBehaviour
 
     
 
-    void Update()
+    private void Update()
     {
-
         float angle = playerInput.GetAimAngle();
-        Aux.Print(angle.ToString(), showDebug);
+        if (showDebug) Aux.Print(angle.ToString(), true);
+        ApplyAngle(angle);
+    }
 
-     
-        if(angle>-90 && angle <= 90)
-        {
-            playerAnimation.SetFlipSprite(1);
-            transform.rotation = Quaternion.Euler(0, 0, angle);
-        }
-        else
-        {
-            playerAnimation.SetFlipSprite(-1);
-            transform.rotation = Quaternion.Euler(0, 0, 180+ angle);
-        }
-
-        
+    internal void ApplyAngle(float angle)
+    {
+        bool right = angle > -90f && angle <= 90f;
+        playerAnimation.SetFlipSprite(right ? 1 : -1);
+        transform.rotation = Quaternion.Euler(0, 0, right ? angle : 180f + angle);
     }
 
     public bool GetIsAimingRight()

@@ -122,9 +122,9 @@ namespace TINS.Campaign
                     CampaignSkillEffectType.BladeTurret =>
                         $"{description} Intervalo de {bonus.x:0.#} s.",
                     CampaignSkillEffectType.TowerHealth =>
-                        $"+{bonus.x:0.#} de vida máxima da árvore por nível.",
+                        $"+{bonus.x:0.#} de vida máxima da Fornalha Cósmica por nível.",
                     CampaignSkillEffectType.FlashRepulsion =>
-                    "Cada alma entregue dispara uma onda da árvore que afasta os invasores próximos.",
+                    "Cada alma entregue dispara uma onda da Fornalha Cósmica que afasta os invasores próximos.",
                 CampaignSkillEffectType.LightGrowth =>
                     "Cada alma expande mais a luz. Purifique a área mais rápido com menos entregas.",
                 CampaignSkillEffectType.GunDamage =>
@@ -139,9 +139,8 @@ namespace TINS.Campaign
             int activeRanks = Mathf.Max(0, Mathf.Min(rank, maximumRank) - Mathf.Max(1, effectStartsAtRank) + 1);
             Vector2 step = EffectPerRank;
             Vector2 total = step * activeRanks;
-            // Repulsion starts at twice the normal radius increment.
-            if (effectType == CampaignSkillEffectType.FlashRepulsion && activeRanks > 0)
-                total.y += step.y;
+            if (effectType == CampaignSkillEffectType.FlashRepulsion)
+                total.y = FurnaceRepulsion.Radius(activeRanks);
             return total;
         }
 

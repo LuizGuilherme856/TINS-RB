@@ -30,6 +30,17 @@ public class CapsuleSpawner : MonoBehaviour, IPoolImplementation
         shootingHandler.OnShoot += InstantiateCapsule;
     }
 
+    private void OnDisable()
+    {
+        if (shootingHandler) shootingHandler.OnShoot -= InstantiateCapsule;
+    }
+
+    private void OnDestroy()
+    {
+        capsulePool?.Clear();
+        capsulePool = null;
+    }
+
     private void InstantiateCapsule()
     {
 
@@ -82,6 +93,7 @@ public class CapsuleSpawner : MonoBehaviour, IPoolImplementation
     }
     public void OnDestroyPoolObject(PoolCreator obj)
     {
-        Destroy(obj.gameObject);
+        // With domain reload disabled, Unity can clear old pools after their scene has unloaded.
+        if (obj) Destroy(obj.gameObject);
     }
 }

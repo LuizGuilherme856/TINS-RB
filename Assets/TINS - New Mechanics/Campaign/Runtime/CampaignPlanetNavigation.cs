@@ -305,10 +305,13 @@ namespace TINS.Campaign
             selectedIndex = index;
             focusedPlanet.sprite = marker.PlanetArt.sprite;
             focusedPlanet.color = marker.PlanetArt.color;
+            var veins = rotations.TryGetValue(marker, out var rotation) ? rotation.Corruption : null;
+            ShowCorruption(focusedPlanet, veins);
+            ShowCorruption(detailImage, marker.UsesPlanetArtInDetails ? veins : null);
             detailImage.sprite = marker.DetailImage;
             planetName.text = planet.displayName;
             bool intro = !profile.IntroVictoryClaimed && planet.id == "velaria";
-            description.text = intro ? "Tutorial  ·  Proteja a árvore e entregue três almas para obter o Flash." : planet.description;
+            description.text = intro ? "Tutorial  ·  Proteja a Fornalha Cósmica e entregue três almas para obter o Flash." : planet.description;
             int minimum = intro ? CampaignProfile.IntroVictoryBonus + CampaignMissionTutorial.SoulGoal : planet.victorySouls;
             rewards.text = CampaignCatalog.Amount("almas", minimum) + "     " +
                 (intro ? "" : CampaignCatalog.Amount(planet.rewardResourceId, planet.rewardPerMission));
@@ -349,6 +352,19 @@ namespace TINS.Campaign
             Select(launchButton.interactable ? launchButton : backButton);
         }
 
+        private static void ShowCorruption(UnityEngine.UI.Image planetArt, Sprite veins)
+        {
+            var child = planetArt.transform.Find("Contaminação");
+            if (!child && !veins) return;
+            var tint = new Color(.66f, .55f, 1f, 1f);
+            var layer = child ? child.GetComponent<UnityEngine.UI.Image>() :
+                UIChrome.Layer(planetArt.transform, "Contaminação", tint);
+            layer.transform.SetAsFirstSibling();
+            layer.preserveAspect = planetArt.preserveAspect;
+            layer.sprite = veins;
+            layer.enabled = veins != null;
+        }
+
         private void LoadPlanetRotations()
         {
             foreach (CampaignPlanetMarker marker in markers)
@@ -364,6 +380,7 @@ namespace TINS.Campaign
                     marker.PlanetArt.sprite = placeholderSprites[marker];
                 }
                 rotations[marker] = new CampaignPlanetRotation(planet.id, stage);
+                ShowCorruption(marker.PlanetArt, rotations[marker].Corruption);
             }
         }
 

@@ -49,6 +49,7 @@ namespace TINS.Campaign
 
         private static readonly int PurificationWaveId = Shader.PropertyToID("_PurificationWave");
         private Vector4 purificationWave;
+        internal float ShadowStrength { get; set; } = 1f;
 
         public void SetPurificationWave(float radius, float width, float strength)
         {
@@ -195,7 +196,6 @@ namespace TINS.Campaign
             ResolveReferences();
             FitToCamera();
             ClampPlayerAtBreu();
-            UpdateSceneryShadows();
             UpdateMaterialProperties();
         }
 
@@ -253,18 +253,6 @@ namespace TINS.Campaign
             }
         }
 
-        private void UpdateSceneryShadows()
-        {
-            if (mapCasters == null || player == null) return;
-            // Match the sprite fade around the player so a faded prop cannot swallow the flash.
-            Vector2 focus = player.position;
-            foreach (var caster in mapCasters)
-            {
-                if (caster == null) continue;
-                bool visible = ((Vector2)caster.transform.position - focus).sqrMagnitude > 1.15f * 1.15f;
-                if (caster.enabled != visible) caster.enabled = visible;
-            }
-        }
 
         // Shared by the Scene preview and gameplay as the tower grows.
         public void ApplyPenumbraSettings(MaterialPropertyBlock block)
@@ -320,7 +308,7 @@ namespace TINS.Campaign
                 properties.SetFloat(SceneSpriteId, HasAuthoredFloor ? 1f : 0f);
                 if (cityLighting != null)
                 {
-                    cityLighting.Apply(properties, terrain, player, center, radius, width);
+                    cityLighting.Apply(properties, terrain, player, center, radius, width, ShadowStrength);
                     return;
                 }
                 terrain.SetPropertyBlock(properties);

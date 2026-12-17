@@ -12,6 +12,7 @@ namespace TINS.Campaign
         private const int PixelsPerUnit = 16;
         private const float ShadowLengthScale = 1.25f;
         private const float ShadowStrengthScale = 1.20f;
+        private static readonly int StrengthId = Shader.PropertyToID("_VelariaShadowStrength");
         private static readonly int BoundsId = Shader.PropertyToID("_VelariaBounds");
         private static readonly int ShadowsId = Shader.PropertyToID("_VelariaShadows");
         private static readonly int SurfaceId = Shader.PropertyToID("_VelariaSurface");
@@ -81,6 +82,12 @@ namespace TINS.Campaign
                 bool mirror = isCar ? name.EndsWith("D", StringComparison.Ordinal) :
                     name is "Cacamba_4" or "Cacamba_6" or "Cacamba_8" or "Cacamba_10" or "Cacamba_12";
                 Bounds bounds = sr.bounds;
+                // City sprites have foot pivots. The authored order only sorts the map within Default.
+                if (Application.isPlaying)
+                {
+                    sr.sortingLayerName = "Player";
+                    sr.sortingOrder = SpriteLayerByYValue.OrderAt(sr.transform.position.y);
+                }
                 Texture2D surface = isCar ? car : isBin ? bin : null;
                 float height = isCar ? 2.35f : isBin ? 1.36f : 0f;
                 if (p.tier == 4) surface = FacadeSurface(sr.sprite, out height);
@@ -336,10 +343,11 @@ namespace TINS.Campaign
         }
 
         public void Apply(MaterialPropertyBlock block, SpriteRenderer floor, Transform player,
-            Vector2 center, float radius, float penumbra)
+            Vector2 center, float radius, float penumbra, float shadowStrength = 1f)
         {
             Vector2 focus = player ? (Vector2)player.position : center;
-            actorShadows.Render(block, player, center, radius, penumbra);
+            block.SetFloat(StrengthId, shadowStrength);
+            if (shadowStrength > 0f) actorShadows.Render(block, player, center, radius, penumbra);
             block.SetVector(BoundsId, mapBounds);
             block.SetTexture(ShadowsId, shadows);
             block.SetVector(ProfileId, Vector4.zero);

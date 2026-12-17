@@ -68,9 +68,9 @@ public sealed class TowerCrystalDeposit : MonoBehaviour
         if (mission)
         {
             if (!mission.FurnaceReady) return;
-            if (furnace) furnace.SetRepulsion(mission.SkillEffect(CampaignSkillEffectType.FlashRepulsion).x > 0f);
-            DrawDeliveryBoundary(!mission.IsResolved && (mission.IsIntroMission || IsDepositing ||
-                (mission.CrystalCollector != null && mission.CrystalCollector.Count > 0)));
+            if (furnace) furnace.SetRepulsion(mission.FurnaceRank);
+            DrawDeliveryBoundary(!mission.IsResolved && !IsDepositing &&
+                (mission.IsIntroMission || (mission.CrystalCollector != null && mission.CrystalCollector.Count > 0)));
             if (mission.IsResolved || CampaignJourneyPopup.IsOpen) return;
         }
         if (nearbyPlayer == null || !nearbyPlayer.isActiveAndEnabled || nearbyPlayer.GetIsClone())
@@ -107,9 +107,7 @@ public sealed class TowerCrystalDeposit : MonoBehaviour
         var scale = transform.lossyScale;
         deliveryRing.transform.localScale = new Vector3(interactionRadius / Mathf.Abs(scale.x),
             interactionRadius / Mathf.Abs(scale.y), 1f);
-        float pulse = .7f + .2f * Mathf.Sin(Time.unscaledTime * 4f);
-        deliveryRing.startColor = deliveryRing.endColor = IsDepositing
-            ? new Color(.55f, 1f, .68f, pulse) : new Color(.37f, .93f, 1f, pulse);
+        deliveryRing.startColor = deliveryRing.endColor = new Color(.37f, .93f, 1f, .72f);
     }
 
     private void FindNearbyPlayer()
@@ -196,8 +194,8 @@ public sealed class TowerCrystalDeposit : MonoBehaviour
             elapsed += Time.deltaTime;
             float t = Mathf.Clamp01(elapsed / Mathf.Max(0.01f, pulseDuration));
             purificationReveal.Radius = Mathf.Lerp(from, to, t);
-            float pulse = 1f + Mathf.Sin(t * Mathf.PI) * pulseAmplitude;
-            transform.localScale = baseScale * pulse;
+            if (!furnace)
+                transform.localScale = baseScale * (1f + Mathf.Sin(t * Mathf.PI) * pulseAmplitude);
             yield return null;
         }
         purificationReveal.Radius = to;

@@ -54,6 +54,15 @@ namespace TINS.Campaign
             }, null);
             titleSettingsButton.onClick.AddListener(() => LoadMenuScene(SettingsScene));
             CampaignMenuStyle.Apply(explore, true);
+            var credit = new GameObject("Créditos musicais", typeof(RectTransform), typeof(TextMeshProUGUI))
+                .GetComponent<TextMeshProUGUI>();
+            credit.rectTransform.SetParent(explore.GetComponentInParent<Canvas>().rootCanvas.transform, false);
+            UIChrome.Place(credit.rectTransform, Vector2.right, -184f, 27f, 328f, 32f);
+            credit.alignment = TextAlignmentOptions.Right;
+            credit.raycastTarget = false;
+            credit.text = "Música composta por Mr Pepê";
+            UIChrome.Type(credit, 21f, false, UIChrome.T.secondary);
+            UIChrome.Shadow(credit);
             ShowTitleOptions(false);
             if (focusSettingsOnReturn) CampaignAudio.Play(CampaignSound.ReturnTitle, .26f);
             var firstButton = focusSettingsOnReturn ? titleSettingsButton : explore;

@@ -61,6 +61,7 @@ namespace TINS.Campaign
                 foreach (Transform item in sceneCaches)
                 {
                     if (!item.gameObject.activeSelf || !item.TryGetComponent(out SpriteRenderer cache)) continue;
+                    SortOnGround(cache);
                     if (remaining.Count < planet.resourceCacheCount) remaining.Add(cache);
                     else item.gameObject.SetActive(false);
                 }
@@ -92,8 +93,8 @@ namespace TINS.Campaign
                     Mathf.Round(position.y * PixelsPerUnit) / PixelsPerUnit,
                     0f);
                 var renderer = cache.AddComponent<SpriteRenderer>();
-                renderer.sortingOrder = 15;
                 renderer.sprite = planet.resourceCacheSprite;
+                SortOnGround(renderer);
                 if (highlightMaterial != null) renderer.sharedMaterial = highlightMaterial;
                 remaining.Add(renderer);
             }
@@ -108,6 +109,12 @@ namespace TINS.Campaign
             timing.ConfigureManualPrompt("F   ·   ACERTE A MARCA");
             timingObject.SetActive(true);
             return timing;
+        }
+
+        private static void SortOnGround(SpriteRenderer cache)
+        {
+            cache.sortingLayerName = "Player";
+            cache.sortingOrder = SpriteLayerByYValue.OrderAt(cache.bounds.min.y);
         }
 
         private void Highlight(SpriteRenderer cache, bool visible)

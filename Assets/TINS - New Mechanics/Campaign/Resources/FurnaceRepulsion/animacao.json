@@ -1,0 +1,69 @@
+{
+  "niveis": [
+    "B1",
+    "B2",
+    "B3",
+    "B4"
+  ],
+  "raios_px": [
+    39,
+    57,
+    75,
+    93
+  ],
+  "frames": 16,
+  "colunas": 4,
+  "linhas": 4,
+  "ordem": "esquerda para direita, de cima para baixo",
+  "duracao_ms": [
+    80,
+    60,
+    60,
+    50,
+    50,
+    50,
+    40,
+    40,
+    40,
+    40,
+    50,
+    50,
+    50,
+    60,
+    70,
+    80
+  ],
+  "loop": false,
+  "impacto_frame_base_1": 6,
+  "torre": {
+    "quadro": [
+      64,
+      53
+    ],
+    "centro_onda_desde_topo_esquerdo": [
+      32,
+      34
+    ]
+  },
+  "onda": {
+    "quadro": [
+      208,
+      144
+    ],
+    "centro": [
+      104,
+      72
+    ]
+  },
+  "completa": {
+    "quadro": [
+      208,
+      144
+    ],
+    "origem_torre": [
+      72,
+      38
+    ]
+  },
+  "nota": "Use completa OU torre com onda. GIFs repetem para demonstracao."
+}

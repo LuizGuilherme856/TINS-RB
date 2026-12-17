@@ -66,7 +66,7 @@ namespace TINS.Campaign
             wallet.text = (count > 0 ? CampaignCatalog.ResourceIcon(resource) + count + "    " : "") +
                 CampaignCatalog.ResourceIcon("almas") + $" {earned} {(earned == 1 ? "coletada" : "coletadas")}\n" +
                 $"<color=#8CECE2>{amount} em mãos   ·   {delivered} {(delivered == 1 ? "entregue" : "entregues")}</color>\n" +
-                (resolved ? "" : $"<size=85%>Cura da árvore em {mission.UntilNextHeal} {(mission.UntilNextHeal == 1 ? "alma" : "almas")}</size>");
+                (resolved ? "" : $"<size=85%>Cura da Fornalha Cósmica em {mission.UntilNextHeal} {(mission.UntilNextHeal == 1 ? "alma" : "almas")}</size>");
         }
     }
 }

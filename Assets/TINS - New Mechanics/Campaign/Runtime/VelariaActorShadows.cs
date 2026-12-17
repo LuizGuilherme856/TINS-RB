@@ -66,7 +66,9 @@ namespace TINS.Campaign
             // A pool can reuse an enemy before the next LateUpdate.
             foreach (var actor in enemies)
                 if (actor.enemy == enemy) return;
-            enemies.Add(new Actor(enemy.transform, enemy));
+            var caster = new Actor(enemy.transform, enemy);
+            if (Application.isPlaying && caster.body) caster.body.sortingLayerName = "Player";
+            enemies.Add(caster);
         }
 
         internal void Render(MaterialPropertyBlock block, Transform player, Vector2 center, float radius, float penumbra)

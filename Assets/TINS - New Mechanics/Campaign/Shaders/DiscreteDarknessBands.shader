@@ -15,6 +15,7 @@ Shader "TINS/Campaign/Discrete Darkness Bands"
         _PurificationWave ("Purification Wave", Vector) = (0,0,0,0)
         [NoScaleOffset] _TerrainTiles ("16 px Terrain Tiles", 2D) = "white" {}
         [PerRendererData] _MainTex ("Sprite", 2D) = "white" {}
+        [HideInInspector] _VelariaShadowStrength ("Velaria shadow strength", Float) = 1
         [HideInInspector] _VelariaBounds ("Velaria map bounds", Vector) = (0,0,0,0)
         [HideInInspector] _VelariaProfile ("Velaria receiver", Vector) = (0,0,0,0)
         [HideInInspector] _VelariaRect ("Velaria sprite bounds", Vector) = (0,0,0,0)
@@ -182,8 +183,12 @@ Shader "TINS/Campaign/Discrete Darkness Bands"
                     if (_VelariaBounds.z > 0 && _FloorMapParams.w > 0 && art.a < .99 &&
                         max(art.r, max(art.g, art.b)) < .045) discard;
                     opacity = art.a;
-                    if (_FloorMapParams.w > 0.5)
-                        opacity *= SceneryVisibility(i.world, _FloorMapParams.xy);
+                    // Only reveal a player who is actually behind a large canopy or facade.
+                    if (_VelariaProfile.x >= 3 && _FloorMapParams.y - .46 > _VelariaProfile.z)
+                    {
+                        float2 d = (i.world - _FloorMapParams.xy - float2(0, .25)) / float2(.85, 1.2);
+                        opacity *= lerp(.32, 1, smoothstep(.65, 1.45, length(d)));
+                    }
                     art.a *= _FloorMapParams.w;
                     clip(opacity - 0.001);
                 }

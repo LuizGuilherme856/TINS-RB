@@ -119,8 +119,6 @@ public class GunManager : MonoBehaviour
             return;
         }
         Refresh();
-        firePoint.localPosition = gunData.firePointOffset;
-        gunTransform.localPosition = gunData.posOffset;
     }
 
      
@@ -195,7 +193,10 @@ public class GunManager : MonoBehaviour
             CancelReload_TechBooh();
 
             if (gunData.gunType == GunType.hoveringShot) hoveringShotManager.StartShooting();
-            shootingHandler.InstantiateShot(firePoint.position, playerInput.GetAimAngle(), Ammo.Rounds);
+            // Input callbacks can fire before Aim.Update, especially on a fast direction change.
+            float angle = playerInput.GetAimAngle();
+            aim.ApplyAngle(angle);
+            shootingHandler.InstantiateShot(firePoint.position, angle, Ammo.Rounds);
 
             //Consume ammunition only when this weapon manager is not using infinite ammo.
             if (!infiniteAmmo)
@@ -330,9 +331,6 @@ public class GunManager : MonoBehaviour
         this.gunData = gunData;
         Refresh();
         CancelReload_TechBooh();
-        firePoint.localPosition = gunData.firePointOffset;
-         gunTransform.localPosition = gunData.posOffset;
-
 
     }
 
@@ -361,6 +359,9 @@ public class GunManager : MonoBehaviour
     private void Refresh()
     {
         if (gunData == null) return;
+        // Apply defaults before OnWeaponChange lets the campaign hands align the barrel.
+        gunTransform.localPosition = gunData.posOffset;
+        firePoint.localPosition = gunData.firePointOffset;
         spriteRenderer.sprite = gunData.sprite;
         shootingHandler.UpdateBulletData(aim, gunData);
         burstSize = gunData.burstSize;
@@ -369,6 +370,8 @@ public class GunManager : MonoBehaviour
         OnWeaponChange?.Invoke();
         //maxAmmo = gunData.maxAmmo;
     }
+
+    internal void SetMuzzlePosition(Vector3 position) => firePoint.position = position;
 
     public bool IsShooting()
     {

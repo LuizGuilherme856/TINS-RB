@@ -67,6 +67,7 @@ namespace TINS.Campaign
         private readonly List<GameObject> corpses = new();
         private readonly Dictionary<CampaignSkillEffectType, Vector2> skillEffects = new();
         private CampaignDefenseUpgrades defenses;
+        internal int FurnaceRank { get; private set; }
         public float SuperCriticalChance { get; private set; }
         public BlueCrystalInventory CrystalCollector => resolved ? null : soulInventory;
         public Vector2 SkillEffect(CampaignSkillEffectType effect) =>
@@ -353,40 +354,33 @@ namespace TINS.Campaign
         private IEnumerator ShowPlanetArrival()
         {
             const float duration = 3.5f;
-            var panel = new GameObject("Planet Arrival", typeof(RectTransform), typeof(CanvasGroup), typeof(UnityEngine.UI.Image));
+            var panel = new GameObject("Planet Arrival", typeof(RectTransform), typeof(CanvasGroup));
             var rect = (RectTransform)panel.transform;
             rect.SetParent(missionLabel.transform.parent, false);
-            rect.anchorMin = rect.anchorMax = new Vector2(.5f, .28f);
-            rect.sizeDelta = new Vector2(272f, 64f);
-            var background = panel.GetComponent<UnityEngine.UI.Image>();
-            background.color = new Color32(17, 15, 30, 210);
-            background.raycastTarget = false;
-            UIChrome.Slice(background,UIChrome.T.inset,Color.white);
+            UIChrome.Place(rect, new Vector2(.5f, 1), 0, -105, 560, 100);
             var group = panel.GetComponent<CanvasGroup>();
             group.alpha = 0f;
             group.blocksRaycasts = false;
             group.interactable = false;
 
-            int stage = CampaignPlanetRotation.StageFor(profile.MissionsOn(planet.id), planet.missionsToPurify);
-            string condition = stage switch
+            var star = UIChrome.Layer(rect, "Estrela", UIChrome.T.violet);
+            UIChrome.Icon(star, UIChrome.T.crest, UIChrome.T.violet);
+            UIChrome.Place(star.rectTransform, UIChrome.Center, 0, 32, 32, 32);
+            foreach (int side in new[] { -1, 1 })
             {
-                0 => "Contaminação crítica",
-                1 => "Contaminação alta",
-                2 => "Contaminação moderada",
-                3 => "Contaminação baixa",
-                _ => "Planeta purificado"
-            };
+                var line = UIChrome.Layer(rect, "Linha", UIChrome.T.violet);
+                UIChrome.Place(line.rectTransform, UIChrome.Center, side * 46, 32, 32, 3);
+            }
+
             var label = new GameObject("Location", typeof(RectTransform), typeof(TextMeshProUGUI)).GetComponent<TextMeshProUGUI>();
             label.rectTransform.SetParent(rect, false);
-            label.rectTransform.anchorMin = Vector2.zero;
-            label.rectTransform.anchorMax = Vector2.one;
-            label.rectTransform.sizeDelta = Vector2.zero;
+            UIChrome.Place(label.rectTransform, UIChrome.Center, 0, -19, 550, 65);
             label.alignment = TextAlignmentOptions.Center;
-            label.font = missionLabel.font;
-            UIChrome.Type(label,25,true);
-            label.color = new Color32(255, 240, 209, 255);
+            label.text = planet.displayName.ToUpperInvariant();
+            UIChrome.Type(label, 56, true, new Color32(255, 225, 171, 255));
+            label.characterSpacing = 6f;
             label.raycastTarget = false;
-            label.text = $"<b>{planet.displayName}</b>\n<size=72%><color=#D2C6DD>{condition}</color></size>";
+            UIChrome.Shadow(label);
 
             float elapsed = 0f;
             while (elapsed < duration && !resolved)
@@ -463,7 +457,7 @@ namespace TINS.Campaign
         {
             if (objectiveLabel == null || displayedDeliveries == SoulsDelivered) return;
             displayedDeliveries = SoulsDelivered;
-            objectiveLabel.text = $"Entregue almas à árvore · {displayedDeliveries}/{CampaignMissionTutorial.SoulGoal}";
+            objectiveLabel.text = $"Entregue almas à Fornalha Cósmica · {displayedDeliveries}/{CampaignMissionTutorial.SoulGoal}";
         }
 
         private void InteractWithNearbyObject()
@@ -490,7 +484,7 @@ namespace TINS.Campaign
             if (tower.currentLife > 0) CampaignAudio.Play(CampaignSound.FurnaceHit, .48f, .04f);
         }
 
-        private void OnDefenseCoreDestroyed() => Finish(false, "O centro de luz foi destruído.", true);
+        private void OnDefenseCoreDestroyed() => Finish(false, "A Fornalha Cósmica foi destruída.", true);
 
         private void Finish(bool success, string message, bool towerDestroyed = false)
         {
@@ -588,7 +582,7 @@ namespace TINS.Campaign
             var pointer = missionLabel != null && missionLabel.canvas != null && extractionArrow != null
                 ? CampaignExtractionPointer.Create(missionLabel.canvas, extractionArrow, extractionBeam) : null;
             playerInput?.SetCanMove(true);
-            if (objectiveLabel != null) objectiveLabel.text = "Purificação concluída! Entre no feixe ao lado da árvore para voltar à nave.";
+            if (objectiveLabel != null) objectiveLabel.text = "Purificação concluída! Entre no feixe ao lado da Fornalha Cósmica para voltar à nave.";
 
             float nextBeacon = 0f;
             while (!extractionBeam.IsReady || OffsetToExtraction.sqrMagnitude > extractionRadius * extractionRadius || Time.timeScale <= 0f || CampaignJourneyPopup.IsOpen ||
@@ -633,7 +627,7 @@ namespace TINS.Campaign
             RestoreDefeatTimeScale();
             string tip = upgrade
                 ? $"Você já pode comprar {upgrade.displayName} na estação de habilidades."
-                : "As almas entregues à árvore também voltam com você para a nave.";
+                : "As almas entregues à Fornalha Cósmica também voltam com você para a nave.";
             CampaignMissionVignette.LoadScene(CampaignTravel.BaseScene, tip);
         }
 
@@ -738,7 +732,10 @@ namespace TINS.Campaign
                 foreach (Rigidbody2D body in corpse.GetComponentsInChildren<Rigidbody2D>())
                     body.simulated = false;
                 arenaRadius = Mathf.Max(arenaRadius, offset.magnitude + distance);
-                throws.Add((corpse.transform, corpse.transform.position, direction, distance, Random.Range(-160f, 160f)));
+                // Fixed perspective corpses such as the Rastejante must stay upright during the burst.
+                bool upright = corpse.TryGetComponent<Rigidbody2D>(out var rigid) && rigid.freezeRotation &&
+                    !corpse.TryGetComponent<AnimatedEnemyCorpse>(out _);
+                throws.Add((corpse.transform, corpse.transform.position, direction, distance, upright ? 0f : Random.Range(-160f, 160f)));
             }
 
             if (purificationBurstSound != null)
@@ -765,6 +762,7 @@ namespace TINS.Campaign
                 float radius = Mathf.Lerp(initialRadius, arenaRadius, travel);
                 lightReveal.Radius = radius;
                 darkness?.SetPurificationWave(radius, 1.35f, 0.9f * (1f - progress));
+                if (darkness) darkness.ShadowStrength = 1f - Mathf.SmoothStep(0f, 1f, progress);
                 foreach (var launched in throws)
                     if (launched.body != null)
                         launched.body.SetPositionAndRotation(launched.start + (Vector3)(launched.direction * launched.distance * travel),
@@ -784,6 +782,8 @@ namespace TINS.Campaign
                 {
                     if (skill == null) continue;
                     int rank = profile.Rank(skill.id);
+                    if (skill.effectType == CampaignSkillEffectType.FlashRepulsion)
+                        FurnaceRank = Mathf.Clamp(rank, 0, skill.maximumRank);
                     Vector2 effect = skill.EffectAtRank(rank);
                     if (rank <= 0 || effect == Vector2.zero) continue;
                     skillEffects[skill.effectType] = SkillEffect(skill.effectType) + effect;

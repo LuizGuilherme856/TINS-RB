@@ -19,13 +19,13 @@ namespace TINS.Campaign
         private void Awake()
         {
             foreach (UnityEngine.UI.Image slot in healthSlots) AddSlot(slot);
-            treeLabel = new GameObject("Vida da árvore", typeof(RectTransform), typeof(TMPro.TextMeshProUGUI))
+            treeLabel = new GameObject("Vida da Fornalha Cósmica", typeof(RectTransform), typeof(TMPro.TextMeshProUGUI))
                 .GetComponent<TMPro.TMP_Text>();
             treeLabel.rectTransform.SetParent(transform, false);
-            treeLabel.text = "ÁRVORE";
+            treeLabel.text = "FORNALHA CÓSMICA";
             treeLabel.raycastTarget = false;
             treeLabel.alignment = TMPro.TextAlignmentOptions.Center;
-            UIChrome.Type(treeLabel, 25, true, UIChrome.T.gold);
+            UIChrome.Type(treeLabel, 21, true, UIChrome.T.gold);
             UIChrome.Shadow(treeLabel);
         }
 
@@ -111,7 +111,7 @@ namespace TINS.Campaign
                 r.anchoredPosition = new Vector2(stride * i, -8f);
             }
             float middle = (visibleSlots * stride - unit) * .5f;
-            UIChrome.Place(treeLabel.rectTransform, Vector2.up, middle, -size.y - 30f, 165, 32);
+            UIChrome.Place(treeLabel.rectTransform, Vector2.up, middle, -size.y - 30f, 230, 32);
         }
 
         private void Draw(int life, float now)

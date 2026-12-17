@@ -39,10 +39,12 @@ public class SpriteLayerByYValue : MonoBehaviour
         CancelInvoke(nameof(UpdateSortingLayer));
     }
 
+    public static int OrderAt(float footY, float offset = 0f) => -Mathf.RoundToInt(footY * 35f + offset);
+
     private void UpdateSortingLayer()
     {
         if (!isVisible || !ResolveReferences()) return;
-        spriteRenderer.sortingOrder = Mathf.RoundToInt(minPosition.position.y * 35f + addToLayer) * -1;
+        spriteRenderer.sortingOrder = OrderAt(minPosition.position.y, addToLayer);
     }
 
     private void OnBecameInvisible() => isVisible = false;

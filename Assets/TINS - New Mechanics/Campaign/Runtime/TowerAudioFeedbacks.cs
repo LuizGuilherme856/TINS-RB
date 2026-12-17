@@ -45,7 +45,7 @@ public sealed class TowerAudioFeedbacks : MonoBehaviour
         instance = this;
         skillCheckErrorPlayer = CreateAudioPlayer("MMF - Skill Check Error Audio", "skill check error sound");
         noChargesPlayer = CreateAudioPlayer("MMF - No Charges Audio", "no charges feedback");
-        crystalPickupPlayer = CreateAudioPlayer("MMF - Crystal Pickup Audio", "Soul collect SFX", soulPickupVolume);
+        crystalPickupPlayer = CreateAudioPlayer("MMF - Crystal Pickup Audio", "Soul collect SFX", Mathf.Clamp01(soulPickupVolume * 1.2f));
         crystalDeliveryClip = Resources.Load<AudioClip>("Audio/FurnaceDelivery");
         crystalDeliverySource = gameObject.AddComponent<AudioSource>();
         crystalDeliverySource.playOnAwake = false;

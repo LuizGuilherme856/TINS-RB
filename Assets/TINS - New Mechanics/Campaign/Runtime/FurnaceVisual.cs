@@ -19,12 +19,13 @@ namespace TINS.Campaign
         private FurnaceAudio sounds;
         private bool collapsed;
 
-        // FireA/animacoes.json. Each entry is the duration of one frame in milliseconds.
-        private static readonly int[] Durations = { 80,60,60,50,50,50,40,40,40,40,50,50,50,60,70,80 };
-        private const int ImpactFrame = 5;
+        private FurnaceRepulsion kit;
+        private bool animating;
+        private int[] Durations => kit.Durations;
+        private int ImpactFrame => kit.ImpactFrame;
         private int row, frame, targetRow;
         private double elapsed;
-        private bool hasRing;
+        private bool hasRing => kit != null;
 
         // Deposits can arrive faster than one animation. Reuse one wave renderer per concurrent soul.
         private sealed class Wave
@@ -37,7 +38,18 @@ namespace TINS.Campaign
         private readonly List<Wave> waves = new();
         public event Action Impact;
 
-        private void Awake() => sounds = GetComponent<FurnaceAudio>();
+        private void Awake()
+        {
+            sounds = GetComponent<FurnaceAudio>();
+            if (CampaignTravel.IsVelariaScene(gameObject.scene.name))
+            {
+                var group = gameObject.AddComponent<UnityEngine.Rendering.SortingGroup>();
+                group.sortingLayerName = "Player";
+                group.sortingOrder = SpriteLayerByYValue.OrderAt(transform.position.y - .8f);
+            }
+        }
+
+        private void OnDestroy() => kit?.Dispose();
 
         internal void HideForLanding()
         {
@@ -55,7 +67,7 @@ namespace TINS.Campaign
             row = targetRow = (Mathf.Clamp(stage, 1, 4) - 1) * 2;
             frame = 0;
             elapsed = 0;
-            hasRing = repulsion;
+            SetRepulsion(repulsion ? (CampaignMissionRuntime.Active?.FurnaceRank ?? 1) : 0);
             sounds?.SetFire(row / 2 + 1);
             DrawFire();
             DrawBase(-1);
@@ -69,11 +81,12 @@ namespace TINS.Campaign
             else targetRow = next;
         }
 
-        public void SetRepulsion(bool value)
+        public void SetRepulsion(int rank)
         {
-            if (collapsed || value == hasRing) return;
-            hasRing = value;
-            if (!value) CancelWaves();
+            if (collapsed || rank == (kit?.Rank ?? 0)) return;
+            CancelWaves();
+            kit?.Dispose();
+            kit = rank > 0 ? new FurnaceRepulsion(rank) : null;
             DrawBase(-1);
         }
 
@@ -87,8 +100,10 @@ namespace TINS.Campaign
 
         private void DrawBase(int activation)
         {
-            body.sprite = activation >= 0 ? activationFrames[activation] : hasRing ? ringBase : plainBase;
-            pulse.enabled = hasRing && activation < 0;
+            animating = activation >= 0;
+            body.sprite = animating ? kit.Body[activation] : hasRing ? kit.Idle : plainBase;
+            // The old pulse is sized for a single ring and would cover the new satellite arms.
+            pulse.enabled = false;
         }
 
         public void Activate()
@@ -106,9 +121,9 @@ namespace TINS.Campaign
             slot.started = Time.timeAsDouble;
             slot.index = 0;
             slot.endMs = Durations[0];
-            slot.renderer.sprite = waveFrames[0];
+            slot.renderer.sprite = kit.Wave[0];
             slot.renderer.enabled = true;
-            if (pulse.enabled) DrawBase(0);
+            if (!animating) DrawBase(0);
         }
 
         private void Update()
@@ -127,7 +142,7 @@ namespace TINS.Campaign
                 else sounds?.SetFire(row / 2 + 1);
             }
             if (changed) DrawFire();
-            if (hasRing && !pulse.enabled) AdvanceWaves(Time.timeAsDouble);
+            if (animating) AdvanceWaves(Time.timeAsDouble);
         }
 
         private void AdvanceWaves(double now)
@@ -146,7 +161,7 @@ namespace TINS.Campaign
                         break;
                     }
                     slot.endMs += Durations[slot.index];
-                    slot.renderer.sprite = waveFrames[slot.index];
+                    slot.renderer.sprite = kit.Wave[slot.index];
                     if (slot.index == ImpactFrame)
                     {
                         if (slot.audible) sounds.Release();
@@ -168,6 +183,7 @@ namespace TINS.Campaign
 
         private void CancelWaves()
         {
+            animating = false;
             wave.enabled = false;
             foreach (var slot in waves) slot.renderer.enabled = false;
         }

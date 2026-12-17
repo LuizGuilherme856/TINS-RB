@@ -1,0 +1,121 @@
+{
+  "file": "recarga-56x56.png",
+  "frameSize": [
+    56,
+    56
+  ],
+  "columns": 16,
+  "rows": 7,
+  "loop": true,
+  "durationsMs": [
+    140,
+    70,
+    80,
+    60,
+    60,
+    80,
+    110,
+    90,
+    70,
+    50,
+    90,
+    70,
+    60,
+    80,
+    60,
+    80
+  ],
+  "periodMs": 1250,
+  "pivot": [
+    28,
+    28
+  ],
+  "playerTopLeft": [
+    7,
+    5
+  ],
+  "playerSize": [
+    32,
+    32
+  ],
+  "origin": "top-left",
+  "animations": [
+    {
+      "name": "Recarga 01",
+      "from": 0,
+      "to": 15,
+      "loop": true,
+      "row": 0,
+      "sourcePivot": [
+        4,
+        11
+      ]
+    },
+    {
+      "name": "Recarga 02",
+      "from": 16,
+      "to": 31,
+      "loop": true,
+      "row": 1,
+      "sourcePivot": [
+        34,
+        12
+      ]
+    },
+    {
+      "name": "Recarga 03",
+      "from": 32,
+      "to": 47,
+      "loop": true,
+      "row": 2,
+      "sourcePivot": [
+        5,
+        23
+      ]
+    },
+    {
+      "name": "Recarga 04",
+      "from": 48,
+      "to": 63,
+      "loop": true,
+      "row": 3,
+      "sourcePivot": [
+        32,
+        23
+      ]
+    },
+    {
+      "name": "Recarga 05",
+      "from": 64,
+      "to": 79,
+      "loop": true,
+      "row": 4,
+      "sourcePivot": [
+        4,
+        38
+      ]
+    },
+    {
+      "name": "Recarga 06",
+      "from": 80,
+      "to": 95,
+      "loop": true,
+      "row": 5,
+      "sourcePivot": [
+        32,
+        35
+      ]
+    },
+    {
+      "name": "Recarga 07",
+      "from": 96,
+      "to": 111,
+      "loop": true,
+      "row": 6,
+      "sourcePivot": [
+        8,
+        51
+      ]
+    }
+  ]
+}

@@ -235,13 +235,13 @@ namespace TINS.Campaign
         {
             var profile = CampaignBaseController.Active?.Profile;
             if (profile == null || !profile.IntroVictoryClaimed)
-                return "Leve as almas até o círculo azul para curar a árvore e expandir a luz.";
+                return "Leve as almas até o círculo azul para curar a Fornalha Cósmica e expandir a luz.";
 
             // Cycle between flights, keeping the same line throughout a load.
             int index = nextTip++ % (profile.HasFlash ? 4 : 3);
             return index switch
             {
-                0 => "A cada 10 almas entregues, a árvore recupera um coração.",
+                0 => "A cada 10 almas entregues, a Fornalha Cósmica recupera um coração.",
                 1 => "Explore a penumbra para encontrar depósitos de recursos.",
                 2 => "A barra no topo mostra até onde a luz vai crescer com as almas que você carrega.",
                 _ => "Use o Flash para atordoar os invasores. Eles recebem o dobro de dano enquanto estão atordoados."
@@ -310,6 +310,20 @@ namespace TINS.Campaign
                 yield return interval;
                 dots = (dots + 1) % (LoadingDots.Length + 1);
             }
+        }
+
+        internal static Sprite MapCorruption(string planetId, int stage)
+        {
+            if (stage >= 4) return null;
+            var texture = Resources.Load<Texture2D>(ResourceFolder + "corrupcao-atlas");
+            var catalog = Resources.Load<TextAsset>(ResourceFolder + "planetas-estaticos");
+            if (!texture || !catalog) return null;
+            var cells = JsonUtility.FromJson<PlanetAtlas>(catalog.text).entries;
+            string lighting = LightingFor(stage);
+            var cell = Array.Find(cells, c => c.planet_id == planetId && c.lighting_id == lighting);
+            if (cell.width <= 0 || cell.height <= 0) return null;
+            return Sprite.Create(texture, new Rect(cell.x, texture.height - cell.y - cell.height,
+                cell.width, cell.height), Vector2.one * .5f, 16f, 0, SpriteMeshType.FullRect);
         }
 
         private static string LightingFor(int stage) => stage switch

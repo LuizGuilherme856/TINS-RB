@@ -52,6 +52,11 @@ public sealed class EnsureStartingPistol : MonoBehaviour
     {
         if (gunInventory == null) gunInventory = GetComponent<GunInventory>();
         if (gunInventory == null || startingPistol == null) return;
+        if (catalog && GetComponentInChildren<GunManager>(true) is GunManager manager)
+        {
+            if (!TryGetComponent<CampaignHands>(out var hands)) hands = gameObject.AddComponent<CampaignHands>();
+            hands.Bind(manager, startingPistol, catalog);
+        }
         gunInventory.BeginCampaignLoadout(startingPistol);
         GunData selected = startingPistol;
         foreach (var choice in Available(catalog, profile))

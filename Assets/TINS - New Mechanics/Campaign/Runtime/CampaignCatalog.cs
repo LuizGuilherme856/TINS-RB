@@ -92,12 +92,12 @@ namespace TINS.Campaign
 
         public CampaignPlanet[] planets =
         {
-            new CampaignPlanet { id="velaria", displayName="Velária", initialLightRadius=4f, initialPenumbraRadius=12.17f, missionTargetRadius=15.4f, finalPenumbraRadius=20.4f, enemySpeedMultiplier=1.65f, victorySouls=110, rewardResourceId="ether", rewardResourceName="Éter", rewardPerMission=5, mapX=.26f, mapY=.65f },
-            new CampaignPlanet { id="nivora", displayName="Nivora", prerequisitePlanetIds=new[] { "velaria" }, missionTargetRadius=20f, finalPenumbraRadius=23.5f, lightGrowthPerSoul=.17f, soulDropChance=.82f, enemySpeedMultiplier=1.68f, victorySouls=170, rewardResourceId="cristal-frio", rewardResourceName="Cristal Frio", rewardPerMission=4, mapX=.42f, mapY=.30f },
-            new CampaignPlanet { id="asterim", displayName="Asterim", prerequisitePlanetIds=new[] { "nivora" }, missionTargetRadius=22f, finalPenumbraRadius=26f, lightGrowthPerSoul=.18f, soulDropChance=.85f, enemySpeedMultiplier=1.7f, victorySouls=255, rewardResourceId="poeira-solar", rewardResourceName="Poeira Estelar", rewardPerMission=2, mapX=.61f, mapY=.68f },
-            new CampaignPlanet { id="dorsalia", displayName="Dorsália", prerequisitePlanetIds=new[] { "marevia" }, missionTargetRadius=24f, finalPenumbraRadius=28.5f, lightGrowthPerSoul=.19f, soulDropChance=.88f, enemySpeedMultiplier=1.72f, victorySouls=275, rewardResourceId="fragmento-umbral", rewardResourceName="Fragmento Umbral", rewardPerMission=3, mapX=.72f, mapY=.43f },
-            new CampaignPlanet { id="varkora", displayName="Varkora", prerequisitePlanetIds=new[] { "asterim", "dorsalia" }, missionTargetRadius=26f, finalPenumbraRadius=31f, lightGrowthPerSoul=.2f, soulDropChance=.9f, enemySpeedMultiplier=1.74f, victorySouls=320, rewardResourceId="nucleo-rubro", rewardResourceName="Núcleo Rubro", rewardPerMission=1, mapX=.83f, mapY=.69f },
-            new CampaignPlanet { id="marevia", displayName="Marévia", prerequisitePlanetIds=new[] { "velaria" }, missionTargetRadius=21f, finalPenumbraRadius=25f, lightGrowthPerSoul=.17f, soulDropChance=.83f, enemySpeedMultiplier=1.68f, victorySouls=210, rewardResourceId="sal-estelar", rewardResourceName="Granalita", rewardPerMission=6, mapX=.18f, mapY=.38f }
+            new CampaignPlanet { id="velaria", displayName="Dumont 14b", initialLightRadius=4f, initialPenumbraRadius=12.17f, missionTargetRadius=15.4f, finalPenumbraRadius=20.4f, enemySpeedMultiplier=1.65f, victorySouls=110, rewardResourceId="ether", rewardResourceName="Éter", rewardPerMission=5, mapX=.26f, mapY=.65f },
+            new CampaignPlanet { id="nivora", displayName="Kepler 33b", prerequisitePlanetIds=new[] { "velaria" }, missionTargetRadius=20f, finalPenumbraRadius=23.5f, lightGrowthPerSoul=.17f, soulDropChance=.82f, enemySpeedMultiplier=1.68f, victorySouls=170, rewardResourceId="cristal-frio", rewardResourceName="Cristal Frio", rewardPerMission=4, mapX=.42f, mapY=.30f },
+            new CampaignPlanet { id="asterim", displayName="Lutz 45", prerequisitePlanetIds=new[] { "nivora" }, missionTargetRadius=22f, finalPenumbraRadius=26f, lightGrowthPerSoul=.18f, soulDropChance=.85f, enemySpeedMultiplier=1.7f, victorySouls=255, rewardResourceId="poeira-solar", rewardResourceName="Poeira Estelar", rewardPerMission=2, mapX=.61f, mapY=.68f },
+            new CampaignPlanet { id="dorsalia", displayName="Planck 21", prerequisitePlanetIds=new[] { "marevia" }, missionTargetRadius=24f, finalPenumbraRadius=28.5f, lightGrowthPerSoul=.19f, soulDropChance=.88f, enemySpeedMultiplier=1.72f, victorySouls=275, rewardResourceId="fragmento-umbral", rewardResourceName="Fragmento Umbral", rewardPerMission=3, mapX=.72f, mapY=.43f },
+            new CampaignPlanet { id="varkora", displayName="Lattes 47", prerequisitePlanetIds=new[] { "asterim", "dorsalia" }, missionTargetRadius=26f, finalPenumbraRadius=31f, lightGrowthPerSoul=.2f, soulDropChance=.9f, enemySpeedMultiplier=1.74f, victorySouls=320, rewardResourceId="nucleo-rubro", rewardResourceName="Núcleo Rubro", rewardPerMission=1, mapX=.83f, mapY=.69f },
+            new CampaignPlanet { id="marevia", displayName="Kartsch 94a", prerequisitePlanetIds=new[] { "velaria" }, missionTargetRadius=21f, finalPenumbraRadius=25f, lightGrowthPerSoul=.17f, soulDropChance=.83f, enemySpeedMultiplier=1.68f, victorySouls=210, rewardResourceId="sal-estelar", rewardResourceName="Granalita", rewardPerMission=6, mapX=.18f, mapY=.38f }
         };
 
         public const string FlashAreaSkillId = "flash-area";
@@ -106,6 +106,9 @@ namespace TINS.Campaign
         internal static string ResourceIcon(string id)
         {
             if (string.IsNullOrWhiteSpace(id)) return string.Empty;
+            // The HUD glyph and the world pickup have independent artwork and pixel density.
+            if (string.Equals(id, "almas", StringComparison.OrdinalIgnoreCase))
+                return "<sprite=\"Campaign Soul UI\" name=\"almas\"> ";
             if (resourceIcons == null) resourceIcons = Resources.Load<TMP_SpriteAsset>("Sprite Assets/Campaign Resource Icons");
             string name = id.ToLowerInvariant();
             return resourceIcons != null && resourceIcons.GetSpriteIndexFromName(name) >= 0

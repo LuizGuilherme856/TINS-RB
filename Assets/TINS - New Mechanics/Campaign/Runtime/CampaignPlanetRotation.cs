@@ -15,10 +15,12 @@ namespace TINS.Campaign
         private readonly Sprite[] frames = new Sprite[FrameCount];
         private readonly int side;
         public int Stage { get; }
+        public Sprite Corruption { get; }
 
         public CampaignPlanetRotation(string planetId, int stage)
         {
             Stage = stage;
+            Corruption = CampaignMissionVignette.MapCorruption(planetId, stage);
             sheet = Resources.Load<Texture2D>($"PlanetRotations/{planetId}/{planetId}-{stage}");
             if (sheet != null && sheet.width % Columns == 0 && sheet.height == sheet.width / Columns * Rows)
                 side = sheet.width / Columns;
@@ -48,6 +50,7 @@ namespace TINS.Campaign
 
         public void Release()
         {
+            if (Corruption) Object.Destroy(Corruption);
             foreach (Sprite sprite in frames)
                 if (sprite != null) Object.Destroy(sprite);
         }

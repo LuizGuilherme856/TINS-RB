@@ -2,7 +2,6 @@
 using MoreMountains.Feedbacks;
 using System.Collections.Generic;
 using UnityEngine;
-using UnityEngine.Pool;
 
 public class MuzzleFlashSpawner : MonoBehaviour
 {
@@ -13,7 +12,7 @@ public class MuzzleFlashSpawner : MonoBehaviour
 
     private MMMiniObjectPooler currentPool;
     private GunData gunData;
-    private Vector2 originalScale;
+    private Vector3 originalScale;
 
     private void Awake()
     {
@@ -27,43 +26,33 @@ public class MuzzleFlashSpawner : MonoBehaviour
     {
         shootingHandler.OnShoot += InstantiateMuzzleFlash;
     }
+
+    private void OnDisable()
+    {
+        if (shootingHandler) shootingHandler.OnShoot -= InstantiateMuzzleFlash;
+    }
+
     private void UpdatePool()
     {
-        string pooledGameObjName = gunData.muzzleFlash.name;
-
-        for (int i = 0; i < poolers.Count; i++)
+        currentPool = null;
+        if (!gunData.hasMuzzleFlash || !gunData.muzzleFlash) return;
+        foreach (var pool in poolers)
         {
-            if (poolers[i].GameObjectToPool.name == pooledGameObjName)
-            {
-                currentPool = poolers[i];
-            }
+            if (!pool || pool.GameObjectToPool != gunData.muzzleFlash) continue;
+            currentPool = pool;
+            break;
         }
     }
 
     private void InstantiateMuzzleFlash()
     {
-        if (gunData.hasMuzzleFlash)
-        {
-            GameObject newFlash = currentPool.GetPooledGameObject();
-            newFlash.SetActive(true);
-            var flashTransform = newFlash.transform;
-            flashTransform.rotation = aim.transform.rotation;
-            
-            var angle = aim.GetAimAngle() *Mathf.Deg2Rad;
-            var offSet = gunData.muzzleFlashSpawnOffset;
-            flashTransform.position = transform.position + new Vector3(Mathf.Cos(angle)*offSet, Mathf.Sin(angle) * offSet )  ;
-            
-            if (aim.GetIsAimingRight())
-            {
-                flashTransform.localScale = originalScale;
-            }
-            else
-            {
-                flashTransform.localScale = new Vector3(-originalScale.x, originalScale.y, 1);
-            }
-
-        }
-
+        if (!currentPool) return;
+        var flash = currentPool.GetPooledGameObject();
+        if (!flash) return;
+        flash.transform.SetPositionAndRotation(shootingHandler.MuzzlePosition, aim.transform.rotation);
+        flash.transform.localScale = new Vector3(aim.GetIsAimingRight() ? originalScale.x : -originalScale.x,
+            originalScale.y, 1f);
+        flash.SetActive(true);
     }
 
     public void UpdateBulletData(GunData gunData)
@@ -71,9 +60,4 @@ public class MuzzleFlashSpawner : MonoBehaviour
         this.gunData = gunData;
         UpdatePool();
     }
-
-
-
-
-
 }

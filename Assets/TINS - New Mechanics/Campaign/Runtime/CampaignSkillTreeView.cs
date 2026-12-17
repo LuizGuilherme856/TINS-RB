@@ -275,7 +275,7 @@ namespace TINS.Campaign
             CampaignSkill conflictingSkill = profile.ConflictingSkill(skill);
             if (conflictingSkill != null) return $"Incompatível com {conflictingSkill.displayName}.";
             if (skill.id == CampaignProfile.FlashSkillId && !profile.IntroVictoryClaimed && !profile.HasFlash)
-                return "Conclua Primeira luz em Velária.";
+                return "Conclua Primeira luz em Dumont 14b.";
             if (skill.requiresFlash && !profile.HasFlash && catalog.FlashSkill != null)
                 return $"Requer: {catalog.FlashSkill.displayName}";
             if (profile.MeetsSkillRequirements(skill)) return string.Empty;
@@ -352,7 +352,7 @@ namespace TINS.Campaign
             if (RevealingFlash) return;
             CampaignSkill skill = selected != null ? (selected.SkillAsset != null ? selected.SkillAsset : FindCatalogSkill(selected.SkillId)) : null;
             if (skill == null) return;
-            if (Time.unscaledTime - lastPurchaseTime < purchaseInputCooldown) return;
+            if (confirmation || Time.unscaledTime - lastPurchaseTime < purchaseInputCooldown) return;
             lastPurchaseTime = Time.unscaledTime;
             if (!CanPurchase(skill) || tryPurchase == null || !tryPurchase(skill))
             {
@@ -408,11 +408,80 @@ namespace TINS.Campaign
             RevealingFlash = elapsed < end;
         }
 
+        private GameObject confirmation;
+        private GameObject priorSelection;
+
+        internal bool CancelConfirmation()
+        {
+            if (!confirmation) return false;
+            confirmation.SetActive(false);
+            Destroy(confirmation);
+            confirmation = null;
+            if (priorSelection && priorSelection.activeInHierarchy)
+                EventSystem.current?.SetSelectedGameObject(priorSelection);
+            priorSelection = null;
+            return true;
+        }
+
+        private void ConfirmReturn(string question, int souls, UnityAction confirm)
+        {
+            if (confirmation) return;
+            priorSelection = EventSystem.current?.currentSelectedGameObject;
+            var root = resetButton.GetComponentInParent<Canvas>().rootCanvas.transform;
+            var overlay = UIChrome.Layer(root, "Confirmação de reembolso", new Color(0, 0, .04f, .76f));
+            confirmation = overlay.gameObject;
+            overlay.raycastTarget = true;
+            var panel = UIChrome.Layer(overlay.transform, "Aviso", Color.white);
+            UIChrome.Place(panel.rectTransform, UIChrome.Center, 0, 0, 580, 265);
+            UIChrome.Panel(panel);
+            var title = new GameObject("Pergunta", typeof(RectTransform), typeof(TextMeshProUGUI)).GetComponent<TextMeshProUGUI>();
+            title.transform.SetParent(panel.transform, false);
+            UIChrome.Place(title.rectTransform, UIChrome.Center, 0, 69, 534, 82);
+            title.text = question;
+            title.alignment = TextAlignmentOptions.Center;
+            UIChrome.Type(title, 31, true, UIChrome.T.gold);
+            var detail = Instantiate(title, panel.transform);
+            UIChrome.Place(detail.rectTransform, UIChrome.Center, 0, 0, 540, 62);
+            detail.text = $"Você receberá {souls} almas após a taxa de {CampaignProfile.RefundFeePercent}%.\nOs materiais serão devolvidos integralmente.";
+            UIChrome.Type(detail, 22);
+            Button Choice(string label, float x, bool primary, UnityAction action)
+            {
+                var image = UIChrome.Layer(panel.transform, label, Color.white);
+                UIChrome.Place(image.rectTransform, UIChrome.Center, x, -78, 222, 54);
+                image.raycastTarget = true;
+                var button = image.gameObject.AddComponent<Button>();
+                button.targetGraphic = image;
+                var caption = Instantiate(title, image.transform);
+                UIChrome.Stretch(caption.rectTransform, 4);
+                caption.text = label;
+                UIChrome.Type(caption, 25, true);
+                UIChrome.Action(button, primary);
+                button.onClick.AddListener(action);
+                return button;
+            }
+            var cancel = Choice("Cancelar", -121, true, () => CancelConfirmation());
+            var accept = Choice("Confirmar", 121, false, () => { if (CancelConfirmation()) confirm(); });
+            cancel.navigation = new Navigation { mode = Navigation.Mode.Explicit, selectOnRight = accept };
+            accept.navigation = new Navigation { mode = Navigation.Mode.Explicit, selectOnLeft = cancel };
+            EventSystem.current?.SetSelectedGameObject(cancel.gameObject);
+        }
+
         private void RefundSelected()
         {
-            if (RevealingFlash) return;
+            if (RevealingFlash || confirmation) return;
             CampaignSkill skill = selected != null ? selected.SkillAsset : null;
-            if (skill == null || Time.unscaledTime - lastPurchaseTime < purchaseInputCooldown) return;
+            if (skill == null || !profile.HasRefundableRank(skill)) return;
+            if (profile.GetRefundBlocker(skill, catalog.skills) != null)
+            {
+                ApplyRefund(skill);
+                return;
+            }
+            ConfirmReturn($"Reembolsar um nível de {skill.displayName}?", profile.RefundValue(skill),
+                () => ApplyRefund(skill));
+        }
+
+        private void ApplyRefund(CampaignSkill skill)
+        {
             lastPurchaseTime = Time.unscaledTime;
             int value = profile.RefundValue(skill);
             CampaignSkill blocker = profile.GetRefundBlocker(skill, catalog.skills);
@@ -434,7 +503,15 @@ namespace TINS.Campaign
 
         private void ResetSkills()
         {
-            if (RevealingFlash) return;
+            if (RevealingFlash || confirmation || profile.skillPurchases == null || profile.skillPurchases.Count == 0) return;
+            int net = 0;
+            foreach (var paid in profile.skillPurchases)
+                if (paid != null) net += CampaignProfile.NetRefund(paid.soulsPaid);
+            ConfirmReturn("Reiniciar todas as habilidades compradas?", net, ApplyReset);
+        }
+
+        private void ApplyReset()
+        {
             int previousBalance = profile.souls;
             resetSkills?.Invoke();
             status = $"Reembolso com taxa de {CampaignProfile.RefundFeePercent}% nas almas.";
@@ -486,6 +563,7 @@ namespace TINS.Campaign
 
         private void OnDisable()
         {
+            CancelConfirmation();
             StopWalletFlash();
             if (RevealingFlash)
             {

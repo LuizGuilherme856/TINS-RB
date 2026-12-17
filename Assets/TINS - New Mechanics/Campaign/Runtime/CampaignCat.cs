@@ -23,6 +23,12 @@ namespace TINS.Campaign
         internal Vector2 Position => Transform.position;
         internal bool Happy => affection > 0f;
 
+        internal bool FinishedCycle(Pose animation)
+        {
+            int row = (int)animation;
+            return pose == animation && elapsed * Fps[row] >= First[row + 1] - First[row];
+        }
+
         internal CampaignCat(Vector2 position, TMP_Text hud, string action, string coat)
         {
             this.hud = hud;
@@ -101,6 +107,10 @@ namespace TINS.Campaign
 
     internal sealed class CampaignShipCats
     {
+        private const int PetLimit = 5;
+        private const float PetWindow = 4f;
+        private enum Reaction { Normal, Hissing, Retreating }
+
         private sealed class Resident
         {
             public CampaignCat cat;
@@ -108,6 +118,9 @@ namespace TINS.Campaign
             public int destination;
             public float rest, lookAtPlayer;
             public bool greeted;
+            public int pets;
+            public Reaction reaction;
+            public bool CanPet => reaction == Reaction.Normal && !cat.Happy;
         }
 
         private readonly Transform player;
@@ -184,6 +197,31 @@ namespace TINS.Campaign
             mover.destination = choice;
         }
 
+        // Prefer a short dash away from the player, keeping other cats' routes free.
+        private bool TryChooseRetreat(Resident resident)
+        {
+            Vector2 start = resident.cat.Position;
+            Vector2 away = (start - (Vector2)player.position).normalized;
+            float best = float.NegativeInfinity;
+            int choice = -1;
+            for (int i = 0; i < Stops.Length; i++)
+            {
+                Vector2 goal = home + Stops[i];
+                Vector2 step = goal - start;
+                float distance = step.magnitude;
+                if (distance < 1.5f || distance > 7f || (goal - (Vector2)player.position).sqrMagnitude < 4f)
+                    continue;
+                float score = 3f * Vector2.Dot(away, step / distance) - Mathf.Abs(distance - 4f);
+                if (score <= best || !ClearPath(resident, goal)) continue;
+                best = score;
+                choice = i;
+            }
+            if (choice < 0) return false;
+            resident.previous = resident.destination;
+            resident.destination = choice;
+            return true;
+        }
+
         private Resident Nearest()
         {
             Resident nearest = null;
@@ -198,14 +236,16 @@ namespace TINS.Campaign
             return nearest;
         }
 
-        internal void Tick(bool available)
+        internal void Tick(bool active, bool nearStation)
         {
-            var nearest = available ? Nearest() : null;
+            var nearest = active && !nearStation ? Nearest() : null;
             foreach (var resident in residents)
             {
                 bool close = resident == nearest;
-                resident.cat.Prompt(close && !resident.cat.Happy);
-                if (available && Time.timeScale > 0f) UpdateResident(resident, close);
+                resident.cat.Prompt(close && resident.CanPet);
+                if (!active || Time.timeScale <= 0f) continue;
+                if (!close) resident.pets = 0;
+                UpdateResident(resident, close);
             }
         }
 
@@ -213,14 +253,30 @@ namespace TINS.Campaign
         {
             var cat = resident.cat;
             Vector2 delta = (Vector2)player.position - cat.Position;
+            if (resident.reaction == Reaction.Hissing)
+            {
+                cat.Face(delta.x);
+                // Hold the last frame if the other cats are still crossing the escape route.
+                if (!cat.FinishedCycle(CampaignCat.Pose.Hiss)) cat.Animate(CampaignCat.Pose.Hiss);
+                else if (TryChooseRetreat(resident))
+                    resident.reaction = Reaction.Retreating;
+                return;
+            }
+            if (resident.reaction == Reaction.Retreating)
+            {
+                Travel(resident);
+                return;
+            }
+
             if (delta.magnitude > 3f) resident.greeted = false;
             if (!resident.greeted && delta.magnitude < 2.2f)
             {
                 resident.greeted = true;
-                resident.lookAtPlayer = 2.5f;
+                resident.lookAtPlayer = Mathf.Max(resident.lookAtPlayer, 2.5f);
                 CampaignAudio.Meow(.32f, interval: 3f);
             }
             resident.lookAtPlayer -= Time.deltaTime;
+            if (resident.lookAtPlayer <= 0f) resident.pets = 0;
             if ((close && resident.lookAtPlayer > 0f) || cat.Happy)
             {
                 cat.Face(delta.x);
@@ -232,20 +288,35 @@ namespace TINS.Campaign
                 if (resident.rest <= 0f) ChooseDestination(resident);
                 cat.Animate(resident.rest < 1.25f ? CampaignCat.Pose.Clean : CampaignCat.Pose.Sleep);
             }
-            else
-            {
-                Vector2 goal = home + Stops[resident.destination];
-                cat.Move(goal, 1.8f);
-                cat.Animate(CampaignCat.Pose.Walk);
-                if (cat.Position == goal) resident.rest = Random.Range(4.5f, 8f);
-            }
+            else Travel(resident);
+        }
+
+        private void Travel(Resident resident)
+        {
+            bool run = resident.reaction == Reaction.Retreating;
+            Vector2 goal = home + Stops[resident.destination];
+            resident.cat.Move(goal, run ? 4.5f : 1.8f);
+            resident.cat.Animate(run ? CampaignCat.Pose.Run : CampaignCat.Pose.Walk);
+            if (resident.cat.Position != goal) return;
+            resident.reaction = Reaction.Normal;
+            resident.rest = Random.Range(4.5f, 8f);
         }
 
         internal void TryPet()
         {
-            var cat = Nearest()?.cat;
-            if (cat == null || cat.Happy) return;
+            var resident = Nearest();
+            if (resident == null || !resident.CanPet || Time.timeScale <= 0f) return;
+            var cat = resident.cat;
             cat.Prompt(false);
+            if (++resident.pets >= PetLimit)
+            {
+                resident.pets = 0;
+                resident.lookAtPlayer = 0f;
+                resident.reaction = Reaction.Hissing;
+                CampaignAudio.Play(CampaignSound.CatHiss, .32f, .025f);
+                return;
+            }
+            resident.lookAtPlayer = PetWindow;
             cat.Celebrate();
             CampaignAudio.Play(CampaignSound.CatPurr, .65f, .025f);
         }

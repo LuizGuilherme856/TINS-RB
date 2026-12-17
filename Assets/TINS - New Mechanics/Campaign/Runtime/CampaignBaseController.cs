@@ -269,7 +269,7 @@ namespace TINS.Campaign
             bool pause = pauseRequested;
             pauseRequested = false;
             shipCats?.Tick(currentPanel == Panel.None && !launchingMission && !CampaignInterface.Switching &&
-                !CampaignMissionVignette.IsLoading && !CampaignJourneyPopup.IsOpen && !nearbyStation);
+                !CampaignMissionVignette.IsLoading && !CampaignJourneyPopup.IsOpen, nearbyStation != null);
             if (launchingMission || CampaignInterface.Switching || CampaignMissionVignette.IsLoading || CampaignJourneyPopup.IsOpen || currentPanel == Panel.Results) return;
             if (currentPanel == Panel.None)
             {
@@ -479,6 +479,7 @@ namespace TINS.Campaign
 
         public void ClosePanels()
         {
+            if (campaignSkillTree && campaignSkillTree.CancelConfirmation()) return;
             if (launchingMission || CampaignJourneyPopup.IsOpen || currentPanel == Panel.None || CampaignInterface.Switching) return;
             if (currentPanel == Panel.Menu) CampaignAudio.Play(CampaignSound.Resume, .3f, replacesClick: true);
             else CampaignAudio.Request(CampaignCue.Back);
@@ -683,7 +684,7 @@ namespace TINS.Campaign
                 bool canBuy = profile.CanBuy(skill);
                 string costText = maxed ? "MÁXIMO" : $"{(canBuy ? "Comprar" : "Custo")} · {CampaignCatalog.Price("almas", skill.CostForRank(rank), profile.souls)}{materialText}";
                 if (skill.id == CampaignProfile.FlashSkillId && !profile.IntroVictoryClaimed && !profile.HasFlash)
-                    costText = "Conclua Primeira luz em Velária.";
+                    costText = "Conclua Primeira luz em Dumont 14b.";
                 else if (skill.requiresFlash && !profile.HasFlash && catalog.FlashSkill != null)
                     costText = $"Requer {catalog.FlashSkill.displayName}";
                 if (skillLabels[i] != null)

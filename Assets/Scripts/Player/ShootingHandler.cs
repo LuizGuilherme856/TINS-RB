@@ -32,7 +32,9 @@ public class ShootingHandler : MonoBehaviour
     private Aim aim;
     //private RaycastShootingHandler raycastShootingHandler;
     private GunData gunData;
-    private Vector3 firePoint;
+    public Vector3 MuzzlePosition { get; private set; }
+    private Vector3 projectileOrigin;
+    private bool muzzleBlocked;
     private float aimAngle, multipleBulletsAngleOffset =0;
     private float damageMultiplier = 1;
     private float gunImprecision, speedRandomness;
@@ -76,12 +78,9 @@ public class ShootingHandler : MonoBehaviour
 
     public void InstantiateShot(Vector3 firePoint, float aimAngle, int magazineRounds)
     {
-        //When an enemy is very close, spawn the bullet at the player so it does not
-        //appear behind the enemy; otherwise, use the weapon muzzle.
-        bool isEnemyTooClose = checkIfEnemiesAreTooClose.IsEnemyTooCloseCircle();
-        if (isEnemyTooClose) this.firePoint = playerTransform.position;
-        else this.firePoint = firePoint;
-
+        // All pellets share one muzzle and one close-range check. Leave damage to normal collisions.
+        MuzzlePosition = firePoint;
+        muzzleBlocked = checkIfEnemiesAreTooClose.TryGetContact(playerTransform.position, firePoint, out projectileOrigin);
 
         this.aimAngle = aimAngle;
         multipleBulletsAngleOffset = 0;
@@ -267,7 +266,12 @@ public class ShootingHandler : MonoBehaviour
         }
         newProjectile.SetRotation(newRotation);
 
-        newProjectile.transform.position = firePoint;
+        var position = projectileOrigin;
+        // The Astral pistol's hitbox is ahead of its pivot. At contact, place the hitbox on
+        // the target surface so the projectile cannot skip past a thin enemy.
+        if (muzzleBlocked && newProjectile.TryGetComponent<Collider2D>(out var hitbox))
+            position -= newProjectile.transform.TransformVector(hitbox.offset);
+        newProjectile.transform.position = position;
         newProjectile.SetprojectileSpeed(gunData.bulletSpeed*speedMultiplier + speedRandomness);
         newProjectile.RefreshVelocity();
     }
