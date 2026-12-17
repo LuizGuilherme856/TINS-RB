@@ -70,7 +70,7 @@ namespace TINS.Campaign
         private Action onEquipped;
         private int selected, equipped;
         private Image preview;
-        private TMP_Text title, count, tip, damage, capacity, reload, rate, dps, trait, status, equipText;
+        private TMP_Text title, count, tip, description, damage, capacity, reload, rate, dps, trait, status, equipText;
         private Button equip, back;
         private RectTransform panel;
 
@@ -103,28 +103,30 @@ namespace TINS.Campaign
             tip.textWrappingMode = TextWrappingModes.Normal;
 
             var display = Layer(panel, "Expositor", T.raised);
-            Place(display.rectTransform, Center, 222, 74, 500, 196);
+            Place(display.rectTransform, Center, 222, 82, 500, 180);
             Slice(display, T.inset, Color.white);
-            title = Label(panel, "", 222, 129, 452, 48, 33, T.ink);
+            title = Label(panel, "", 222, 137, 452, 44, 33, T.ink);
             preview = Layer(panel, "Arma", Color.white);
-            Place(preview.rectTransform, Center, 222, 44, 274, 100);
+            Place(preview.rectTransform, Center, 222, 59, 210, 96);
             preview.preserveAspect = true;
-            trait = Label(panel, "", 222, -44, 490, 28, 19, T.secondary);
+            description = Label(panel, "", 222, -36, 390, 48, 22, T.ink);
+            description.textWrappingMode = TextWrappingModes.Normal;
+            trait = Label(panel, "", 222, -74, 490, 24, 18, T.violet);
             damage = Stat("DANO", 18);
             rate = Stat("TIROS/S", 120);
             capacity = Stat("PENTE", 222);
             reload = Stat("RECARGA", 324);
             dps = Stat("DPS BASE", 426);
-            status = Label(panel, "", 222, -158, 508, 33, 20, T.light);
-            equip = ActionButton("Equipar", 222, -218, 354, 58, true);
+            status = Label(panel, "", 222, -174, 508, 30, 20, T.light);
+            equip = ActionButton("Equipar", 222, -226, 354, 56, true);
             equipText = equip.GetComponentInChildren<TMP_Text>();
             equip.onClick.AddListener(Equip);
         }
 
         private TMP_Text Stat(string name, int x)
         {
-            Label(panel, name, x, -80, 100, 26, 17, T.secondary);
-            return Label(panel, "", x, -111, 100, 35, 23, T.gold);
+            Label(panel, name, x, -104, 100, 23, 17, T.secondary);
+            return Label(panel, "", x, -132, 100, 32, 23, T.gold);
         }
 
         private static TMP_Text Label(Transform parent, string value, float x, float y, float width,
@@ -208,6 +210,7 @@ namespace TINS.Campaign
             var choice = choices[index];
             var gun = choice.Gun;
             title.text = choice.Name;
+            description.text = choice.Description;
             preview.sprite = choice.Icon;
             preview.enabled = preview.sprite != null;
             var stats = new CampaignWeaponStats(gun);

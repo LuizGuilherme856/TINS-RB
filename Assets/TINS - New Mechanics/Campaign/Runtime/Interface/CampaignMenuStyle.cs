@@ -79,10 +79,12 @@ namespace TINS.Campaign
             Links(lowerRight,right ?? left,null,lowerLeft,null);
         }
 
-        internal static void TitleOptions(Button settings, Button reset, TMP_Text warning, bool confirm, bool saved)
+        internal static void TitleOptions(Button settings, Button reset, Button credits, Button quit, TMP_Text warning, bool confirm, bool saved)
         {
             Place((RectTransform)settings.transform,Center,saved ? -82 : 0,-75,saved ? 152 : 316,48);
             Place((RectTransform)reset.transform,Center,confirm ? 0 : 82,-75,confirm ? 316 : 152,48);
+            Place((RectTransform)credits.transform,Center,quit ? -82 : 0,-134,quit ? 152 : 316,48);
+            if (quit) Place((RectTransform)quit.transform,Center,82,-134,152,48);
             Type(warning,21,false,T.danger);
             warning.textWrappingMode = TextWrappingModes.Normal;
             Place(warning.rectTransform, Center,0,-139,316,58);

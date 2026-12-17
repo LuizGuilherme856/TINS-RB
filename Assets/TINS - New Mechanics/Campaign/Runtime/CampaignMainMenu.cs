@@ -20,6 +20,9 @@ namespace TINS.Campaign
         private bool loadingScene;
         private bool confirmingReset;
         private Button resetProgress;
+        private Button creditsButton, creditsBack;
+        private GameObject creditsPanel;
+        private bool ShowingCredits => creditsPanel && creditsPanel.activeSelf;
         private TMP_Text resetNotice;
         private static bool focusSettingsOnReturn;
         public const string TitleScene = "CampaignTitle";
@@ -52,22 +55,66 @@ namespace TINS.Campaign
                 if (confirmingReset) ShowTitleOptions(false);
                 else LoadMenuScene(CampaignTravel.BaseScene);
             }, null);
+            CreateCredits(settingsRect.parent);
             titleSettingsButton.onClick.AddListener(() => LoadMenuScene(SettingsScene));
             CampaignMenuStyle.Apply(explore, true);
-            var credit = new GameObject("Créditos musicais", typeof(RectTransform), typeof(TextMeshProUGUI))
-                .GetComponent<TextMeshProUGUI>();
-            credit.rectTransform.SetParent(explore.GetComponentInParent<Canvas>().rootCanvas.transform, false);
-            UIChrome.Place(credit.rectTransform, Vector2.right, -184f, 27f, 328f, 32f);
-            credit.alignment = TextAlignmentOptions.Right;
-            credit.raycastTarget = false;
-            credit.text = "Música composta por Mr Pepê";
-            UIChrome.Type(credit, 21f, false, UIChrome.T.secondary);
-            UIChrome.Shadow(credit);
             ShowTitleOptions(false);
             if (focusSettingsOnReturn) CampaignAudio.Play(CampaignSound.ReturnTitle, .26f);
             var firstButton = focusSettingsOnReturn ? titleSettingsButton : explore;
             focusSettingsOnReturn = false;
             EventSystem.current?.SetSelectedGameObject(firstButton.gameObject);
+        }
+
+        private void CreateCredits(Transform menu)
+        {
+            creditsButton = Instantiate(titleSettingsButton, menu, false);
+            creditsButton.name = "Credits";
+            creditsButton.GetComponentInChildren<TMP_Text>(true).text = "Créditos";
+            creditsButton.onClick.AddListener(() => ShowCredits(true));
+
+            var card = UIChrome.Layer(menu.parent, "Créditos", UIChrome.T.surface);
+            UIChrome.Panel(card);
+            creditsPanel = card.gameObject;
+            void Line(string value, float y, float size, Color tint, bool heading = false)
+            {
+                var label = new GameObject(value, typeof(RectTransform), typeof(TextMeshProUGUI))
+                    .GetComponent<TextMeshProUGUI>();
+                label.rectTransform.SetParent(card.transform, false);
+                UIChrome.Place(label.rectTransform, UIChrome.Center, 0, y, 334, heading ? 58 : 35);
+                label.text = value;
+                label.alignment = TextAlignmentOptions.Center;
+                label.textWrappingMode = TextWrappingModes.NoWrap;
+                label.raycastTarget = false;
+                UIChrome.Type(label, size, heading, tint);
+            }
+
+            var theme = UIChrome.T;
+            Line("Créditos", 142, 40, theme.gold, true);
+            var rule = UIChrome.Layer(card.transform, "Divisor", theme.muted);
+            UIChrome.Place(rule.rectTransform, UIChrome.Center, 0, 102, 300, 8);
+            UIChrome.Rule(rule);
+            Line("Luiz Guilherme Aquino", 62, 25, theme.ink);
+            Line("Gustavo Aquino", 22, 25, theme.ink);
+            Line("Douglas Ardenghi Schlatter", -18, 25, theme.ink);
+            Line("Música composta por Mr Pepê", -76, 22, theme.secondary);
+
+            creditsBack = Instantiate(titleSettingsButton, card.transform, false);
+            creditsBack.name = "Back from Credits";
+            var backLabel = creditsBack.GetComponentInChildren<TMP_Text>(true);
+            backLabel.text = "Voltar";
+            UIChrome.Place((RectTransform)creditsBack.transform, UIChrome.Center, 0, -140, 232, 48);
+            UIChrome.Stretch(backLabel.rectTransform, 4);
+            UIChrome.Action(creditsBack, true);
+            creditsBack.onClick.AddListener(() => ShowCredits(false));
+            creditsPanel.SetActive(false);
+        }
+
+        private void ShowCredits(bool open)
+        {
+            if (!open) CampaignAudio.Request(CampaignCue.Back);
+            explore.transform.parent.gameObject.SetActive(!open);
+            creditsPanel.SetActive(open);
+            EventSystem.current?.SetSelectedGameObject(open ? creditsBack.gameObject : creditsButton.gameObject);
         }
 
         // Some decoders prepare frame zero but stay paused despite Play On Awake.
@@ -103,6 +150,7 @@ namespace TINS.Campaign
             bool hasSave = CampaignProfile.HasSavedProfile;
             Prepare(true, hasSave);
             titleSettingsButton.gameObject.SetActive(!confirm);
+            creditsButton.gameObject.SetActive(!confirm);
             resetProgress.gameObject.SetActive(hasSave || confirm);
             resetProgress.GetComponentInChildren<TMP_Text>(true).text = confirm ? "Sim, apagar tudo" : "Apagar progresso";
             resetNotice.gameObject.SetActive(confirm);
@@ -114,9 +162,10 @@ namespace TINS.Campaign
 #if !UNITY_WEBGL || UNITY_EDITOR
             quit.gameObject.SetActive(!confirm);
 #endif
-            CampaignMenuStyle.TitleOptions(titleSettingsButton, resetProgress, resetNotice, confirm, hasSave);
+            var exit = quit.gameObject.activeSelf ? quit : null;
+            CampaignMenuStyle.TitleOptions(titleSettingsButton, resetProgress, creditsButton, exit, resetNotice, confirm, hasSave);
             CampaignMenuStyle.NavigationGrid(explore, confirm ? resetProgress : titleSettingsButton,
-                hasSave && !confirm ? resetProgress : null, quit.gameObject.activeSelf ? quit : null, null);
+                hasSave && !confirm ? resetProgress : null, confirm ? null : creditsButton, exit);
             EventSystem.current?.SetSelectedGameObject(explore.gameObject);
         }
 
@@ -195,12 +244,15 @@ namespace TINS.Campaign
             var events = EventSystem.current;
             var pad = UnityEngine.InputSystem.Gamepad.current;
             var keyboard = UnityEngine.InputSystem.Keyboard.current;
-            if (confirmingReset && (keyboard?.escapeKey.wasPressedThisFrame == true ||
-                pad?.buttonEast.wasPressedThisFrame == true)) ShowTitleOptions(false);
+            if (keyboard?.escapeKey.wasPressedThisFrame == true || pad?.buttonEast.wasPressedThisFrame == true)
+            {
+                if (ShowingCredits) ShowCredits(false);
+                else if (confirmingReset) ShowTitleOptions(false);
+            }
             if (events && !events.currentSelectedGameObject && (pad?.dpad.ReadValue().sqrMagnitude > 0f ||
                 pad?.leftStick.ReadValue().sqrMagnitude > .25f || keyboard?.upArrowKey.wasPressedThisFrame == true ||
                 keyboard?.downArrowKey.wasPressedThisFrame == true || keyboard?.tabKey.wasPressedThisFrame == true))
-                events.SetSelectedGameObject(explore.gameObject);
+                events.SetSelectedGameObject(ShowingCredits ? creditsBack.gameObject : explore.gameObject);
         }
     }
 }

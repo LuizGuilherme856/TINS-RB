@@ -49,7 +49,18 @@ namespace TINS.Campaign
 
         private IEnumerator ChangeScene(string destination)
         {
+            var opening = gameObject.scene.name == CampaignMainMenu.TitleScene &&
+                          destination == CampaignTravel.BaseScene && !CampaignProfile.HasSavedProfile
+                ? CampaignOpening.Create(transform)
+                : null;
             yield return FadeOut();
+            if (opening)
+            {
+                yield return opening.Play();
+                Destroy(opening.gameObject);
+                // Present the loading overlay before scene activation can block the main thread.
+                yield return null;
+            }
             Time.timeScale = 1f;
             var operation = SceneManager.LoadSceneAsync(destination);
             if (operation == null) Destroy(gameObject);

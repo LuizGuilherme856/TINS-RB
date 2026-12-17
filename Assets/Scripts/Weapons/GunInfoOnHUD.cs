@@ -32,17 +32,11 @@ public class GunInfoOnHUD : MonoBehaviour
     private GunInventory gunInventory;
     private GunData currentGun;
     private GunAmmo currentAmmo;
-    private Sprite simplePistolSprite;
     private readonly List<UnityEngine.UI.Image> bulletSlots = new List<UnityEngine.UI.Image>();
     private readonly List<float> shotTimes = new List<float>();
     private int previousAmmo = -1;
     private int previousMaxAmmo = -1;
     private bool campaignHudActive;
-
-    private void Awake()
-    {
-        if (campaignWeaponImage != null) simplePistolSprite = campaignWeaponImage.sprite;
-    }
 
     private void OnEnable()
     {
@@ -111,6 +105,9 @@ public class GunInfoOnHUD : MonoBehaviour
     {
         if (active && campaignWeaponImage && campaignWeaponImage.transform.parent.TryGetComponent<UnityEngine.UI.Image>(out var plate))
         {
+            // The 132-unit plate leaves 105 units for a 70 px arsenal frame at 720p.
+            TINS.Campaign.UIChrome.Stretch(campaignWeaponImage.rectTransform, 13.5f);
+            campaignWeaponImage.preserveAspect = true;
             if (!plate.TryGetComponent<TINS.Campaign.UIPixelMetric>(out _))
             {
                 TINS.Campaign.UIChrome.Slice(plate,TINS.Campaign.CampaignUITheme.Current.inset,Color.white);
@@ -141,11 +138,7 @@ public class GunInfoOnHUD : MonoBehaviour
         {
             if (campaignWeaponImage != null)
             {
-                bool isSimplePistol = gunInventory != null && gunInventory.IsStartingGun(currentGun);
-                campaignWeaponImage.sprite = isSimplePistol
-                    && simplePistolSprite != null
-                    ? simplePistolSprite
-                    : (currentGun.buyIcon != null ? currentGun.buyIcon : currentGun.sprite);
+                campaignWeaponImage.sprite = currentGun.buyIcon != null ? currentGun.buyIcon : currentGun.sprite;
                 campaignWeaponImage.enabled = campaignWeaponImage.sprite != null;
             }
             if (campaignHudRoot != null) campaignHudRoot.SetActive(true);

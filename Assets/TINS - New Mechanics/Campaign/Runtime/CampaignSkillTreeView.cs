@@ -213,23 +213,31 @@ namespace TINS.Campaign
             bool maxed = skill != null && rank >= skill.maximumRank;
             bool affordable = CanPurchase(skill);
 
+            bool weapon = skill != null && skill.effectType == CampaignSkillEffectType.WeaponUnlock;
             if (detailTitle != null)
                 detailTitle.text = skill != null ? skill.displayName : "Selecione uma habilidade";
             if (detailIcon != null)
             {
+                if (detailIcon.transform.parent is RectTransform backing)
+                {
+                    float width = weapon ? 154f : 70f;
+                    UIChrome.Place(backing, Vector2.up, 24f + width * .5f, -61f, width, 70f);
+                    UIChrome.Stretch(detailIcon.rectTransform, weapon ? 5f : 12f);
+                }
                 detailIcon.sprite = skill != null ? skill.icon : null;
                 detailIcon.enabled = detailIcon.sprite != null;
             }
             if (detailsLabel != null)
             {
                 detailsLabel.text = string.Empty;
+                UIChrome.Type(detailsLabel, UIChrome.T.copySize * 1.85f, weapon, UIChrome.T.secondary);
                 if (skill != null)
                 {
                     string effect = FormatEffectProgress(skill, rank);
                     string rankText = skill.id == CampaignProfile.FlashSkillId && rank > 0
                         ? $"Nível {rank} · Ativo" : $"NÍVEL {rank}/{skill.maximumRank}";
-                    detailsLabel.text = $"<color=#C4ABFF>{rankText}</color>\n\n" + (skill.effectType == CampaignSkillEffectType.WeaponUnlock
-                        ? (rank == 0 ? "Equipada ao comprar." : "Disponível na armaria.") : skill.Description);
+                    string heading = weapon ? (rank == 0 ? "Equipada ao comprar." : "Disponível na armaria.") : rankText;
+                    detailsLabel.text = $"<color=#C4ABFF>{heading}</color>\n\n{skill.Description}";
                     if (!string.IsNullOrEmpty(effect)) detailsLabel.text += "\n\n" + effect;
                 }
             }

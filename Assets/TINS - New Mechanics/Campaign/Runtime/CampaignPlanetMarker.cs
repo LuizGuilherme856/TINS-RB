@@ -19,6 +19,11 @@ namespace TINS.Campaign
         private Vector3 restScale;
         private TMP_Text caption;
         private float captionSize;
+        // The label stack stays put while the planet itself pulses on unlock or hover.
+        internal float MeterOffset => statusLabel && statusLabel.enabled
+            ? statusLabel.rectTransform.anchoredPosition.y - 16f
+            : caption ? caption.rectTransform.anchoredPosition.y - 23f
+            : -planetArt.rectTransform.rect.height * .5f - 47f;
 
         public string PlanetId => planetId;
         public UnityEngine.UI.Button Button => button;
@@ -38,7 +43,17 @@ namespace TINS.Campaign
             caption = button.targetGraphic as TMP_Text;
             if (caption != null)
             {
-                UIChrome.Type(caption,21,true);
+                UIChrome.Type(caption, 21, true, Color.white);
+                UIChrome.Shadow(caption);
+                var colors = button.colors;
+                colors.normalColor = new Color32(234, 233, 250, 255);
+                colors.highlightedColor = colors.selectedColor = new Color32(255, 236, 179, 255);
+                colors.pressedColor = Color.white;
+                button.colors = colors;
+                float y = planetArt.rectTransform.anchoredPosition.y - planetArt.rectTransform.rect.height * .5f - 38f;
+                UIChrome.Place(caption.rectTransform, UIChrome.Center, 0, y, 186f, 30f);
+                caption.textWrappingMode = TextWrappingModes.NoWrap;
+                if (statusLabel) UIChrome.Place(statusLabel.rectTransform, UIChrome.Center, 0, y - 23f, 166f, 20f);
                 caption.enableAutoSizing = false;
                 captionSize = caption.fontSize;
             }
@@ -75,7 +90,7 @@ namespace TINS.Campaign
 
         internal void UpdateMapLabels(float zoom)
         {
-            if (caption != null) caption.fontSize = Mathf.Max(captionSize, 15f / zoom);
+            if (caption != null) caption.fontSize = Mathf.Clamp(15f / zoom, captionSize, 27f);
             if (statusLabel != null) statusLabel.enabled = zoom >= .7f;
         }
 

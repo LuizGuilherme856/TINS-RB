@@ -216,7 +216,7 @@ namespace TINS.Campaign
         }
 
         private Vector2 ProgressPosition(CampaignPlanetMarker marker) =>
-            CenterOf((RectTransform)marker.transform) + Vector2.down * (Radius(marker) + 26f);
+            CenterOf((RectTransform)marker.transform) + Vector2.up * marker.MeterOffset;
 
         internal Vector3 ProgressWorldPosition(CampaignPlanetMarker marker) => rectTransform.TransformPoint(ProgressPosition(marker));
 

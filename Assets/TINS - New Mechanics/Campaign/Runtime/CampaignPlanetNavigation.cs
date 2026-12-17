@@ -78,7 +78,14 @@ namespace TINS.Campaign
                 placeholderSprites.TryAdd(marker, marker.PlanetArt.sprite);
                 int index = catalog.IndexOf(marker.PlanetId);
                 marker.Button.interactable = index >= 0;
-                if (index >= 0) campaignOrder[index] = marker;
+                if (index >= 0)
+                {
+                    campaignOrder[index] = marker;
+                    var planet = catalog.planets[index];
+                    var rect = (RectTransform)marker.transform;
+                    rect.anchorMin = rect.anchorMax = new Vector2(planet.mapX, planet.mapY);
+                    rect.anchoredPosition = Vector2.zero;
+                }
                 marker.Button.onClick.AddListener(() => ShowPlanet(marker));
                 marker.DirectionalFocus += KeepDestinationVisible;
             }
@@ -98,11 +105,12 @@ namespace TINS.Campaign
             gameObject.SetActive(true);
             LoadPlanetRotations();
             ShowOverview(true);
-            if (!profile.IntroVictoryClaimed || profile.IsPurified(catalog.GetPlanet("velaria"))) return;
+            var first = catalog.GetPlanet("velaria");
+            if (!profile.IntroVictoryClaimed || first == null || profile.IsPurified(first)) return;
             CampaignPlanetMarker velaria = Array.Find(markers, marker => marker != null && marker.PlanetId == "velaria");
             Transform target = velaria != null ? velaria.Button.transform : null;
             Func<Vector3> meter = velaria != null && routeChart != null ? () => routeChart.ProgressWorldPosition(velaria) : null;
-            if (profile.MissionsOn("velaria") == 2 &&
+            if (profile.MissionsOn(first.id) == first.missionsToPurify - 1 &&
                 CampaignJourneyPopup.Show(profile, "velaria-pressure", target: target, belowTarget: true, targetPoint: meter))
                 return;
             CampaignJourneyPopup.Show(profile, "map-purification", target: target, belowTarget: true, targetPoint: meter);
@@ -191,8 +199,8 @@ namespace TINS.Campaign
                 profile.Save();
             }
             routeReveal = null;
-            if (!selected && profile.IsPurified(catalog.GetPlanet("velaria")) &&
-                (profile.MissionsOn("nivora") == 0 || profile.MissionsOn("marevia") == 0))
+            if (!selected && profile.IsPurified(catalog.GetPlanet("nivora")) &&
+                (profile.MissionsOn("marevia") == 0 || profile.MissionsOn("asterim") == 0))
                 CampaignJourneyPopup.Show(profile, "choose-route");
         }
 

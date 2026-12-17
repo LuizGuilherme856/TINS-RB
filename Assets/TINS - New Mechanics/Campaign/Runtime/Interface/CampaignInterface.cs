@@ -170,7 +170,6 @@ namespace TINS.Campaign
                     case "Skill Panel Title": Type(text,T.titleSize * 2,true); break;
                     case "Campaign Tree Wallet": Type(text,21,true,T.light); break;
                     case "Campaign Skill Detail Title": Type(text,28,true); break;
-                    case "Campaign Skill Details": Type(text,T.copySize * 1.85f,false,T.secondary); break;
                     case "Campaign Skill Price": Type(text,22,true,T.gold); break;
                     case "Campaign Tree Status": Type(text,T.captionSize * 1.7f,true,T.gold); break;
                     case "Hint": Type(text,18,false,T.secondary); break;
