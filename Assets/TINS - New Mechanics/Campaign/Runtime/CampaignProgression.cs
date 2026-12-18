@@ -489,7 +489,8 @@ namespace TINS.Campaign
         public bool IsSkillVisible(CampaignSkill skill)
         {
             // Keep old purchases in the ledger so resetting still returns their cost.
-            if (skill == null || skill.effectType is CampaignSkillEffectType.MonkeyDecoy or CampaignSkillEffectType.BladeTurret)
+            if (skill == null || skill.effectType is CampaignSkillEffectType.MonkeyDecoy or
+                CampaignSkillEffectType.BladeTurret or CampaignSkillEffectType.GuardianBlades)
                 return false;
             if (Rank(skill.id) > 0) return true;
             if (skill.requiresFlash && !HasFlash) return false;

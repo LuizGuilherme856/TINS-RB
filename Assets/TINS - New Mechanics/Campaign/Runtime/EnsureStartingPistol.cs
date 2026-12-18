@@ -21,8 +21,8 @@ public sealed class EnsureStartingPistol : MonoBehaviour
         public readonly GunData Gun;
         public readonly CampaignSkill Unlock;
         public string Id => Unlock ? Unlock.id : string.Empty;
-        public string Name => Unlock ? Unlock.displayName : Gun.GetName(Language.portuguese);
-        public string Description => Unlock ? Unlock.Description : CampaignText.Pick(Gun.GetDescription(Language.portuguese), "It leaves a trail of ice crystals at the bottom of your backpack.");
+        public string Name => Unlock ? Unlock.DisplayName : Gun.GetName(CampaignText.Current);
+        public string Description => Unlock ? Unlock.Description : Gun.GetDescription(CampaignText.Current);
         public Sprite Icon => Unlock && Unlock.icon ? Unlock.icon : Gun.buyIcon ? Gun.buyIcon : Gun.sprite;
 
         public Choice(GunData gun, CampaignSkill unlock = null)

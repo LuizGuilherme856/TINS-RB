@@ -177,7 +177,7 @@ namespace TINS.Campaign
                 active.tutorial.DropSoul(enemy, active.profile);
                 return;
             }
-            float chance = Mathf.Clamp01(active.planet.soulDropChance + active.SkillEffect(CampaignSkillEffectType.SoulDropChance).x);
+            float chance = active.planet.SoulChance(active.SkillEffect(CampaignSkillEffectType.SoulDropChance).x);
             if (chance <= 0f || (chance < 1f && Random.value >= chance)) return;
             BlueCrystalPickup.Spawn(enemy.transform.position, active.soulsPerDrop);
         }
@@ -526,7 +526,7 @@ namespace TINS.Campaign
             if (!success && (!towerDestroyed || !deathScreenPrefab)) CampaignAudio.Defeat();
             defenses?.StopDefenses();
             rescueCat?.Finish(success);
-            resourceCaches?.Cancel();
+            resourceCaches?.Finish(success);
             StopRechargeFeedback();
 
             // Credit loose souls before detaching the inventory listener and settling the reward.
@@ -860,7 +860,8 @@ namespace TINS.Campaign
             {
                 foreach (CampaignSkill skill in catalog.skills)
                 {
-                    if (skill == null) continue;
+                    // Existing saves retain the purchase for refunds, but no blades spawn in the demo.
+                    if (skill == null || skill.effectType == CampaignSkillEffectType.GuardianBlades) continue;
                     int rank = profile.Rank(skill.id);
                     if (skill.effectType == CampaignSkillEffectType.FlashRepulsion)
                         FurnaceRank = Mathf.Clamp(rank, 0, skill.maximumRank);
@@ -870,13 +871,10 @@ namespace TINS.Campaign
                     if (skill.effectType == CampaignSkillEffectType.GunCritical && rank >= skill.maximumRank)
                         SuperCriticalChance = Mathf.Max(SuperCriticalChance, Mathf.Clamp01(skill.secondaryEffectPerRank));
                     if (skill.effectType == CampaignSkillEffectType.MonkeyDecoy ||
-                        skill.effectType == CampaignSkillEffectType.BladeTurret ||
-                        skill.effectType == CampaignSkillEffectType.GuardianBlades)
+                        skill.effectType == CampaignSkillEffectType.BladeTurret)
                     {
                         if (defenses == null) defenses = gameObject.AddComponent<CampaignDefenseUpgrades>();
-                        if (arrival && skill.effectType == CampaignSkillEffectType.GuardianBlades)
-                            arrival.OnFurnaceReady += () => defenses.Configure(tower, skill, effect);
-                        else defenses.Configure(tower, skill, effect);
+                        defenses.Configure(tower, skill, effect);
                     }
                 }
             }

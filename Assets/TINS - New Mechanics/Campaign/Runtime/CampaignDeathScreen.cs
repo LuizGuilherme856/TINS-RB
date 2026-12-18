@@ -115,11 +115,16 @@ namespace TINS.Campaign
 
             IEnumerator Sequence()
             {
+                var abort = Label((RectTransform)transform, CampaignText.Pick("ABORTANDO MISSÃO...", "ABORTING MISSION..."),
+                    0, 0, 820, 32, T.danger);
+                Place(abort.rectTransform, bottom, 0, 78, 820, 52);
+                abort.raycastTarget = false;
                 if (towerDestroyed)
                 {
                     foreach (var image in GetComponentsInChildren<RawImage>()) image.enabled = false;
                     CampaignAudio.Defeat();
                     Time.timeScale = 0f;
+                    yield return new WaitForSecondsRealtime(1f);
                 }
                 else
                 {
@@ -128,6 +133,7 @@ namespace TINS.Campaign
                     yield return PlayAnimation();
                 }
 
+                Destroy(abort.gameObject);
                 shade.gameObject.SetActive(true);
                 float elapsed = 0f;
                 int total = Mathf.FloorToInt(seconds);

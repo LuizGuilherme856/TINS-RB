@@ -334,6 +334,14 @@ namespace TINS.Campaign
             }
 
             Vector2 current = skill.EffectAtRank(rank);
+            if (skill.effectType == CampaignSkillEffectType.SoulDropChance)
+            {
+                var chances = new List<string>();
+                foreach (var planet in catalog.planets)
+                    if (planet != null && planet.AvailableInDemo)
+                        chances.Add($"{planet.displayName}   {planet.SoulChance(current.x) * 100f:0.#}%");
+                return string.Join("\n", chances);
+            }
             bool hasNextEffect = rank < skill.maximumRank && rank + 1 >= Mathf.Max(1, skill.effectStartsAtRank);
             string currentText = FormatEffectValue(skill, current.x, current.y);
             if (string.IsNullOrEmpty(currentText)) return string.Empty;

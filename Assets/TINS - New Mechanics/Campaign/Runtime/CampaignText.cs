@@ -29,6 +29,23 @@ namespace TINS.Campaign
 
         internal static string Pick(string portuguese, string english) => English ? english : portuguese;
 
+        // Localize the HUD only. Combat and audio still use the original enemy identifiers.
+        internal static string EnemyName(string id) => !English ? id : id switch
+        {
+            "Massa de Olhos" => "Mass of Eyes",
+            "Sirene Ossuda" => "Bone Siren",
+            "Aranha do Eclipse" => "Eclipse Spider",
+            "Rastejante do Bosque" => "Grove Crawler",
+            "Espinho Andante" => "Walking Thorn",
+            "Eclipse Articulado" => "Segmented Eclipse",
+            "Profeta da Brasa" => "Ember Prophet",
+            "Corola Vigia" => "Watchful Corolla",
+            "Colosso de Monitores" => "Monitor Colossus",
+            "Pretinho" => "Shade",
+            "Flutuante" => "Floater",
+            _ => id
+        };
+
         // Captions authored in the ship scene, before dynamic labels bind.
         internal static string SceneCaption(string text) => !English ? text : text switch
         {

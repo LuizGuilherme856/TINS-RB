@@ -199,7 +199,7 @@ namespace TINS.Campaign
                 profile.Save();
             }
             routeReveal = null;
-            if (!selected && profile.IsPurified(catalog.GetPlanet("nivora")))
+            if (!selected && profile.IsPurified(catalog.GetPlanet("velaria")) && profile.IsPurified(catalog.GetPlanet("nivora")))
                 CampaignJourneyPopup.Show(profile, "choose-route");
         }
 
@@ -271,7 +271,7 @@ namespace TINS.Campaign
             bool allPurified = Array.TrueForAll(catalog.planets, p => p != null && profile.IsPurified(p));
             if (mapHint != null)
                 mapHint.text = !profile.IntroVictoryClaimed && firstAvailable != null ? (CampaignText.English ? $"{firstAvailable.displayName} · First light" : $"{firstAvailable.displayName} · Primeira luz")
-                    : purifiedCount == playableCount ? CampaignText.Pick("Você purificou os dois planetas da demo.", "Both demo planets are purified.")
+                    : purifiedCount == playableCount ? CampaignText.Pick("Demo concluída. Obrigado por jogar!", "Demo complete. Thank you for playing!")
                     : availableCount > 1 ? (CampaignText.English ? $"{availableCount} routes open. Choose a mission." : $"{availableCount} rotas abertas. Escolha a próxima expedição.")
                     : firstAvailable != null ? (CampaignText.English ? $"Route open to {firstAvailable.displayName}." : $"Rota aberta para {firstAvailable.displayName}.")
                     : CampaignText.Pick("Nenhuma rota de expedição disponível.", "No routes available.");
@@ -361,7 +361,13 @@ namespace TINS.Campaign
                 };
             }
             if (launchButton.GetComponentInChildren<TMP_Text>() is TMP_Text launchLabel)
-                launchLabel.text = CampaignText.Pick("Iniciar missão", "Start mission");
+            {
+                launchLabel.text = marker.State == CampaignDestinationState.Purified
+                    ? CampaignText.Pick("Iniciar missão de defesa", "Start Defense Mission")
+                    : CampaignText.Pick("Iniciar missão", "Start mission");
+                launchLabel.enableAutoSizing = true;
+                launchLabel.fontSizeMin = 18f;
+            }
 
             RectTransform art = marker.PlanetArt.rectTransform;
             RectTransform focus = focusedPlanet.rectTransform;

@@ -131,7 +131,7 @@ public class PlayerInputHandler : MonoBehaviour
             if (health.GetCurrentHealth() <= 0) return;
         }
 
-        ScrollMouse();
+        if (!CampaignMissionRuntime.Active && !CampaignBaseController.Active) ScrollMouse();
         ReadNumKeys();
     }
 
@@ -668,6 +668,7 @@ public class PlayerInputHandler : MonoBehaviour
 
     public void ReadChangeGun(InputAction.CallbackContext context)
     {
+        if ((CampaignMissionRuntime.Active || CampaignBaseController.Active) && context.control?.device is Mouse) return;
         UpdateInputDeviceFromContext_TechBooh(context);
 
         if (playerClone) return;

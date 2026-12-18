@@ -118,7 +118,7 @@ namespace TINS.Campaign
             }
             else if (spawner != null && !string.IsNullOrEmpty(spawner.ActiveBossName))
             {
-                string bossName = spawner.ActiveBossName;
+                string bossName = CampaignText.EnemyName(spawner.ActiveBossName);
                 if (previousBossName != bossName)
                 {
                     previousBossName = bossName;

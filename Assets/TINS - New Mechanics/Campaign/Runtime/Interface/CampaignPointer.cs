@@ -10,11 +10,12 @@ namespace TINS.Campaign
     [DefaultExecutionOrder(950)]
     internal sealed class CampaignPointer : MonoBehaviour
     {
-        private readonly Dictionary<Texture2D,Texture2D> textures = new();
+        private readonly Dictionary<(Texture2D source, bool snow), Texture2D> textures = new();
         private readonly List<RaycastResult> hits = new();
         private PointerEventData pointer;
         private EventSystem events;
         private Texture2D last;
+        private bool lastSnow;
         private int pixel;
         private Vector2 origin;
         private bool canDrag;
@@ -41,7 +42,7 @@ namespace TINS.Campaign
                 Time.timeScale > 0 && !CampaignJourneyPopup.IsOpen)
             {
                 // The original 320px cursor contains a 16-by-16 pixel design.
-                if (T.missionReticle) SetTexture(T.missionReticle,16,16,8,8);
+                if (T.missionReticle) SetTexture(T.missionReticle,16,16,8,8, mission.Planet?.id == "nivora");
                 else Set(T.crosshairs,7,7);
                 canDrag = false;
                 return;
@@ -90,11 +91,12 @@ namespace TINS.Campaign
             SetTexture(src,src.width,src.height,x,y);
         }
 
-        private void SetTexture(Texture2D src, int w, int h, float x, float y)
+        private void SetTexture(Texture2D src, int w, int h, float x, float y, bool snow = false)
         {
-            if (last == src) return;
+            if (last == src && lastSnow == snow) return;
+            lastSnow = snow;
             last = src;
-            if (!textures.TryGetValue(src, out var texture))
+            if (!textures.TryGetValue((src, snow), out var texture))
             {
                 int width = w * pixel, height = h * pixel;
                 texture = new Texture2D(width,height,TextureFormat.RGBA32,false)
@@ -109,11 +111,14 @@ namespace TINS.Campaign
                 {
                     int sx = (2 * (i % width / pixel) + 1) * src.width / (2 * w);
                     int sy = (2 * (i / width / pixel) + 1) * src.height / (2 * h);
-                    data[i] = original[sy * src.width + sx];
+                    Color32 color = original[sy * src.width + sx];
+                    // Recolor only the white ring. Keep its dark outline, alpha and hotspot.
+                    data[i] = snow && color.r > 160 && color.g > 160 && color.b > 160
+                        ? new Color32(197, 118, 255, color.a) : color;
                 }
                 texture.SetPixels32(data);
                 texture.Apply();
-                textures[src] = texture;
+                textures[(src, snow)] = texture;
             }
             // Draw at the exact game pixel size, avoiding a second resize by the OS cursor theme.
             Cursor.SetCursor(texture,new Vector2(x,y)*pixel,CursorMode.ForceSoftware);

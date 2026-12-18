@@ -41,6 +41,8 @@ namespace TINS.Campaign
         [Min(0), Tooltip("Minimum total souls on a normal victory, including souls collected.")]
         public int victorySouls;
 
+        public float SoulChance(float bonus) => Mathf.Clamp01(soulDropChance + bonus);
+
         // Deliveries count toward both purification and income. The early part of the
         // curve pays faster so a short attempt on a new route is worth playing.
         public int ExpeditionSouls(int collected, bool victory)

@@ -153,7 +153,9 @@ namespace TINS.Campaign
                 {
                     playerInput?.SetPauseInputBlocked(false);
                     HidePanels();
-                    if (result.completed == 2 && result.planet == catalog.GetPlanet("velaria")?.displayName)
+                    if (profile.IsPurified(catalog.GetPlanet("velaria")) && profile.IsPurified(catalog.GetPlanet("nivora")))
+                        CampaignJourneyPopup.Show(profile, "choose-route");
+                    else if (result.completed == 2 && result.planet == catalog.GetPlanet("velaria")?.displayName)
                         shipJourney?.SuggestUpgrades();
                 });
             }

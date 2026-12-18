@@ -10,6 +10,7 @@ namespace TINS.Campaign
         private const float PixelsPerUnit = 16f;
         private const float ResultDuration = 1.25f;
         private readonly List<SpriteRenderer> remaining = new();
+        private readonly List<SpriteRenderer> allCaches = new();
         private readonly Vector2 center;
         private readonly Sprite depletedSprite;
         private readonly int resourcePerCache;
@@ -19,6 +20,7 @@ namespace TINS.Campaign
         private readonly RectTransform hud;
         private readonly Camera camera;
         private readonly MaterialPropertyBlock outline = new();
+        private static readonly int OutlineColor = Shader.PropertyToID("_InnerOutlineColor");
         private static readonly int OutlineFade = Shader.PropertyToID("_InnerOutlineFade");
         private readonly string resourceId;
         private readonly SkillCheckBar skillCheck;
@@ -62,8 +64,7 @@ namespace TINS.Campaign
                 foreach (Transform item in sceneCaches)
                 {
                     if (!item.gameObject.activeSelf || !item.TryGetComponent(out SpriteRenderer cache)) continue;
-                    SortOnGround(cache);
-                    if (remaining.Count < planet.resourceCacheCount) remaining.Add(cache);
+                    if (remaining.Count < planet.resourceCacheCount) Register(cache);
                     else item.gameObject.SetActive(false);
                 }
                 return;
@@ -105,9 +106,16 @@ namespace TINS.Campaign
                     0f);
                 var renderer = cache.AddComponent<SpriteRenderer>();
                 renderer.sprite = planet.resourceCacheSprite;
-                SortOnGround(renderer);
-                if (highlightMaterial != null) renderer.sharedMaterial = highlightMaterial;
-                remaining.Add(renderer);
+                Register(renderer);
+            }
+
+            void Register(SpriteRenderer cache)
+            {
+                SortOnGround(cache);
+                if (highlightMaterial) cache.sharedMaterial = highlightMaterial;
+                remaining.Add(cache);
+                allCaches.Add(cache);
+                Highlight(cache, false);
             }
         }
 
@@ -128,11 +136,13 @@ namespace TINS.Campaign
             cache.sortingOrder = SpriteLayerByYValue.OrderAt(cache.bounds.min.y);
         }
 
-        private void Highlight(SpriteRenderer cache, bool visible)
+        private void Highlight(SpriteRenderer cache, bool inReach)
         {
             if (cache == null) return;
             cache.GetPropertyBlock(outline);
-            outline.SetFloat(OutlineFade, visible ? 1f : 0f);
+            // A quiet rim identifies unopened deposits even before entering interaction range.
+            outline.SetColor(OutlineColor, inReach ? new Color(.48f, 1.2f, 1.35f) : new Color(.35f, .84f, 1f));
+            outline.SetFloat(OutlineFade, !remaining.Contains(cache) ? 0f : inReach ? 1f : .52f);
             cache.SetPropertyBlock(outline);
         }
 
@@ -204,7 +214,6 @@ namespace TINS.Campaign
             }
             if (nearbyCache == null || !InRange(nearbyCache, playerPosition, reachableRadiusSquared)) return;
 
-            Highlight(nearbyCache, false);
             activeCache = nearbyCache;
             startedFrame = Time.frameCount;
             nearbyCache = null;
@@ -216,10 +225,22 @@ namespace TINS.Campaign
         internal static bool ConfirmWithSpace => Time.timeScale > 0f && !CampaignJourneyPopup.IsOpen &&
             UnityEngine.InputSystem.Keyboard.current?.spaceKey.wasPressedThisFrame == true;
 
-        public void Cancel()
+        public void Finish(bool success)
+        {
+            Cancel();
+            skillCheck.ResultResolved -= ResolveTiming;
+            if (!success) return;
+            // Depleted heaps are no longer in remaining, but should leave with the rest.
+            foreach (var cache in allCaches)
+                if (cache) cache.gameObject.SetActive(false);
+            remaining.Clear();
+        }
+
+        private void Cancel()
         {
             if (activeCache) CampaignAudio.Stop(CampaignSound.Timing);
             Highlight(nearbyCache, false);
+            Highlight(activeCache, false);
             activeCache = null;
             nearbyCache = null;
             hideResultAt = 0f;
@@ -245,6 +266,7 @@ namespace TINS.Campaign
                 activeCache.sprite = depletedSprite;
                 TowerAudioFeedbacks.Instance?.PlayResourceCachePickup();
             }
+            Highlight(activeCache, false);
             activeCache = null;
             hideResultAt = Time.unscaledTime + ResultDuration;
         }
