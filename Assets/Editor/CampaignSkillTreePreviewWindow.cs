@@ -49,7 +49,11 @@ public sealed class CampaignSkillTreePreviewWindow : EditorWindow
 
         HashSet<string> resourceIds = new HashSet<string>();
         foreach (CampaignSkill skill in catalog.skills)
-            if (skill != null && !string.IsNullOrWhiteSpace(skill.requiredResourceId)) resourceIds.Add(skill.requiredResourceId);
+            if (skill != null)
+            {
+                if (!string.IsNullOrWhiteSpace(skill.requiredResourceId)) resourceIds.Add(skill.requiredResourceId);
+                if (!string.IsNullOrWhiteSpace(skill.laterResourceId)) resourceIds.Add(skill.laterResourceId);
+            }
         foreach (string resourceId in resourceIds)
         {
             int current = simulation.Resource(resourceId);
@@ -94,7 +98,7 @@ public sealed class CampaignSkillTreePreviewWindow : EditorWindow
             if (!maxed)
             {
                 string price = $"{soulCost} almas";
-                if (materialCost > 0) price += $" + {materialCost} {skill.requiredResourceId}";
+                if (materialCost > 0) price += $" + {materialCost} {skill.ResourceIdForRank(rank)}";
                 using (new EditorGUILayout.HorizontalScope())
                 {
                     EditorGUILayout.LabelField("Próxima compra: " + price);

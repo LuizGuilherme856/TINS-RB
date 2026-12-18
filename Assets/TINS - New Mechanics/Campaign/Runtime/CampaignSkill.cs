@@ -65,6 +65,14 @@ namespace TINS.Campaign
         [Min(1f)] public float resourceCostGrowth = 1.4f;
         [Tooltip("Optional exact material amounts by paid rank. Empty entries use the growth multiplier.")]
         public int[] resourceCostsByRank = Array.Empty<int>();
+        [Tooltip("Optional replacement material starting at the specified purchased level.")]
+        public string laterResourceId;
+        [Min(1)] public int laterResourceStartsAtRank = 5;
+        [Min(0)] public int laterResourceAmount;
+
+        public string ResourceIdForRank(int currentRank) =>
+            !string.IsNullOrWhiteSpace(laterResourceId) && currentRank + 1 >= laterResourceStartsAtRank
+                ? laterResourceId : requiredResourceId;
         public GunData unlockedWeapon;
         [HideInInspector, SerializeField] private string unlockedWeaponResourcePath;
 
@@ -160,6 +168,8 @@ namespace TINS.Campaign
 
         public int ResourceCostForRank(int currentRank)
         {
+            if (!string.IsNullOrWhiteSpace(laterResourceId) && currentRank + 1 >= laterResourceStartsAtRank)
+                return Mathf.CeilToInt(Mathf.Max(0, laterResourceAmount) * Mathf.Pow(Mathf.Max(1f, resourceCostGrowth), currentRank + 1 - laterResourceStartsAtRank));
             int paidMaterialRank = currentRank + 1 - Mathf.Max(1, resourceStartsAtRank);
             if (paidMaterialRank < 0) return 0;
             if (resourceCostsByRank != null && paidMaterialRank < resourceCostsByRank.Length)

@@ -13,22 +13,29 @@ MonoBehaviour:
   m_Name: gun-critical
   m_EditorClassIdentifier: Assembly-CSharp::TINS.Campaign.CampaignSkill
   id: gun-critical
-  displayName: "Mira Precisa"
-  englishName: "Steady Aim"
-  englishDescription: "Gain 5% of critical chance per level. At level 4, 15% of critical hits become super critical hits."
-  description: "Aumenta a chance de crítico da arma em 5% por nível. No nível 4, 15% dos críticos viram supercríticos."
+  displayName: Mira Precisa
+  englishName: Steady Aim
+  englishDescription: Gain 5% of critical chance per level. At level 4, 15% of critical
+    hits become super critical hits.
+  description: "Aumenta a chance de cr\xEDtico da arma em 5% por n\xEDvel. No n\xEDvel
+    4, 15% dos cr\xEDticos viram supercr\xEDticos."
   icon: {fileID: -152751850, guid: f0c51b53733166e4aa0f01a1a9c8aa57, type: 3}
   maximumRank: 4
   soulCost: 180
   unlockCost: 0
-  soulCostGrowth: 2
-  soulCostsByRank: []
+  soulCostGrowth: 1.5
+  soulCostsByRank: 
   requiresFlash: 0
-  requiredResourceId: ""
+  requiredResourceId: 
   requiredResourceAmount: 0
   resourceStartsAtRank: 1
   resourceCostGrowth: 2
-  resourceCostsByRank: []
+  resourceCostsByRank: 
+  laterResourceId: 
+  laterResourceStartsAtRank: 5
+  laterResourceAmount: 0
+  unlockedWeapon: {fileID: 0}
+  unlockedWeaponResourcePath: 
   effectType: 19
   effectPerRank: 5
   secondaryEffectPerRank: 0.15
@@ -38,9 +45,9 @@ MonoBehaviour:
   visibleAtStart: 0
   requireAllRevealPrerequisites: 1
   requireAllPrerequisites: 1
+  revealPrerequisites: []
   prerequisites:
   - skill: {fileID: 11400000, guid: 23c7b371de634898a149b02d33938a75, type: 2}
     minimumRank: 1
-  revealPrerequisites: []
   exclusiveWith: []
   editorPosition: {x: 688, y: 16}

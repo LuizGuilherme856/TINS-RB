@@ -13,30 +13,39 @@ MonoBehaviour:
   m_Name: flash-area
   m_EditorClassIdentifier: Assembly-CSharp::TINS.Campaign.CampaignSkill
   id: flash-area
-  displayName: Área do Flash
-  englishName: "Flash Area"
-  englishDescription: ""
+  displayName: "\xC1rea do Flash"
+  englishName: Flash Area
+  englishDescription: 
   description: Aumenta a abertura e o alcance do Flash.
   icon: {fileID: 1865289319, guid: 852e340944c9cd6468329e12ce36e914, type: 3}
   maximumRank: 4
   soulCost: 75
   unlockCost: 0
-  soulCostGrowth: 2
-  soulCostsByRank: []
+  soulCostGrowth: 1.5
+  soulCostsByRank: 
   requiresFlash: 1
   requiredResourceId: 
   requiredResourceAmount: 0
   resourceStartsAtRank: 1
   resourceCostGrowth: 2
-  resourceCostsByRank: []
+  resourceCostsByRank: 
+  laterResourceId: 
+  laterResourceStartsAtRank: 5
+  laterResourceAmount: 0
+  unlockedWeapon: {fileID: 0}
   unlockedWeaponResourcePath: 
   effectType: 2
+  effectPerRank: 0
+  secondaryEffectPerRank: 0
+  effectPrefab: {fileID: 0}
+  orbitalEffect: {fileID: 0}
   effectStartsAtRank: 1
   visibleAtStart: 0
   requireAllRevealPrerequisites: 1
   requireAllPrerequisites: 1
+  revealPrerequisites: []
   prerequisites:
   - skill: {fileID: 11400000, guid: 37e9bc2fba8143978f42b22d073aed9f, type: 2}
     minimumRank: 1
-  revealPrerequisites: []
+  exclusiveWith: []
   editorPosition: {x: -34, y: -379}

@@ -13,22 +13,27 @@ MonoBehaviour:
   m_Name: gun-damage
   m_EditorClassIdentifier: Assembly-CSharp::TINS.Campaign.CampaignSkill
   id: gun-damage
-  displayName: Potência
-  englishName: "Firepower"
-  englishDescription: ""
+  displayName: "Pot\xEAncia"
+  englishName: Firepower
+  englishDescription: 
   description: Aumenta o dano de todos os disparos.
   icon: {fileID: -1250704754, guid: 9ed87a1e0ff8e8b49a52692b3fc16558, type: 3}
   maximumRank: 5
   soulCost: 65
   unlockCost: 0
-  soulCostGrowth: 1.85
-  soulCostsByRank: []
+  soulCostGrowth: 1.5
+  soulCostsByRank: 
   requiresFlash: 1
-  requiredResourceId: ""
+  requiredResourceId: 
   requiredResourceAmount: 0
   resourceStartsAtRank: 1
   resourceCostGrowth: 2
-  resourceCostsByRank: []
+  resourceCostsByRank: 
+  laterResourceId: 
+  laterResourceStartsAtRank: 5
+  laterResourceAmount: 0
+  unlockedWeapon: {fileID: 0}
+  unlockedWeaponResourcePath: 
   effectType: 24
   effectPerRank: 0.15
   secondaryEffectPerRank: 0
@@ -38,7 +43,7 @@ MonoBehaviour:
   visibleAtStart: 1
   requireAllRevealPrerequisites: 1
   requireAllPrerequisites: 1
-  prerequisites: []
   revealPrerequisites: []
+  prerequisites: []
   exclusiveWith: []
   editorPosition: {x: 222, y: 20}

@@ -469,7 +469,7 @@ namespace TINS.Campaign
                     {
                         skillId = skill.id,
                         soulsPaid = skill.CostForRank(currentRank),
-                        resourceId = skill.requiredResourceId,
+                        resourceId = skill.ResourceIdForRank(currentRank),
                         resourcePaid = skill.ResourceCostForRank(currentRank)
                     });
                     recordedPurchases++;
@@ -541,7 +541,7 @@ namespace TINS.Campaign
                 !MeetsSkillRequirements(skill)) return false;
             int rank = Rank(skill.id);
             return rank < Mathf.Max(1, skill.maximumRank) &&
-                (CampaignOptions.InfiniteResources || string.IsNullOrWhiteSpace(skill.requiredResourceId) || Resource(skill.requiredResourceId) >= skill.ResourceCostForRank(rank));
+                (CampaignOptions.InfiniteResources || string.IsNullOrWhiteSpace(skill.ResourceIdForRank(rank)) || Resource(skill.ResourceIdForRank(rank)) >= skill.ResourceCostForRank(rank));
         }
 
         public bool CanBuy(CampaignSkill skill) =>
@@ -593,15 +593,16 @@ namespace TINS.Campaign
             // Record the amount actually spent, including zero for cheat purchases.
             int soulCost = CampaignOptions.InfiniteResources ? 0 : skill.CostForRank(currentRank);
             int resourceCost = CampaignOptions.InfiniteResources ? 0 : skill.ResourceCostForRank(currentRank);
+            string resourceId = skill.ResourceIdForRank(currentRank);
             souls -= soulCost;
             soulsInvested += soulCost;
-            if (resourceCost > 0 && !string.IsNullOrWhiteSpace(skill.requiredResourceId))
+            if (resourceCost > 0 && !string.IsNullOrWhiteSpace(resourceId))
             {
-                TrySpend(skill.requiredResourceId, resourceCost);
-                CampaignResourceAmount spent = FindInList(investedResources, skill.requiredResourceId);
+                TrySpend(resourceId, resourceCost);
+                CampaignResourceAmount spent = FindInList(investedResources, resourceId);
                 if (spent == null)
                 {
-                    spent = new CampaignResourceAmount { resourceId = skill.requiredResourceId };
+                    spent = new CampaignResourceAmount { resourceId = resourceId };
                     investedResources.Add(spent);
                 }
                 spent.amount += resourceCost;
@@ -611,7 +612,7 @@ namespace TINS.Campaign
             {
                 skillId = skill.id,
                 soulsPaid = soulCost,
-                resourceId = skill.requiredResourceId,
+                resourceId = resourceId,
                 resourcePaid = resourceCost
             });
             FindSkill(skill.id, true).rank++;

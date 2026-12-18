@@ -175,6 +175,8 @@ public sealed class CampaignSkillInspector : Editor
         prices.Add(CreateResourcePicker(resource));
         var materialPrices = new VisualElement();
         AddFields(materialPrices, "requiredResourceAmount", "resourceStartsAtRank", "resourceCostGrowth", "resourceCostsByRank");
+        materialPrices.Add(CreateResourcePicker(serializedObject.FindProperty("laterResourceId")));
+        AddFields(materialPrices, "laterResourceStartsAtRank", "laterResourceAmount");
         prices.Add(materialPrices);
         void ShowMaterialPrices(SerializedProperty value) => materialPrices.style.display =
             string.IsNullOrWhiteSpace(value.stringValue) ? DisplayStyle.None : DisplayStyle.Flex;

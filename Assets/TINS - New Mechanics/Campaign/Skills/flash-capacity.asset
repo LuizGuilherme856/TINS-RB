@@ -24,11 +24,14 @@ MonoBehaviour:
   soulCostGrowth: 2
   soulCostsByRank: []
   requiresFlash: 1
-  requiredResourceId: nucleo-rubro
-  requiredResourceAmount: 3
-  resourceStartsAtRank: 5
+  requiredResourceId: ether
+  requiredResourceAmount: 1
+  resourceStartsAtRank: 1
   resourceCostGrowth: 2
   resourceCostsByRank: []
+  laterResourceId: cristal-frio
+  laterResourceStartsAtRank: 5
+  laterResourceAmount: 3
   unlockedWeaponResourcePath: 
   effectType: 3
   effectStartsAtRank: 1

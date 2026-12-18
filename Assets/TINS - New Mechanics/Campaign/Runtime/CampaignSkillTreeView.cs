@@ -267,7 +267,7 @@ namespace TINS.Campaign
                     int materialCost = skill.ResourceCostForRank(rank);
                     detailCost.text = CampaignCatalog.Price("almas", skill.CostForRank(rank), profile.souls);
                     if (materialCost > 0)
-                        detailCost.text += "   " + CampaignCatalog.Price(skill.requiredResourceId, materialCost, profile.Resource(skill.requiredResourceId));
+                        detailCost.text += "   " + CampaignCatalog.Price(skill.ResourceIdForRank(rank), materialCost, profile.Resource(skill.ResourceIdForRank(rank)));
                 }
                 else if (maxed) detailCost.text = string.Empty;
             }
@@ -398,7 +398,7 @@ namespace TINS.Campaign
                 StopWalletFlash();
                 int rank = profile.Rank(skill.id);
                 if (!CampaignOptions.InfiniteResources && rank < skill.maximumRank && (profile.souls < skill.CostForRank(rank) ||
-                    profile.Resource(skill.requiredResourceId) < skill.ResourceCostForRank(rank)))
+                    profile.Resource(skill.ResourceIdForRank(rank)) < skill.ResourceCostForRank(rank)))
                     walletFlash = StartCoroutine(FlashWallet());
                 Refresh();
                 return;
@@ -569,7 +569,7 @@ namespace TINS.Campaign
             var skill = selected != null ? selected.SkillAsset : null;
             int rank = skill != null ? profile.Rank(skill.id) : 0;
             bool buying = !CampaignOptions.InfiniteResources && skill != null && rank < skill.maximumRank;
-            string material = buying && skill.ResourceCostForRank(rank) > 0 ? skill.requiredResourceId : null;
+            string material = buying && skill.ResourceCostForRank(rank) > 0 ? skill.ResourceIdForRank(rank) : null;
             bool lowSouls = showDeficit && buying && profile.souls < skill.CostForRank(rank);
             string lowMaterial = showDeficit && material != null && profile.Resource(material) < skill.ResourceCostForRank(rank)
                 ? material : null;

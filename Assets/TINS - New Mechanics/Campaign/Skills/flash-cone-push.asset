@@ -14,22 +14,26 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::TINS.Campaign.CampaignSkill
   id: flash-cone-push
   displayName: Impulso do Flash
-  englishName: "Flash Push"
-  englishDescription: "Enemies hit by the cone are pushed away from you. Closer enemies are pushed harder."
+  englishName: Flash Push
+  englishDescription: Enemies hit by the cone are pushed away from you. Closer enemies
+    are pushed harder.
   description: "O cone empurra os inimigos atingidos para longe de voc\xEA. Quanto
     mais perto o alvo, mais forte o empurr\xE3o."
   icon: {fileID: 21300000, guid: 5b817a678be83c94c836f978b6e833ea, type: 3}
   maximumRank: 3
   soulCost: 115
   unlockCost: 0
-  soulCostGrowth: 2
-  soulCostsByRank: []
+  soulCostGrowth: 1.5
+  soulCostsByRank: 
   requiresFlash: 1
   requiredResourceId: 
   requiredResourceAmount: 0
   resourceStartsAtRank: 1
   resourceCostGrowth: 2
-  resourceCostsByRank: []
+  resourceCostsByRank: 
+  laterResourceId: 
+  laterResourceStartsAtRank: 5
+  laterResourceAmount: 0
   unlockedWeapon: {fileID: 0}
   unlockedWeaponResourcePath: 
   effectType: 23

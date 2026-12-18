@@ -682,7 +682,7 @@ namespace TINS.Campaign
                 hasCampaignSkill |= rank > 0;
                 bool maxed = rank >= skill.maximumRank;
                 int resourceCost = skill.ResourceCostForRank(rank);
-                string materialText = resourceCost == 0 || string.IsNullOrWhiteSpace(skill.requiredResourceId) ? string.Empty : "  +  " + CampaignCatalog.Price(skill.requiredResourceId, resourceCost, profile.Resource(skill.requiredResourceId));
+                string materialText = resourceCost == 0 || string.IsNullOrWhiteSpace(skill.ResourceIdForRank(rank)) ? string.Empty : "  +  " + CampaignCatalog.Price(skill.ResourceIdForRank(rank), resourceCost, profile.Resource(skill.ResourceIdForRank(rank)));
                 bool canBuy = profile.CanBuy(skill);
                 string costText = maxed ? CampaignText.Pick("MÁXIMO", "MAX") : $"{(canBuy ? CampaignText.Pick("Comprar", "Buy") : CampaignText.Pick("Custo", "Cost"))} · {CampaignCatalog.Price("almas", skill.CostForRank(rank), profile.souls)}{materialText}";
                 if (skill.id == CampaignProfile.FlashSkillId && !profile.IntroVictoryClaimed && !profile.HasFlash)

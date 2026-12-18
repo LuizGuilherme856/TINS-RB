@@ -13,22 +13,28 @@ MonoBehaviour:
   m_Name: flash-repulsion
   m_EditorClassIdentifier: Assembly-CSharp::TINS.Campaign.CampaignSkill
   id: flash-repulsion
-  displayName: "Onda de Repulsão"
-  englishName: "Repulsion Wave"
-  englishDescription: ""
-  description: "Cada entrega de almas empurra os inimigos próximos da Fornalha Cósmica."
+  displayName: "Onda de Repuls\xE3o"
+  englishName: Repulsion Wave
+  englishDescription: 
+  description: "Cada entrega de almas empurra os inimigos pr\xF3ximos da Fornalha
+    C\xF3smica."
   icon: {fileID: -2068534189, guid: 852e340944c9cd6468329e12ce36e914, type: 3}
   maximumRank: 4
   soulCost: 75
   unlockCost: 0
   soulCostGrowth: 2
-  soulCostsByRank: []
+  soulCostsByRank: 
   requiresFlash: 1
-  requiredResourceId: ""
+  requiredResourceId: ether
   requiredResourceAmount: 0
   resourceStartsAtRank: 1
-  resourceCostGrowth: 2
-  resourceCostsByRank: []
+  resourceCostGrowth: 1
+  resourceCostsByRank: 00000000010000000100000001000000
+  laterResourceId: 
+  laterResourceStartsAtRank: 5
+  laterResourceAmount: 1
+  unlockedWeapon: {fileID: 0}
+  unlockedWeaponResourcePath: 
   effectType: 10
   effectPerRank: 0.9
   secondaryEffectPerRank: 3
@@ -38,6 +44,7 @@ MonoBehaviour:
   visibleAtStart: 1
   requireAllRevealPrerequisites: 1
   requireAllPrerequisites: 1
-  prerequisites: []
   revealPrerequisites: []
+  prerequisites: []
+  exclusiveWith: []
   editorPosition: {x: -413, y: -169}
