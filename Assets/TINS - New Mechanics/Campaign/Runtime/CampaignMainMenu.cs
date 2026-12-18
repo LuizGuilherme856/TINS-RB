@@ -1,10 +1,8 @@
 using System;
-using System.Collections;
 using TMPro;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
-using UnityEngine.Video;
 
 namespace TINS.Campaign
 {
@@ -39,7 +37,6 @@ namespace TINS.Campaign
             if (gameObject.scene.name != TitleScene) return;
             if (focusSettingsOnReturn) CampaignText.Initialize();
             PixelVoidMusic.PlayTitle(transform);
-            StartCoroutine(AnimateTitleIfPaused());
             var settingsRect = (RectTransform)titleSettingsButton.transform;
             resetProgress = Instantiate(titleSettingsButton, settingsRect.parent, false);
             resetProgress.name = "Reset Campaign";
@@ -133,31 +130,6 @@ namespace TINS.Campaign
             explore.transform.parent.gameObject.SetActive(!open);
             creditsPanel.SetActive(open);
             EventSystem.current?.SetSelectedGameObject(open ? creditsBack.gameObject : creditsButton.gameObject);
-        }
-
-        // Some decoders prepare frame zero but stay paused despite Play On Awake.
-        private IEnumerator AnimateTitleIfPaused()
-        {
-            var video = transform.root.GetComponentInChildren<VideoPlayer>();
-            if (!video || !video.playOnAwake || !video.isLooping) yield break;
-
-            while (video && video.isActiveAndEnabled && !video.isPrepared) yield return null;
-            yield return new WaitForSecondsRealtime(.5f);
-            if (!video || !video.isPaused || video.frame > 0 || !video.canSetTime ||
-                video.frameCount == 0 || video.frameRate <= 0) yield break;
-
-            double start = Time.unscaledTimeAsDouble;
-            long lastFrame = 0;
-            while (video && video.isActiveAndEnabled && video.isPrepared && !video.isPlaying)
-            {
-                long frame = (long)((Time.unscaledTimeAsDouble - start) * video.frameRate) % (long)video.frameCount;
-                if (frame != lastFrame)
-                {
-                    video.frame = frame;
-                    lastFrame = frame;
-                }
-                yield return null;
-            }
         }
 
         private void ShowTitleOptions(bool confirm)

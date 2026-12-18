@@ -599,7 +599,7 @@ GameObject:
   - component: {fileID: 490554861}
   - component: {fileID: 490554860}
   m_Layer: 0
-  m_Name: "V\xEDdeo"
+  m_Name: Vigilia
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -624,40 +624,20 @@ RectTransform:
   m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 0, y: 0}
   m_Pivot: {x: 0.5, y: 0.5}
---- !u!328 &490554860
-VideoPlayer:
+--- !u!114 &490554860
+MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 490554858}
   m_Enabled: 1
-  m_VideoClip: {fileID: 32900000, guid: f778af8506b6c3d47bce50ea3e9cdd26, type: 3}
-  m_TargetCameraAlpha: 1
-  m_TargetCamera3DLayout: 0
-  m_TargetCamera: {fileID: 0}
-  m_TargetTexture: {fileID: 8400000, guid: 23ea8fd7038843246b79ec9725844b4e, type: 2}
-  m_TimeReference: 0
-  m_TargetMaterialRenderer: {fileID: 0}
-  m_TargetMaterialProperty: <noninit>
-  m_RenderMode: 2
-  m_AspectRatio: 2
-  m_DataSource: 0
-  m_TimeUpdateMode: 2
-  m_PlaybackSpeed: 1
-  m_AudioOutputMode: 0
-  m_TargetAudioSources: []
-  m_DirectAudioVolumes: []
-  m_Url: 
-  m_EnabledAudioTracks: 
-  m_DirectAudioMutes: 
-  m_ControlledAudioTrackCount: 0
-  m_PlayOnAwake: 1
-  m_SkipOnDrop: 1
-  m_Looping: 1
-  m_WaitForFirstFrame: 1
-  m_FrameReadyEventEnabled: 0
-  m_VideoShaders: []
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8dd36ef0bb2042f483881c0bd29d531d, type: 3}
+  m_Name:
+  m_EditorClassIdentifier:
+  animationShader: {fileID: 4800000, guid: 36bc68510b254538b528276b4b7f4b48, type: 3}
+  frameMap: {fileID: 2800000, guid: fc03603a8134435b9d0d699f30b9c00b, type: 3}
 --- !u!114 &490554861
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -692,7 +672,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Texture: {fileID: 8400000, guid: 23ea8fd7038843246b79ec9725844b4e, type: 2}
+  m_Texture: {fileID: 2800000, guid: fdbf38618d1c4f67a34ddb46c4f48aaa, type: 3}
   m_UVRect:
     serializedVersion: 2
     x: 0

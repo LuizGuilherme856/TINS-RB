@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <link rel="icon" type="image/png" href="data:image/png;base64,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">
+  <title>{{{ PRODUCT_NAME }}}</title>
+  <style>
+    body { margin:0; background:#0b0913; color:#fae0e6; display:grid; place-items:center; min-height:100vh; font:16px system-ui,sans-serif }
+    canvas { width:min(100vw,177.77778vh); height:min(56.25vw,100vh); outline:none }
+    #status { position:absolute; text-align:center; max-width:90vw; pointer-events:none }
+    progress { display:block; width:min(280px,70vw); margin:16px auto; accent-color:#cb739b }
+  </style>
+</head>
+<body>
+  <canvas id="unity-canvas" width="{{{ WIDTH }}}" height="{{{ HEIGHT }}}" tabindex="0"></canvas>
+  <div id="status" role="status">{{{ PRODUCT_NAME }}}<progress max="1" value="0"></progress></div>
+  <script src="Build/{{{ LOADER_FILENAME }}}"></script>
+  <script>
+    const canvas = document.getElementById("unity-canvas");
+    const loading = document.getElementById("status");
+    const bar = loading.querySelector("progress");
+    createUnityInstance(canvas, {
+      dataUrl: "Build/{{{ DATA_FILENAME }}}",
+      frameworkUrl: "Build/{{{ FRAMEWORK_FILENAME }}}",
+      codeUrl: "Build/{{{ CODE_FILENAME }}}",
+#if USE_THREADS
+      workerUrl: "Build/{{{ WORKER_FILENAME }}}",
+#endif
+#if SYMBOLS_FILENAME
+      symbolsUrl: "Build/{{{ SYMBOLS_FILENAME }}}",
+#endif
+      streamingAssetsUrl: "StreamingAssets",
+      companyName: {{{ JSON.stringify(COMPANY_NAME) }}},
+      productName: {{{ JSON.stringify(PRODUCT_NAME) }}},
+      productVersion: {{{ JSON.stringify(PRODUCT_VERSION) }}},
+      autoSyncPersistentDataPath: true,
+      devicePixelRatio: 1
+    }, value => bar.value = value).then(() => {
+      loading.remove();
+      canvas.focus();
+    }).catch(error => { loading.textContent = String(error); });
+  </script>
+</body>
+</html>

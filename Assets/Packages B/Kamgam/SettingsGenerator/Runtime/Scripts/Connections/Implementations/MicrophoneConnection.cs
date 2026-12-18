@@ -24,6 +24,10 @@ namespace Kamgam.SettingsGenerator
             }
         }
 
+#if UNITY_WEBGL && !UNITY_EDITOR
+        // The browser player has no UnityEngine.Microphone API.
+        void startStopPolling() { }
+#else
         async void startStopPolling()
         {
             while (_pollIntervalInSec > 0.01f
@@ -56,6 +60,8 @@ namespace Kamgam.SettingsGenerator
                     
             }
         }
+
+#endif
 
         void onDeviceListChanged()
         {
@@ -116,6 +122,7 @@ namespace Kamgam.SettingsGenerator
             else
                 _values.Clear();
                 
+#if !UNITY_WEBGL || UNITY_EDITOR
             // As per documentation: NULL = the system default
             // See "If you pass a null or empty string for the device name then the default microphone is used."
             // https://docs.unity3d.com/6000.0/Documentation/ScriptReference/Microphone.Start.html
@@ -127,6 +134,7 @@ namespace Kamgam.SettingsGenerator
                 _values.Add(deviceName);
             }
             
+#endif
             return _values;
         }
 
@@ -150,7 +158,8 @@ namespace Kamgam.SettingsGenerator
 
         public string GetSelectedDeviceName()
         {
-            return _values[_selectedDeviceIndex];
+            return _values != null && _selectedDeviceIndex >= 0 && _selectedDeviceIndex < _values.Count
+                ? _values[_selectedDeviceIndex] : null;
         }
 
         /// <summary>
@@ -162,6 +171,13 @@ namespace Kamgam.SettingsGenerator
         /// <returns>
         ///   <para>The function returns null if the recording fails to start.</para>
         /// </returns>
+#if UNITY_WEBGL && !UNITY_EDITOR
+        public AudioClip StartRecording(bool loop, int lengthSec, int frequency) => null;
+        public void EndRecording() { }
+        public bool IsRecording() => false;
+        public int GetPosition() => 0;
+        public void GetDeviceCaps(out int minFreq, out int maxFreq) => minFreq = maxFreq = 0;
+#else
         public AudioClip StartRecording(bool loop, int lengthSec, int frequency)
         {
             return Microphone.Start(GetSelectedDeviceName(), loop, lengthSec, frequency);
@@ -186,6 +202,8 @@ namespace Kamgam.SettingsGenerator
         {
             Microphone.GetDeviceCaps(GetSelectedDeviceName(), out minFreq, out maxFreq);
         }
+
+#endif
 
         public void SetSettings(Settings settings)
         {

@@ -141,9 +141,56 @@ namespace TINS.Campaign
                 string playtest = UnityEditor.SessionState.GetString(PlaytestPathKey, "");
                 if (!string.IsNullOrEmpty(playtest)) return playtest;
 #endif
-                return Path.Combine(Application.persistentDataPath, "tins-campaign.json");
+                string path = Path.Combine(Application.persistentDataPath, "tins-campaign.json");
+#if UNITY_EDITOR_WIN || UNITY_STANDALONE_WIN
+                MigrateWindowsSave(path);
+#endif
+                return path;
             }
         }
+#if UNITY_EDITOR_WIN || UNITY_STANDALONE_WIN
+        // Keep the old files untouched. The marker prevents a reset from restoring them again.
+        private static bool migrationChecked;
+        private static void MigrateWindowsSave(string path)
+        {
+            if (migrationChecked) return;
+            lock (SaveLock)
+            {
+                if (migrationChecked) return;
+                try
+                {
+                    string marker = path + ".migrated";
+                    if (File.Exists(marker)) { migrationChecked = true; return; }
+                    var directory = Directory.GetParent(Path.GetDirectoryName(path));
+                    if (directory == null) return;
+                    Directory.CreateDirectory(Path.GetDirectoryName(path));
+                    if (!File.Exists(path) && !File.Exists(path + ".bak"))
+                    {
+#if UNITY_EDITOR
+                        string[] folders = { "Raining Blood_ Hellfire", "Raining Blood Hellfire" };
+#else
+                        string[] folders = { "Raining Blood Hellfire", "Raining Blood_ Hellfire" };
+#endif
+                        foreach (string folder in folders)
+                        {
+                            string old = Path.Combine(directory.FullName, folder, Path.GetFileName(path));
+                            string source = ReadProfile(old) != null ? old : old + ".bak";
+                            if (ReadProfile(source) == null) continue;
+                            File.Copy(source, path, false);
+                            break;
+                        }
+                    }
+                    File.WriteAllText(marker, "1");
+                    migrationChecked = true;
+                }
+                catch (Exception e) when (e is IOException || e is UnauthorizedAccessException)
+                {
+                    Debug.LogWarning("Falha ao migrar o progresso: " + e.Message);
+                }
+            }
+        }
+#endif
+
         private static readonly object SaveLock = new object();
         [NonSerialized] private bool recoveredFromBackup;
 
@@ -263,12 +310,23 @@ namespace TINS.Campaign
                     {
                         byte[] bytes = System.Text.Encoding.UTF8.GetBytes(JsonUtility.ToJson(this, true));
                         stream.Write(bytes, 0, bytes.Length);
+#if UNITY_WEBGL && !UNITY_EDITOR
+                        stream.Flush();
+#else
                         stream.Flush(true);
+#endif
                     }
+#if UNITY_WEBGL && !UNITY_EDITOR
+                    // The web template persists writes to IndexedDB. Keep a valid backup on recovery.
+                    if (!recoveredFromBackup && File.Exists(path))
+                        File.Copy(path, path + ".bak", true);
+                    File.Copy(temporary, path, true);
+#else
                     if (File.Exists(path))
                         File.Replace(temporary, path, recoveredFromBackup ? null : path + ".bak", true);
                     else
                         File.Move(temporary, path);
+#endif
                     recoveredFromBackup = false;
                     return true;
                 }

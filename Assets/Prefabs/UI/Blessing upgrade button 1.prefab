@@ -371,8 +371,6 @@ GameObject:
   - component: {fileID: 4983896884299800246}
   - component: {fileID: 4983896884299800247}
   - component: {fileID: 5577498087450446016}
-  - component: {fileID: 1790626235709196068}
-  - component: {fileID: 7608824559834378545}
   - component: {fileID: 7065163529719267593}
   m_Layer: 5
   m_Name: Blessing upgrade button 1
@@ -486,7 +484,7 @@ MonoBehaviour:
   m_OnClick:
     m_PersistentCalls:
       m_Calls:
-      - m_Target: {fileID: 1790626235709196068}
+      - m_Target: {fileID: 0}
         m_TargetAssemblyTypeName: BlessingMenuUpgradeDetails, Assembly-CSharp
         m_MethodName: SetItemDetails
         m_Mode: 1
@@ -510,7 +508,7 @@ MonoBehaviour:
           m_StringArgument: 
           m_BoolArgument: 0
         m_CallState: 2
-      - m_Target: {fileID: 1790626235709196068}
+      - m_Target: {fileID: 0}
         m_TargetAssemblyTypeName: BlessingMenuUpgradeDetails, Assembly-CSharp
         m_MethodName: SetSelectedBlessing
         m_Mode: 1
@@ -540,39 +538,6 @@ MonoBehaviour:
   notSelectedMaterial: {fileID: 2100000, guid: 78cc765235cb7f949a0f388195b0319c, type: 2}
   selectedImage: {fileID: 0}
   notSelectedImage: {fileID: 0}
---- !u!114 &1790626235709196068
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 4983896884299800245}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: c9063dbc986445643adbbf4fbca4239a, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  itemNameTxt: {fileID: 0}
-  itemDescriptionTxt: {fileID: 0}
-  itemPriceTxt: {fileID: 0}
-  buyBlessings: {fileID: 0}
-  blessingUpgradeData: {fileID: 0}
-  languageData: {fileID: 11400000, guid: eb0c907e1bf9b3e4b9c51bdece2e7eb6, type: 2}
---- !u!114 &7608824559834378545
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 4983896884299800245}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: f72e44ec5d07bd24bae2eb29ce895ae3, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  playerData: {fileID: 11400000, guid: 6f344bc362034604bb986f95c6bbdeb6, type: 2}
-  quantityIcon: {fileID: 8740766833265028224}
-  fillSpeed: 0.15
 --- !u!114 &7065163529719267593
 MonoBehaviour:
   m_ObjectHideFlags: 0

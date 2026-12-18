@@ -1908,7 +1908,6 @@ GameObject:
   - component: {fileID: 3184913110053527872}
   - component: {fileID: 8279076295714993458}
   - component: {fileID: 6785077597576916238}
-  - component: {fileID: 1992366517603871163}
   m_Layer: 5
   m_Name: Blessings Screen
   m_TagString: Untagged
@@ -2326,24 +2325,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   mmfPlayer: {fileID: 8279076295714993458}
   playOnEnable: 0
---- !u!114 &1992366517603871163
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 4447865372131077635}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 1c10c0aa4826e054389987cdb1d12569, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  playerData: {fileID: 11400000, guid: 6f344bc362034604bb986f95c6bbdeb6, type: 2}
-  priceTxt: {fileID: 1265781237984224286}
-  buyFeedback: {fileID: 2370741648301579854}
-  cantBuyNotSelected: {fileID: 6084198821103505035}
-  cantBuyMaxQuantity: {fileID: 857646384414516888}
-  cantBuyNotEnoughPoints: {fileID: 6289342777362438029}
 --- !u!1 &4653501345308861251
 GameObject:
   m_ObjectHideFlags: 0
@@ -4994,7 +4975,7 @@ PrefabInstance:
     - target: {fileID: 5568650607696485014, guid: 27830149f581ace47b8400d117f482f6, type: 3}
       propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.data[0].m_Target
       value: 
-      objectReference: {fileID: 1992366517603871163}
+      objectReference: {fileID: 0}
     - target: {fileID: 5568650607696485014, guid: 27830149f581ace47b8400d117f482f6, type: 3}
       propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.data[1].m_Target
       value: 
@@ -5251,7 +5232,7 @@ PrefabInstance:
     - target: {fileID: 1790626235709196068, guid: d501868a8b626ca4a9e8a7b00d74c3c5, type: 3}
       propertyPath: buyBlessings
       value: 
-      objectReference: {fileID: 1992366517603871163}
+      objectReference: {fileID: 0}
     - target: {fileID: 1790626235709196068, guid: d501868a8b626ca4a9e8a7b00d74c3c5, type: 3}
       propertyPath: itemPriceTxt
       value: 
@@ -5464,7 +5445,7 @@ PrefabInstance:
     - target: {fileID: 1790626235709196068, guid: d501868a8b626ca4a9e8a7b00d74c3c5, type: 3}
       propertyPath: buyBlessings
       value: 
-      objectReference: {fileID: 1992366517603871163}
+      objectReference: {fileID: 0}
     - target: {fileID: 1790626235709196068, guid: d501868a8b626ca4a9e8a7b00d74c3c5, type: 3}
       propertyPath: itemPriceTxt
       value: 
@@ -5697,7 +5678,7 @@ PrefabInstance:
     - target: {fileID: 1790626235709196068, guid: d501868a8b626ca4a9e8a7b00d74c3c5, type: 3}
       propertyPath: buyBlessings
       value: 
-      objectReference: {fileID: 1992366517603871163}
+      objectReference: {fileID: 0}
     - target: {fileID: 1790626235709196068, guid: d501868a8b626ca4a9e8a7b00d74c3c5, type: 3}
       propertyPath: itemPriceTxt
       value: 
@@ -5950,7 +5931,7 @@ PrefabInstance:
     - target: {fileID: 1790626235709196068, guid: d501868a8b626ca4a9e8a7b00d74c3c5, type: 3}
       propertyPath: buyBlessings
       value: 
-      objectReference: {fileID: 1992366517603871163}
+      objectReference: {fileID: 0}
     - target: {fileID: 1790626235709196068, guid: d501868a8b626ca4a9e8a7b00d74c3c5, type: 3}
       propertyPath: itemPriceTxt
       value: 
@@ -6163,7 +6144,7 @@ PrefabInstance:
     - target: {fileID: 1790626235709196068, guid: d501868a8b626ca4a9e8a7b00d74c3c5, type: 3}
       propertyPath: buyBlessings
       value: 
-      objectReference: {fileID: 1992366517603871163}
+      objectReference: {fileID: 0}
     - target: {fileID: 1790626235709196068, guid: d501868a8b626ca4a9e8a7b00d74c3c5, type: 3}
       propertyPath: itemPriceTxt
       value: 
@@ -6409,7 +6390,7 @@ PrefabInstance:
     - target: {fileID: 1790626235709196068, guid: d501868a8b626ca4a9e8a7b00d74c3c5, type: 3}
       propertyPath: buyBlessings
       value: 
-      objectReference: {fileID: 1992366517603871163}
+      objectReference: {fileID: 0}
     - target: {fileID: 1790626235709196068, guid: d501868a8b626ca4a9e8a7b00d74c3c5, type: 3}
       propertyPath: itemPriceTxt
       value: 
@@ -6666,7 +6647,7 @@ PrefabInstance:
     - target: {fileID: 1790626235709196068, guid: d501868a8b626ca4a9e8a7b00d74c3c5, type: 3}
       propertyPath: buyBlessings
       value: 
-      objectReference: {fileID: 1992366517603871163}
+      objectReference: {fileID: 0}
     - target: {fileID: 1790626235709196068, guid: d501868a8b626ca4a9e8a7b00d74c3c5, type: 3}
       propertyPath: itemPriceTxt
       value: 
@@ -6912,7 +6893,7 @@ PrefabInstance:
     - target: {fileID: 1790626235709196068, guid: d501868a8b626ca4a9e8a7b00d74c3c5, type: 3}
       propertyPath: buyBlessings
       value: 
-      objectReference: {fileID: 1992366517603871163}
+      objectReference: {fileID: 0}
     - target: {fileID: 1790626235709196068, guid: d501868a8b626ca4a9e8a7b00d74c3c5, type: 3}
       propertyPath: itemPriceTxt
       value: 
