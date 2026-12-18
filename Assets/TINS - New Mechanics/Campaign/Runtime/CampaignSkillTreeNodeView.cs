@@ -161,19 +161,20 @@ namespace TINS.Campaign
             }
         }
 
-        public Vector3 ConnectionPointToward(Vector3 target)
+        // Use the fixed frame, not the animated child that grows on hover.
+        internal Vector3 DiamondPoint(Vector2 direction)
         {
-            RectTransform node = (RectTransform)transform;
-            Vector2 local = node.InverseTransformPoint(target);
-            if (local.y < node.rect.yMin && rankLabel != null)
-            {
-                RectTransform rank = rankLabel.rectTransform;
-                return rank.TransformPoint(new Vector2(rank.rect.center.x, rank.rect.yMin - 3f));
-            }
-            if (local.y > node.rect.yMax)
-                return node.TransformPoint(new Vector2(node.rect.center.x, node.rect.yMax));
-            float side = local.x < node.rect.center.x ? node.rect.xMin : node.rect.xMax;
-            return node.TransformPoint(new Vector2(side, node.rect.center.y));
+            var node = (RectTransform)transform;
+            Vector2 radius = node.rect.size * .5f;
+            Vector2 unit = direction / (Mathf.Abs(direction.x) + Mathf.Abs(direction.y));
+            return node.TransformPoint(node.rect.center + Vector2.Scale(unit, radius));
+        }
+
+        internal Vector3 BelowCaption()
+        {
+            if (!rankLabel) return DiamondPoint(Vector2.down);
+            var rank = rankLabel.rectTransform;
+            return rank.TransformPoint(new Vector2(rank.rect.center.x, rank.rect.yMin - 12f));
         }
 
         public void Pulse(bool success)

@@ -1,4 +1,5 @@
 using TMPro;
+using TINS.Campaign;
 using UnityEngine;
 
 /// <summary>Displays how many blue crystals the player is carrying.</summary>
@@ -51,6 +52,6 @@ public sealed class BlueCrystalCounterUI : MonoBehaviour
     private void SetCount(int count)
     {
         if (counterText != null)
-            counterText.text = $"CRISTAIS: {count}";
+            counterText.text = CampaignText.English ? $"CRYSTALS: {count}" : $"CRISTAIS: {count}";
     }
 }

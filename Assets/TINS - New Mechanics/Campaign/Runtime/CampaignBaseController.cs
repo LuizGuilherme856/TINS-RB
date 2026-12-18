@@ -686,7 +686,7 @@ namespace TINS.Campaign
                 bool canBuy = profile.CanBuy(skill);
                 string costText = maxed ? CampaignText.Pick("MÁXIMO", "MAX") : $"{(canBuy ? CampaignText.Pick("Comprar", "Buy") : CampaignText.Pick("Custo", "Cost"))} · {CampaignCatalog.Price("almas", skill.CostForRank(rank), profile.souls)}{materialText}";
                 if (skill.id == CampaignProfile.FlashSkillId && !profile.IntroVictoryClaimed && !profile.HasFlash)
-                    costText = "Conclua Primeira luz em Dumont 14b.";
+                    costText = CampaignText.FirstLightRequirement;
                 else if (skill.requiresFlash && !profile.HasFlash && catalog.FlashSkill != null)
                     costText = (CampaignText.English ? $"Requires {catalog.FlashSkill.DisplayName}" : $"Requer {catalog.FlashSkill.DisplayName}");
                 if (skillLabels[i] != null)

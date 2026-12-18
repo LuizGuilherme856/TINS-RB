@@ -22,6 +22,9 @@ public sealed class BeamMeleeUsesManager : MonoBehaviour
     public float SkillCheckTarget => Mathf.Clamp(FlashData.Shared.skillCheckTarget, SkillCheckWidth * 0.5f, 1f - SkillCheckWidth * 0.5f);
     public bool IsSkillCheckAvailable => IsRecharging && UsesRemaining == 0 && rechargeTimer > 0f && !skillCheckFailedThisCharge;
 
+    public bool IsPerfectRechargeWindow => IsSkillCheckAvailable &&
+        Mathf.Abs(RechargeProgress - SkillCheckTarget) <= SkillCheckWidth * .5f;
+
     private int additionalUses;
     private float? configuredRechargeDuration;
     private float rechargeTimer;
@@ -66,7 +69,7 @@ public sealed class BeamMeleeUsesManager : MonoBehaviour
             if (!IsSkillCheckAvailable) return false;
 
             LastNoChargeAttemptResolvedSkillCheck = true;
-            LastNoChargeAttemptSucceeded = Mathf.Abs(RechargeProgress - SkillCheckTarget) <= SkillCheckWidth * 0.5f;
+            LastNoChargeAttemptSucceeded = IsPerfectRechargeWindow;
             if (LastNoChargeAttemptSucceeded) RefillUses(true);
             else
             {

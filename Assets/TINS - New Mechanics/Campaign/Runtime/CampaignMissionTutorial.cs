@@ -1,5 +1,6 @@
 using System.Collections;
 using System.Collections.Generic;
+using TMPro;
 using UnityEngine;
 
 namespace TINS.Campaign
@@ -20,6 +21,23 @@ namespace TINS.Campaign
 
         private readonly HashSet<EnemyHealth> invaders = new();
         private bool collectionTaught;
+
+        // This panel is stored inactive in each mission scene, outside the Journey popups.
+        private void OnEnable()
+        {
+            foreach (var label in GetComponentsInChildren<TMP_Text>(true))
+            {
+                switch (label.name)
+                {
+                    case "Instruction Heading":
+                        label.text = CampaignText.Pick("PRIMEIRA ALMA", "FIRST SOUL");
+                        break;
+                    case "Instruction Text":
+                        label.text = CampaignText.Pick("Passe por cima da alma para recolher.", "Walk over the soul to collect it.");
+                        break;
+                }
+            }
+        }
 
         internal IEnumerator Run(CampaignMissionRuntime mission, EnemySpawnManager spawner)
         {

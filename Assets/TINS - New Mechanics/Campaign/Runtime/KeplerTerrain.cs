@@ -69,6 +69,24 @@ namespace TINS.Campaign
             return terrain;
         }
 
+        // The final purification wave reveals the entire floor. Keep the rendered
+        // viewport inside its actual sprite bounds, including aim offsets and shakes.
+        internal void ConfineView(Camera view)
+        {
+            Bounds bounds = Floor.bounds;
+            float inset = 1f / ppu;
+            float width = bounds.extents.x - inset;
+            float height = bounds.extents.y - inset;
+            float halfHeight = Mathf.Min(view.orthographicSize, Mathf.Min(height, width / view.aspect));
+            if (view.orthographicSize > halfHeight) view.orthographicSize = halfHeight;
+            float dx = Mathf.Max(0f, width - halfHeight * view.aspect);
+            float dy = Mathf.Max(0f, height - halfHeight);
+            Vector3 position = view.transform.position;
+            position.x = Mathf.Clamp(position.x, bounds.center.x - dx, bounds.center.x + dx);
+            position.y = Mathf.Clamp(position.y, bounds.center.y - dy, bounds.center.y + dy);
+            view.transform.position = position;
+        }
+
         private Vector2 Local(float x, float y) => new((x - hearth.x) / ppu, (hearth.y - y) / ppu);
 
         private void AddAnimation(JToken item, Material material)
@@ -122,7 +140,12 @@ namespace TINS.Campaign
         private void Rim(params Vector2[] points)
         {
             var path = new Vector2[points.Length + 1];
-            for (int i = 0; i < points.Length; i++) path[i] = Local(points[i].x, points[i].y);
+            // Keep the player sprite and charge display on screen when the camera
+            // stops at a map edge. The same outline is used to place caches and cats.
+            Rect map = Floor.sprite.rect;
+            for (int i = 0; i < points.Length; i++)
+                path[i] = Local(Mathf.Clamp(points[i].x, 16f, map.width - 16f),
+                    Mathf.Clamp(points[i].y, 40f, map.height - 16f));
             path[points.Length] = path[0];
             var edge = gameObject.AddComponent<EdgeCollider2D>();
             edge.points = path;

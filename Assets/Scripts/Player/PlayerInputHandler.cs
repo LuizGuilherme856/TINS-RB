@@ -547,6 +547,11 @@ public class PlayerInputHandler : MonoBehaviour
 
     private void ReadFlashInput(InputAction.CallbackContext context)
     {
+        if (CampaignJourneyPopup.IsOpen)
+        {
+            CampaignJourneyPopup.PracticeRecharge(this);
+            return;
+        }
         if (!isOnMenu && !playerClone && canMove && health != null && health.GetCurrentHealth() > 0f &&
             TINS.Campaign.CampaignCombatRules.IsCampaignMission &&
             TryGetComponent(out BeamMeleeAttack flash))

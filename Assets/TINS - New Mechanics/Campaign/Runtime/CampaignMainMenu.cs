@@ -113,7 +113,7 @@ namespace TINS.Campaign
             }
 
             var theme = UIChrome.T;
-            creditsTitle = Line("Créditos", 142, 40, theme.gold, true);
+            creditsTitle = Line(CampaignText.Pick("Créditos", "Credits"), 142, 40, theme.gold, true);
             var rule = UIChrome.Layer(card.transform, "Divisor", theme.muted);
             UIChrome.Place(rule.rectTransform, UIChrome.Center, 0, 102, 300, 8);
             UIChrome.Rule(rule);
@@ -124,7 +124,7 @@ namespace TINS.Campaign
             creditsBack = Instantiate(titleSettingsButton, card.transform, false);
             creditsBack.name = "Back from Credits";
             var backLabel = creditsBack.GetComponentInChildren<TMP_Text>(true);
-            backLabel.text = "Voltar";
+            backLabel.text = CampaignText.Pick("Voltar", "Back");
             UIChrome.Place((RectTransform)creditsBack.transform, UIChrome.Center, 0, -140, 232, 48);
             UIChrome.Stretch(backLabel.rectTransform, 4);
             UIChrome.Action(creditsBack, true);

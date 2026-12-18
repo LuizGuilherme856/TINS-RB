@@ -60,6 +60,7 @@ public static class CampaignAuthoringValidation
                 : ReadMarkerIds(navigation, issues);
 
             ValidatePlanets(catalog, markers, issues);
+            ValidateTranslations(catalog, issues);
             var pistol = Components<EnsureStartingPistol>(mission).FirstOrDefault();
             if (pistol == null || new SerializedObject(pistol).FindProperty("startingPistol").objectReferenceValue == null)
                 issues.Add("HR Floor one — configure o GunData no EnsureStartingPistol do jogador.");
@@ -76,11 +77,37 @@ public static class CampaignAuthoringValidation
         return issues;
     }
 
+    private static void ValidateTranslations(CampaignCatalog catalog, List<string> issues)
+    {
+        foreach (var hint in Resources.LoadAll<PopupTutorialData>("Journey"))
+        {
+            foreach (var language in new[] { Language.english, Language.portuguese })
+                if (string.IsNullOrWhiteSpace(hint.GetDescription(language)))
+                    issues.Add($"{hint.name} — missing tutorial text ({language}).");
+        }
+
+        foreach (var skill in catalog.skills ?? Array.Empty<CampaignSkill>())
+        {
+            if (skill == null) continue;
+            var fields = new SerializedObject(skill);
+            if (string.IsNullOrWhiteSpace(fields.FindProperty("englishName").stringValue))
+                issues.Add($"{skill.name} — missing English skill name.");
+        }
+    }
+
     private static IEnumerable<T> Components<T>(Scene scene) where T : Component =>
         scene.GetRootGameObjects().SelectMany(root => root.GetComponentsInChildren<T>(true));
 
     private static void ValidateScene(Scene scene, Type entryPoint, List<string> issues)
     {
+        if (entryPoint == typeof(CampaignMissionRuntime))
+        {
+            var tutorial = Components<CampaignMissionTutorial>(scene).FirstOrDefault();
+            var labels = tutorial ? tutorial.GetComponentsInChildren<TMPro.TMP_Text>(true) : Array.Empty<TMPro.TMP_Text>();
+            foreach (string key in new[] { "Instruction Heading", "Instruction Text" })
+                if (labels.Count(label => label.name == key) != 1)
+                    issues.Add($"{scene.name} — missing or duplicate tutorial label: {key}.");
+        }
         if (!EditorBuildSettings.scenes.Any(buildScene => buildScene.enabled && buildScene.path == scene.path))
             issues.Add($"{scene.name} — habilite a cena nas configurações de build.");
         if (scene.GetRootGameObjects().Sum(root => root.GetComponentsInChildren(entryPoint, true).Length) != 1)

@@ -128,6 +128,7 @@ namespace TINS.Campaign
                 var ice = KeplerTerrain.Create(victories, lightReveal.transform, darknessMaterial);
                 if (ice)
                 {
+                    iceTerrain = ice;
                     sceneFloor = ice.Floor;
                     sceneScenery = ice.transform;
                     Location = ice.Location;
@@ -268,9 +269,12 @@ namespace TINS.Campaign
             if (playerBody == null && player != null) playerBody = player.GetComponent<Rigidbody2D>();
         }
 
+        private KeplerTerrain iceTerrain;
+
         private void FitToCamera()
         {
             if (targetCamera == null || !targetCamera.orthographic) return;
+            if (iceTerrain) iceTerrain.ConfineView(targetCamera);
             transform.SetPositionAndRotation(targetCamera.transform.position + targetCamera.transform.forward * (targetCamera.nearClipPlane + 0.02f), targetCamera.transform.rotation);
             transform.localScale = new Vector3(targetCamera.orthographicSize * 2f * targetCamera.aspect, targetCamera.orthographicSize * 2f, 1f);
         }

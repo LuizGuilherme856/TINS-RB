@@ -1,4 +1,5 @@
 using TMPro;
+using TINS.Campaign;
 using UnityEngine;
 
 /// <summary>Displays the player's remaining beam melee uses in the HUD.</summary>
@@ -11,6 +12,8 @@ public sealed class BeamMeleeUsesHUD : MonoBehaviour
 
     private BeamMeleeUsesManager observedManager;
     private float nextRefreshTime;
+
+    private static string LightLabel => CampaignText.Pick("Luz", "Light");
 
     private void Awake()
     {
@@ -28,7 +31,7 @@ public sealed class BeamMeleeUsesHUD : MonoBehaviour
         counterText.color = Color.white;
         counterText.alignment = TextAlignmentOptions.MidlineRight;
         counterText.raycastTarget = false;
-        counterText.text = "Light 3/3";
+        counterText.text = $"{LightLabel} 3/3";
     }
 
     private void OnEnable()
@@ -73,7 +76,7 @@ public sealed class BeamMeleeUsesHUD : MonoBehaviour
     private void HandleUsesChanged(int remaining, int maximum)
     {
         if (counterText != null)
-            counterText.text = $"Light {remaining}/{maximum}";
+            counterText.text = $"{LightLabel} {remaining}/{maximum}";
     }
 
     private void UpdateCounter()
@@ -81,10 +84,10 @@ public sealed class BeamMeleeUsesHUD : MonoBehaviour
         if (counterText == null) return;
         if (observedManager == null)
         {
-            counterText.text = "Light --/--";
+            counterText.text = $"{LightLabel} --/--";
             return;
         }
 
-        counterText.text = $"Light {observedManager.UsesRemaining}/{observedManager.MaxUses}";
+        counterText.text = $"{LightLabel} {observedManager.UsesRemaining}/{observedManager.MaxUses}";
     }
 }

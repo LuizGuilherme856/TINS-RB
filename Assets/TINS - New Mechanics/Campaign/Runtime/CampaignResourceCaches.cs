@@ -167,22 +167,28 @@ namespace TINS.Campaign
                 hideResultAt = 0f;
             }
 
-            float bestDistance = suppressPrompt ? -1f : interactionRadius * interactionRadius;
+            // Show the lesson before the player reaches the smaller interaction circle.
+            float hintRadius = interactionRadius * 3f;
+            float hintDistance = hintRadius * hintRadius;
+            SpriteRenderer hintTarget = null;
             foreach (SpriteRenderer cache in remaining)
             {
-                if (!InRange(cache, playerPosition, reachableRadiusSquared)) continue;
-                float distance = ((Vector2)cache.transform.position - playerPosition).sqrMagnitude;
-                if (distance > bestDistance) continue;
-                bestDistance = distance;
-                nearbyCache = cache;
+                if (suppressPrompt) break;
+                Vector2 position = cache.transform.position;
+                if ((position - center).sqrMagnitude >= reachableRadiusSquared) continue;
+                float distance = (position - playerPosition).sqrMagnitude;
+                if (distance > hintDistance) continue;
+                hintDistance = distance;
+                hintTarget = cache;
             }
+            if (hintDistance <= interactionRadius * interactionRadius) nearbyCache = hintTarget;
             if (previous != nearbyCache)
             {
                 Highlight(previous, false);
                 Highlight(nearbyCache, true);
             }
-            if (nearbyCache && Time.timeScale > 0f && !CampaignJourneyPopup.IsOpen)
-                CampaignJourneyPopup.Show(CampaignMissionRuntime.Active.Profile, "cache-timing", target: nearbyCache.transform);
+            if (hintTarget && Time.timeScale > 0f && !CampaignJourneyPopup.IsOpen)
+                CampaignJourneyPopup.Show(CampaignMissionRuntime.Active.Profile, "cache-timing", target: hintTarget.transform);
             prompt.gameObject.SetActive(nearbyCache != null);
             if (nearbyCache != null && camera != null)
             {

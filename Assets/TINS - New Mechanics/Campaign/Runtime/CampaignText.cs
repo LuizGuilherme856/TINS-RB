@@ -29,6 +29,8 @@ namespace TINS.Campaign
 
         internal static string Pick(string portuguese, string english) => English ? english : portuguese;
 
+        internal static string FirstLightRequirement => Pick("Conclua Primeira luz em Dumont 14b.", "Complete First Light on Dumont 14b.");
+
         // Localize the HUD only. Combat and audio still use the original enemy identifiers.
         internal static string EnemyName(string id) => !English ? id : id switch
         {

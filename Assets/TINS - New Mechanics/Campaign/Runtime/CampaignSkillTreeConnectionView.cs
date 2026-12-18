@@ -35,68 +35,61 @@ namespace TINS.Campaign
         {
             vertexHelper.Clear();
             if (from == null || to == null || progress <= 0f) return;
-            Vector2 start = rectTransform.InverseTransformPoint(from.ConnectionPointToward(to.transform.position));
-            Vector2 end = rectTransform.InverseTransformPoint(to.ConnectionPointToward(from.transform.position));
-            if (from.SkillId == CampaignProfile.FlashSkillId)
+            // Route in graph coordinates. Panning and zooming scale the entire graph together.
+            Vector2 Local(Vector3 world) => rectTransform.InverseTransformPoint(world);
+            Vector2 delta = Local(to.transform.position) - Local(from.transform.position);
+            Vector2 side = delta.x < 0f ? Vector2.left : Vector2.right;
+            float dx = Mathf.Abs(delta.x);
+            float dy = Mathf.Abs(delta.y);
+            Vector2 start, end, first, second;
+
+            if (from.SkillId == "speed" && (to.SkillId is "crystal-magnet" or "solar-vigor"))
             {
-                DrawBranch(vertexHelper, start, end, thickness * .825f, new Color32(42, 22, 48, 255));
-                DrawBranch(vertexHelper, start, end, thickness * .5f, color);
-                return;
-            }
-            Vector2 control = start + Vector2.Scale(end - start, new Vector2(.3f, .7f));
-            if (from.SkillId == "speed" && (to.SkillId == "solar-vigor" || to.SkillId == "crystal-magnet"))
-            {
-                // Leave the feather itself, clear of its rank and the horizontal Flash trunk.
-                var feather = (RectTransform)from.transform;
+                // Split at the feather and pass between Dash and Solar Vigor.
                 bool outer = to.SkillId == "crystal-magnet";
-                float port = outer ? .42f : .27f;
-                start = rectTransform.InverseTransformPoint(feather.TransformPoint(
-                    new Vector2(-port * feather.rect.width, (port - .5f) * feather.rect.height)));
-                control = new Vector2(Mathf.Lerp(start.x, end.x, outer ? .74f : .54f),
-                    Mathf.Lerp(start.y, end.y, outer ? .16f : .6f));
+                start = Local(from.DiamondPoint(new Vector2(-1f, outer ? -.2f : -.8f)));
+                end = Local(to.DiamondPoint(Vector2.up));
+                first = start + new Vector2(-dx * .33f, outer ? -39f : -48f);
+                second = end + Vector2.up * (outer ? 45f : 52f);
             }
+            else if (from.SkillId == "weapon-auto-pistol")
+            {
+                // Approach both weapon branches from above, leaving their sides for Last Shot.
+                start = Local(from.DiamondPoint(side + Vector2.down * .34f));
+                end = Local(to.DiamondPoint(Vector2.up));
+                first = start + side * (dx * .47f);
+                second = end + Vector2.up * ((start.y - end.y) * .68f);
+            }
+            else if (delta.y >= -40f || dy < dx * .35f)
+            {
+                // Side-to-side links must arrive horizontally, clear of both names and state badges.
+                start = Local(from.DiamondPoint(side));
+                end = Local(to.DiamondPoint(-side));
+                Vector2 tangent = side * (Mathf.Abs(end.x - start.x) * .48f);
+                first = start + tangent;
+                second = end - tangent;
+            }
+            else
+            {
+                start = Local(from.BelowCaption());
+                end = Local(to.DiamondPoint(Vector2.up));
+                Vector2 span = end - start;
+                bool wide = Mathf.Abs(span.x) > Mathf.Abs(span.y);
+                first = start + Vector2.Scale(span, wide ? new Vector2(.52f, .04f) : new Vector2(0f, .44f));
+                second = end - Vector2.up * span.y * (wide ? .98f : .48f);
+                if (from.SkillId == "last-shot" && !wide)
+                    first = start + Vector2.Scale(span, new Vector2(.62f, .30f));
+                // Peel away immediately so this branch doesn't graze the Flash Area icon.
+                if (to.SkillId == "elite-flash-recovery")
+                    first = start + Vector2.Scale(span, new Vector2(.78f, .05f));
+            }
+
             float halfWidth = thickness * .5f;
-            AddCurve(vertexHelper, start, control, end, halfWidth * 1.65f, new Color32(42, 22, 48, 255));
-            AddCurve(vertexHelper, start, control, end, halfWidth, color);
+            AddCurve(vertexHelper, start, first, second, end, halfWidth * 1.65f, new Color32(42, 22, 48, 255));
+            AddCurve(vertexHelper, start, first, second, end, halfWidth, color);
         }
 
-        private void DrawBranch(VertexHelper mesh, Vector2 start, Vector2 end, float width, Color tint)
-        {
-            float remaining;
-            if (to.SkillId == "flash-capacity")
-            {
-                // Leave the lower edge of the Flash diamond and skirt its name and rank.
-                var node = (RectTransform)from.transform;
-                Vector2 port = rectTransform.InverseTransformPoint(node.TransformPoint(
-                    new Vector2(-node.rect.width * .25f, -node.rect.height * .25f)));
-                Vector2 outside = rectTransform.InverseTransformPoint(node.TransformPoint(new Vector2(-92f, 0f)));
-                float bend = start.y;
-                float length = Mathf.Abs(port.x - outside.x) + Mathf.Abs(outside.x - end.x) + Mathf.Abs(port.y - end.y);
-                remaining = length * progress;
-                Segment(port, new Vector2(outside.x, port.y));
-                Segment(new Vector2(outside.x, port.y), new Vector2(outside.x, bend));
-                Segment(new Vector2(outside.x, bend), new Vector2(end.x, bend));
-                Segment(new Vector2(end.x, bend), end);
-                return;
-            }
-            Vector2 delta = end - start;
-            Vector2 half = Mathf.Abs(delta.x) > Mathf.Abs(delta.y)
-                ? new Vector2(delta.x * .5f, 0f) : new Vector2(0f, delta.y * .5f);
-            remaining = (Mathf.Abs(delta.x) + Mathf.Abs(delta.y)) * progress;
-            Segment(start, start + half);
-            Segment(start + half, end - half);
-            Segment(end - half, end);
-
-            void Segment(Vector2 a, Vector2 b)
-            {
-                if (remaining <= 0f || a == b) return;
-                Vector2 tip = Vector2.MoveTowards(a, b, remaining);
-                AddCurve(mesh, a, (a + tip) * .5f, tip, width, tint);
-                remaining -= Vector2.Distance(a, b);
-            }
-        }
-
-        private static void AddCurve(VertexHelper mesh, Vector2 start, Vector2 control, Vector2 end,
+        private void AddCurve(VertexHelper mesh, Vector2 start, Vector2 control1, Vector2 control2, Vector2 end,
             float halfWidth, Color tint)
         {
             // The pack's connector is a two-pixel band in the middle of a 16px sheet.
@@ -107,9 +100,10 @@ namespace TINS.Campaign
             for (int i = 0; i <= divisions; i++)
             {
                 float u = (float)i/divisions;
-                float t = (tile + u)/tiles;
-                Vector2 first = Vector2.Lerp(start, control, t);
-                Vector2 second = Vector2.Lerp(control, end, t);
+                float t = progress * (tile + u) / tiles;
+                Vector2 middle = Vector2.Lerp(control1, control2, t);
+                Vector2 first = Vector2.Lerp(Vector2.Lerp(start, control1, t), middle, t);
+                Vector2 second = Vector2.Lerp(middle, Vector2.Lerp(control2, end, t), t);
                 Vector2 point = Vector2.Lerp(first, second, t);
                 Vector2 tangent = (second - first).normalized;
                 Vector2 normal = new Vector2(-tangent.y, tangent.x) * halfWidth;

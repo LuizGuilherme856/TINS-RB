@@ -15,45 +15,37 @@ namespace TINS.Campaign
             var body = surface.GetComponent<Image>();
             // The title prefab previously scaled its entire menu down, including text.
             frame.localScale = Vector3.one;
+            surface.Find("Game Title").gameObject.SetActive(false);
             if (title)
             {
                 Place(frame, Center, 0, 0, 386, 410);
                 Stretch(surface);
                 body.enabled = false;
-                surface.Find("Game Title").gameObject.SetActive(false);
                 surface.Find("Accent").gameObject.SetActive(false);
                 frame.gameObject.AddComponent<UITitleAnchor>().Bind(surface, (RectTransform)surface.Find("Credits link"));
                 return;
             }
-            else Place(frame, Center, 0, 0, 404, 416);
+            Place(frame, Center, 0, 0, 404, 264);
             Stretch(surface);
             Panel(body);
-            var logo = surface.Find("Game Title").GetComponent<TMP_Text>();
-            logo.font = T.display;
-            logo.fontSharedMaterial = T.display.material;
-            logo.color = T.ink;
-            Place(logo.rectTransform,Center,0,107,338,138);
-            logo.enableAutoSizing = true;
-            logo.fontSizeMin = 45;
-            logo.fontSizeMax = 61;
             var rule = surface.Find("Accent").GetComponent<Image>();
-            Place(rule.rectTransform,Center,0,30,310,8);
+            Place(rule.rectTransform,Center,0,90,310,8);
             Rule(rule);
             var crest = Layer(surface, "Órbita", Color.white);
-            Place(crest.rectTransform,Center,0,30,56,20);
+            Place(crest.rectTransform,Center,0,90,56,20);
             Icon(crest, T.crest, Color.white);
 
             foreach (var b in surface.GetComponentsInChildren<Button>(true))
             {
-                float x = 0, y = -12, w = 316, h = 52;
+                float x = 0, y = 48, w = 316, h = 52;
                 if (b != play)
                 {
-                    y = -75; h = 48; w = 152;
+                    y = -15; h = 48; w = 152;
                     switch (b.name)
                     {
                         case "Missions": w = 316; break;
-                        case "Return to Title": x = -82; y = -134; break;
-                        case "Quit": x = 82; y = -134; break;
+                        case "Return to Title": x = -82; y = -74; break;
+                        case "Quit": x = 82; y = -74; break;
                     }
                 }
                 Place((RectTransform)b.transform,Center,x,y,w,h);

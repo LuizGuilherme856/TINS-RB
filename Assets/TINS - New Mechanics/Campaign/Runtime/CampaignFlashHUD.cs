@@ -30,6 +30,8 @@ namespace TINS.Campaign
         private RectTransform panel;
         private RectTransform chargeRow;
         private SpriteRenderer playerSprite;
+        // A perfect recharge is only offered with zero charges, so slot zero is filling.
+        internal RectTransform RechargeTarget => chargeSlots[0].rectTransform;
         private int visibleSlots;
         private int previousRemaining;
 
@@ -200,8 +202,7 @@ namespace TINS.Campaign
                 {
                     float progress = charging ? manager.RechargeProgress : 0f;
                     scale = 1f;
-                    bool timingWindow = charging && manager.IsSkillCheckAvailable &&
-                        Mathf.Abs(progress - manager.SkillCheckTarget) <= manager.SkillCheckWidth * .5f;
+                    bool timingWindow = charging && manager.IsPerfectRechargeWindow;
                     slot.color = timingWindow ? UIChrome.T.gold : Color.Lerp(new Color32(74,65,97,255),UIChrome.T.violet,progress);
                     // Fill from the bottom, cropping the jewel instead of distorting its pixels.
                     float visible = Mathf.Max(.33f,progress);

@@ -301,7 +301,7 @@ namespace TINS.Campaign
             CampaignSkill conflictingSkill = profile.ConflictingSkill(skill);
             if (conflictingSkill != null) return (CampaignText.English ? $"Incompatible with {conflictingSkill.DisplayName}." : $"Incompatível com {conflictingSkill.DisplayName}.");
             if (skill.id == CampaignProfile.FlashSkillId && !profile.IntroVictoryClaimed && !profile.HasFlash)
-                return CampaignText.Pick("Conclua Primeira luz em Dumont 14b.", "Complete First Light on Dumont 14b.");
+                return CampaignText.FirstLightRequirement;
             if (skill.requiresFlash && !profile.HasFlash && catalog.FlashSkill != null)
                 return (CampaignText.English ? $"Requires {catalog.FlashSkill.DisplayName}" : $"Requer: {catalog.FlashSkill.DisplayName}");
             if (profile.MeetsSkillRequirements(skill)) return string.Empty;

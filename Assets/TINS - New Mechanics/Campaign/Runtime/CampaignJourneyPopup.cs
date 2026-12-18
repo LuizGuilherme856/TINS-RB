@@ -15,6 +15,20 @@ namespace TINS.Campaign
         private static int closedFrame = -1;
         public static bool IsOpen => active != null || Time.frameCount == closedFrame;
 
+        internal const string RechargeHint = "flash-recharge-timing";
+
+        // The tutorial pauses the actual yellow window. Use the normal Flash action
+        // and charge check, including remapped buttons, without firing another beam.
+        internal static void PracticeRecharge(PlayerInputHandler source)
+        {
+            if (!active || active.hintKey != RechargeHint || active.player != source ||
+                active.openedFrame == Time.frameCount ||
+                !source.TryGetComponent(out BeamMeleeUsesManager charges) || !charges.IsPerfectRechargeWindow) return;
+
+            charges.TryConsumeUse();
+            if (charges.LastNoChargeAttemptSucceeded) active.Dismiss();
+        }
+
         private CampaignProfile profile;
         private string hintKey;
         private Action onClosed;

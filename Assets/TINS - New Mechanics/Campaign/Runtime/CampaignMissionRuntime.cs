@@ -102,6 +102,8 @@ namespace TINS.Campaign
         private CampaignExtractionBeam extractionBeam;
         private PixelVoidMusic music;
         private CampaignMissionPause missionPause;
+        private bool teachDash;
+        private bool teachRecharge;
 
         internal bool TryRequestPause(PlayerInputHandler source)
         {
@@ -352,6 +354,8 @@ namespace TINS.Campaign
                     CampaignMissionTutorial.PlacePlayerAtLanding(hero, new Vector3(entry.x, entry.y, hero.position.z));
                 }
                 CampaignFlashPractice.Begin(this, profile, playerCharges, spawner);
+                teachDash = SkillEffect(CampaignSkillEffectType.ExtraDash).x > 0f && !profile.HasJourneyHint("dash-use");
+                teachRecharge = profile.HasFlash && !profile.HasJourneyHint(CampaignJourneyPopup.RechargeHint);
                 if (coat != null)
                     rescueCat = new CampaignCatRescue(this, missionLabel, cacheTiming, coat);
                 Camera.main?.GetComponentInParent<CameraController>()?.SnapToPlayerFollow();
@@ -454,6 +458,18 @@ namespace TINS.Campaign
             {
                 Finish(true, CampaignText.Pick("A área foi purificada.", "Area purified."));
                 return;
+            }
+            if ((teachDash || teachRecharge) && FurnaceReady && playerInput && playerInput.MovementInputEnabled &&
+                Time.timeScale > 0f && !CampaignJourneyPopup.IsOpen && resourceCaches?.Busy != true && !nearCat)
+            {
+                if (teachRecharge && playerCharges && playerCharges.IsPerfectRechargeWindow)
+                {
+                    if (CampaignJourneyPopup.Show(profile, CampaignJourneyPopup.RechargeHint,
+                        target: flashHud ? flashHud.RechargeTarget : playerCharges.transform))
+                        teachRecharge = false;
+                }
+                else if (teachDash && defenseTime >= 3.5f && CampaignJourneyPopup.Show(profile, "dash-use"))
+                    teachDash = false;
             }
             if (resourceCaches != null && darkness != null)
                 resourceCaches.Update(playerHealth.transform.position, darkness.BreuRadius, nearCat);
@@ -656,7 +672,9 @@ namespace TINS.Campaign
                     reload.StopReloadAudio();
         }
 
-        internal void ExitPause(bool retry)
+        internal enum PauseExit { Restart, Base, Title }
+
+        internal void ExitPause(PauseExit destination)
         {
             if (CampaignMissionVignette.IsLoading || Boarding) return;
             // Abandon the current attempt without settling rewards or triggering a defeat.
@@ -668,7 +686,13 @@ namespace TINS.Campaign
             CampaignAudio.StopCombat();
             StopRechargeFeedback();
             StopAllCoroutines();
-            if (retry) RestartScene();
+            if (destination == PauseExit.Restart) RestartScene();
+            else if (destination == PauseExit.Base)
+            {
+                // A completed mission was already settled when extraction started.
+                CampaignTravel.ReturnResult = victory;
+                CampaignMissionVignette.LoadScene(CampaignTravel.BaseScene);
+            }
             else CampaignMissionVignette.LoadScene(CampaignMainMenu.TitleScene);
         }
 

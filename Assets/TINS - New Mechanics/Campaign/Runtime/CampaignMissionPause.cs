@@ -8,8 +8,8 @@ namespace TINS.Campaign
     internal sealed class CampaignMissionPause : MonoBehaviour
     {
         private PlayerInputHandler player;
-        private Button resume, openSettings;
-        private RectTransform actions, audioPage;
+        private Button resume, openSettings, goToBase, cancelExit;
+        private RectTransform actions, audioPage, confirmExit;
         private Slider firstVolume;
         private float previousTimeScale;
         private bool couldMove, volumeChanged;
@@ -31,15 +31,30 @@ namespace TINS.Campaign
             screen.GetComponent<Image>().color = new Color(0.04f, 0.025f, 0.065f, .78f);
 
             var panel = new GameObject("Painel", typeof(RectTransform), typeof(Image)).GetComponent<Image>();
-            Place(panel.rectTransform, screen.transform, Vector2.zero, new Vector2(480f, 428f));
+            Place(panel.rectTransform, screen.transform, Vector2.zero, new Vector2(480f, 490f));
             panel.color = new Color32(31, 21, 41, 255);
             UIChrome.Panel(panel);
             menu.actions = Page(CampaignText.Pick("Expedição pausada", "Expedition paused"));
-            menu.resume = AddButton(menu.actions, CampaignText.Pick("Continuar", "Resume"), 78, menu.Toggle, true);
-            menu.openSettings = AddButton(menu.actions, CampaignText.Pick("Configurações", "Settings"), 5,
+            menu.resume = AddButton(menu.actions, CampaignText.Pick("Continuar", "Resume"), 108, menu.Toggle, true);
+            menu.openSettings = AddButton(menu.actions, CampaignText.Pick("Configurações", "Settings"), 37,
                 () => menu.ShowSettings(true));
-            AddButton(menu.actions, CampaignText.Pick("Reiniciar missão", "Restart mission"), -68, () => mission.ExitPause(true));
-            AddButton(menu.actions, CampaignText.Pick("Menu principal", "Main menu"), -141, () => mission.ExitPause(false));
+            AddButton(menu.actions, CampaignText.Pick("Reiniciar missão", "Restart mission"), -34, () => mission.ExitPause(CampaignMissionRuntime.PauseExit.Restart));
+            string baseCaption = CampaignText.Pick("Voltar à base", "Go to base");
+            menu.goToBase = AddButton(menu.actions, baseCaption, -105, () =>
+            {
+                if (mission.AwaitingExtraction) mission.ExitPause(CampaignMissionRuntime.PauseExit.Base);
+                else menu.ConfirmBase(true);
+            });
+            AddButton(menu.actions, CampaignText.Pick("Menu principal", "Main menu"), -176, () => mission.ExitPause(CampaignMissionRuntime.PauseExit.Title));
+
+            menu.confirmExit = Page(CampaignText.Pick("Voltar à base?", "Go to base?"));
+            var warning = MakeLabel(menu.confirmExit, style, CampaignText.Pick(
+                "Você perderá as recompensas desta tentativa.",
+                "You will lose the rewards from this attempt."), 25f);
+            UIChrome.Place(warning.rectTransform, UIChrome.Center, 0, 62, 370, 108);
+            menu.cancelExit = AddButton(menu.confirmExit, CampaignText.Pick("Cancelar", "Cancel"), -57, () => menu.ConfirmBase(false), true);
+            AddButton(menu.confirmExit, baseCaption, -133, () => mission.ExitPause(CampaignMissionRuntime.PauseExit.Base));
+            menu.confirmExit.gameObject.SetActive(false);
 
             var settings = FindFirstObjectByType<GameDataAndSettings>();
             menu.openSettings.interactable = settings && settings.audioMixer;
@@ -62,7 +77,7 @@ namespace TINS.Campaign
                 page.SetParent(panel.transform, false);
                 UIChrome.Stretch(page);
                 var title = MakeLabel(page, style, caption, 34f);
-                UIChrome.Place(title.rectTransform, UIChrome.Center, 0, 154, 410, 58);
+                UIChrome.Place(title.rectTransform, UIChrome.Center, 0, 183, 410, 58);
                 UIChrome.Type(title, 36, true);
                 return page;
             }
@@ -122,6 +137,13 @@ namespace TINS.Campaign
             return menu;
         }
 
+        private void ConfirmBase(bool open)
+        {
+            actions.gameObject.SetActive(!open);
+            confirmExit.gameObject.SetActive(open);
+            EventSystem.current?.SetSelectedGameObject(open ? cancelExit.gameObject : goToBase.gameObject);
+        }
+
         private void ShowSettings(bool open)
         {
             actions.gameObject.SetActive(!open);
@@ -134,6 +156,11 @@ namespace TINS.Campaign
             if (CampaignMissionVignette.IsLoading || CampaignInterface.Switching) return;
             if (gameObject.activeSelf)
             {
+                if (confirmExit.gameObject.activeSelf)
+                {
+                    ConfirmBase(false);
+                    return;
+                }
                 if (audioPage && audioPage.gameObject.activeSelf)
                 {
                     ShowSettings(false);
