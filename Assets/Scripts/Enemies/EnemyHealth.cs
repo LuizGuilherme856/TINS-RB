@@ -58,6 +58,8 @@ public class EnemyHealth : MonoBehaviour
     private bool hasGivenDeathPoints = false; 
     private bool campaignFlashStunned;
     private float campaignFlashStunTimer;
+    private float flashImmuneUntil;
+    private const float FlashRecoverySeconds = .45f;
     private float campaignRepulsionUntil;
     public bool IsCampaignRepelled => Time.time < campaignRepulsionUntil;
     private bool campaignHealthScaleApplied;
@@ -75,7 +77,11 @@ public class EnemyHealth : MonoBehaviour
         if (campaignFlashStunTimer > 0f)
         {
             campaignFlashStunTimer -= Time.deltaTime;
-            if (campaignFlashStunTimer <= 0f) campaignFlashStunned = false;
+            if (campaignFlashStunTimer <= 0f)
+            {
+                campaignFlashStunned = false;
+                flashImmuneUntil = Time.time + FlashRecoverySeconds;
+            }
         }
 
         CheckContinuousDamage();
@@ -106,6 +112,7 @@ public class EnemyHealth : MonoBehaviour
     {
         campaignFlashStunned = false;
         campaignFlashStunTimer = 0f;
+        flashImmuneUntil = 0f;
         campaignRepulsionUntil = 0f;
         campaignHealthScaleApplied = false;
         IsProtectedUntilPlayerMelee = startsInvulnerableUntilPlayerMelee;
@@ -514,6 +521,7 @@ public class EnemyHealth : MonoBehaviour
         invulnerableTimer = 0f;
         campaignFlashStunned = false;
         campaignFlashStunTimer = 0f;
+        flashImmuneUntil = 0f;
         campaignRepulsionUntil = 0f;
     }
 
@@ -537,6 +545,7 @@ public class EnemyHealth : MonoBehaviour
 
     public void ApplyCampaignFlashStun(float duration)
     {
+        if (duration <= 0f || campaignFlashStunned || Time.time < flashImmuneUntil) return;
         if (!CampaignCombatRules.IsCampaignMission || currentHealth <= 0f) return;
         StatusEffectOnEnemy status = GetComponent<StatusEffectOnEnemy>();
         if (status == null) status = GetComponentInChildren<StatusEffectOnEnemy>();

@@ -19,6 +19,7 @@ namespace TINS.Campaign
         private Vector2 lastStep, flight;
         private float nextDecision, retryAt;
         private bool defensive, checking;
+        private int startedFrame;
         private int pressedFrame = -1;
 
         private Vector2 Player => mission.SpawnPlayer.position;
@@ -46,7 +47,7 @@ namespace TINS.Campaign
                     break;
                 }
             }
-            cat = new CampaignCat(start, hud, "Resgatar gato", coat);
+            cat = new CampaignCat(start, hud, CampaignText.Pick("Resgatar gato", "Rescue cat"), coat);
             timing.ResultResolved += OnResult;
         }
 
@@ -117,7 +118,7 @@ namespace TINS.Campaign
             if (checking)
             {
                 if (distance > Reach + .35f) CancelCheck();
-                else if (timing.CurrentMarkerPosition >= 1f) timing.ResolveSkillCheck();
+                else if (timing.CurrentMarkerPosition >= 1f || (Time.frameCount > startedFrame && CampaignResourceCaches.ConfirmWithSpace)) timing.ResolveSkillCheck();
             }
             if (retryAt > 0f && Time.time >= retryAt)
             {
@@ -143,6 +144,7 @@ namespace TINS.Campaign
             {
                 cat.Prompt(false);
                 checking = true;
+                startedFrame = Time.frameCount;
                 CampaignAudio.Play(CampaignSound.Timing, .19f);
                 timing.BeginSkillCheckAt(Random.Range(.35f, .8f), 1.5f);
             }

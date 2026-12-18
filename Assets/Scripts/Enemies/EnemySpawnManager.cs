@@ -395,7 +395,7 @@ public sealed class EnemySpawnManager : MonoBehaviour
             if (!final) continue;
             var introduction = CampaignMissionRuntime.Active?.BossIntroduction;
             var sprite = enemy.GetComponent<SpriteRenderer>();
-            introduction?.Track(sprite);
+            CampaignMissionRuntime.Active?.TrackBoss(enemy, sprite);
             if (i == 0 && enemy.enemyData) CampaignAudio.HeavyEnemy(enemy.enemyData.EnemyName, true);
             void OnDefeated()
             {

@@ -71,8 +71,14 @@ public class HandleReload : MonoBehaviour
         SetVolumeAndPlay();
 
     }
+    internal void StopReloadAudio()
+    {
+        if (mmf_player) mmf_player.StopFeedbacks();
+    }
+
     private void SetVolumeAndPlay()
     {
+        if (TINS.Campaign.CampaignMissionRuntime.Active?.IsResolved == true) return;
         mmf_sound.MinVolume = gunData.reloadVolume;
         mmf_sound.MaxVolume = gunData.reloadVolume;
         mmf_player.PlayFeedbacks();

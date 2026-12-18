@@ -31,9 +31,11 @@ public class HandleBulletImpact : MonoBehaviour
     {
         if (gunData == null) gunData = GetComponent<BulletStats>().GetGunData();
 
-        if (Random.Range(0f, 1f) > gunData.impactFxSpawnProbability || spawnedEffect) return; //Handles collision impacts only; lifetime expiration is handled separately.
+        if (!gunData || Random.Range(0f, 1f) > gunData.impactFxSpawnProbability || spawnedEffect) return; //Handles collision impacts only; lifetime expiration is handled separately.
 
-        var bulletRicochetFx = bulletImpactSpawner.GetPooler(gunData.bulletRicochetFx.name).GetPooledGameObject();
+        var pool = bulletImpactSpawner && gunData.bulletRicochetFx
+            ? bulletImpactSpawner.GetPooler(gunData.bulletRicochetFx.name, optional: true) : null;
+        var bulletRicochetFx = pool ? pool.GetPooledGameObject() : null;
 
         SpawnEffect(collision, bulletRicochetFx);
     }
@@ -43,10 +45,13 @@ public class HandleBulletImpact : MonoBehaviour
     private void SpawnEffect(Collision2D collision, GameObject effectGameObj)
     {
         spawnedEffect = true;
-        effectGameObj.transform.position = transform.position;
-        effectGameObj.transform.parent = null;
-        if (material != null) effectGameObj.GetComponent<SpriteRenderer>().material = material;
-        effectGameObj.SetActive(true);
+        if (effectGameObj)
+        {
+            effectGameObj.transform.position = transform.position;
+            effectGameObj.transform.parent = null;
+            if (material && effectGameObj.TryGetComponent<SpriteRenderer>(out var sprite)) sprite.material = material;
+            effectGameObj.SetActive(true);
+        }
 
         if (hurtPlayer && collision != null) // TODO: Improve this implementation; the current version is retained because it works.
         {
@@ -56,9 +61,8 @@ public class HandleBulletImpact : MonoBehaviour
             }
         }
 
-        if (isExplosive)
+        if (isExplosive && effectGameObj && effectGameObj.TryGetComponent<Explosion>(out var explosion))
         {
-            var explosion = effectGameObj.GetComponent<Explosion>();
             explosion.transform.position = transform.position;
             
             explosion.TriggerExplosion();

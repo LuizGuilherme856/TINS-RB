@@ -29,14 +29,14 @@ public sealed class BlueCrystalInventory : MonoBehaviour
         OnCountChanged?.Invoke(count);
     }
 
-    public void Collect(BlueCrystalPickup crystal, int amount)
+    public void Collect(BlueCrystalPickup crystal, int amount, bool silent = false)
     {
         if (amount <= 0) return;
 
         count += amount;
         if (crystal != null && !carriedCrystals.Contains(crystal))
         {
-            crystal.PlayCollectSound();
+            if (!silent) crystal.PlayCollectSound();
             carriedCrystals.Add(crystal);
             crystal.SetAsCarried(this, carriedCrystals.Count - 1);
         }

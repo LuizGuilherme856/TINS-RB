@@ -18,6 +18,8 @@ public sealed class BlueCrystalPickup : MonoBehaviour
     private int followIndex;
     private float carriedOrbitAngle;
     private bool isCarried;
+    private Vector3 victoryStart;
+    private float victoryElapsed = 1f;
     private bool isOrbiting;
     private Vector3 orbitCenter;
     private float orbitRadius;
@@ -88,6 +90,16 @@ public sealed class BlueCrystalPickup : MonoBehaviour
                 new Rect(0, 0, Texture2D.whiteTexture.width, Texture2D.whiteTexture.height),
                 new Vector2(0.5f, 0.5f), 1f);
         return crystalSprite;
+    }
+
+    internal void CollectOnVictory(BlueCrystalInventory inventory)
+    {
+        if (!isCarried && isActiveAndEnabled)
+        {
+            victoryStart = transform.position;
+            victoryElapsed = 0f;
+            inventory.Collect(this, value, silent: true);
+        }
     }
 
     private void OnTriggerEnter2D(Collider2D other)
@@ -215,7 +227,13 @@ public sealed class BlueCrystalPickup : MonoBehaviour
         carriedOrbitAngle = Mathf.Repeat(carriedOrbitAngle + carrier.GetPlayerOrbitSpeed(followIndex) * Time.deltaTime, 360f);
         float radians = carriedOrbitAngle * Mathf.Deg2Rad;
         Vector3 offset = new Vector3(Mathf.Cos(radians), Mathf.Sin(radians), 0f) * carrier.PlayerOrbitRadius;
-        transform.position = carrier.transform.position + offset;
+        Vector3 orbit = carrier.transform.position + offset;
+        if (victoryElapsed < 1f)
+        {
+            victoryElapsed = Mathf.Min(1f, victoryElapsed + Time.deltaTime / .62f);
+            orbit = Vector3.Lerp(victoryStart, orbit, Mathf.SmoothStep(0f, 1f, victoryElapsed));
+        }
+        transform.position = orbit;
         transform.Rotate(0f, 0f, rotationSpeed * Time.deltaTime);
     }
 

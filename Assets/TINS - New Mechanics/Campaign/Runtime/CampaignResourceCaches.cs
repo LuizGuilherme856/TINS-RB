@@ -24,6 +24,7 @@ namespace TINS.Campaign
         private readonly SkillCheckBar skillCheck;
         private SpriteRenderer nearbyCache;
         private SpriteRenderer activeCache;
+        private int startedFrame;
         private float hideResultAt;
 
         public int Collected { get; private set; }
@@ -116,7 +117,7 @@ namespace TINS.Campaign
             timingObject.SetActive(false);
             timingObject.transform.SetParent(parent, false);
             var timing = timingObject.AddComponent<SkillCheckBar>();
-            timing.ConfigureManualPrompt(CampaignText.Pick("E   ·   ACERTE A MARCA", "E   ·   HIT THE MARK"));
+            timing.ConfigureManualPrompt(CampaignText.Pick("E / ESPAÇO", "E / SPACE"));
             timingObject.SetActive(true);
             return timing;
         }
@@ -144,7 +145,7 @@ namespace TINS.Campaign
             {
                 if (!InRange(activeCache, playerPosition, reachableRadiusSquared))
                     Cancel();
-                else if (skillCheck.CurrentMarkerPosition >= 1f)
+                else if (skillCheck.CurrentMarkerPosition >= 1f || (Time.frameCount > startedFrame && ConfirmWithSpace))
                     skillCheck.ResolveSkillCheck();
                 return;
             }
@@ -170,6 +171,8 @@ namespace TINS.Campaign
                 Highlight(previous, false);
                 Highlight(nearbyCache, true);
             }
+            if (nearbyCache && Time.timeScale > 0f && !CampaignJourneyPopup.IsOpen)
+                CampaignJourneyPopup.Show(CampaignMissionRuntime.Active.Profile, "cache-timing", target: nearbyCache.transform);
             prompt.gameObject.SetActive(nearbyCache != null);
             if (nearbyCache != null && camera != null)
             {
@@ -203,11 +206,15 @@ namespace TINS.Campaign
 
             Highlight(nearbyCache, false);
             activeCache = nearbyCache;
+            startedFrame = Time.frameCount;
             nearbyCache = null;
             prompt.gameObject.SetActive(false);
             CampaignAudio.Play(CampaignSound.Timing, .19f);
             skillCheck.BeginSkillCheckAt(Random.Range(.35f, .82f), timingDuration);
         }
+
+        internal static bool ConfirmWithSpace => Time.timeScale > 0f && !CampaignJourneyPopup.IsOpen &&
+            UnityEngine.InputSystem.Keyboard.current?.spaceKey.wasPressedThisFrame == true;
 
         public void Cancel()
         {

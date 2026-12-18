@@ -17,8 +17,20 @@ namespace TINS.Campaign
 
         internal static CampaignCityRoutes Build(Transform scenery, Vector2 core)
         {
-            var boxes = scenery.GetComponentsInChildren<BoxCollider2D>();
             int layer = LayerMask.NameToLayer("Obstacle");
+            // Match the ground footprint, leaving the lid free for actors walking behind it.
+            // Register before baking routes so physics and enemy steering agree.
+            foreach (var prop in scenery.GetComponentsInChildren<SpriteRenderer>(true))
+            {
+                if (!prop.sprite || !prop.sprite.name.StartsWith("Cacamba_", System.StringComparison.Ordinal) ||
+                    prop.TryGetComponent<Collider2D>(out _)) continue;
+                Bounds local = prop.localBounds;
+                prop.gameObject.layer = layer;
+                var box = prop.gameObject.AddComponent<BoxCollider2D>();
+                box.size = new Vector2(local.size.x * .88f, local.size.y * .48f);
+                box.offset = new Vector2(local.center.x, local.min.y + local.size.y * .32f);
+            }
+            var boxes = scenery.GetComponentsInChildren<BoxCollider2D>();
             var obstacles = System.Array.FindAll(boxes, b => b.enabled && !b.isTrigger && b.gameObject.layer == layer);
             var rims = scenery.TryGetComponent<KeplerTerrain>(out _) ? scenery.GetComponents<EdgeCollider2D>() : null;
             if (obstacles.Length == 0 && rims == null) return null;

@@ -17,8 +17,13 @@ namespace TINS.Campaign
             frame.localScale = Vector3.one;
             if (title)
             {
-                Place(frame, new Vector2(.165f,.304f),0,0,386,410);
-                frame.gameObject.AddComponent<UITitleAnchor>();
+                Place(frame, Center, 0, 0, 386, 410);
+                Stretch(surface);
+                body.enabled = false;
+                surface.Find("Game Title").gameObject.SetActive(false);
+                surface.Find("Accent").gameObject.SetActive(false);
+                frame.gameObject.AddComponent<UITitleAnchor>().Bind(surface, (RectTransform)surface.Find("Credits link"));
+                return;
             }
             else Place(frame, Center, 0, 0, 404, 416);
             Stretch(surface);
@@ -48,7 +53,7 @@ namespace TINS.Campaign
                     {
                         case "Missions": w = 316; break;
                         case "Return to Title": x = -82; y = -134; break;
-                        case "Quit": x = title ? 0 : 82; y = -134; break;
+                        case "Quit": x = 82; y = -134; break;
                     }
                 }
                 Place((RectTransform)b.transform,Center,x,y,w,h);
@@ -79,16 +84,37 @@ namespace TINS.Campaign
             Links(lowerRight,right ?? left,null,lowerLeft,null);
         }
 
-        internal static void TitleOptions(Button settings, Button reset, Button credits, Button quit, TMP_Text warning, bool confirm, bool saved)
+        internal static void TitleOptions(Button play, Button settings, Button reset, Button credits, Button quit, TMP_Text warning)
         {
-            Place((RectTransform)settings.transform,Center,saved ? -82 : 0,-75,saved ? 152 : 316,48);
-            Place((RectTransform)reset.transform,Center,confirm ? 0 : 82,-75,confirm ? 316 : 152,48);
-            Place((RectTransform)credits.transform,Center,quit ? -82 : 0,-134,quit ? 152 : 316,48);
-            if (quit) Place((RectTransform)quit.transform,Center,82,-134,152,48);
-            Type(warning,21,false,T.danger);
+            var rows = new[] { play, settings, reset, quit, credits };
+            Button previous = null;
+            int index = 0;
+            foreach (var button in rows)
+            {
+                if (!button || !button.gameObject.activeSelf) continue;
+                if (button != credits)
+                {
+                    Place((RectTransform)button.transform, Center, 0, 23 - index * 87, 322, 64);
+                    var label = button.GetComponentInChildren<TMP_Text>(true);
+                    Stretch(label.rectTransform, 4);
+                    Action(button, button == play);
+                    Type(label, button == play ? 36 : 31, true);
+                    index++;
+                }
+                button.navigation = new Navigation { mode = Navigation.Mode.Explicit, selectOnUp = previous };
+                if (previous)
+                {
+                    var nav = previous.navigation;
+                    nav.selectOnDown = button;
+                    previous.navigation = nav;
+                }
+                previous = button;
+            }
+            Type(warning, 23, false, T.danger);
             warning.textWrappingMode = TextWrappingModes.Normal;
-            Place(warning.rectTransform, Center,0,-139,316,58);
-            reset.GetComponent<UIActionSkin>().Accent(confirm ? T.danger : T.secondary);
+            Place(warning.rectTransform, Center, 0, -152, 400, 68);
+            if (reset.TryGetComponent<UIActionSkin>(out var skin))
+                skin.Accent(warning.gameObject.activeSelf ? T.danger : null);
         }
     }
 }

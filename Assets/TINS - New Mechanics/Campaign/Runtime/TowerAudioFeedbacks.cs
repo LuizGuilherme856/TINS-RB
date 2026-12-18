@@ -78,7 +78,16 @@ public sealed class TowerAudioFeedbacks : MonoBehaviour
     }
 
     public void PlayTowerLightGrowth() => Play(towerLightGrowthPlayer);
-    public void PlayBeamRecharge() => Play(beamRechargePlayer);
+    public void StopBeamRecharge()
+    {
+        if (beamRechargePlayer) beamRechargePlayer.StopFeedbacks();
+    }
+
+    public void PlayBeamRecharge()
+    {
+        if (TINS.Campaign.CampaignMissionRuntime.Active?.IsResolved != true)
+            Play(beamRechargePlayer);
+    }
     public void PlayBeamAttack() => Play(beamAttackPlayer);
     public void PlayNoCharges() => Play(noChargesPlayer);
     public void PlaySkillCheckError() => Play(skillCheckErrorPlayer);

@@ -11,7 +11,7 @@ public class HandlePoolerList : MonoBehaviour
 {
     [SerializeField] private GameObject bulletPoolObject;
 
-    [SerializeField] private List<MMMiniObjectPooler> poolers;
+    [SerializeField] private List<MMMiniObjectPooler> poolers = new();
 
 
     private void Awake()
@@ -22,20 +22,19 @@ public class HandlePoolerList : MonoBehaviour
 
     private void FillPoolList()
     {
-        var poolers = bulletPoolObject.GetComponents<MMMiniObjectPooler>();
-        this.poolers.AddRange(poolers);
+        if (bulletPoolObject) poolers.AddRange(bulletPoolObject.GetComponents<MMMiniObjectPooler>());
     }
 
-    public MMMiniObjectPooler GetPooler(string gameObjName)
+    public MMMiniObjectPooler GetPooler(string gameObjName, bool optional = false)
     {
         foreach (var pooler in poolers)
         {
-            if (pooler.GameObjectToPool.name == gameObjName)
+            if (pooler && pooler.GameObjectToPool && pooler.GameObjectToPool.name == gameObjName)
             {
                 return pooler;
             }
         }
-        Debug.LogError("nao achou a pooler " + gameObjName);
+        if (!optional) Debug.LogError("nao achou a pooler " + gameObjName);
         return null;
     }
 }

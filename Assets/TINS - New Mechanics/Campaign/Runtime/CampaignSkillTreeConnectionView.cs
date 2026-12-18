@@ -44,6 +44,17 @@ namespace TINS.Campaign
                 return;
             }
             Vector2 control = start + Vector2.Scale(end - start, new Vector2(.3f, .7f));
+            if (from.SkillId == "speed" && (to.SkillId == "solar-vigor" || to.SkillId == "crystal-magnet"))
+            {
+                // Leave the feather itself, clear of its rank and the horizontal Flash trunk.
+                var feather = (RectTransform)from.transform;
+                bool outer = to.SkillId == "crystal-magnet";
+                float port = outer ? .42f : .27f;
+                start = rectTransform.InverseTransformPoint(feather.TransformPoint(
+                    new Vector2(-port * feather.rect.width, (port - .5f) * feather.rect.height)));
+                control = new Vector2(Mathf.Lerp(start.x, end.x, outer ? .74f : .54f),
+                    Mathf.Lerp(start.y, end.y, outer ? .16f : .6f));
+            }
             float halfWidth = thickness * .5f;
             AddCurve(vertexHelper, start, control, end, halfWidth * 1.65f, new Color32(42, 22, 48, 255));
             AddCurve(vertexHelper, start, control, end, halfWidth, color);

@@ -22,7 +22,6 @@ namespace TINS.Campaign
         private BaseStationInteractable destination;
         private Vector2 walkStart;
         private bool arrived;
-        private bool resumeAfterHint;
 
         public CampaignShipJourney(CampaignBaseController controller, BaseStationInteractable[] stations,
             PlayerInputHandler input, TMP_Text hudTemplate, TMP_SpriteAsset controlGlyphs)
@@ -40,12 +39,6 @@ namespace TINS.Campaign
 
         public void Enter()
         {
-            if (profile.IntroVictoryClaimed && !profile.HasJourneyHint("nav-board") &&
-                !profile.HasJourneyHint(BoardVisited) && !profile.HasFlash)
-            {
-                Highlight(board);
-                if (CampaignJourneyPopup.Show(profile, "nav-board", () => resumeAfterHint = true, board ? board.transform : null)) return;
-            }
             if (!profile.IntroVictoryClaimed)
             {
                 bool firstVisit = !profile.HasJourneyHint(BoardVisited);
@@ -79,6 +72,7 @@ namespace TINS.Campaign
             else if (!profile.HasJourneyHint(BoardAfterPurchase) && (HasPendingPurchaseHint || profile.HasJourneyHint("flash-purchased")))
             {
                 Highlight(board);
+                CampaignJourneyPopup.Show(profile, "nav-board", target: board ? board.transform : null);
             }
         }
 
@@ -199,12 +193,6 @@ namespace TINS.Campaign
 
         public void CheckFirstStep()
         {
-            if (resumeAfterHint)
-            {
-                resumeAfterHint = false;
-                Enter();
-                return;
-            }
             if (moveGlyph == null || !moveGlyph.isActiveAndEnabled || input == null ||
                 ((Vector2)input.transform.position - walkStart).sqrMagnitude < .01f) return;
             moveGlyph.gameObject.SetActive(false);

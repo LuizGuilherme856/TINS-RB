@@ -8,9 +8,11 @@ namespace TINS.Campaign
     internal sealed class CampaignMissionPause : MonoBehaviour
     {
         private PlayerInputHandler player;
-        private Button resume;
+        private Button resume, openSettings;
+        private RectTransform actions, audioPage;
+        private Slider firstVolume;
         private float previousTimeScale;
-        private bool couldMove;
+        private bool couldMove, volumeChanged;
         private GameObject previousSelection;
 
         internal static CampaignMissionPause Create(CampaignMissionRuntime mission, PlayerInputHandler player, TMP_Text style)
@@ -29,20 +31,82 @@ namespace TINS.Campaign
             screen.GetComponent<Image>().color = new Color(0.04f, 0.025f, 0.065f, .78f);
 
             var panel = new GameObject("Painel", typeof(RectTransform), typeof(Image)).GetComponent<Image>();
-            Place(panel.rectTransform, screen.transform, Vector2.zero, new Vector2(450f, 354f));
+            Place(panel.rectTransform, screen.transform, Vector2.zero, new Vector2(480f, 428f));
             panel.color = new Color32(31, 21, 41, 255);
-            var title = MakeLabel(panel.transform, style, CampaignText.Pick("Expedição pausada", "Expedition paused"), 34f);
-            Place(title.rectTransform, panel.transform, new Vector2(0, 116), new Vector2(394, 58));
-
             UIChrome.Panel(panel);
-            UIChrome.Type(title,36,true);
-            menu.resume = AddButton(CampaignText.Pick("Continuar", "Resume"), 38, menu.Toggle, true);
-            AddButton(CampaignText.Pick("Reiniciar missão", "Restart mission"), -35, () => mission.ExitPause(true));
-            AddButton(CampaignText.Pick("Menu principal", "Main menu"), -108, () => mission.ExitPause(false));
+            menu.actions = Page(CampaignText.Pick("Expedição pausada", "Expedition paused"));
+            menu.resume = AddButton(menu.actions, CampaignText.Pick("Continuar", "Resume"), 78, menu.Toggle, true);
+            menu.openSettings = AddButton(menu.actions, CampaignText.Pick("Configurações", "Settings"), 5,
+                () => menu.ShowSettings(true));
+            AddButton(menu.actions, CampaignText.Pick("Reiniciar missão", "Restart mission"), -68, () => mission.ExitPause(true));
+            AddButton(menu.actions, CampaignText.Pick("Menu principal", "Main menu"), -141, () => mission.ExitPause(false));
 
-            Button AddButton(string caption, float y, UnityEngine.Events.UnityAction click, bool primary = false)
+            var settings = FindFirstObjectByType<GameDataAndSettings>();
+            menu.openSettings.interactable = settings && settings.audioMixer;
+            if (menu.openSettings.interactable)
             {
-                var art = UIChrome.Layer(panel.transform, caption, Color.white);
+                menu.audioPage = Page(CampaignText.Pick("Configurações", "Settings"));
+                menu.firstVolume = AddVolume(CampaignText.Pick("Música", "Music"), 78, settings.MUSIC_VOLUME_NAME,
+                    settings.musicVolume, value => settings.musicVolume = value);
+                AddVolume(CampaignText.Pick("Efeitos", "Effects"), 10, settings.SFX_VOLUME_NAME,
+                    settings.sfxVolume, value => settings.sfxVolume = value);
+                AddVolume("Interface", -58, settings.UI_VOLUME_NAME,
+                    settings.uiVolume, value => settings.uiVolume = value);
+                AddButton(menu.audioPage, CampaignText.Pick("Voltar", "Back"), -141, () => menu.ShowSettings(false), true);
+                menu.audioPage.gameObject.SetActive(false);
+            }
+
+            RectTransform Page(string caption)
+            {
+                var page = new GameObject(caption, typeof(RectTransform)).GetComponent<RectTransform>();
+                page.SetParent(panel.transform, false);
+                UIChrome.Stretch(page);
+                var title = MakeLabel(page, style, caption, 34f);
+                UIChrome.Place(title.rectTransform, UIChrome.Center, 0, 154, 410, 58);
+                UIChrome.Type(title, 36, true);
+                return page;
+            }
+
+            Slider AddVolume(string caption, float y, string key, float initial, System.Action<float> update)
+            {
+                var label = MakeLabel(menu.audioPage, style, caption, 22);
+                UIChrome.Type(label, 22, true);
+                label.alignment = TextAlignmentOptions.MidlineLeft;
+                UIChrome.Place(label.rectTransform, UIChrome.Center, -115, y, 123, 40);
+                var area = UIChrome.Layer(menu.audioPage, caption, Color.clear);
+                UIChrome.Place(area.rectTransform, UIChrome.Center, 63, y, 232, 44);
+                area.raycastTarget = true;
+                var track = UIChrome.Layer(area.transform, "Track", Color.white);
+                UIChrome.Place(track.rectTransform, UIChrome.Center, 0, 0, 210, 16);
+                UIChrome.Slice(track, UIChrome.T.slider, Color.white);
+                var fill = UIChrome.Layer(track.transform, "Fill", Color.white);
+                UIChrome.Slice(fill, UIChrome.T.sliderFill, Color.white);
+                var handle = UIChrome.Layer(track.transform, "Handle", Color.white);
+                UIChrome.Icon(handle, UIChrome.T.sliderDiamondHandle, Color.white);
+                handle.rectTransform.sizeDelta = new Vector2(32, 16);
+                var slider = area.gameObject.AddComponent<Slider>();
+                slider.targetGraphic = handle;
+                slider.handleRect = handle.rectTransform;
+                slider.fillRect = fill.rectTransform;
+                slider.minValue = -34;
+                slider.maxValue = 0;
+                slider.wholeNumbers = true;
+                if (settings.audioMixer.GetFloat(key, out float live)) initial = live;
+                slider.SetValueWithoutNotify(initial);
+                slider.onValueChanged.AddListener(position =>
+                {
+                    float db = position < -33 ? -85 : position;
+                    settings.audioMixer.SetFloat(key, db);
+                    update(db);
+                    PlayerPrefs.SetFloat(key, db);
+                    menu.volumeChanged = true;
+                });
+                return slider;
+            }
+
+            Button AddButton(Transform page, string caption, float y, UnityEngine.Events.UnityAction click, bool primary = false)
+            {
+                var art = UIChrome.Layer(page, caption, Color.white);
                 art.raycastTarget = true;
                 UIChrome.Place(art.rectTransform, UIChrome.Center, 0, y, 338, 58);
                 var button = art.gameObject.AddComponent<Button>();
@@ -58,11 +122,23 @@ namespace TINS.Campaign
             return menu;
         }
 
+        private void ShowSettings(bool open)
+        {
+            actions.gameObject.SetActive(!open);
+            audioPage.gameObject.SetActive(open);
+            EventSystem.current?.SetSelectedGameObject(open ? firstVolume.gameObject : openSettings.gameObject);
+        }
+
         internal void Toggle()
         {
             if (CampaignMissionVignette.IsLoading || CampaignInterface.Switching) return;
             if (gameObject.activeSelf)
             {
+                if (audioPage && audioPage.gameObject.activeSelf)
+                {
+                    ShowSettings(false);
+                    return;
+                }
                 CampaignAudio.Play(CampaignSound.Resume, .3f, replacesClick: true);
                 CampaignInterface.SwitchPanel(() => gameObject.SetActive(false));
                 return;
@@ -80,6 +156,11 @@ namespace TINS.Campaign
 
         private void OnDisable()
         {
+            if (volumeChanged)
+            {
+                PlayerPrefs.Save();
+                volumeChanged = false;
+            }
             if (previousTimeScale <= 0f) return;
             Time.timeScale = previousTimeScale;
             previousTimeScale = 0f;

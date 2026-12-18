@@ -160,6 +160,16 @@ namespace TINS.Campaign
             var device = player != null ? player.CurrentPromptDevice : InputPromptDeviceType.KeyboardMouse;
             string message = hint.GetDescription(CampaignText.Current);
             const string interact = "{INTERACTION_BUTTON}";
+            string reload = device switch
+            {
+                InputPromptDeviceType.KeyboardMouse => "R",
+                InputPromptDeviceType.PlayStation => CampaignText.Pick("Quadrado", "Square"),
+                InputPromptDeviceType.NintendoSwitch => "Y",
+                _ => "X"
+            };
+            message = message.Replace("{RELOAD_KEY}", reload)
+                .Replace("{TIMING_KEY}", device == InputPromptDeviceType.KeyboardMouse
+                    ? CampaignText.Pick("E ou Espaço", "E or Space") : interact);
             bool keyboard = device == InputPromptDeviceType.KeyboardMouse && message.Contains(interact);
             if (interactionKey) interactionKey.gameObject.SetActive(false);
             if (keyboard)

@@ -485,6 +485,8 @@ public class PlayerInputHandler : MonoBehaviour
 
     public void ReadSpecialAttackInput(InputAction.CallbackContext context)
     {
+        // Space is reserved for campaign prompts and timing checks, never the legacy clone.
+        if (CampaignBaseController.Active || CampaignMissionRuntime.Active) return;
         UpdateInputDeviceFromContext_TechBooh(context);
 
         if (playerClone) return;

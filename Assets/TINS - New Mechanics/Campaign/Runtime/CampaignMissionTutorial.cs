@@ -36,6 +36,9 @@ namespace TINS.Campaign
             if (mission.IsResolved) yield break;
             var firstEnemy = Spawn(spawner, tree.position + new Vector3(2.4f, .65f));
             mission.EnableLandingInput();
+            CampaignJourneyPopup.Show(mission.Profile, "intro-defense", target: tree);
+            while (CampaignJourneyPopup.IsOpen) yield return null;
+            if (mission.IsResolved) yield break;
             CampaignJourneyPopup.Show(mission.Profile, "intro-life", target: tree);
             while (CampaignJourneyPopup.IsOpen) yield return null;
             while (firstEnemy != null && firstEnemy.activeInHierarchy && !mission.IsResolved)

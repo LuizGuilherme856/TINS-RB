@@ -41,6 +41,7 @@ namespace TINS.Campaign
         private Action resetSkills;
         private CampaignSkillTreeNodeView selected;
         private string status;
+        private TMP_Text furnaceTip;
         private Coroutine walletFlash;
         private bool showDeficit;
         private float lastPurchaseTime = float.NegativeInfinity;
@@ -54,6 +55,23 @@ namespace TINS.Campaign
         {
             catalog = campaignCatalog;
             profile = campaignProfile;
+            if (resetButton && !furnaceTip)
+            {
+                furnaceTip = new GameObject("Furnace tip", typeof(RectTransform), typeof(TextMeshProUGUI))
+                    .GetComponent<TextMeshProUGUI>();
+                var rect = furnaceTip.rectTransform;
+                rect.SetParent(resetButton.transform.parent, false);
+                rect.anchorMin = Vector2.zero;
+                rect.anchorMax = Vector2.right;
+                rect.offsetMin = new Vector2(500f, 22f);
+                rect.offsetMax = new Vector2(-342f, 66f);
+                UIChrome.Type(furnaceTip, 18, true, UIChrome.T.light);
+                furnaceTip.alignment = TextAlignmentOptions.Center;
+                furnaceTip.raycastTarget = false;
+            }
+            if (furnaceTip)
+                furnaceTip.text = CampaignText.Pick("10 almas entregues = +1 coração da Fornalha",
+                    "10 souls delivered = +1 Furnace heart");
             CampaignResourceTooltip.Attach(walletLabel, campaignCatalog);
             CampaignResourceTooltip.Attach(detailCost, campaignCatalog);
             tryPurchase = purchase;
@@ -344,7 +362,7 @@ namespace TINS.Campaign
                 case CampaignSkillEffectType.GuardianBlades: return (CampaignText.English ? $"{primary:0.#} blade(s)" : $"{primary:0.#} lâmina(s)");
                 case CampaignSkillEffectType.DoubleTap: return (CampaignText.English ? $"{primary * 100f:0.#}% extra shot chance" : $"{primary * 100f:0.#}% de disparar outra bala");
                 case CampaignSkillEffectType.LightGrowth: return (CampaignText.English ? $"+{primary * 100f:0.#}% radius per soul" : $"+{primary * 100f:0.#}% de raio por alma");
-                case CampaignSkillEffectType.SoulDropChance: return (CampaignText.English ? $"+{primary * 100f:0.#} pp soul drop chance" : $"+{primary * 100f:0.#} p.p. de chance de cair alma");
+                case CampaignSkillEffectType.SoulDropChance: return (CampaignText.English ? $"+{primary * 100f:0.#}% soul drop chance" : $"+{primary * 100f:0.#}% de chance de cair alma");
                 default: return string.Empty;
             }
         }

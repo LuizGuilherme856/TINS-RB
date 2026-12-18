@@ -106,60 +106,30 @@ public class BulletDeathHandler : MonoBehaviour
 
     }
 
-    public void BulletKilledByTime()
-    {
-        //Debug.LogWarning("Destroy bullet por tempo");
-        bool spawnDeathFX = CheckSpawnDeathEffect();
+    public void BulletKilledByTime() => KillBullet(false);
+    public void BulletKilledByCollision() => KillBullet(true);
 
-        if(spawnDeathFX)
+    private void KillBullet(bool collision)
+    {
+        if (gunData && CheckSpawnDeathEffect())
         {
             spawnedEffect = true;
-
-            if(usePool_fromPlayer)
-            {
-                GameObject bulletDeath;
-                bulletDeath = bulletDeathFxPooler.GetPooler(gunData.bulletDeathFX.name).GetPooledGameObject();
-                bulletDeath.transform.parent = null;
-                bulletDeath.transform.position = transform.position;
-                bulletDeath.SetActive(true);
-            }
-            else
-            {
-                pooledDeathFx.transform.parent = null;
-                pooledDeathFx.transform.position = transform.position;
-                pooledDeathFx.SetActive(true);
-            }
-
-        }
-
-        RePool();
-    }
-
-    public void BulletKilledByCollision()
-    {
-        //Debug.LogWarning("Destroy bullet por collision");
-        bool spawnDeathFX = CheckSpawnDeathEffect();
-
-        if (spawnDeathFX)
-        {
-            spawnedEffect = true;
+            GameObject effect = pooledDeathFx;
             if (usePool_fromPlayer)
             {
-                //Supply the GunData that fired this bullet.
-                GameObject bulletDeath = bulletDeathFxPooler.GetPooler(gunData.bulletRicochetFx.name).GetPooledGameObject();
-                bulletDeath.transform.parent = null;
-                bulletDeath.transform.position = transform.position;
-                bulletDeath.SetActive(true);
+                var prefab = collision ? gunData.bulletRicochetFx : gunData.bulletDeathFX;
+                var pool = prefab && bulletDeathFxPooler
+                    ? bulletDeathFxPooler.GetPooler(prefab.name, optional: true) : null;
+                effect = pool ? pool.GetPooledGameObject() : null;
             }
-            else
+            // Missing art or an exhausted pool must never leave a live projectile behind.
+            if (effect)
             {
-                pooledDeathFx.transform.parent = null;
-                pooledDeathFx.transform.position = transform.position;
-                pooledDeathFx.SetActive(true);
+                effect.transform.SetParent(null);
+                effect.transform.position = transform.position;
+                effect.SetActive(true);
             }
-
         }
-
         RePool();
     }
 
@@ -191,7 +161,7 @@ public class BulletDeathHandler : MonoBehaviour
             return false; //The weapon's effect-spawn probability check failed.
         }
 
-        if (spawnImpactWithParticleProbability) //Apply the SettingsData chance only after the weapon allows spawning.
+        if (spawnImpactWithParticleProbability && settingsData) //Apply the SettingsData chance only after the weapon allows spawning.
         {
             if (Random.Range(0f, 1f) > settingsData.GetParticles()) return false;
         }

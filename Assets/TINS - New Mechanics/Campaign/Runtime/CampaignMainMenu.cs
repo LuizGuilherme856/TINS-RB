@@ -19,7 +19,7 @@ namespace TINS.Campaign
         private bool confirmingReset;
         private Button resetProgress;
         private CampaignOptions options;
-        private TMP_Text creditsTitle, musicCredit;
+        private TMP_Text creditsTitle;
         private bool ShowingOptions => options && options.gameObject.activeSelf;
         private Button creditsButton, creditsBack;
         private GameObject creditsPanel;
@@ -81,9 +81,18 @@ namespace TINS.Campaign
 
         private void CreateCredits(Transform menu)
         {
-            creditsButton = Instantiate(titleSettingsButton, menu, false);
-            creditsButton.name = "Credits";
-            creditsButton.GetComponentInChildren<TMP_Text>(true).text = "Créditos";
+            var caption = new GameObject("Credits link", typeof(RectTransform), typeof(TextMeshProUGUI))
+                .GetComponent<TextMeshProUGUI>();
+            caption.transform.SetParent(menu, false);
+            UIChrome.Place(caption.rectTransform, UIChrome.Center, 0, 0, 310, 36);
+            UIChrome.Type(caption, 21);
+            caption.alignment = TextAlignmentOptions.MidlineRight;
+            caption.textWrappingMode = TextWrappingModes.NoWrap;
+            creditsButton = caption.gameObject.AddComponent<Button>();
+            creditsButton.targetGraphic = caption;
+            var colors = creditsButton.colors;
+            colors.selectedColor = colors.highlightedColor = UIChrome.T.gold;
+            creditsButton.colors = colors;
             creditsButton.onClick.AddListener(() => ShowCredits(true));
 
             var card = UIChrome.Layer(menu.parent, "Créditos", UIChrome.T.surface);
@@ -111,7 +120,6 @@ namespace TINS.Campaign
             Line("Luiz Guilherme Aquino", 62, 25, theme.ink);
             Line("Gustavo Aquino", 22, 25, theme.ink);
             Line("Douglas Ardenghi Schlatter", -18, 25, theme.ink);
-            musicCredit = Line("Música composta por Mr Pepê", -76, 22, theme.secondary);
 
             creditsBack = Instantiate(titleSettingsButton, card.transform, false);
             creditsBack.name = "Back from Credits";
@@ -139,9 +147,8 @@ namespace TINS.Campaign
             confirmingReset = confirm;
             bool hasSave = CampaignProfile.HasSavedProfile;
             Prepare(true, hasSave);
-            titleSettingsButton.GetComponentInChildren<TMP_Text>(true).text = CampaignText.Pick("Opções", "Options");
-            creditsTitle.text = creditsButton.GetComponentInChildren<TMP_Text>(true).text = CampaignText.Pick("Créditos", "Credits");
-            musicCredit.text = CampaignText.Pick("Música composta por Mr Pepê", "Music by Mr Pepê");
+            titleSettingsButton.GetComponentInChildren<TMP_Text>(true).text = CampaignText.Pick("Configurações", "Settings");
+            creditsButton.GetComponent<TMP_Text>().text = creditsTitle.text = CampaignText.Pick("Créditos", "Credits");
             creditsBack.GetComponentInChildren<TMP_Text>(true).text = CampaignText.Pick("Voltar", "Back");
             titleSettingsButton.gameObject.SetActive(!confirm);
             creditsButton.gameObject.SetActive(!confirm);
@@ -157,9 +164,7 @@ namespace TINS.Campaign
             quit.gameObject.SetActive(!confirm);
 #endif
             var exit = quit.gameObject.activeSelf ? quit : null;
-            CampaignMenuStyle.TitleOptions(titleSettingsButton, resetProgress, creditsButton, exit, resetNotice, confirm, hasSave);
-            CampaignMenuStyle.NavigationGrid(explore, confirm ? resetProgress : titleSettingsButton,
-                hasSave && !confirm ? resetProgress : null, confirm ? null : creditsButton, exit);
+            CampaignMenuStyle.TitleOptions(explore, titleSettingsButton, resetProgress, creditsButton, exit, resetNotice);
             EventSystem.current?.SetSelectedGameObject(explore.gameObject);
         }
 

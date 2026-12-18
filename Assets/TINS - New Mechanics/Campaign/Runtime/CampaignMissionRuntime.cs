@@ -125,6 +125,13 @@ namespace TINS.Campaign
         private GameObject defeatFade;
 
         public static CampaignMissionRuntime Active { get; private set; }
+        internal void TrackBoss(EnemyHealth enemy, SpriteRenderer sprite)
+        {
+            BossIntroduction.Track(sprite);
+            if (missionLabel && sprite)
+                CampaignBossHealthBar.Create(missionLabel.canvas.rootCanvas, enemy, sprite, darkness, lightReveal);
+        }
+
         internal CampaignBossIntroduction BossIntroduction { get; } = new();
         private FurnaceArrival arrival;
         public bool FurnaceReady => !arrival || arrival.Ready;
@@ -155,8 +162,9 @@ namespace TINS.Campaign
         }
         public CampaignProfile Profile => profile;
         public bool IsIntroMission { get; private set; }
+        internal int SoulsPerHeal => IsIntroMission ? 1 : soulsPerTowerHeal;
         internal int UntilNextHeal => deposit ? deposit.UntilNextHeal : 0;
-        internal float ExtractionBoundary => Mathf.Max(7f, extractionOffset.magnitude + extractionRadius + 1f);
+        internal float ExtractionBoundary { get; private set; }
         public int SoulsDelivered => deposit != null ? deposit.SoulsDelivered : 0;
         private int displayedDeliveries = -1;
 
@@ -292,7 +300,7 @@ namespace TINS.Campaign
             if (!IsIntroMission && pressureOverride != null && pressureOverride.priorVictories > 0 &&
                 victories >= pressureOverride.priorVictories && victories < planet.missionsToPurify)
                 growth /= Mathf.Max(1f, pressureOverride.soulsToPurifyMultiplier);
-            deposit?.Configure(growth, IsIntroMission ? 1 : soulsPerTowerHeal);
+            deposit?.Configure(growth, SoulsPerHeal);
             lightReveal.enemySlowDownPercentage = Mathf.Clamp(lightReveal.enemySlowDownPercentage, 0f, 100f);
             tower.Damaged += OnDefenseCoreDamaged;
             var death = tower.OnTowerDeath;
@@ -478,7 +486,7 @@ namespace TINS.Campaign
             if (currentCount > lastInventoryCount)
             {
                 soulsCollected += currentCount - lastInventoryCount;
-                if (IsIntroMission) tutorial.FirstCollection(this);
+                if (!resolved && IsIntroMission) tutorial.FirstCollection(this);
             }
             lastInventoryCount = currentCount;
         }
@@ -504,6 +512,10 @@ namespace TINS.Campaign
         {
             if (resolved) return;
             resolved = true;
+            // Capture the playable radius before the cinematic wave expands past the map.
+            if (success)
+                ExtractionBoundary = Mathf.Max(Mathf.Max(14f, EnemySpawnBoundary + 2f),
+                    extractionOffset.magnitude + extractionRadius + 1f);
             BossIntroduction.Stop();
             if (music) music.Resolve(success);
             if (!success)
@@ -515,6 +527,14 @@ namespace TINS.Campaign
             defenses?.StopDefenses();
             rescueCat?.Finish(success);
             resourceCaches?.Cancel();
+            StopRechargeFeedback();
+
+            // Credit loose souls before detaching the inventory listener and settling the reward.
+            // Souls carried or already travelling to the furnace were credited on pickup.
+            if (success && soulInventory)
+                foreach (var soul in FindObjectsByType<BlueCrystalPickup>(FindObjectsSortMode.None))
+                    if (soul && soul.gameObject.scene == gameObject.scene)
+                        soul.CollectOnVictory(soulInventory);
             UnbindMissionEvents();
 
             int returnedSouls = IsIntroMission ? soulsCollected : planet.ExpeditionSouls(soulsCollected, success);
@@ -627,6 +647,15 @@ namespace TINS.Campaign
             }
         }
 
+        private void StopRechargeFeedback()
+        {
+            if (playerCharges) playerCharges.enabled = false;
+            TowerAudioFeedbacks.Instance?.StopBeamRecharge();
+            if (playerHealth)
+                foreach (var reload in playerHealth.GetComponentsInChildren<HandleReload>(true))
+                    reload.StopReloadAudio();
+        }
+
         internal void ExitPause(bool retry)
         {
             if (CampaignMissionVignette.IsLoading || Boarding) return;
@@ -637,6 +666,7 @@ namespace TINS.Campaign
             playerInput?.SetPauseInputBlocked(true);
             spawner?.StopAutomaticSpawning();
             CampaignAudio.StopCombat();
+            StopRechargeFeedback();
             StopAllCoroutines();
             if (retry) RestartScene();
             else CampaignMissionVignette.LoadScene(CampaignMainMenu.TitleScene);

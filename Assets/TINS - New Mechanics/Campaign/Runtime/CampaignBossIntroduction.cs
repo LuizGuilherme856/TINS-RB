@@ -33,11 +33,11 @@ namespace TINS.Campaign
         private SpriteRenderer subject;
         private Vector3 followPosition, fromPosition, shotPosition;
         private float followSize, fromSize, shotSize, elapsed;
-        private bool returning;
+        private bool returning, introduced;
 
         internal void Track(SpriteRenderer sprite)
         {
-            if (sprite) waiting.Add(sprite);
+            if (sprite && !introduced) waiting.Add(sprite);
         }
 
         internal void Forget(SpriteRenderer sprite)
@@ -85,6 +85,13 @@ namespace TINS.Campaign
                 if (ready.Count == 0) return;
                 var manager = Object.FindFirstObjectByType<MMTimeManager>();
                 if (!manager || !manager.isActiveAndEnabled) return;
+                // Only the first visible boss gets a close-up, even when several arrive together.
+                if (CampaignMissionRuntime.Active?.Planet?.id == "nivora")
+                {
+                    introduced = true;
+                    waiting.Clear();
+                    if (ready.Count > 1) ready.RemoveRange(1, ready.Count - 1);
+                }
                 time = manager;
                 view = camera;
                 shotPosition = followPosition;
@@ -117,7 +124,7 @@ namespace TINS.Campaign
         private static bool Active(SpriteRenderer sprite) =>
             sprite && sprite.enabled && sprite.gameObject.activeInHierarchy && !sprite.forceRenderingOff;
 
-        private static bool Visible(Camera camera, SpriteRenderer sprite, CampaignDarknessBands darkness, PurificationReveal light)
+        internal static bool Visible(Camera camera, SpriteRenderer sprite, CampaignDarknessBands darkness, PurificationReveal light)
         {
             if (!Active(sprite) || !sprite.sprite || sprite.color.a <= 0f ||
                 (camera.cullingMask & (1 << sprite.gameObject.layer)) == 0) return false;
