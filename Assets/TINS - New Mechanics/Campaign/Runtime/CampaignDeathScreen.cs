@@ -26,6 +26,7 @@ namespace TINS.Campaign
         private Button retryButton;
         private CampaignMissionRuntime mission;
         private Action returnToBase;
+        private bool suggestUpgrade;
 
         private void Awake()
         {
@@ -50,6 +51,8 @@ namespace TINS.Campaign
         {
             mission = current;
             returnToBase = onReturn;
+            // The mission checks affordability after crediting the defeat rewards.
+            suggestUpgrade = upgrade != null;
             EventSystem.current?.SetSelectedGameObject(null);
             summary.interactable = summary.blocksRaycasts = false;
             summary.alpha = 0f;
@@ -196,9 +199,91 @@ namespace TINS.Campaign
             }
         }
 
+        private void ShowUpgradePrompt()
+        {
+            var shade = Layer(summary.transform, "Upgrade reminder", new Color(.025f, .016f, .06f, .86f));
+            shade.raycastTarget = true;
+            var card = Layer(shade.transform, "Confirmation", T.surface);
+            Place(card.rectTransform, Center, 0, 0, 740, 316);
+            Panel(card);
+
+            // The original settings menu also supports Spanish and Chinese.
+            var language = CampaignText.Current;
+            TMP_FontAsset chineseFont = null;
+            int saved = PlayerPrefs.GetInt("language", 0);
+            if (saved == 3) language = Language.spanish;
+            if (saved == 1)
+            {
+                foreach (var source in Resources.FindObjectsOfTypeAll<LanguageData>())
+                {
+                    if (source.currentLanguage != Language.chinese || !source.GetFont()) continue;
+                    chineseFont = source.GetFont();
+                    language = Language.chinese;
+                    break;
+                }
+            }
+
+            var (title, message, ship, again) = language switch
+            {
+                Language.portuguese => ("Voltar à batalha?",
+                    "Você já tem recursos para comprar uma melhoria. Que tal voltar à nave, ficar mais forte e tentar de novo?",
+                    "Voltar à nave", "Tentar novamente"),
+                Language.spanish => ("¿Volver a la batalla?",
+                    "Ya tienes recursos para comprar una mejora. ¿Qué tal si vuelves a la nave para hacerte más fuerte antes de intentarlo de nuevo?",
+                    "Volver a la nave", "Reintentar"),
+                Language.chinese => ("重返战场？",
+                    "你已有足够的资源购买升级。要不要先回飞船提升实力，再来挑战？",
+                    "返回飞船", "再试一次"),
+                _ => ("Back to battle?",
+                    "You can afford an upgrade. Why not return to the ship and get stronger before your next attempt?",
+                    "Return to ship", "Try again")
+            };
+
+            void SetText(TMP_Text label, string text)
+            {
+                label.text = text;
+                if (!chineseFont) return;
+                label.font = chineseFont;
+                label.fontSharedMaterial = chineseFont.material;
+            }
+
+            void Caption(string text, int y, int height, bool heading)
+            {
+                var label = Instantiate(reason, card.transform, false);
+                Place(label.rectTransform, Center, 0, y, 650, height);
+                label.alignment = TextAlignmentOptions.Center;
+                label.textWrappingMode = TextWrappingModes.Normal;
+                label.raycastTarget = false;
+                label.text = text;
+                Type(label, heading ? 34 : 25, heading, heading ? T.gold : T.ink);
+                SetText(label, text);
+            }
+
+            Caption(title, 102, 52, true);
+            Caption(message, 14, 114, false);
+
+            // Move the original actions so no background button can receive input.
+            void MoveAction(Button button, string text, int x)
+            {
+                button.transform.SetParent(card.transform, false);
+                Place((RectTransform)button.transform, Center, x, -95, 300, 56);
+                SetText(button.GetComponentInChildren<TMP_Text>(true), text);
+            }
+
+            MoveAction(returnButton, ship, -160);
+            MoveAction(retryButton, again, 160);
+            EventSystem.current?.SetSelectedGameObject(returnButton.gameObject);
+        }
+
         private void Continue(bool retry)
         {
             if (!summary.interactable || CampaignMissionVignette.IsLoading) return;
+            if (retry && suggestUpgrade)
+            {
+                suggestUpgrade = false;
+                ShowUpgradePrompt();
+                return;
+            }
             summary.interactable = false;
             CampaignAudio.Request(retry ? CampaignCue.Forward : CampaignCue.Back);
             EventSystem.current?.SetSelectedGameObject(null);
