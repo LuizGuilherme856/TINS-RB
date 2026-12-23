@@ -135,7 +135,7 @@ namespace TINS.Campaign
 
         internal static string MaterialBalances(CampaignProfile profile, string required = null, string flash = null)
         {
-            if (CampaignOptions.InfiniteResources) return CampaignText.Pick("Materiais ilimitados", "Unlimited materials");
+            if (CampaignOptions.InfiniteResources) return CampaignText.Get("catalog.unlimited.materials");
             var values = new System.Collections.Generic.List<string>();
             foreach (var item in profile.resources)
             {

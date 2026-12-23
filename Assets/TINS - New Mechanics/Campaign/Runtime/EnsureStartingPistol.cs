@@ -8,6 +8,17 @@ public sealed class EnsureStartingPistol : MonoBehaviour
 {
     [SerializeField] private GunInventory gunInventory;
     [SerializeField] private GunData startingPistol;
+    private CampaignCatalog equippedCatalog;
+
+    internal string WeaponName(GunData gun)
+    {
+        if (gun == startingPistol) return CampaignText.Get("weapon.starting.name");
+        if (equippedCatalog && equippedCatalog.skills != null)
+            foreach (var skill in equippedCatalog.skills)
+                if (skill && skill.effectType == CampaignSkillEffectType.WeaponUnlock && skill.GetUnlockedWeapon() == gun)
+                    return skill.DisplayName;
+        return null;
+    }
 
     private void Start()
     {
@@ -21,8 +32,8 @@ public sealed class EnsureStartingPistol : MonoBehaviour
         public readonly GunData Gun;
         public readonly CampaignSkill Unlock;
         public string Id => Unlock ? Unlock.id : string.Empty;
-        public string Name => Unlock ? Unlock.DisplayName : Gun.GetName(CampaignText.Current);
-        public string Description => Unlock ? Unlock.Description : Gun.GetDescription(CampaignText.Current);
+        public string Name => Unlock ? Unlock.DisplayName : CampaignText.Get("weapon.starting.name");
+        public string Description => Unlock ? Unlock.Description : CampaignText.Get("weapon.starting.description");
         public Sprite Icon => Unlock && Unlock.icon ? Unlock.icon : Gun.buyIcon ? Gun.buyIcon : Gun.sprite;
 
         public Choice(GunData gun, CampaignSkill unlock = null)
@@ -58,6 +69,7 @@ public sealed class EnsureStartingPistol : MonoBehaviour
             if (!TryGetComponent<CampaignHands>(out var hands)) hands = gameObject.AddComponent<CampaignHands>();
             hands.Bind(manager, startingPistol, catalog);
         }
+        equippedCatalog = catalog;
         gunInventory.BeginCampaignLoadout(startingPistol);
         GunData selected = startingPistol;
         foreach (var choice in Available(catalog, profile))

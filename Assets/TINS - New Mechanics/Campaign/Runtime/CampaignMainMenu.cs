@@ -32,10 +32,14 @@ namespace TINS.Campaign
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         private static void ResetTitleFocus() => focusSettingsOnReturn = false;
 
-        private void Start()
+        private System.Collections.IEnumerator Start()
         {
-            if (gameObject.scene.name != TitleScene) return;
-            if (focusSettingsOnReturn) CampaignText.Initialize();
+            if (gameObject.scene.name != TitleScene) yield break;
+            overlay.alpha = 0f;
+            overlay.interactable = false;
+            yield return CampaignText.Load();
+            overlay.alpha = 1f;
+            overlay.interactable = true;
             PixelVoidMusic.PlayTitle(transform);
             var settingsRect = (RectTransform)titleSettingsButton.transform;
             resetProgress = Instantiate(titleSettingsButton, settingsRect.parent, false);
@@ -57,6 +61,7 @@ namespace TINS.Campaign
                 else LoadMenuScene(CampaignTravel.BaseScene);
             }, null);
             CreateCredits(settingsRect.parent);
+            UnityEngine.Localization.Settings.LocalizationSettings.SelectedLocaleChanged += LocaleChanged;
             options = CampaignOptions.Create(settingsRect.parent.parent, () => ShowOptions(false), () => LoadMenuScene(SettingsScene));
             titleSettingsButton.onClick.AddListener(() => ShowOptions(true));
             CampaignMenuStyle.Apply(explore, true);
@@ -65,6 +70,17 @@ namespace TINS.Campaign
             var firstButton = focusSettingsOnReturn ? titleSettingsButton : explore;
             focusSettingsOnReturn = false;
             EventSystem.current?.SetSelectedGameObject(firstButton.gameObject);
+        }
+
+        private void LocaleChanged(UnityEngine.Localization.Locale locale)
+        {
+            if (!ShowingOptions) ShowTitleOptions(confirmingReset);
+        }
+
+        private void OnDestroy()
+        {
+            if (gameObject.scene.name == TitleScene)
+                UnityEngine.Localization.Settings.LocalizationSettings.SelectedLocaleChanged -= LocaleChanged;
         }
 
         private void ShowOptions(bool show)
@@ -113,7 +129,7 @@ namespace TINS.Campaign
             }
 
             var theme = UIChrome.T;
-            creditsTitle = Line(CampaignText.Pick("Créditos", "Credits"), 142, 40, theme.gold, true);
+            creditsTitle = Line(CampaignText.Get("main.menu.credits"), 142, 40, theme.gold, true);
             var rule = UIChrome.Layer(card.transform, "Divisor", theme.muted);
             UIChrome.Place(rule.rectTransform, UIChrome.Center, 0, 102, 300, 8);
             UIChrome.Rule(rule);
@@ -124,7 +140,7 @@ namespace TINS.Campaign
             creditsBack = Instantiate(titleSettingsButton, card.transform, false);
             creditsBack.name = "Back from Credits";
             var backLabel = creditsBack.GetComponentInChildren<TMP_Text>(true);
-            backLabel.text = CampaignText.Pick("Voltar", "Back");
+            backLabel.text = CampaignText.Get("main.menu.back");
             UIChrome.Place((RectTransform)creditsBack.transform, UIChrome.Center, 0, -140, 232, 48);
             UIChrome.Stretch(backLabel.rectTransform, 4);
             UIChrome.Action(creditsBack, true);
@@ -147,18 +163,22 @@ namespace TINS.Campaign
             confirmingReset = confirm;
             bool hasSave = CampaignProfile.HasSavedProfile;
             Prepare(true, hasSave);
-            titleSettingsButton.GetComponentInChildren<TMP_Text>(true).text = CampaignText.Pick("Configurações", "Settings");
-            creditsButton.GetComponent<TMP_Text>().text = creditsTitle.text = CampaignText.Pick("Créditos", "Credits");
-            creditsBack.GetComponentInChildren<TMP_Text>(true).text = CampaignText.Pick("Voltar", "Back");
+            titleSettingsButton.GetComponentInChildren<TMP_Text>(true).text = CampaignText.Get("main.menu.settings");
+            creditsButton.GetComponent<TMP_Text>().text = creditsTitle.text = CampaignText.Get("main.menu.credits");
+            var backLabel = creditsBack.GetComponentInChildren<TMP_Text>(true);
+            backLabel.text = CampaignText.Get("main.menu.back");
+            UIChrome.Type(creditsButton.GetComponent<TMP_Text>(), 21);
+            UIChrome.Type(creditsTitle, 40, true, UIChrome.T.gold);
+            UIChrome.Type(backLabel, 25, true);
             titleSettingsButton.gameObject.SetActive(!confirm);
             creditsButton.gameObject.SetActive(!confirm);
             resetProgress.gameObject.SetActive(hasSave || confirm);
-            resetProgress.GetComponentInChildren<TMP_Text>(true).text = confirm ? CampaignText.Pick("Sim, apagar tudo", "Yes, delete all") : CampaignText.Pick("Apagar progresso", "Delete save");
+            resetProgress.GetComponentInChildren<TMP_Text>(true).text = confirm ? CampaignText.Get("main.menu.yes.delete.all") : CampaignText.Get("main.menu.delete.save");
             resetNotice.gameObject.SetActive(confirm);
             if (confirm)
             {
-                explore.GetComponentInChildren<TMP_Text>(true).text = CampaignText.Pick("Cancelar", "Cancel");
-                resetNotice.text = CampaignText.Pick("Todo o progresso da campanha será perdido.", "All campaign progress will be lost.");
+                explore.GetComponentInChildren<TMP_Text>(true).text = CampaignText.Get("main.menu.cancel");
+                resetNotice.text = CampaignText.Get("main.menu.all.campaign.progress.will.be.lost");
             }
 #if !UNITY_WEBGL || UNITY_EDITOR
             quit.gameObject.SetActive(!confirm);
@@ -175,7 +195,7 @@ namespace TINS.Campaign
             else
             {
                 CampaignAudio.Request(CampaignCue.Error);
-                resetNotice.text = CampaignText.Pick("Falha ao apagar o progresso. Tente novamente.", "Could not delete progress. Try again.");
+                resetNotice.text = CampaignText.Get("main.menu.could.not.delete.progress.try.again");
             }
         }
 
@@ -210,7 +230,7 @@ namespace TINS.Campaign
             var quitRect = (RectTransform)quit.transform;
             var button = Instantiate(quit, quitRect.parent, false);
             button.name = "Return to Title";
-            button.GetComponentInChildren<TMP_Text>(true).text = CampaignText.Pick("Menu principal", "Main menu");
+            button.GetComponentInChildren<TMP_Text>(true).text = CampaignText.Get("main.menu.main.menu");
             button.onClick.AddListener(() => LoadMenuScene(TitleScene));
 
             var rect = (RectTransform)button.transform;
@@ -228,15 +248,15 @@ namespace TINS.Campaign
         internal void Prepare(bool titleScreen, bool hasSave)
         {
             TMP_Text label = explore.GetComponentInChildren<TMP_Text>(true);
-            if (label != null) label.text = titleScreen && !hasSave ? CampaignText.Pick("Jogar", "Play") : CampaignText.Pick("Continuar", "Continue");
-            quit.GetComponentInChildren<TMP_Text>(true).text = CampaignText.Pick("Sair", "Quit");
-            if (!titleScreen) missions.GetComponentInChildren<TMP_Text>(true).text = CampaignText.Pick("Missões", "Missions");
+            if (label != null) label.text = titleScreen && !hasSave ? CampaignText.Get("main.menu.play") : CampaignText.Get("main.menu.continue");
+            quit.GetComponentInChildren<TMP_Text>(true).text = CampaignText.Get("main.menu.quit");
+            if (!titleScreen) missions.GetComponentInChildren<TMP_Text>(true).text = CampaignText.Get("main.menu.missions");
             missions.gameObject.SetActive(!titleScreen || missions == titleSettingsButton);
         }
 
         private void OnEnable()
         {
-            overlay.alpha = 1f;
+            overlay.alpha = gameObject.scene.name == TitleScene && !options ? 0f : 1f;
             EventSystem.current?.SetSelectedGameObject(explore.gameObject);
         }
 

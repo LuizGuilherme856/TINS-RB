@@ -114,7 +114,7 @@ namespace TINS.Campaign
                     "Setor de expedições", UIChrome.T.space).rectTransform;
                 UIChrome.Place(boardMarker, UIChrome.Center, 0, 0, 256, 52);
                 var caption = UnityEngine.Object.Instantiate(hudTemplate, boardMarker, false);
-                caption.text = CampaignText.Pick("EXPEDIÇÕES", "EXPEDITIONS");
+                caption.text = CampaignText.Get("ship.journey.expeditions");
                 caption.raycastTarget = false;
                 caption.enabled = true;
                 caption.alignment = TextAlignmentOptions.Center;

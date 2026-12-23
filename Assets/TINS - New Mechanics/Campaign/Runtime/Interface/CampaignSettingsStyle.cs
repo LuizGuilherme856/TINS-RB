@@ -121,40 +121,36 @@ namespace TINS.Campaign
             if (!translated || !translated.LanguageSource) return;
             language = translated.LanguageSource;
             language.OnLanguageChange += LocalizeHeadings;
+            UnityEngine.Localization.Settings.LocalizationSettings.SelectedLocaleChanged += LocaleChanged;
             LocalizeHeadings();
         }
 
+        private void LocaleChanged(UnityEngine.Localization.Locale locale) => LocalizeHeadings();
+
         private void OnDestroy()
         {
+            UnityEngine.Localization.Settings.LocalizationSettings.SelectedLocaleChanged -= LocaleChanged;
             if (language) language.OnLanguageChange -= LocalizeHeadings;
         }
 
         private void LocalizeHeadings()
         {
-            string Title(string english, string chinese, string portuguese, string spanish) =>
-                language.currentLanguage switch
-                {
-                    Language.chinese => chinese,
-                    Language.portuguese => portuguese,
-                    Language.spanish => spanish,
-                    _ => english
-                };
+            foreach (var text in labels)
+            {
+                bool row = text.name == "TextTf" || text.name == "ValueTf";
+                Type(text, row ? 50 : 60, !row);
+            }
             foreach (var label in headings)
             {
                 switch (label.transform.parent.name)
                 {
-                    case "main Settings Screen": label.text = Title("Settings","设置","Configurações","Configuración"); break;
-                    case "Monitor Settings": label.text = Title("Video","视频设置","Vídeo","Vídeo"); break;
-                    case "Game Settings": label.text = Title("Visual effects","视觉效果","Efeitos visuais","Efectos visuales"); break;
-                    case "Language & Audio Settings": label.text = Title("Audio and language","音频与语言","Áudio e idioma","Audio e idioma"); break;
+                    case "main Settings Screen": label.text = CampaignText.Get("settings.heading.settings"); break;
+                    case "Monitor Settings": label.text = CampaignText.Get("settings.heading.video"); break;
+                    case "Game Settings": label.text = CampaignText.Get("settings.heading.visual-effects"); break;
+                    case "Language & Audio Settings": label.text = CampaignText.Get("settings.heading.audio-and-language"); break;
                     default: continue;
                 }
                 Type(label,64,true);
-                if (language.currentLanguage == Language.chinese)
-                {
-                    label.font = language.GetFont();
-                    label.fontSharedMaterial = label.font.material;
-                }
             }
         }
 
@@ -162,13 +158,15 @@ namespace TINS.Campaign
         // Retain their localized fonts when the theme cannot render the current language.
         private void LateUpdate()
         {
+            var body = CampaignText.Face(T.body);
+            var heading = CampaignText.Face(T.heading);
             var selected = EventSystem.current ? EventSystem.current.currentSelectedGameObject : null;
             foreach (var text in labels)
             {
                 if (!text.isActiveAndEnabled || string.IsNullOrEmpty(text.text)) continue;
                 bool row = text.name == "TextTf" || text.name == "ValueTf";
-                var font = row ? T.body : T.heading;
-                if (text.font != font && font.HasCharacters(text.text)) Type(text,row ? 50 : 60,!row);
+                var font = row ? body : heading;
+                if (text.font != font && (font == CampaignText.LocalizedFont || font.HasCharacters(text.text))) Type(text,row ? 50 : 60,!row);
                 text.canvasRenderer.SetColor(Color.white);
                 if (row)
                 {

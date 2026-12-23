@@ -149,7 +149,7 @@ namespace TINS.Campaign
             selectedNode = selected;
             stateBadge.sprite = maxed ? t.jewel : rank > 0 ? t.lockUnlocked : canPurchase ? t.diamondFull : t.locked;
             stateBadge.color = canPurchase && rank == 0 ? Color.white : accent;
-            if (maxed) rankLabel.text = CampaignText.Pick("MÁX.", "MAX");
+            if (maxed) rankLabel.text = CampaignText.Get("skill.tree.node.view.max");
             else if (rank == 0 && canPurchase) rankLabel.color = t.violet;
             if (frame != null) frame.color = accent;
             if (rankLabel != null) rankLabel.color = accent;

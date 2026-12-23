@@ -47,7 +47,7 @@ namespace TINS.Campaign
                     break;
                 }
             }
-            cat = new CampaignCat(start, hud, CampaignText.Pick("Resgatar gato", "Rescue cat"), coat);
+            cat = new CampaignCat(start, hud, CampaignText.Get("cat.rescue.rescue.cat"), coat);
             timing.ResultResolved += OnResult;
         }
 

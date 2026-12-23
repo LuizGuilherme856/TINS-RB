@@ -1,0 +1,1627 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e9620f8c34305754d8cc9a7e49e852d9, type: 3}
+  m_Name: Campaign_de
+  m_EditorClassIdentifier: Unity.Localization::UnityEngine.Localization.Tables.StringTable
+  m_LocaleId:
+    m_Code: de
+  m_SharedData: {fileID: 11400000, guid: fd462a97ca228234e9c463dd55e4d204, type: 2}
+  m_Metadata:
+    m_Items:
+    - rid: 1316632538645257
+  m_TableData:
+  - m_Id: 1039732392187
+    m_Localized: 'Blitzladungen: +{0:0.#} pro Stufe.'
+    m_Metadata:
+      m_Items:
+      - rid: 1316632538645257
+  - m_Id: 1039732392189
+    m_Localized: "F\xFCr besiegte Elitegegner oder Bosse erh\xE4ltst du Blitzladungen
+      zur\xFCck: +{0:0.#} bis zum Maximum."
+    m_Metadata:
+      m_Items:
+      - rid: 1316632538645257
+  - m_Id: 1039736586244
+    m_Localized: Ladungen +{0:0.#}
+    m_Metadata:
+      m_Items:
+      - rid: 1316632538645257
+  - m_Id: 1039736586251
+    m_Localized: 'Klingen: {0:0.#}'
+    m_Metadata:
+      m_Items:
+      - rid: 1316632538645257
+  - m_Id: 1039736586295
+    m_Localized: " {0} gesammelt\n<color=#8CECE2>{1} dabei   \xB7   {2} abgegeben</color>"
+    m_Metadata:
+      m_Items:
+      - rid: 1316632538645257
+  - m_Id: 1039640117248
+    m_Localized: "Geh n\xE4her heran und dr\xFCcke {INTERACTION_BUTTON}, um das Depot
+      zu \xF6ffnen. Dr\xFCcke {TIMING_KEY}, wenn der Zeiger das Ziel erreicht."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039724003328
+    m_Localized: "Danke f\xFCrs Spielen! Gl\xFCckwunsch zum Abschluss der Demo. There
+      Is No Sun ist noch in Entwicklung."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039728197632
+    m_Localized: "Spurt freigeschaltet! Bewege dich in die gew\xFCnschte Richtung
+      und dr\xFCcke {DASH_BUTTON}, um auszuweichen."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039728197633
+    m_Localized: "Ziele und dr\xFCcke {MELEE_BUTTON}, um Eindringlinge zu bet\xE4uben.
+      Verbrauche alle Ladungen, um perfektes Aufladen zu \xFCben."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039728197634
+    m_Localized: "Der Blitz bet\xE4ubt Gegner im Lichtkegel. Ziele und dr\xFCcke
+      {MELEE_BUTTON}. Jeder Einsatz verbraucht eine Ladung \xFCber deiner Figur."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039728197635
+    m_Localized: "Keine Blitzladungen mehr? Dr\xFCcke jetzt {MELEE_BUTTON}, solange
+      der Kristall gelb ist, um alle aufzuf\xFCllen."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039728197636
+    m_Localized: "Bet\xE4ubte Gegner erleiden doppelten Schaden. Greife an, solange
+      sie verwundbar sind! Das wirkt auch bei Bossen."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039728197637
+    m_Localized: "Ziele und dr\xFCcke {FIRE_BUTTON} zum Schie\xDFen. Mit {RELOAD_KEY}
+      l\xE4dst du nach, bevor das Magazin leer ist."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039728197638
+    m_Localized: Verteidige den kosmischen Ofen gegen die Eindringlinge.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039728197639
+    m_Localized: "Geh zum kosmischen Ofen, um Seelen abzugeben. Die erste heilt ihn
+      und vergr\xF6\xDFert den Lichtkreis. Alle abgegebenen Seelen bleiben dir erhalten."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039728197640
+    m_Localized: Die Herzen oben zeigen die Gesundheit des kosmischen Ofens.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039728197641
+    m_Localized: "Jeder Sieg f\xFCllt einen Abschnitt unter dem Planeten. F\xFClle
+      alle vier auf Dumont 14b, um die Route zu Kepler 33b zu \xF6ffnen."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039728197642
+    m_Localized: "Die Hologrammkarte ist deine Missionsstation. Geh hin und dr\xFCcke
+      {INTERACTION_BUTTON}, um einen Planeten zu w\xE4hlen und eine Mission zu starten."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039728197643
+    m_Localized: "Schalte den Blitz mit Seelen an der F\xE4higkeitsstation frei.
+      Kehre dann zur Karte zur\xFCck und starte die n\xE4chste Mission."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039728197644
+    m_Localized: "Manchmal braucht es mehrere Versuche. Du beh\xE4ltst alle gesammelten
+      Seelen, auch die abgegebenen. Hol dir Upgrades an der Konsole und versuch es
+      erneut."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039728197645
+    m_Localized: Mit der Reinigung des Planeten werden die Eindringlinge verzweifelter.
+      Beim letzten Gefecht auf Dumont 14b erwarten dich mehr Gegner.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039728197646
+    m_Localized: "Ab der n\xE4chsten Mission geben 10 Seelen dem kosmischen Ofen
+      ein Herz zur\xFCck. Auf dem Schiff kannst du sie trotzdem f\xFCr Upgrades ausgeben."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732391936
+    m_Localized: Klingenturm
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732391937
+    m_Localized: Kristallmagnet
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732391938
+    m_Localized: "Zieht lose Kristalle aus gr\xF6\xDFerer Entfernung an. Reichweite
+      +0,75 Einheiten pro Stufe."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732391939
+    m_Localized: Doppelschuss
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732391940
+    m_Localized: "Pro Stufe hat jeder Schuss eine zus\xE4tzliche Chance von 18 %
+      auf eine weitere Kugel ohne Munitionskosten."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732391941
+    m_Localized: Blitzregeneration
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732391942
+    m_Localized: Explosives Nachladen
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732391943
+    m_Localized: Beim Nachladen eines leeren Magazins entsteht eine Explosion um
+      dich herum.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732391944
+    m_Localized: Spurt
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732391945
+    m_Localized: Schaltet einen Spurt mit einer Ladung frei.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732391946
+    m_Localized: Blitzbereich
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732391947
+    m_Localized: Lichtzelle
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732391948
+    m_Localized: "Blitzsto\xDF"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732391949
+    m_Localized: "Der Lichtkegel st\xF6\xDFt getroffene Gegner zur\xFCck. Je n\xE4her
+      sie sind, desto st\xE4rker der Sto\xDF."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732391950
+    m_Localized: Langer Blitz
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732391951
+    m_Localized: Neuer Fokus
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732391952
+    m_Localized: "R\xFCcksto\xDFwelle"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732391953
+    m_Localized: Schutzklingen
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732391954
+    m_Localized: "Pro Stufe kreist eine weitere Klinge um den kosmischen Ofen. Jeder
+      Treffer am Ofen zerst\xF6rt eine Klinge."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732391955
+    m_Localized: Sicheres Zielen
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732391956
+    m_Localized: Kritische Trefferchance +5 % pro Stufe. Auf Stufe 4 werden 15 %
+      der kritischen Treffer superkritisch.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732391957
+    m_Localized: Feuerkraft
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732391958
+    m_Localized: Letzter Schuss
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732391959
+    m_Localized: Der Schuss, der das Magazin leert, verursacht doppelten Schaden.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732391960
+    m_Localized: "Gest\xE4rktes Licht"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732391961
+    m_Localized: Affenattrappe
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732391962
+    m_Localized: "Beim Spurt bleibt ein K\xF6der zur\xFCck, der 10 s lang Gegner
+      anlockt. Abklingzeit 18 s."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732391963
+    m_Localized: Streuschuss
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732391964
+    m_Localized: "Zwei zus\xE4tzliche Projektile f\xFCr eine weitere Patrone. Jedes
+      Projektil verursacht 60 % des normalen Schadens."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732391965
+    m_Localized: Sonnenkraft
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732391966
+    m_Localized: Pro Stufe ein Punkt mehr Start- und Maximalgesundheit.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732391967
+    m_Localized: Seelenernte
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732391968
+    m_Localized: "Pro Stufe +5 % Chance auf eine Seele. Auf Stufe 4 hinterl\xE4sst
+      jeder besiegte Gegner eine Seele."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732391969
+    m_Localized: Freier Schritt
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732391970
+    m_Localized: Bewegungstempo +5 % pro Stufe.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732391971
+    m_Localized: "Verst\xE4rkter Ofen"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732391972
+    m_Localized: "Verm\xE4chtnis"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732391973
+    m_Localized: Sieben Piloten ritzten ihre Initialen ins Holz. Noch ist Platz.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732391974
+    m_Localized: Triade
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732391975
+    m_Localized: Drei blaue Lichter antworten auf ein Signal aus der Leere.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732391976
+    m_Localized: Mondlicht
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732391977
+    m_Localized: Zwei Monde im Silber. Am Himmel ist nur einer geblieben.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732391978
+    m_Localized: Bernstein
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732391979
+    m_Localized: "Ein Tropfen \xC4ther ruht unter dem Gold. Manchmal bewegt er sich."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732391980
+    m_Localized: Purpurherz
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732391981
+    m_Localized: Der Kristall pulsiert im Takt des Ofens.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732391982
+    m_Localized: Abendsonne
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732391983
+    m_Localized: "Das Metall tr\xE4gt noch die Farbe des letzten Sonnenuntergangs
+      auf der Erde."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732391984
+    m_Localized: Raureif
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732391985
+    m_Localized: "Hinterl\xE4sst eine Spur aus Eiskristallen am Boden deines Rucksacks."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732391986
+    m_Localized: "Leicht  \xB7  Verlassene Stadt mit wenigen Gegnern. Lerne, den
+      kosmischen Ofen zu verteidigen."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732391987
+    m_Localized: "\xC4ther"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732391988
+    m_Localized: "Schwer  \xB7  Gletscher und dichte Horden. Bahne dir mit dem Blitz
+      einen Weg."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732391989
+    m_Localized: Eiskristall
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732391990
+    m_Localized: "Sehr schwer  \xB7  Enge Schluchten und z\xE4here Gegnerwellen."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732391991
+    m_Localized: Sternenstaub
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732391992
+    m_Localized: "Sehr schwer  \xB7  Verseuchte Ebenen und st\xE4ndige Angriffe auf
+      den kosmischen Ofen."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732391993
+    m_Localized: Schattensplitter
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732391994
+    m_Localized: "Extrem  \xB7  Das gr\xF6\xDFte zu reinigende Gebiet. Bereite dich
+      auf eine lange Belagerung vor."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732391995
+    m_Localized: Purpurkern
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732391996
+    m_Localized: "Sehr schwer  \xB7  Offenes Tal, wenig Licht und z\xE4he Gegner."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732391997
+    m_Localized: Granalit
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732391998
+    m_Localized: Seelen
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732391999
+    m_Localized: Tastenbelegung (Beta)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392000
+    m_Localized: Anwenden
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392001
+    m_Localized: Kamerawackeln
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392002
+    m_Localized: Ton und Sprache
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392003
+    m_Localized: Bildwiederholrate
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392004
+    m_Localized: Sprache
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392005
+    m_Localized: "Zur\xFCck"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392006
+    m_Localized: Nachbearbeitung
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392007
+    m_Localized: Spieloptionen
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392008
+    m_Localized: Blutpartikel
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392009
+    m_Localized: Monitor
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392010
+    m_Localized: Fenstermodus
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392011
+    m_Localized: "Hauptmen\xFC"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392012
+    m_Localized: "Tastenlautst\xE4rke"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392013
+    m_Localized: "Musiklautst\xE4rke"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392014
+    m_Localized: Grafikoptionen
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392015
+    m_Localized: Linsenverzerrung
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392016
+    m_Localized: "Effektlautst\xE4rke"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392017
+    m_Localized: Kamera folgt Maus
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392018
+    m_Localized: Partikelanzahl
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392019
+    m_Localized: V-Sync
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392020
+    m_Localized: "Aufl\xF6sung"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392021
+    m_Localized: Gamma
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392022
+    m_Localized: LEERTASTE ZUM AUFLADEN
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392023
+    m_Localized: Licht
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392024
+    m_Localized: Automatisch
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392025
+    m_Localized: Energiestrahl
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392026
+    m_Localized: Schwebeschuss
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392027
+    m_Localized: Halbautomatisch
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392028
+    m_Localized: WAFFENKAMMER
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392029
+    m_Localized: "Zur\xFCck"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392030
+    m_Localized: "VERF\xDCGBARE WAFFEN"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392031
+    m_Localized: "Schalte an der F\xE4higkeitsstation auf dem Schiff weitere Waffen
+      frei."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392032
+    m_Localized: SCHADEN
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392033
+    m_Localized: SCHUSS/S
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392034
+    m_Localized: MAGAZIN
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392035
+    m_Localized: NACHLADEN
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392036
+    m_Localized: BASIS-DPS
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392037
+    m_Localized: "Ausr\xFCsten"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392038
+    m_Localized: AKTIV
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392039
+    m_Localized: "F\xFCr die n\xE4chste Mission ausger\xFCstet"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392040
+    m_Localized: "AUSGER\xDCSTET"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392041
+    m_Localized: "AUSR\xDCSTEN"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392042
+    m_Localized: Auswahl konnte nicht gespeichert werden.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392043
+    m_Localized: 'Projektile pro Schuss: {0}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392044
+    m_Localized: Salve mit {0} Schuss
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392045
+    m_Localized: "{0}\nSchaden {1} \xB7 Feuerrate {2}\nMagazin {3} \xB7 Nachladen
+      {4}\nBasis-DPS {5}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392046
+    m_Localized: Vergleich mit {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392047
+    m_Localized: "TINS-Upgrades zur\xFCcksetzen"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392048
+    m_Localized: TINS-UPGRADES
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392049
+    m_Localized: Missionsstation
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392050
+    m_Localized: Waffenkammer
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392051
+    m_Localized: "F\xE4higkeiten"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392052
+    m_Localized: "Reinige die n\xF6tigen Planeten, um die Route zu \xF6ffnen."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392053
+    m_Localized: "Diese Mission ist nicht verf\xFCgbar."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392054
+    m_Localized: Mission konnte nicht geladen werden.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392055
+    m_Localized: GEREINIGT
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392056
+    m_Localized: GESPERRT
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392057
+    m_Localized: MAX.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392058
+    m_Localized: Kaufen
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392059
+    m_Localized: Kosten
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392060
+    m_Localized: "Kauf von {0} fehlgeschlagen. Pr\xFCfe den Preis."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392061
+    m_Localized: "{0} ausger\xFCstet."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392062
+    m_Localized: '{0} verbessert.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392063
+    m_Localized: "F\xE4higkeiten zur\xFCckgesetzt. Geb\xFChr: {0} % der Seelen."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392064
+    m_Localized: <color=#FFCB70>SEELEN</color>  {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392065
+    m_Localized: MISSIONEN {0}/{1}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392066
+    m_Localized: Erfordert {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392067
+    m_Localized: Katze streicheln
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392068
+    m_Localized: Unbegrenzte Materialien
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392069
+    m_Localized: Katze retten
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392070
+    m_Localized: "Zur\xFCck in den Kampf?"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392071
+    m_Localized: "Du kannst dir ein Upgrade leisten. M\xF6chtest du vor dem n\xE4chsten
+      Versuch zum Schiff zur\xFCckkehren und st\xE4rker werden?"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392072
+    m_Localized: Zum Schiff
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392073
+    m_Localized: Erneut versuchen
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392074
+    m_Localized: Noch einmal
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392075
+    m_Localized: "OFEN ZERST\xD6RT"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392076
+    m_Localized: NIEDERLAGE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392077
+    m_Localized: Verteidigungszeit
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392078
+    m_Localized: Gegner besiegt
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392079
+    m_Localized: 'Insgesamt   '
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392080
+    m_Localized: MISSION WIRD ABGEBROCHEN...
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392081
+    m_Localized: "Gesammelt {0:N0} \xB7 Bonus +{1:N0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392082
+    m_Localized: 'Davon abgegeben: {0:N0}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392083
+    m_Localized: EXPEDITION ABGESCHLOSSEN
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392084
+    m_Localized: Weiter
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392085
+    m_Localized: Summe zeigen
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392086
+    m_Localized: "Reinigung {0}/{1} \xB7 Gegner besiegt {2:N0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392087
+    m_Localized: Inkl. Abgaben +{0}    Bonus +{1}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392088
+    m_Localized: Depots +{0}    Sieg +{1}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392089
+    m_Localized: Quadrat
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392090
+    m_Localized: E oder Leertaste
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392091
+    m_Localized: "LEERTASTE   \xB7   WEITER"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392092
+    m_Localized: '   WEITER'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392093
+    m_Localized: Mitwirkende
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392094
+    m_Localized: "Zur\xFCck"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392095
+    m_Localized: Einstellungen
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392096
+    m_Localized: "Ja, alles l\xF6schen"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392097
+    m_Localized: "Spielstand l\xF6schen"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392098
+    m_Localized: Abbrechen
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392099
+    m_Localized: Der gesamte Kampagnenfortschritt geht verloren.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392100
+    m_Localized: "Spielstand konnte nicht gel\xF6scht werden. Versuche es erneut."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392101
+    m_Localized: "Hauptmen\xFC"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392102
+    m_Localized: Spielen
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392103
+    m_Localized: Fortsetzen
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392104
+    m_Localized: Beenden
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392105
+    m_Localized: Missionen
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392106
+    m_Localized: Expedition pausiert
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392107
+    m_Localized: Fortsetzen
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392108
+    m_Localized: Einstellungen
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392109
+    m_Localized: Mission neu starten
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392110
+    m_Localized: Zur Basis
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392111
+    m_Localized: "Hauptmen\xFC"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392112
+    m_Localized: "Zur\xFCck zur Basis?"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392113
+    m_Localized: Du verlierst die Belohnungen dieses Versuchs.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392114
+    m_Localized: Abbrechen
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392115
+    m_Localized: Musik
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392116
+    m_Localized: Effekte
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392117
+    m_Localized: "Zur\xFCck"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392118
+    m_Localized: Du wurdest besiegt.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392119
+    m_Localized: Gebiet gereinigt.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392120
+    m_Localized: "Der kosmische Ofen wurde zerst\xF6rt."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392121
+    m_Localized: "MISSION ERF\xDCLLT"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392122
+    m_Localized: MISSION BEENDET
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392123
+    m_Localized: "Reinigung abgeschlossen! Tritt in den Strahl neben dem kosmischen
+      Ofen, um zum Schiff zur\xFCckzukehren."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392124
+    m_Localized: "Du beh\xE4ltst die am kosmischen Ofen abgegebenen Seelen."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392125
+    m_Localized: "Seelen zum kosmischen Ofen bringen \xB7 {0}/{1}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392126
+    m_Localized: '{0} gesammelt + {1} Bonus
+
+      {2}{3}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392127
+    m_Localized: "Du kannst jetzt \u201E{0}\u201C an der Fertigkeitsstation kaufen."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392128
+    m_Localized: AN BORD GEHEN
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392129
+    m_Localized: "ABHOLUNG IM OSTEN  \xB7  {0} m"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392130
+    m_Localized: "ABHOLUNG IM WESTEN  \xB7  {0} m"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392131
+    m_Localized: "ABHOLUNG IM NORDEN  \xB7  {0} m"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392132
+    m_Localized: "ABHOLUNG IM S\xDCDEN  \xB7  {0} m"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392133
+    m_Localized: UMZINGELT
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392134
+    m_Localized: NORDEN
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392135
+    m_Localized: "S\xDCDEN"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392136
+    m_Localized: OSTEN
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392137
+    m_Localized: WESTEN
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392138
+    m_Localized: LETZTE WELLE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392139
+    m_Localized: WELLE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392140
+    m_Localized: "BOSS  \xB7  {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392141
+    m_Localized: ERSTE SEELE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392142
+    m_Localized: "Lauf \xFCber die Seele, um sie einzusammeln."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392143
+    m_Localized: Laden
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392144
+    m_Localized: Geh zum kosmischen Ofen, um Seelen abzugeben, ihn zu heilen und
+      sein Licht zu verbreiten.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392145
+    m_Localized: Je 10 abgegebene Seelen heilen den kosmischen Ofen um ein Herz.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392146
+    m_Localized: Suche im Schatten nach Rohstoffdepots.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392147
+    m_Localized: "Die obere Leiste zeigt, wie weit deine mitgef\xFChrten Seelen das
+      Licht ausdehnen."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392148
+    m_Localized: "Bet\xE4ube Eindringlinge mit dem Blitz. Bet\xE4ubte Gegner erleiden
+      doppelten Schaden."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392149
+    m_Localized: "Tipp  \xB7  "
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392150
+    m_Localized: "Leertaste zum \xDCberspringen"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392151
+    m_Localized: "Leertaste oder {0} zum \xDCberspringen"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392152
+    m_Localized: Optionen
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392153
+    m_Localized: "Sprache  \xB7  Deutsch"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392154
+    m_Localized: Unbegrenzte Rohstoffe
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392155
+    m_Localized: Ein
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392156
+    m_Localized: Aus
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392157
+    m_Localized: Ton und Bild
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392158
+    m_Localized: "Zur\xFCck"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392159
+    m_Localized: Sonne wiederhergestellt
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392160
+    m_Localized: Erloschene Sonne
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392161
+    m_Localized: Nicht in der Demo
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392162
+    m_Localized: Gesperrt
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392163
+    m_Localized: Gereinigt
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392164
+    m_Localized: "Verf\xFCgbar  {0}/{1}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392165
+    m_Localized: "Demo beendet. Danke f\xFCrs Spielen!"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392166
+    m_Localized: "Keine Routen verf\xFCgbar."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392167
+    m_Localized: Route gesperrt.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392168
+    m_Localized: "Tutorial  \xB7  Sch\xFCtze den kosmischen Ofen und gib neun Seelen
+      ab, um den Blitz freizuschalten."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392169
+    m_Localized: ROUTE GESPERRT
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392170
+    m_Localized: PLANET GEREINIGT
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392171
+    m_Localized: "MISSION VERF\xDCGBAR"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392172
+    m_Localized: Verteidigung starten
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392173
+    m_Localized: Mission starten
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392174
+    m_Localized: 'Planeten gereinigt: {0}/{1}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392175
+    m_Localized: "{0} \xB7 Erstes Licht"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392176
+    m_Localized: "Offene Routen: {0}. W\xE4hle eine Mission."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392177
+    m_Localized: Route nach {0} offen.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392178
+    m_Localized: "{0} ist in der Demo nicht verf\xFCgbar."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392179
+    m_Localized: Route gesperrt. Reinige {0} ({1}/{2}).
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392180
+    m_Localized: Reinigung  {0}/{1}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392181
+    m_Localized: E / LEERTASTE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392182
+    m_Localized: EXPEDITIONEN
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392183
+    m_Localized: "Jede abgegebene Seele l\xF6st am kosmischen Ofen eine Welle aus,
+      die nahe Gegner zur\xFCckst\xF6\xDFt."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392184
+    m_Localized: Jede Seele verbreitet mehr Licht. Du brauchst weniger Seelen zur
+      Reinigung.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392185
+    m_Localized: "Der Blitz bet\xE4ubt Gegner im Lichtkegel. Sie erleiden doppelten
+      Schaden. +{0:0.#}% Dauer pro Stufe."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392186
+    m_Localized: "Pro Stufe +{0:0.#}\xB0 \xD6ffnungswinkel und +{1:0.#}% Basisreichweite."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392188
+    m_Localized: "Grundladezeit \u2212{0:0.#}% pro Stufe."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392190
+    m_Localized: "Der Blitz platziert f\xFCr 11 s eine rotierende Falle. Abklingzeit:
+      {0:0.#} s."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392191
+    m_Localized: Max. Leben des kosmischen Ofens +{0:0.#} pro Stufe.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392192
+    m_Localized: Schaden aller Geschosse +{0:0.#}% pro Stufe.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392193
+    m_Localized: MAX.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392194
+    m_Localized: 10 abgegebene Seelen = +1 Ofenherz
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392195
+    m_Localized: "ZUR\xDCCKSETZEN"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392196
+    m_Localized: "Fertigkeit w\xE4hlen"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392197
+    m_Localized: "Wird beim Kauf ausger\xFCstet."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392198
+    m_Localized: "In der Waffenkammer verf\xFCgbar."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392199
+    m_Localized: "H\xD6CHSTSTUFE"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392200
+    m_Localized: KAUFEN
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392201
+    m_Localized: ERSTATTEN
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392202
+    m_Localized: Zu wenig Rohstoffe
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392203
+    m_Localized: ' Stufe '
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392204
+    m_Localized: "Ben\xF6tigt: "
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392205
+    m_Localized: ' und '
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392206
+    m_Localized: ' oder '
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392207
+    m_Localized: "Voraussetzung nicht verf\xFCgbar."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392208
+    m_Localized: Der erste Kauf schaltet den Blitz frei.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392209
+    m_Localized: 'Aktueller Bonus  '
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392210
+    m_Localized: 'Aktuell   '
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392211
+    m_Localized: "\nN\xE4chste Stufe   "
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392212
+    m_Localized: "Diese Fertigkeit ist auf der h\xF6chsten Stufe."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392213
+    m_Localized: "Kauf nicht verf\xFCgbar."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392214
+    m_Localized: Nicht genug Rohstoffe.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392215
+    m_Localized: "F\xFCr die n\xE4chste Mission ausger\xFCstet."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392216
+    m_Localized: ' verbessert.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392217
+    m_Localized: Abbrechen
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392218
+    m_Localized: "Best\xE4tigen"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392219
+    m_Localized: Keine gekauften Stufen zur Erstattung.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392220
+    m_Localized: "Alle gekauften Fertigkeiten zur\xFCcksetzen?"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392221
+    m_Localized: "RESET  +{0}\n<size=80%>{1}% Geb\xFChr</size>"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392222
+    m_Localized: "Stufe {0} \xB7 Aktiv"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392223
+    m_Localized: STUFE {0}/{1}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392224
+    m_Localized: "ERSTATTEN  +{0}\n<size=80%>{1}% Geb\xFChr</size>"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392225
+    m_Localized: "Nicht mit \u201E{0}\u201C kombinierbar."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392226
+    m_Localized: "Ben\xF6tigt: {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392227
+    m_Localized: Aktuelle Chance  {0:0.#}%
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392228
+    m_Localized: '
+
+      {0:0.#}% der kritischen Treffer sind superkritisch.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392229
+    m_Localized: "\nN\xE4chste Stufe: {0:0.#}% kritische Trefferchance."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392230
+    m_Localized: Schaden +{0:0.#}%
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039736586240
+    m_Localized: "{0:0.#} E/s \xB7 Radius {1:0.#}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039736586241
+    m_Localized: "Max. R\xFCcksto\xDF +{0:0.#} E/s"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039736586242
+    m_Localized: Dauer +{0:0.#}%
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039736586243
+    m_Localized: "+{0:0.#}\xB0 und +{1:0.#}% Reichweite"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039736586245
+    m_Localized: "Ladezeit \u2212{0:0.#}%"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039736586246
+    m_Localized: Tempo +{0:0.#}%
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039736586247
+    m_Localized: Leben +{0:0.#}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039736586248
+    m_Localized: Max. Ofenleben +{0:0.#}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039736586249
+    m_Localized: Spurtladungen +{0:0.#}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039736586250
+    m_Localized: Reichweite +{0:0.#}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039736586252
+    m_Localized: 'Chance auf Zusatzschuss: {0:0.#}%'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039736586253
+    m_Localized: Radius +{0:0.#}% je Seele
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039736586254
+    m_Localized: Seelenfundchance +{0:0.#}%
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039736586255
+    m_Localized: "Du erh\xE4ltst nach {1}% Geb\xFChr {0} Seelen.\nAlle Materialien
+      werden erstattet."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039736586256
+    m_Localized: "Eine Stufe von \u201E{0}\u201C erstatten?"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039736586257
+    m_Localized: "Zuerst \u201E{0}\u201C erstatten."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039736586258
+    m_Localized: "+{0} Seelen nach Abzug der Geb\xFChr."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039736586259
+    m_Localized: "Seelenerstattung mit {0}% Geb\xFChr."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039736586260
+    m_Localized: Augenmasse
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039736586261
+    m_Localized: Knochensirene
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039736586262
+    m_Localized: Finsternisspinne
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039736586263
+    m_Localized: Hainkriecher
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039736586264
+    m_Localized: Wanderdorn
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039736586265
+    m_Localized: Gliederfinsternis
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039736586266
+    m_Localized: Glutprophet
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039736586267
+    m_Localized: "Wachsame Bl\xFCtenkrone"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039736586268
+    m_Localized: Monitorkoloss
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039736586269
+    m_Localized: Schatten
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039736586270
+    m_Localized: Schweber
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039736586271
+    m_Localized: EXPEDITIONSKARTE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039736586272
+    m_Localized: FERTIGKEITSBAUM
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039736586273
+    m_Localized: SIEGBELOHNUNG
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039736586274
+    m_Localized: "Ziehen zum Bewegen  \xB7  Scrollen zum Zoomen"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039736586275
+    m_Localized: Expeditionen
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039736586276
+    m_Localized: "Verf\xFCgbar"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039736586277
+    m_Localized: Gereinigt
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039736586278
+    m_Localized: Gesperrt
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039736586279
+    m_Localized: Zentrieren
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039736586280
+    m_Localized: Ziehen
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039736586281
+    m_Localized: "Schlie\xDFen"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039736586282
+    m_Localized: SCHLIESSEN
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039736586283
+    m_Localized: "Zur\xFCck"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039736586284
+    m_Localized: "ZUR\xDCCK"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039736586285
+    m_Localized: "Fertigkeiten zur\xFCcksetzen"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039736586286
+    m_Localized: ERSTATTEN
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039736586287
+    m_Localized: KAUFEN
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039736586288
+    m_Localized: "Schlie\xDFe \u201EErstes Licht\u201C auf Dumont 14b ab."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039736586289
+    m_Localized: KOSMISCHER OFEN
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039736586290
+    m_Localized: Frostpass
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039736586291
+    m_Localized: Drei Winde
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039736586292
+    m_Localized: Blaues Auge
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039736586293
+    m_Localized: Krone des Nordens
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039736586294
+    m_Localized: "DEPOT \xD6FFNEN"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039740780544
+    m_Localized: "<size=85%>Ofen +1 Herz  \xB7  {0}/{1} abgegeben</size>"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039744974848
+    m_Localized: 'KRISTALLE: {0}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2472808628224
+    m_Localized: Einstellungen
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2472837988352
+    m_Localized: Grafik
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2472837988353
+    m_Localized: Visuelle Effekte
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2472837988354
+    m_Localized: Ton und Sprache
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3786691133440
+    m_Localized: ROHSTOFF GESAMMELT
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3786749853696
+    m_Localized: ROHSTOFFE GESAMMELT
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3786749853697
+    m_Localized: "BLITZ   \xB7   MARKIERUNG TREFFEN"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3786749853698
+    m_Localized: "LEERTASTE   \xB7   MARKIERUNG TREFFEN"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3786749853699
+    m_Localized: Erneut versuchen
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3786749853700
+    m_Localized: PERFEKT!
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3786749853701
+    m_Localized: SUPER!
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3786749853702
+    m_Localized: DANEBEN!
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3786749853703
+    m_Localized: "LEERTASTE   \xB7   NOCHMAL"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3786749853704
+    m_Localized: PROBE BESTANDEN
+    m_Metadata:
+      m_Items: []
+  - m_Id: 11228430811136
+    m_Localized: Zoom
+    m_Metadata:
+      m_Items: []
+  references:
+    version: 2
+    RefIds:
+    - rid: 1316632538645257
+      type: {class: SmartFormatTag, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_Entries: 
+        m_SharedEntries:
+        - id: 1039732392187
+        - id: 1039732392189
+        - id: 1039736586244
+        - id: 1039736586251
+        - id: 1039736586295

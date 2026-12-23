@@ -45,9 +45,9 @@ namespace TINS.Campaign
         [Header("Identity")]
         public string id;
         public string displayName;
-        [SerializeField] private string englishName;
-        [SerializeField, TextArea] private string englishDescription;
-        public string DisplayName => CampaignText.English && !string.IsNullOrEmpty(englishName) ? englishName : displayName;
+        [SerializeField, HideInInspector] private string englishName;
+        [SerializeField, HideInInspector] private string englishDescription;
+        public string DisplayName => CampaignText.Find("skill." + id + ".name") ?? displayName;
         [TextArea] public string description;
         public Sprite icon;
         [Min(1)] public int maximumRank = 1;
@@ -117,31 +117,17 @@ namespace TINS.Campaign
         {
             get
             {
-                if (CampaignText.English && !string.IsNullOrEmpty(englishDescription)) return englishDescription;
+                string key = "skill." + id + ".description";
                 Vector2 bonus = EffectPerRank;
                 return effectType switch
                 {
-                    CampaignSkillEffectType.FlashDuration =>
-                        (CampaignText.English ? $"Flash stuns enemies in a cone. Stunned enemies take double damage. +{bonus.x * 100f:0.#}% duration per level." : $"O Flash atordoa em cone. Inimigos atordoados recebem dano em dobro. +{bonus.x * 100f:0.#}% de duração por nível."),
-                    CampaignSkillEffectType.FlashArea =>
-                        (CampaignText.English ? $"+{bonus.x:0.#}° cone width and +{bonus.y * 100f:0.#}% base range per level." : $"+{bonus.x:0.#}° de abertura e +{bonus.y * 100f:0.#}% do alcance base por nível."),
-                    CampaignSkillEffectType.FlashCapacity =>
-                        (CampaignText.English ? $"+{bonus.x:0.#} Flash charge per level." : $"+{bonus.x:0.#} carga(s) do Flash por nível."),
-                    CampaignSkillEffectType.FlashRecharge =>
-                        (CampaignText.English ? $"−{bonus.x * 100f:0.#}% base recharge time per level." : $"−{bonus.x * 100f:0.#}% do tempo base de recarga por nível."),
-                    CampaignSkillEffectType.EliteFlashRecovery =>
-                        (CampaignText.English ? $"Defeat an elite or boss to restore {bonus.x:0.#} Flash charge(s), up to capacity." : $"Derrotar um elite ou chefe devolve {bonus.x:0.#} carga(s) de Flash, até o limite."),
-                    CampaignSkillEffectType.BladeTurret =>
-                        (CampaignText.English ? $"Flash deploys a spinning trap for 11 s. Cooldown {bonus.x:0.#} s." : $"{description} Intervalo de {bonus.x:0.#} s."),
-                    CampaignSkillEffectType.TowerHealth =>
-                        (CampaignText.English ? $"+{bonus.x:0.#} maximum Cosmic Furnace health per level." : $"+{bonus.x:0.#} de vida máxima da Fornalha Cósmica por nível."),
-                    CampaignSkillEffectType.FlashRepulsion =>
-                    CampaignText.Pick("Cada alma entregue dispara uma onda da Fornalha Cósmica que afasta os invasores próximos.", "Each soul delivered releases a wave from the Cosmic Furnace that pushes nearby invaders back."),
-                CampaignSkillEffectType.LightGrowth =>
-                    CampaignText.Pick("Cada alma expande mais a luz. Purifique a área mais rápido com menos entregas.", "Each soul expands the light farther. Purify the area with fewer deliveries."),
-                CampaignSkillEffectType.GunDamage =>
-                    (CampaignText.English ? $"All projectiles deal +{bonus.x * 100f:0.#}% damage per level." : $"Todos os seus projéteis causam +{bonus.x * 100f:0.#}% de dano por nível."),
-                _ => description
+                    CampaignSkillEffectType.FlashDuration or CampaignSkillEffectType.FlashRecharge or
+                        CampaignSkillEffectType.GunDamage => CampaignText.Format(key, bonus.x * 100f),
+                    CampaignSkillEffectType.FlashArea => CampaignText.Format(key, bonus.x, bonus.y * 100f),
+                    CampaignSkillEffectType.FlashCapacity or CampaignSkillEffectType.EliteFlashRecovery or
+                        CampaignSkillEffectType.BladeTurret or CampaignSkillEffectType.TowerHealth =>
+                        CampaignText.Format(key, bonus.x),
+                    _ => CampaignText.Find(key) ?? description
                 };
             }
         }

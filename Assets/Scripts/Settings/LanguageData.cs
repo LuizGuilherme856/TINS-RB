@@ -48,6 +48,8 @@ public class LanguageData : ScriptableObject
         else if (languageID == 1) return Language.chinese;
         else if (languageID == 2) return Language.portuguese;
         else if (languageID == 3) return Language.spanish;
+        // Legacy components have only four text fields. Campaign labels use the locale table.
+        else if ((uint)languageID < TINS.Campaign.CampaignText.Codes.Length) return Language.english;
         else
         {
             Debug.LogWarning("LANGUAGE NOT FOUND");

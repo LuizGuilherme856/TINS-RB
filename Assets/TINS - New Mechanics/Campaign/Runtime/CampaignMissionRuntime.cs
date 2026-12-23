@@ -448,7 +448,7 @@ namespace TINS.Campaign
             }
             if (playerHealth != null && playerHealth.GetCurrentHealth() <= 0f)
             {
-                Finish(false, CampaignText.Pick("O jogador foi derrotado.", "You were defeated."));
+                Finish(false, CampaignText.Get("mission.runtime.you.were.defeated"));
                 return;
             }
             if (IsIntroMission) RefreshIntroObjective();
@@ -456,7 +456,7 @@ namespace TINS.Campaign
                 planet != null && lightReveal.Radius >= planet.missionTargetRadius && spawner?.CanFinishCampaign != false;
             if (objectiveComplete)
             {
-                Finish(true, CampaignText.Pick("A área foi purificada.", "Area purified."));
+                Finish(true, CampaignText.Get("mission.runtime.area.purified"));
                 return;
             }
             if ((teachDash || teachRecharge) && FurnaceReady && playerInput && playerInput.MovementInputEnabled &&
@@ -486,7 +486,7 @@ namespace TINS.Campaign
         {
             if (objectiveLabel == null || displayedDeliveries == SoulsDelivered) return;
             displayedDeliveries = SoulsDelivered;
-            objectiveLabel.text = (CampaignText.English ? $"Deliver souls to the Cosmic Furnace · {displayedDeliveries}/{CampaignMissionTutorial.SoulGoal}" : $"Entregue almas à Fornalha Cósmica · {displayedDeliveries}/{CampaignMissionTutorial.SoulGoal}");
+            objectiveLabel.text = CampaignText.Format("mission.runtime.deliver.souls.to.the.cosmic.furnace", displayedDeliveries, CampaignMissionTutorial.SoulGoal);
         }
 
         private void InteractWithNearbyObject()
@@ -522,7 +522,7 @@ namespace TINS.Campaign
             }
         }
 
-        private void OnDefenseCoreDestroyed() => Finish(false, CampaignText.Pick("A Fornalha Cósmica foi destruída.", "The Cosmic Furnace was destroyed."), true);
+        private void OnDefenseCoreDestroyed() => Finish(false, CampaignText.Get("mission.runtime.the.cosmic.furnace.was.destroyed"), true);
 
         private void Finish(bool success, string message, bool towerDestroyed = false)
         {
@@ -601,10 +601,10 @@ namespace TINS.Campaign
                 return;
             }
 
-            if (missionLabel != null) missionLabel.text = success ? CampaignText.Pick("MISSÃO CONCLUÍDA", "MISSION COMPLETE") : CampaignText.Pick("MISSÃO ENCERRADA", "MISSION ENDED");
+            if (missionLabel != null) missionLabel.text = success ? CampaignText.Get("mission.runtime.mission.complete") : CampaignText.Get("mission.runtime.mission.ended");
             if (objectiveLabel != null)
                 objectiveLabel.text = introReward
-                    ? (CampaignText.English ? $"{CampaignCatalog.Amount("almas", returnedSouls)} collected + {CampaignProfile.IntroVictoryBonus} bonus\n{CampaignCatalog.ResourceIcon("almas")}{returnedSouls + CampaignProfile.IntroVictoryBonus}" : $"{CampaignCatalog.Amount("almas", returnedSouls)} recolhidas + {CampaignProfile.IntroVictoryBonus} de bônus\n{CampaignCatalog.ResourceIcon("almas")}{returnedSouls + CampaignProfile.IntroVictoryBonus}")
+                    ? CampaignText.Format("mission.runtime.collected.bonus", CampaignCatalog.Amount("almas", returnedSouls), CampaignProfile.IntroVictoryBonus, CampaignCatalog.ResourceIcon("almas"), returnedSouls + CampaignProfile.IntroVictoryBonus)
                     : $"{planet.displayName}\n{message}\n{CampaignCatalog.ResourceIcon("almas")}+{returnedSouls}" +
                       ResourceRewardText(returnedMaterials + (success ? planet.rewardPerMission : 0), "\n");
             StartCoroutine(ReturnToBase(success, spawner));
@@ -632,7 +632,7 @@ namespace TINS.Campaign
             var pointer = missionLabel != null && missionLabel.canvas != null && extractionArrow != null
                 ? CampaignExtractionPointer.Create(missionLabel.canvas, extractionArrow, extractionBeam) : null;
             playerInput?.SetCanMove(true);
-            if (objectiveLabel != null) objectiveLabel.text = CampaignText.Pick("Purificação concluída! Entre no feixe ao lado da Fornalha Cósmica para voltar à nave.", "Purification complete! Step into the beam beside the Cosmic Furnace to return to the ship.");
+            if (objectiveLabel != null) objectiveLabel.text = CampaignText.Get("mission.runtime.purification.complete.step.into.the.beam");
 
             float nextBeacon = 0f;
             while (!extractionBeam.IsReady || OffsetToExtraction.sqrMagnitude > extractionRadius * extractionRadius || Time.timeScale <= 0f || CampaignJourneyPopup.IsOpen ||
@@ -730,8 +730,8 @@ namespace TINS.Campaign
         {
             RestoreDefeatTimeScale();
             string tip = upgrade
-                ? (CampaignText.English ? $"You can now buy {upgrade.DisplayName} at the skill station." : $"Você já pode comprar {upgrade.DisplayName} na estação de habilidades.")
-                : CampaignText.Pick("As almas entregues à Fornalha Cósmica também voltam com você para a nave.", "You keep the souls you delivered to the Cosmic Furnace.");
+                ? CampaignText.Format("defeat.upgrade.tip", upgrade.DisplayName)
+                : CampaignText.Get("mission.runtime.you.keep.the.souls.you.delivered");
             CampaignMissionVignette.LoadScene(CampaignTravel.BaseScene, tip);
         }
 

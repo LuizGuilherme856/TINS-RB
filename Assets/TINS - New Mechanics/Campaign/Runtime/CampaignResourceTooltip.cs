@@ -53,12 +53,7 @@ namespace TINS.Campaign
             string name = id == "almas" ? "Almas" :
                 Array.Find(catalog?.planets ?? Array.Empty<CampaignPlanet>(), planet => planet != null && planet.rewardResourceId == id)?.rewardResourceName ?? id;
             if (box == null) Build();
-            tooltip.text = !CampaignText.English ? name : id switch
-            {
-                "almas" => "Souls", "ether" => "Ether", "cristal-frio" => "Cold Crystal",
-                "poeira-solar" => "Stardust", "nucleo-rubro" => "Crimson Core",
-                "fragmento-umbral" => "Umbral Shard", _ => name
-            };
+            tooltip.text = CampaignText.Find("resource." + id) ?? name;
             RectTransform root = (RectTransform)box.parent;
             RectTransformUtility.ScreenPointToLocalPointInRectangle(root, cursor, eventCamera, out Vector2 position);
             float gap = UIChrome.T.margin;
@@ -90,7 +85,7 @@ namespace TINS.Campaign
             tooltip.rectTransform.anchorMax = Vector2.one;
             tooltip.rectTransform.offsetMin = Vector2.zero;
             tooltip.rectTransform.offsetMax = Vector2.zero;
-            tooltip.font = source.font;
+            tooltip.font = CampaignText.Face(source.font);
             tooltip.fontSize = 19f;
             tooltip.alignment = TextAlignmentOptions.Center;
             tooltip.raycastTarget = false;

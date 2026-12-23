@@ -158,7 +158,7 @@ namespace TINS.Campaign
             switch (index)
             {
                 case 0:
-                    Location = CampaignText.Pick("Passo da Geada", "Frost Pass");
+                    Location = CampaignText.Get("kepler.terrain.frost.pass");
                     Rim(new(6,194), new(104,76), new(230,6), new(1194,6), new(1194,306),
                         new(1116,310), new(1033,377), new(927,448), new(859,447), new(789,482),
                         new(752,550), new(694,562), new(558,640), new(445,690), new(405,704), new(6,704));
@@ -168,7 +168,7 @@ namespace TINS.Campaign
                     Footprint(622,468,36,14);
                     break;
                 case 1:
-                    Location = CampaignText.Pick("Três Ventos", "Three Winds");
+                    Location = CampaignText.Get("kepler.terrain.three.winds");
                     Rim(new(6,6), new(1000,6), new(1194,52), new(1194,353), new(1148,381),
                         new(1033,438), new(956,448), new(914,502), new(841,618), new(724,668),
                         new(698,704), new(418,704), new(313,568), new(279,514), new(155,467),
@@ -179,7 +179,7 @@ namespace TINS.Campaign
                     Footprint(714,481,31,13);
                     break;
                 case 2:
-                    Location = CampaignText.Pick("Olho Azul", "Blue Eye");
+                    Location = CampaignText.Get("kepler.terrain.blue.eye");
                     Rim(new(6,183), new(116,77), new(282,6), new(1020,6), new(1194,115),
                         new(1194,444), new(1107,452), new(1054,493), new(955,591), new(791,704),
                         new(309,704), new(157,652), new(6,540));
@@ -192,7 +192,7 @@ namespace TINS.Campaign
                     Footprint(181,223,32,14);
                     break;
                 default:
-                    Location = CampaignText.Pick("Coroa do Norte", "Crown of the North");
+                    Location = CampaignText.Get("kepler.terrain.crown.of.the.north");
                     Rim(new(6,285), new(185,98), new(389,6), new(969,6), new(1087,78), new(1194,218),
                         new(1194,557), new(1131,704), new(952,704), new(887,566), new(786,478),
                         new(759,400), new(679,339), new(586,374), new(516,399), new(429,458),

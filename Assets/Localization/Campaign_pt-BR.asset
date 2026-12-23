@@ -1,0 +1,1629 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e9620f8c34305754d8cc9a7e49e852d9, type: 3}
+  m_Name: Campaign_pt-BR
+  m_EditorClassIdentifier: Unity.Localization::UnityEngine.Localization.Tables.StringTable
+  m_LocaleId:
+    m_Code: pt-BR
+  m_SharedData: {fileID: 11400000, guid: fd462a97ca228234e9c463dd55e4d204, type: 2}
+  m_Metadata:
+    m_Items:
+    - rid: 1316632538644812
+  m_TableData:
+  - m_Id: 1039640117248
+    m_Localized: "Aproxime-se e use {INTERACTION_BUTTON} para abrir o dep\xF3sito.
+      Aperte {TIMING_KEY} quando o marcador chegar ao alvo."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039724003328
+    m_Localized: "Obrigado por jogar! Parab\xE9ns por concluir a demo. There Is No
+      Sun ainda est\xE1 em desenvolvimento."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039728197632
+    m_Localized: "Dash desbloqueado! Mova-se na dire\xE7\xE3o desejada e aperte {DASH_BUTTON}
+      para desviar."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039728197633
+    m_Localized: Mire e use {MELEE_BUTTON} para atordoar invasores. Gaste todas as
+      cargas para treinar a recarga perfeita.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039728197634
+    m_Localized: O Flash atordoa em cone. Mire e use {MELEE_BUTTON}. Cada uso gasta
+      uma carga acima do personagem.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039728197635
+    m_Localized: Sem cargas de Flash? Use {MELEE_BUTTON} agora, com o cristal amarelo,
+      para recuperar todas.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039728197636
+    m_Localized: Inimigos atordoados recebem o dobro de dano. Aproveite para atacar,
+      inclusive contra chefes!
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039728197637
+    m_Localized: "Mire e use {FIRE_BUTTON} para atirar. Use {RELOAD_KEY} para recarregar
+      antes que a muni\xE7\xE3o acabe."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039728197638
+    m_Localized: "Defenda a Fornalha C\xF3smica dos invasores."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039728197639
+    m_Localized: "Aproxime-se da Fornalha C\xF3smica para entregar as almas. A primeira
+      alma cura a fornalha e expande a luz. As almas entregues continuam suas."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039728197640
+    m_Localized: "Os cora\xE7\xF5es no topo da tela mostram a vida da Fornalha C\xF3smica."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039728197641
+    m_Localized: "Cada vit\xF3ria preenche um segmento da barra sob o planeta. Complete
+      os quatro em Dumont 14b para abrir a rota at\xE9 Kepler 33b."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039728197642
+    m_Localized: "O mapa hologr\xE1fico \xE9 a esta\xE7\xE3o de miss\xF5es. Aproxime-se
+      e use {INTERACTION_BUTTON} para escolher um planeta e iniciar a miss\xE3o."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039728197643
+    m_Localized: "Gaste almas na esta\xE7\xE3o de habilidades para liberar o Flash.
+      Depois, volte ao mapa para iniciar a pr\xF3xima miss\xE3o."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039728197644
+    m_Localized: "\xC9 normal precisar de v\xE1rias tentativas. Voc\xEA trouxe as
+      almas, inclusive as entregues. Melhore no console e tente ir mais longe."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039728197645
+    m_Localized: "Quanto mais perto um planeta chega de ser purificado, mais desesperados
+      ficam os monstros. Na \xFAltima defesa de Dumont 14b, eles aparecem em maior
+      n\xFAmero."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039728197646
+    m_Localized: "A partir da pr\xF3xima miss\xE3o, cada 10 almas entregues recuperam
+      um cora\xE7\xE3o da Fornalha C\xF3smica. Na nave, voc\xEA ainda pode usar essas
+      almas para comprar melhorias."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732391936
+    m_Localized: "Torreta de L\xE2minas"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732391937
+    m_Localized: "\xCDm\xE3 de Cristais"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732391938
+    m_Localized: "Atrai cristais soltos de mais longe. Aumenta o alcance de atra\xE7\xE3o
+      em 0,75 unidade por n\xEDvel."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732391939
+    m_Localized: Disparo Duplo
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732391940
+    m_Localized: "Cada disparo tem 18% de chance por n\xEDvel de lan\xE7ar uma bala
+      extra sem gastar outro cartucho."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732391941
+    m_Localized: "Recupera\xE7\xE3o por Abate"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732391942
+    m_Localized: Recarga Explosiva
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732391943
+    m_Localized: "Iniciar uma recarga com o pente vazio detona uma explos\xE3o ao
+      redor do jogador."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732391944
+    m_Localized: Dash
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732391945
+    m_Localized: Desbloqueia o dash com uma carga.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732391946
+    m_Localized: "\xC1rea do Flash"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732391947
+    m_Localized: "C\xE9lula de Luz"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732391948
+    m_Localized: Impulso do Flash
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732391949
+    m_Localized: "O cone empurra os inimigos atingidos para longe de voc\xEA. Quanto
+      mais perto o alvo, mais forte o empurr\xE3o."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732391950
+    m_Localized: Flash Prolongado
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732391951
+    m_Localized: Foco Restaurado
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732391952
+    m_Localized: "Onda de Repuls\xE3o"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732391953
+    m_Localized: "L\xE2minas Guardi\xE3s"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732391954
+    m_Localized: "Uma l\xE2mina por n\xEDvel orbita a Fornalha C\xF3smica. Cada golpe
+      na Fornalha C\xF3smica destr\xF3i uma l\xE2mina."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732391955
+    m_Localized: Mira Precisa
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732391956
+    m_Localized: "Aumenta a chance de cr\xEDtico da arma em 5% por n\xEDvel. No n\xEDvel
+      4, 15% dos cr\xEDticos viram supercr\xEDticos."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732391957
+    m_Localized: "Pot\xEAncia"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732391958
+    m_Localized: "\xDAltimo Tiro"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732391959
+    m_Localized: O disparo que esvazia o pente causa o dobro de dano.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732391960
+    m_Localized: Luz Nutrida
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732391961
+    m_Localized: Mamaco Isca
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732391962
+    m_Localized: "Deixa uma isca no ponto de sa\xEDda do dash. Atrai inimigos por
+      10 s. Intervalo de 18 s."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732391963
+    m_Localized: Disparo Espalhado
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732391964
+    m_Localized: "Adiciona dois proj\xE9teis ao disparo e consome um cartucho extra.
+      Cada proj\xE9til causa 60% do dano normal."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732391965
+    m_Localized: Vigor Solar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732391966
+    m_Localized: "Aumenta sua vida m\xE1xima e inicial em 1 ponto por n\xEDvel."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732391967
+    m_Localized: Colheita de Almas
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732391968
+    m_Localized: "Ganhe 5% de chance de obter uma alma por n\xEDvel. No n\xEDvel
+      4, todo inimigo derrotado deixa uma alma."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732391969
+    m_Localized: Passos Livres
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732391970
+    m_Localized: "+5% de velocidade de movimento por n\xEDvel."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732391971
+    m_Localized: "Fornalha C\xF3smica Refor\xE7ada"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732391972
+    m_Localized: "Heran\xE7a"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732391973
+    m_Localized: "Sete pilotos gravaram suas iniciais na madeira. Ainda h\xE1 espa\xE7o."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732391974
+    m_Localized: "Tr\xEDade"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732391975
+    m_Localized: "As tr\xEAs luzes azuis respondem a um sinal vindo do vazio."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732391976
+    m_Localized: Luar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732391977
+    m_Localized: "Na prata, duas luas. No c\xE9u, s\xF3 resta uma."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732391978
+    m_Localized: "\xC2mbar"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732391979
+    m_Localized: "Uma gota de \xC9ter ficou presa sob o ouro. \xC0s vezes, ela se
+      mexe."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732391980
+    m_Localized: "Cora\xE7\xE3o Rubro"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732391981
+    m_Localized: O cristal pulsa no ritmo da fornalha.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732391982
+    m_Localized: Sol Poente
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732391983
+    m_Localized: "O metal ainda guarda a cor do \xFAltimo entardecer na Terra."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732391984
+    m_Localized: Geada
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732391985
+    m_Localized: Deixa um rastro de cristais de gelo no fundo da mochila.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732391986
+    m_Localized: "F\xE1cil  \xB7  Cidade abandonada e poucos invasores. Aprenda a
+      proteger a Fornalha C\xF3smica."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732391987
+    m_Localized: "\xC9ter"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732391988
+    m_Localized: "Dif\xEDcil  \xB7  Geleiras e hordas densas. Use o Flash para abrir
+      caminho."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732391989
+    m_Localized: Cristal Frio
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732391990
+    m_Localized: "Muito dif\xEDcil  \xB7  C\xE2nions estreitos e ondas mais resistentes."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732391991
+    m_Localized: Poeira Estelar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732391992
+    m_Localized: "Muito dif\xEDcil  \xB7  Plan\xEDcies infestadas e press\xE3o constante
+      na Fornalha C\xF3smica."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732391993
+    m_Localized: Fragmento Umbral
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732391994
+    m_Localized: "Extrema  \xB7  A maior \xE1rea para purificar. Prepare-se para
+      um cerco prolongado."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732391995
+    m_Localized: "N\xFAcleo Rubro"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732391996
+    m_Localized: "Muito dif\xEDcil  \xB7  Vale aberto, pouca luz e inimigos resistentes."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732391997
+    m_Localized: Granalita
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732391998
+    m_Localized: Almas
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732391999
+    m_Localized: "Atribui\xE7\xE3o de Teclas (beta)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392000
+    m_Localized: Aplicar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392001
+    m_Localized: "Vibra\xE7\xE3o da C\xE2mera"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392002
+    m_Localized: "\xC1udio e Idioma"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392003
+    m_Localized: "Taxa de atualiza\xE7\xE3o"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392004
+    m_Localized: Idioma
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392005
+    m_Localized: Voltar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392006
+    m_Localized: "P\xF3s-processamento"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392007
+    m_Localized: "Configura\xE7\xF5es do Jogo"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392008
+    m_Localized: "Part\xEDculas de Sangue"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392009
+    m_Localized: Monitor
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392010
+    m_Localized: Modo da Janela
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392011
+    m_Localized: Menu Principal
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392012
+    m_Localized: "Volume dos Bot\xF5es"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392013
+    m_Localized: "Volume da M\xFAsica"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392014
+    m_Localized: "Configura\xE7\xF5es de V\xEDdeo"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392015
+    m_Localized: "Distor\xE7\xE3o de Lente"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392016
+    m_Localized: Volume dos Efeitos
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392017
+    m_Localized: "C\xE2mera Segue o mouse"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392018
+    m_Localized: "N\xFAmero de Part\xEDculas"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392019
+    m_Localized: "Sincroniza\xE7\xE3o Vertical"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392020
+    m_Localized: "Resolu\xE7\xE3o"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392021
+    m_Localized: Brilho
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392022
+    m_Localized: "APERTE ESPA\xC7O PARA RECARREGAR"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392023
+    m_Localized: Luz
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392024
+    m_Localized: "Disparo cont\xEDnuo"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392025
+    m_Localized: Feixe de energia
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392026
+    m_Localized: Disparo flutuante
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392027
+    m_Localized: "Semiautom\xE1tica"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392028
+    m_Localized: ARMARIA
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392029
+    m_Localized: Voltar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392030
+    m_Localized: "ARMAS DISPON\xCDVEIS"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392031
+    m_Localized: Desbloqueie mais armas no console de habilidades da nave.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392032
+    m_Localized: DANO
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392033
+    m_Localized: TIROS/S
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392034
+    m_Localized: PENTE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392035
+    m_Localized: RECARGA
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392036
+    m_Localized: DPS BASE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392037
+    m_Localized: Equipar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392038
+    m_Localized: EM USO
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392039
+    m_Localized: "Equipada para a pr\xF3xima miss\xE3o"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392040
+    m_Localized: EQUIPADA
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392041
+    m_Localized: EQUIPAR
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392042
+    m_Localized: "N\xE3o foi poss\xEDvel salvar a escolha."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392043
+    m_Localized: "{0} proj\xE9teis por disparo"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392044
+    m_Localized: Rajadas de {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392045
+    m_Localized: "{0}\nDano {1}   \xB7   Ritmo {2}\nPente {3}   \xB7   Recarga {4}\nDPS
+      base {5}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392046
+    m_Localized: "Compara\xE7\xE3o com {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392047
+    m_Localized: Reiniciar melhorias do TINS
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392048
+    m_Localized: MELHORIAS DO TINS
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392049
+    m_Localized: "Setor de expedi\xE7\xF5es"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392050
+    m_Localized: Armaria
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392051
+    m_Localized: Habilidades
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392052
+    m_Localized: Purifique os planetas indicados para liberar esta rota.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392053
+    m_Localized: "A cena da expedi\xE7\xE3o n\xE3o est\xE1 dispon\xEDvel."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392054
+    m_Localized: "N\xE3o foi poss\xEDvel carregar a expedi\xE7\xE3o."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392055
+    m_Localized: PURIFICADO
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392056
+    m_Localized: BLOQUEADO
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392057
+    m_Localized: "M\xC1XIMO"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392058
+    m_Localized: Comprar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392059
+    m_Localized: Custo
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392060
+    m_Localized: "N\xE3o foi poss\xEDvel comprar {0}. Confira o custo exibido."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392061
+    m_Localized: '{0} equipada.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392062
+    m_Localized: '{0} melhorado.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392063
+    m_Localized: Melhorias reiniciadas. Taxa de {0}% nas almas.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392064
+    m_Localized: <color=#FFCB70>ALMAS</color>  {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392065
+    m_Localized: "MISS\xD5ES {0}/{1}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392066
+    m_Localized: Requer {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392067
+    m_Localized: Fazer carinho
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392068
+    m_Localized: Materiais ilimitados
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392069
+    m_Localized: Resgatar gato
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392070
+    m_Localized: "Voltar \xE0 batalha?"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392071
+    m_Localized: "Voc\xEA j\xE1 tem recursos para comprar uma melhoria. Que tal voltar
+      \xE0 nave, ficar mais forte e tentar de novo?"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392072
+    m_Localized: "Voltar \xE0 nave"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392073
+    m_Localized: Tentar novamente
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392074
+    m_Localized: Tentar de novo
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392075
+    m_Localized: "FORNALHA DESTRU\xCDDA"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392076
+    m_Localized: "VOC\xCA FOI DERROTADO"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392077
+    m_Localized: Tempo de defesa
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392078
+    m_Localized: Inimigos abatidos
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392079
+    m_Localized: 'Ganho total   '
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392080
+    m_Localized: "ABORTANDO MISS\xC3O..."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392081
+    m_Localized: "Coleta  {0:N0}     \xB7     B\xF4nus  +{1:N0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392082
+    m_Localized: "Almas entregues j\xE1 inclu\xEDdas   {0:N0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392083
+    m_Localized: "EXPEDI\xC7\xC3O CONCLU\xCDDA"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392084
+    m_Localized: Continuar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392085
+    m_Localized: Ver total
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392086
+    m_Localized: "Purifica\xE7\xE3o  {0}/{1}    \xB7    Inimigos abatidos  {2:N0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392087
+    m_Localized: "Coleta com entregas +{0}    B\xF4nus +{1}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392088
+    m_Localized: "Dep\xF3sitos +{0}     Vit\xF3ria +{1}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392089
+    m_Localized: Quadrado
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392090
+    m_Localized: "E ou Espa\xE7o"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392091
+    m_Localized: "ESPA\xC7O   \xB7   CONTINUAR"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392092
+    m_Localized: '   CONTINUAR'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392093
+    m_Localized: "Cr\xE9ditos"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392094
+    m_Localized: Voltar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392095
+    m_Localized: "Configura\xE7\xF5es"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392096
+    m_Localized: Sim, apagar tudo
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392097
+    m_Localized: Apagar progresso
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392098
+    m_Localized: Cancelar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392099
+    m_Localized: "Todo o progresso da campanha ser\xE1 perdido."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392100
+    m_Localized: Falha ao apagar o progresso. Tente novamente.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392101
+    m_Localized: Menu principal
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392102
+    m_Localized: Jogar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392103
+    m_Localized: Continuar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392104
+    m_Localized: Sair
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392105
+    m_Localized: "Miss\xF5es"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392106
+    m_Localized: "Expedi\xE7\xE3o pausada"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392107
+    m_Localized: Continuar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392108
+    m_Localized: "Configura\xE7\xF5es"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392109
+    m_Localized: "Reiniciar miss\xE3o"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392110
+    m_Localized: "Voltar \xE0 base"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392111
+    m_Localized: Menu principal
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392112
+    m_Localized: "Voltar \xE0 base?"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392113
+    m_Localized: "Voc\xEA perder\xE1 as recompensas desta tentativa."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392114
+    m_Localized: Cancelar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392115
+    m_Localized: "M\xFAsica"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392116
+    m_Localized: Efeitos
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392117
+    m_Localized: Voltar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392118
+    m_Localized: O jogador foi derrotado.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392119
+    m_Localized: "A \xE1rea foi purificada."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392120
+    m_Localized: "A Fornalha C\xF3smica foi destru\xEDda."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392121
+    m_Localized: "MISS\xC3O CONCLU\xCDDA"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392122
+    m_Localized: "MISS\xC3O ENCERRADA"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392123
+    m_Localized: "Purifica\xE7\xE3o conclu\xEDda! Entre no feixe ao lado da Fornalha
+      C\xF3smica para voltar \xE0 nave."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392124
+    m_Localized: "As almas entregues \xE0 Fornalha C\xF3smica tamb\xE9m voltam com
+      voc\xEA para a nave."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392125
+    m_Localized: "Entregue almas \xE0 Fornalha C\xF3smica \xB7 {0}/{1}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392126
+    m_Localized: "{0} recolhidas + {1} de b\xF4nus\n{2}{3}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392127
+    m_Localized: "Voc\xEA j\xE1 pode comprar {0} na esta\xE7\xE3o de habilidades."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392128
+    m_Localized: EMBARCANDO
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392129
+    m_Localized: "EXTRA\xC7\xC3O A LESTE  \xB7  {0} m"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392130
+    m_Localized: "EXTRA\xC7\xC3O A OESTE  \xB7  {0} m"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392131
+    m_Localized: "EXTRA\xC7\xC3O AO NORTE  \xB7  {0} m"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392132
+    m_Localized: "EXTRA\xC7\xC3O AO SUL  \xB7  {0} m"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392133
+    m_Localized: CERCO
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392134
+    m_Localized: NORTE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392135
+    m_Localized: SUL
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392136
+    m_Localized: LESTE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392137
+    m_Localized: OESTE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392138
+    m_Localized: ONDA FINAL
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392139
+    m_Localized: ONDA
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392140
+    m_Localized: "CHEFE  \xB7  {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392141
+    m_Localized: PRIMEIRA ALMA
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392142
+    m_Localized: Passe por cima da alma para recolher.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392143
+    m_Localized: Carregando
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392144
+    m_Localized: "Aproxime-se da Fornalha C\xF3smica para entregar as almas, cur\xE1-la
+      e expandir a luz."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392145
+    m_Localized: "A cada 10 almas entregues, a Fornalha C\xF3smica recupera um cora\xE7\xE3o."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392146
+    m_Localized: "Explore a penumbra para encontrar dep\xF3sitos de recursos."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392147
+    m_Localized: "A barra no topo mostra at\xE9 onde a luz vai crescer com as almas
+      que voc\xEA carrega."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392148
+    m_Localized: "Use o Flash para atordoar os invasores. Eles recebem o dobro de
+      dano enquanto est\xE3o atordoados."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392149
+    m_Localized: 'Dica: '
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392150
+    m_Localized: "Espa\xE7o para pular"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392151
+    m_Localized: "Espa\xE7o ou {0} para pular"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392152
+    m_Localized: "Op\xE7\xF5es"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392153
+    m_Localized: "Idioma  \xB7  Portugu\xEAs"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392154
+    m_Localized: Recursos infinitos
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392155
+    m_Localized: Sim
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392156
+    m_Localized: "N\xE3o"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392157
+    m_Localized: "\xC1udio e v\xEDdeo"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392158
+    m_Localized: Voltar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392159
+    m_Localized: Sol restaurado
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392160
+    m_Localized: Sol apagado
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392161
+    m_Localized: Fora da demo
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392162
+    m_Localized: Bloqueado
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392163
+    m_Localized: Purificado
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392164
+    m_Localized: "Dispon\xEDvel  {0}/{1}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392165
+    m_Localized: "Demo conclu\xEDda. Obrigado por jogar!"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392166
+    m_Localized: "Nenhuma rota de expedi\xE7\xE3o dispon\xEDvel."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392167
+    m_Localized: Rota bloqueada.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392168
+    m_Localized: "Tutorial  \xB7  Proteja a Fornalha C\xF3smica e entregue nove almas
+      para obter o Flash."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392169
+    m_Localized: ROTA BLOQUEADA
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392170
+    m_Localized: PLANETA PURIFICADO
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392171
+    m_Localized: "EXPEDI\xC7\xC3O DISPON\xCDVEL"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392172
+    m_Localized: "Iniciar miss\xE3o de defesa"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392173
+    m_Localized: "Iniciar miss\xE3o"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392174
+    m_Localized: '{0}/{1} planetas purificados'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392175
+    m_Localized: "{0} \xB7 Primeira luz"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392176
+    m_Localized: "{0} rotas abertas. Escolha a pr\xF3xima expedi\xE7\xE3o."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392177
+    m_Localized: Rota aberta para {0}.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392178
+    m_Localized: "{0} n\xE3o est\xE1 dispon\xEDvel na demo."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392179
+    m_Localized: Rota bloqueada. Purifique {0} ({1}/{2}).
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392180
+    m_Localized: "Purifica\xE7\xE3o  {0}/{1}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392181
+    m_Localized: "E / ESPA\xC7O"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392182
+    m_Localized: "EXPEDI\xC7\xD5ES"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392183
+    m_Localized: "Cada alma entregue dispara uma onda da Fornalha C\xF3smica que
+      afasta os invasores pr\xF3ximos."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392184
+    m_Localized: "Cada alma expande mais a luz. Purifique a \xE1rea mais r\xE1pido
+      com menos entregas."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392185
+    m_Localized: "O Flash atordoa em cone. Inimigos atordoados recebem dano em dobro.
+      +{0:0.#}% de dura\xE7\xE3o por n\xEDvel."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392186
+    m_Localized: "+{0:0.#}\xB0 de abertura e +{1:0.#}% do alcance base por n\xEDvel."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392187
+    m_Localized: "+{0:0.#} {0:plural:carga|cargas} do Flash por n\xEDvel."
+    m_Metadata:
+      m_Items:
+      - rid: 1316632538644812
+  - m_Id: 1039732392188
+    m_Localized: "\u2212{0:0.#}% do tempo base de recarga por n\xEDvel."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392189
+    m_Localized: "Derrotar um elite ou chefe devolve {0:0.#} {0:plural:carga|cargas}
+      de Flash, at\xE9 o limite."
+    m_Metadata:
+      m_Items:
+      - rid: 1316632538644812
+  - m_Id: 1039732392190
+    m_Localized: "Usar o Flash instala uma armadilha girat\xF3ria por 11 s. Intervalo
+      de {0:0.#} s."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392191
+    m_Localized: "+{0:0.#} de vida m\xE1xima da Fornalha C\xF3smica por n\xEDvel."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392192
+    m_Localized: "Todos os seus proj\xE9teis causam +{0:0.#}% de dano por n\xEDvel."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392193
+    m_Localized: "M\xC1X."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392194
+    m_Localized: "10 almas entregues = +1 cora\xE7\xE3o da Fornalha"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392195
+    m_Localized: REINICIAR
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392196
+    m_Localized: Selecione uma habilidade
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392197
+    m_Localized: Equipada ao comprar.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392198
+    m_Localized: "Dispon\xEDvel na armaria."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392199
+    m_Localized: "N\xCDVEL M\xC1XIMO"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392200
+    m_Localized: COMPRAR
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392201
+    m_Localized: REEMBOLSAR
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392202
+    m_Localized: Recursos insuficientes
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392203
+    m_Localized: " n\xEDvel "
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392204
+    m_Localized: 'Requer: '
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392205
+    m_Localized: ' e '
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392206
+    m_Localized: ' ou '
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392207
+    m_Localized: "Pr\xE9-requisito indispon\xEDvel."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392208
+    m_Localized: A primeira compra libera o Flash.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392209
+    m_Localized: "Benef\xEDcio atual: "
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392210
+    m_Localized: 'Atual   '
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392211
+    m_Localized: "\nPr\xF3ximo   "
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392212
+    m_Localized: "Esta habilidade j\xE1 est\xE1 no m\xE1ximo."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392213
+    m_Localized: "Compra indispon\xEDvel."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392214
+    m_Localized: Recursos insuficientes.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392215
+    m_Localized: "Equipada para a pr\xF3xima miss\xE3o."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392216
+    m_Localized: ' melhorado.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392217
+    m_Localized: Cancelar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392218
+    m_Localized: Confirmar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392219
+    m_Localized: "Nenhum n\xEDvel pago para reembolsar."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392220
+    m_Localized: Reiniciar todas as habilidades compradas?
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392221
+    m_Localized: 'REINICIAR  +{0}
+
+      <size=80%>Taxa de {1}%</size>'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392222
+    m_Localized: "N\xEDvel {0} \xB7 Ativo"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392223
+    m_Localized: "N\xCDVEL {0}/{1}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392224
+    m_Localized: 'DEVOLVER  +{0}
+
+      <size=80%>Taxa de {1}%</size>'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392225
+    m_Localized: "Incompat\xEDvel com {0}."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392226
+    m_Localized: 'Requer: {0}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392227
+    m_Localized: 'Chance atual: {0:0.#}%'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392228
+    m_Localized: "\n{0:0.#}% dos cr\xEDticos s\xE3o supercr\xEDticos."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392229
+    m_Localized: "\nPr\xF3ximo n\xEDvel: {0:0.#}% de cr\xEDtico."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392230
+    m_Localized: +{0:0.#}% de dano
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039736586240
+    m_Localized: "{0:0.#} un./s \xB7 raio {1:0.#}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039736586241
+    m_Localized: "+{0:0.#} un./s de empurr\xE3o m\xE1ximo"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039736586242
+    m_Localized: "+{0:0.#}% de dura\xE7\xE3o"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039736586243
+    m_Localized: "+{0:0.#}\xB0 e +{1:0.#}% de alcance"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039736586244
+    m_Localized: +{0:0.#} {0:plural:carga|cargas}
+    m_Metadata:
+      m_Items:
+      - rid: 1316632538644812
+  - m_Id: 1039736586245
+    m_Localized: "\u2212{0:0.#}% de recarga"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039736586246
+    m_Localized: +{0:0.#}% de velocidade
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039736586247
+    m_Localized: +{0:0.#} de vida
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039736586248
+    m_Localized: "+{0:0.#} de vida m\xE1xima da torre"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039736586249
+    m_Localized: +{0:0.#} carga de dash
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039736586250
+    m_Localized: +{0:0.#} un. de alcance
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039736586251
+    m_Localized: "{0:0.#} {0:plural:l\xE2mina|l\xE2minas}"
+    m_Metadata:
+      m_Items:
+      - rid: 1316632538644812
+  - m_Id: 1039736586252
+    m_Localized: '{0:0.#}% de disparar outra bala'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039736586253
+    m_Localized: +{0:0.#}% de raio por alma
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039736586254
+    m_Localized: +{0:0.#}% de chance de cair alma
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039736586255
+    m_Localized: "Voc\xEA receber\xE1 {0} almas ap\xF3s a taxa de {1}%.\nOs materiais
+      ser\xE3o devolvidos integralmente."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039736586256
+    m_Localized: "Reembolsar um n\xEDvel de {0}?"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039736586257
+    m_Localized: Reembolse {0} primeiro.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039736586258
+    m_Localized: "+{0} almas ap\xF3s a taxa."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039736586259
+    m_Localized: Reembolso com taxa de {0}% nas almas.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039736586260
+    m_Localized: Massa de Olhos
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039736586261
+    m_Localized: Sirene Ossuda
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039736586262
+    m_Localized: Aranha do Eclipse
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039736586263
+    m_Localized: Rastejante do Bosque
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039736586264
+    m_Localized: Espinho Andante
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039736586265
+    m_Localized: Eclipse Articulado
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039736586266
+    m_Localized: Profeta da Brasa
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039736586267
+    m_Localized: Corola Vigia
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039736586268
+    m_Localized: Colosso de Monitores
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039736586269
+    m_Localized: Pretinho
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039736586270
+    m_Localized: Flutuante
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039736586271
+    m_Localized: "MAPA DE EXPEDI\xC7\xD5ES"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039736586272
+    m_Localized: "\xC1RVORE DE HABILIDADES"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039736586273
+    m_Localized: "RECOMPENSA POR VIT\xD3RIA"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039736586274
+    m_Localized: "Arraste para mover  \xB7  Roda do mouse para zoom"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039736586275
+    m_Localized: "Expedi\xE7\xF5es"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039736586276
+    m_Localized: "Dispon\xEDvel"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039736586277
+    m_Localized: Purificado
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039736586278
+    m_Localized: Bloqueado
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039736586279
+    m_Localized: Centralizar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039736586280
+    m_Localized: Arrastar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039736586281
+    m_Localized: Fechar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039736586282
+    m_Localized: FECHAR
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039736586283
+    m_Localized: Voltar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039736586284
+    m_Localized: VOLTAR
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039736586285
+    m_Localized: Reiniciar melhorias
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039736586286
+    m_Localized: REEMBOLSAR
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039736586287
+    m_Localized: COMPRAR
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039736586288
+    m_Localized: Conclua Primeira luz em Dumont 14b.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039736586289
+    m_Localized: "FORNALHA C\xD3SMICA"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039736586290
+    m_Localized: Passo da Geada
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039736586291
+    m_Localized: "Tr\xEAs Ventos"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039736586292
+    m_Localized: Olho Azul
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039736586293
+    m_Localized: Coroa do Norte
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039736586294
+    m_Localized: "ABRIR DEP\xD3SITO"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039736586295
+    m_Localized: " {0} {0:plural:coletada|coletadas}\n<color=#8CECE2>{1} em m\xE3os  
+      \xB7   {2} {2:plural:entregue|entregues}</color>"
+    m_Metadata:
+      m_Items:
+      - rid: 1316632538644812
+  - m_Id: 1039740780544
+    m_Localized: "<size=85%>Fornalha +1 cora\xE7\xE3o  \xB7  {0}/{1} entregues</size>"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039744974848
+    m_Localized: 'CRISTAIS: {0}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2472808628224
+    m_Localized: "Configura\xE7\xF5es"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2472837988352
+    m_Localized: "V\xEDdeo"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2472837988353
+    m_Localized: Efeitos visuais
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2472837988354
+    m_Localized: "\xC1udio e idioma"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3786691133440
+    m_Localized: RECURSO OBTIDO
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3786749853696
+    m_Localized: RECURSOS OBTIDOS
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3786749853697
+    m_Localized: "USE O FLASH   \xB7   ACERTE A MARCA"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3786749853698
+    m_Localized: "ESPA\xC7O   \xB7   ACERTE A MARCA"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3786749853699
+    m_Localized: Tente novamente
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3786749853700
+    m_Localized: PERFEITO!
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3786749853701
+    m_Localized: "\xD3TIMO!"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3786749853702
+    m_Localized: ERROU!
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3786749853703
+    m_Localized: "ESPA\xC7O   \xB7   TENTAR DE NOVO"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3786749853704
+    m_Localized: "DESAFIO CONCLU\xCDDO"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 11228430811136
+    m_Localized: Zoom
+    m_Metadata:
+      m_Items: []
+  references:
+    version: 2
+    RefIds:
+    - rid: 1316632538644812
+      type: {class: SmartFormatTag, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_Entries: 
+        m_SharedEntries:
+        - id: 1039736586295
+        - id: 1039732392187
+        - id: 1039732392189
+        - id: 1039736586244
+        - id: 1039736586251

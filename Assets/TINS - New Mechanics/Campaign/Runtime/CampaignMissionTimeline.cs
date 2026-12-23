@@ -106,14 +106,14 @@ namespace TINS.Campaign
             string format = string.Empty;
             int value = 0;
             if (mission.Boarding)
-                format = CampaignText.Pick("EMBARCANDO", "BOARDING");
+                format = CampaignText.Get("mission.timeline.boarding");
             else if (mission.AwaitingExtraction)
             {
                 Vector2 offset = mission.OffsetToExtraction;
                 if (Mathf.Abs(offset.x) > Mathf.Abs(offset.y))
-                    format = offset.x > 0f ? CampaignText.Pick("EXTRAÇÃO A LESTE  ·  {0} m", "EXTRACTION EAST  ·  {0} m") : CampaignText.Pick("EXTRAÇÃO A OESTE  ·  {0} m", "EXTRACTION WEST  ·  {0} m");
+                    format = offset.x > 0f ? CampaignText.Get("mission.timeline.extraction.east.m") : CampaignText.Get("mission.timeline.extraction.west.m");
                 else
-                    format = offset.y > 0f ? CampaignText.Pick("EXTRAÇÃO AO NORTE  ·  {0} m", "EXTRACTION NORTH  ·  {0} m") : CampaignText.Pick("EXTRAÇÃO AO SUL  ·  {0} m", "EXTRACTION SOUTH  ·  {0} m");
+                    format = offset.y > 0f ? CampaignText.Get("mission.timeline.extraction.north.m") : CampaignText.Get("mission.timeline.extraction.south.m");
                 value = Mathf.CeilToInt(offset.magnitude);
             }
             else if (spawner != null && !string.IsNullOrEmpty(spawner.ActiveBossName))
@@ -122,7 +122,7 @@ namespace TINS.Campaign
                 if (previousBossName != bossName)
                 {
                     previousBossName = bossName;
-                    bossFormat = (CampaignText.English ? $"BOSS  ·  {bossName.ToUpperInvariant()}" : $"CHEFE  ·  {bossName.ToUpperInvariant()}");
+                    bossFormat = CampaignText.Format("mission.timeline.boss", bossName.ToUpperInvariant());
                 }
                 format = bossFormat;
             }
@@ -137,8 +137,8 @@ namespace TINS.Campaign
                     previousDirection = direction;
                     previousFinalWave = finalWave;
                     previousCountdown = countdown;
-                    string side = spawner.IsSurroundWaveAnnounced ? CampaignText.Pick("CERCO", "SURROUNDED") : direction.y > 0 ? CampaignText.Pick("NORTE", "NORTH") : direction.y < 0 ? CampaignText.Pick("SUL", "SOUTH") : direction.x > 0 ? CampaignText.Pick("LESTE", "EAST") : CampaignText.Pick("OESTE", "WEST");
-                    string wave = finalWave ? CampaignText.Pick("ONDA FINAL", "FINAL WAVE") : CampaignText.Pick("ONDA", "WAVE");
+                    string side = spawner.IsSurroundWaveAnnounced ? CampaignText.Get("mission.timeline.surrounded") : direction.y > 0 ? CampaignText.Get("mission.timeline.north") : direction.y < 0 ? CampaignText.Get("mission.timeline.south") : direction.x > 0 ? CampaignText.Get("mission.timeline.east") : CampaignText.Get("mission.timeline.west");
+                    string wave = finalWave ? CampaignText.Get("mission.timeline.final.wave") : CampaignText.Get("mission.timeline.wave");
                     waveFormat = countdown ? $"{wave}  ·  {side}  {{0}} s" : $"{wave}  ·  {side}";
                 }
                 format = waveFormat;

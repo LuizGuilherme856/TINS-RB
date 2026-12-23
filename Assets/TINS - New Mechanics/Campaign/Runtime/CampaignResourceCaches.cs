@@ -47,7 +47,7 @@ namespace TINS.Campaign
             var promptObject = new GameObject("Abrir depósito", typeof(RectTransform), typeof(TextMeshProUGUI));
             promptObject.transform.SetParent(hud, false);
             prompt = promptObject.GetComponent<TextMeshProUGUI>();
-            prompt.font = hudLabel.font;
+            prompt.font = CampaignText.Face(hudLabel.font);
             prompt.fontSize = 21f;
             prompt.raycastTarget = false;
             prompt.alignment = TextAlignmentOptions.Center;
@@ -125,7 +125,7 @@ namespace TINS.Campaign
             timingObject.SetActive(false);
             timingObject.transform.SetParent(parent, false);
             var timing = timingObject.AddComponent<SkillCheckBar>();
-            timing.ConfigureManualPrompt(CampaignText.Pick("E / ESPAÇO", "E / SPACE"));
+            timing.ConfigureManualPrompt(CampaignText.Get("resource.caches.e.space"));
             timingObject.SetActive(true);
             return timing;
         }

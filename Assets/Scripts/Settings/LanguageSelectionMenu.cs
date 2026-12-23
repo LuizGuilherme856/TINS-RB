@@ -1,47 +1,41 @@
 using Kamgam.UGUIComponentsForSettings;
-using System;
-using System.Collections;
-using System.Collections.Generic;
+using TINS.Campaign;
 using UnityEngine;
+using UnityEngine.Localization;
+using UnityEngine.Localization.Settings;
 
 public class LanguageSelectionMenu : MonoBehaviour
 {
     [SerializeField] private OptionsButtonUGUI languageButton;
-    [SerializeField] private LanguageData languageData;
 
     private void Start()
     {
-        languageButton.OnValueChanged += OnLanguageChanged;
-        UpdateLanguageOnUi();
+        languageButton.SetOptions(CampaignText.Names);
+        languageButton.SelectedIndex = CampaignText.CurrentIndex;
+        languageButton.OnValueChanged += SetLanguage;
+        LocalizationSettings.SelectedLocaleChanged += LocaleChanged;
     }
 
-    private void UpdateLanguageOnUi()
+    private void OnDestroy()
     {
-        switch (languageData.currentLanguage)
-        {
-            case Language.english:
-                languageButton.SelectedIndex = 0;
-                break;
-            case Language.chinese:
-                languageButton.SelectedIndex = 1;
-                break;
-            case Language.portuguese:
-                languageButton.SelectedIndex = 2;
-                break;
-            case Language.spanish:
-                languageButton.SelectedIndex = 3;
-                break;
-                
-        }
+        if (languageButton) languageButton.OnValueChanged -= SetLanguage;
+        LocalizationSettings.SelectedLocaleChanged -= LocaleChanged;
     }
 
-    private void OnLanguageChanged(int optionIndex)
+    private void LocaleChanged(Locale locale) => RefreshSelection();
+
+    private void RefreshSelection()
     {
-        languageData.SetLanguage(optionIndex);
+        int index = CampaignText.CurrentIndex;
+        if (languageButton.SelectedIndex == index) return;
+        // Changing the displayed index also raises OnValueChanged.
+        languageButton.OnValueChanged -= SetLanguage;
+        languageButton.SelectedIndex = index;
+        languageButton.OnValueChanged += SetLanguage;
     }
 
     public void SetLanguage(int languageId)
     {
-        languageData.SetLanguage(languageId);
+        CampaignText.Select(languageId);
     }
 }

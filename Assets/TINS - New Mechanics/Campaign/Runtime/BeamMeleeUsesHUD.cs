@@ -13,7 +13,7 @@ public sealed class BeamMeleeUsesHUD : MonoBehaviour
     private BeamMeleeUsesManager observedManager;
     private float nextRefreshTime;
 
-    private static string LightLabel => CampaignText.Pick("Luz", "Light");
+    private static string LightLabel => CampaignText.Get("beam.melee.uses.hud.light");
 
     private void Awake()
     {

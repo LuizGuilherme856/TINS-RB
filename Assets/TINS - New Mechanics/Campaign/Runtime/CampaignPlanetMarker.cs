@@ -110,11 +110,11 @@ namespace TINS.Campaign
 
             statusLabel.color = CampaignPlanet.IsDemoDestination(planetId) ? tint : UIChrome.T.secondary;
             statusLabel.text = !CampaignPlanet.IsDemoDestination(planetId)
-                ? CampaignText.Pick("Fora da demo", "Not in demo") : state switch
+                ? CampaignText.Get("planet.marker.not.in.demo") : state switch
             {
-                CampaignDestinationState.Locked => CampaignText.Pick("Bloqueado", "Locked"),
-                CampaignDestinationState.Purified => CampaignText.Pick("Purificado", "Purified"),
-                _ => (CampaignText.English ? $"Available  {Completed}/{Goal}" : $"Disponível  {Completed}/{Goal}")
+                CampaignDestinationState.Locked => CampaignText.Get("planet.marker.locked"),
+                CampaignDestinationState.Purified => CampaignText.Get("planet.marker.purified"),
+                _ => CampaignText.Format("planet.marker.available", Completed, Goal)
             };
         }
 

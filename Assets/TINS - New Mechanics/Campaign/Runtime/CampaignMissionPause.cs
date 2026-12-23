@@ -34,25 +34,23 @@ namespace TINS.Campaign
             Place(panel.rectTransform, screen.transform, Vector2.zero, new Vector2(480f, 490f));
             panel.color = new Color32(31, 21, 41, 255);
             UIChrome.Panel(panel);
-            menu.actions = Page(CampaignText.Pick("Expedição pausada", "Expedition paused"));
-            menu.resume = AddButton(menu.actions, CampaignText.Pick("Continuar", "Resume"), 108, menu.Toggle, true);
-            menu.openSettings = AddButton(menu.actions, CampaignText.Pick("Configurações", "Settings"), 37,
+            menu.actions = Page(CampaignText.Get("mission.pause.expedition.paused"));
+            menu.resume = AddButton(menu.actions, CampaignText.Get("mission.pause.resume"), 108, menu.Toggle, true);
+            menu.openSettings = AddButton(menu.actions, CampaignText.Get("mission.pause.settings"), 37,
                 () => menu.ShowSettings(true));
-            AddButton(menu.actions, CampaignText.Pick("Reiniciar missão", "Restart mission"), -34, () => mission.ExitPause(CampaignMissionRuntime.PauseExit.Restart));
-            string baseCaption = CampaignText.Pick("Voltar à base", "Go to base");
+            AddButton(menu.actions, CampaignText.Get("mission.pause.restart.mission"), -34, () => mission.ExitPause(CampaignMissionRuntime.PauseExit.Restart));
+            string baseCaption = CampaignText.Get("mission.pause.go.to.base");
             menu.goToBase = AddButton(menu.actions, baseCaption, -105, () =>
             {
                 if (mission.AwaitingExtraction) mission.ExitPause(CampaignMissionRuntime.PauseExit.Base);
                 else menu.ConfirmBase(true);
             });
-            AddButton(menu.actions, CampaignText.Pick("Menu principal", "Main menu"), -176, () => mission.ExitPause(CampaignMissionRuntime.PauseExit.Title));
+            AddButton(menu.actions, CampaignText.Get("mission.pause.main.menu"), -176, () => mission.ExitPause(CampaignMissionRuntime.PauseExit.Title));
 
-            menu.confirmExit = Page(CampaignText.Pick("Voltar à base?", "Go to base?"));
-            var warning = MakeLabel(menu.confirmExit, style, CampaignText.Pick(
-                "Você perderá as recompensas desta tentativa.",
-                "You will lose the rewards from this attempt."), 25f);
+            menu.confirmExit = Page(CampaignText.Get("mission.pause.confirm.base"));
+            var warning = MakeLabel(menu.confirmExit, style, CampaignText.Get("mission.pause.you.will.lose.the.rewards.from"), 25f);
             UIChrome.Place(warning.rectTransform, UIChrome.Center, 0, 62, 370, 108);
-            menu.cancelExit = AddButton(menu.confirmExit, CampaignText.Pick("Cancelar", "Cancel"), -57, () => menu.ConfirmBase(false), true);
+            menu.cancelExit = AddButton(menu.confirmExit, CampaignText.Get("mission.pause.cancel"), -57, () => menu.ConfirmBase(false), true);
             AddButton(menu.confirmExit, baseCaption, -133, () => mission.ExitPause(CampaignMissionRuntime.PauseExit.Base));
             menu.confirmExit.gameObject.SetActive(false);
 
@@ -60,14 +58,14 @@ namespace TINS.Campaign
             menu.openSettings.interactable = settings && settings.audioMixer;
             if (menu.openSettings.interactable)
             {
-                menu.audioPage = Page(CampaignText.Pick("Configurações", "Settings"));
-                menu.firstVolume = AddVolume(CampaignText.Pick("Música", "Music"), 78, settings.MUSIC_VOLUME_NAME,
+                menu.audioPage = Page(CampaignText.Get("mission.pause.settings"));
+                menu.firstVolume = AddVolume(CampaignText.Get("mission.pause.music"), 78, settings.MUSIC_VOLUME_NAME,
                     settings.musicVolume, value => settings.musicVolume = value);
-                AddVolume(CampaignText.Pick("Efeitos", "Effects"), 10, settings.SFX_VOLUME_NAME,
+                AddVolume(CampaignText.Get("mission.pause.effects"), 10, settings.SFX_VOLUME_NAME,
                     settings.sfxVolume, value => settings.sfxVolume = value);
                 AddVolume("Interface", -58, settings.UI_VOLUME_NAME,
                     settings.uiVolume, value => settings.uiVolume = value);
-                AddButton(menu.audioPage, CampaignText.Pick("Voltar", "Back"), -141, () => menu.ShowSettings(false), true);
+                AddButton(menu.audioPage, CampaignText.Get("mission.pause.back"), -141, () => menu.ShowSettings(false), true);
                 menu.audioPage.gameObject.SetActive(false);
             }
 
@@ -199,7 +197,7 @@ namespace TINS.Campaign
         {
             var label = new GameObject(text, typeof(RectTransform), typeof(TextMeshProUGUI)).GetComponent<TextMeshProUGUI>();
             label.transform.SetParent(parent, false);
-            if (style != null) label.font = style.font;
+            if (style != null) label.font = CampaignText.Face(style.font);
             label.text = text;
             label.fontSize = size;
             label.alignment = TextAlignmentOptions.Center;

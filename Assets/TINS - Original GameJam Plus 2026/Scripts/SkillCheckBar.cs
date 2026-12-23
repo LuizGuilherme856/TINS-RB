@@ -3,6 +3,7 @@ using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.UI;
 using UnityEngine.Events;
+using TINS.Campaign;
 #if UNITY_EDITOR
 using UnityEditor;
 using UnityEditor.SceneManagement;
@@ -136,7 +137,8 @@ namespace GraveyardShift.Gameplay
                 manualReward.text = message;
             }
             else if (resultLabel != null) resultLabel.text = message;
-            if (promptLabel != null) promptLabel.text = quantity == 1 ? "RECURSO OBTIDO" : "RECURSOS OBTIDOS";
+            if (promptLabel != null)
+                promptLabel.text = CampaignText.Get(quantity == 1 ? "timing.cache.single" : "timing.cache.multiple");
         }
 
 #if UNITY_EDITOR
@@ -294,7 +296,7 @@ namespace GraveyardShift.Gameplay
             }
 
             if (promptLabel != null)
-                promptLabel.text = manualPrompt ?? (IsExternallyActivated ? "USE O FLASH   ·   ACERTE A MARCA" : "SPACE   HIT TARGET ZONE");
+                promptLabel.text = manualPrompt ?? CampaignText.Get(IsExternallyActivated ? "timing.flash" : "timing.target");
 
             Started?.Invoke();
         }
@@ -323,14 +325,17 @@ namespace GraveyardShift.Gameplay
             Color feedbackColor = rating == "PERFECT!" ? perfectColor : rating == "GREAT!" ? greatColor : missColor;
             if (resultLabel != null)
             {
-                resultLabel.text = manualPrompt != null && !hitTarget ? "Tente novamente" : rating;
+                // Keep the event rating stable for gameplay listeners.
+                resultLabel.text = CampaignText.Get(hitTarget
+                    ? (accuracy >= perfectAccuracy ? "timing.perfect" : "timing.great")
+                    : (manualPrompt != null ? "timing.retry" : "timing.miss"));
                 resultLabel.color = feedbackColor;
             }
 
             if (promptLabel != null)
                 promptLabel.text = IsExternallyActivated
                     ? string.Empty
-                    : restartWithSpaceAfterResult ? "SPACE   TRY AGAIN" : "SKILL CHECK COMPLETE";
+                    : CampaignText.Get(restartWithSpaceAfterResult ? "timing.retry.space" : "timing.complete");
 
             SkillCheckResult result = new SkillCheckResult
             {
@@ -533,7 +538,7 @@ namespace GraveyardShift.Gameplay
             promptLabel.rectTransform.anchoredPosition = new Vector2(0f, 11f);
             promptLabel.rectTransform.sizeDelta = new Vector2(520f, 58f);
             promptLabel.color = new Color(0.96f, 0.82f, 1f, 1f);
-            promptLabel.text = "SPACE   HIT TARGET ZONE";
+            promptLabel.text = CampaignText.Get("timing.target");
 
             targetPosition = UnityEngine.Random.Range(targetWidth * 0.5f, 1f - targetWidth * 0.5f);
             hasPreviewTarget = true;
@@ -542,8 +547,9 @@ namespace GraveyardShift.Gameplay
             if (manualPrompt != null && Application.isPlaying)
             {
                 promptLabel.text = manualPrompt;
-                resultLabel.text = "+0123456789 recursos obtidos";
+                resultLabel.text = "+0123456789 " + CampaignText.Get("timing.cache.multiple");
                 Canvas.ForceUpdateCanvases();
+                resultLabel.text = string.Empty;
             }
 #if UNITY_EDITOR
             if (preview)
@@ -648,15 +654,16 @@ namespace GraveyardShift.Gameplay
             }
 
             Font pixelFont = Resources.Load<Font>("SkillCheckPixelFont");
+            if (TINS.Campaign.CampaignText.CurrentIndex is not (0 or 2) &&
+                TINS.Campaign.CampaignText.LocalizedFont is { } localized)
+                pixelFont = localized.sourceFontFile;
 
             if (resultLabel != null)
             {
                 if (pixelFont != null) resultLabel.font = pixelFont;
                 resultLabel.fontSize = 34;
                 resultLabel.fontStyle = FontStyle.Bold;
-                resultLabel.color = resultLabel.text == "MISS!"
-                    ? missColor
-                    : resultLabel.text == "GREAT!" ? greatColor : perfectColor;
+                if (!hasResolved) resultLabel.color = perfectColor;
             }
 
             if (promptLabel != null)

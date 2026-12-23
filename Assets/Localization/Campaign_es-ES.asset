@@ -1,0 +1,1628 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e9620f8c34305754d8cc9a7e49e852d9, type: 3}
+  m_Name: Campaign_es-ES
+  m_EditorClassIdentifier: Unity.Localization::UnityEngine.Localization.Tables.StringTable
+  m_LocaleId:
+    m_Code: es-ES
+  m_SharedData: {fileID: 11400000, guid: fd462a97ca228234e9c463dd55e4d204, type: 2}
+  m_Metadata:
+    m_Items:
+    - rid: 1316632538645254
+  m_TableData:
+  - m_Id: 1039732392187
+    m_Localized: +{0:0.#} carga de destello por nivel.
+    m_Metadata:
+      m_Items:
+      - rid: 1316632538645254
+  - m_Id: 1039732392189
+    m_Localized: "Al vencer a un \xE9lite o jefe, recuperas {0:0.#} {0:plural:carga|cargas}
+      de destello sin superar el l\xEDmite."
+    m_Metadata:
+      m_Items:
+      - rid: 1316632538645254
+  - m_Id: 1039736586244
+    m_Localized: +{0:0.#} {0:plural:carga|cargas}
+    m_Metadata:
+      m_Items:
+      - rid: 1316632538645254
+  - m_Id: 1039736586251
+    m_Localized: '{0:0.#} {0:plural:cuchilla|cuchillas}'
+    m_Metadata:
+      m_Items:
+      - rid: 1316632538645254
+  - m_Id: 1039736586295
+    m_Localized: " Recogidas: {0}\n<color=#8CECE2>En tu poder: {1}   \xB7   Entregadas:
+      {2}</color>"
+    m_Metadata:
+      m_Items:
+      - rid: 1316632538645254
+  - m_Id: 1039640117248
+    m_Localized: "Ac\xE9rcate y pulsa {INTERACTION_BUTTON} para abrir el dep\xF3sito.
+      Pulsa {TIMING_KEY} cuando el indicador llegue a la marca."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039724003328
+    m_Localized: "\xA1Gracias por jugar y enhorabuena por completar la demo! There
+      Is No Sun sigue en desarrollo."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039728197632
+    m_Localized: "\xA1Impulso desbloqueado! Mu\xE9vete en la direcci\xF3n deseada
+      y pulsa {DASH_BUTTON} para esquivar."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039728197633
+    m_Localized: Apunta y pulsa {MELEE_BUTTON} para aturdir a los invasores. Gasta
+      todas las cargas para practicar la recarga perfecta.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039728197634
+    m_Localized: El destello aturde a los enemigos en un cono. Apunta y pulsa {MELEE_BUTTON}.
+      Cada uso consume una carga sobre tu personaje.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039728197635
+    m_Localized: "\xBFSin cargas de destello? Pulsa {MELEE_BUTTON} ahora, mientras
+      el cristal est\xE1 amarillo, para recuperarlas todas."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039728197636
+    m_Localized: "Los enemigos aturdidos reciben el doble de da\xF1o. \xA1Ataca mientras
+      sean vulnerables! Tambi\xE9n funciona con los jefes."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039728197637
+    m_Localized: Apunta y pulsa {FIRE_BUTTON} para disparar. Pulsa {RELOAD_KEY} para
+      recargar antes de vaciar el cargador.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039728197638
+    m_Localized: "Defiende el Horno C\xF3smico de los invasores."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039728197639
+    m_Localized: "Ac\xE9rcate al Horno C\xF3smico para entregar almas. La primera
+      lo repara y ampl\xEDa su luz. Conservas todas las almas entregadas."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039728197640
+    m_Localized: "Los corazones de arriba muestran la salud del Horno C\xF3smico."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039728197641
+    m_Localized: Cada victoria llena un segmento bajo el planeta. Completa los cuatro
+      de Dumont 14b para abrir la ruta a Kepler 33b.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039728197642
+    m_Localized: "El mapa hologr\xE1fico es tu estaci\xF3n de misiones. Ac\xE9rcate
+      y pulsa {INTERACTION_BUTTON} para elegir un planeta e iniciar una misi\xF3n."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039728197643
+    m_Localized: "Usa tus almas en la estaci\xF3n de habilidades para desbloquear
+      el destello. Luego vuelve al mapa para iniciar la pr\xF3xima misi\xF3n."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039728197644
+    m_Localized: Puede llevar varios intentos. Conservas todas las almas recogidas,
+      incluso las entregadas. Mejora tu equipo en la consola y vuelve a intentarlo.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039728197645
+    m_Localized: "Los invasores se desesperan a medida que purificas el planeta.
+      En la \xFAltima defensa de Dumont 14b habr\xE1 m\xE1s enemigos."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039728197646
+    m_Localized: "Desde la pr\xF3xima misi\xF3n, entrega 10 almas al Horno C\xF3smico
+      para restaurar un coraz\xF3n. Podr\xE1s usarlas para comprar mejoras en la
+      nave."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732391936
+    m_Localized: Torreta de cuchillas
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732391937
+    m_Localized: "Im\xE1n de cristales"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732391938
+    m_Localized: "Atrae cristales sueltos desde m\xE1s lejos. El alcance aumenta
+      0,75 unidades por nivel."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732391939
+    m_Localized: Disparo doble
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732391940
+    m_Localized: "Cada nivel a\xF1ade un 18 % de probabilidad de disparar una bala
+      extra sin consumir m\xE1s munici\xF3n."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732391941
+    m_Localized: "Recuperaci\xF3n de destello"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732391942
+    m_Localized: Recarga explosiva
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732391943
+    m_Localized: "Recargar con el cargador vac\xEDo provoca una explosi\xF3n a tu
+      alrededor."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732391944
+    m_Localized: Impulso
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732391945
+    m_Localized: Desbloquea un impulso con una carga.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732391946
+    m_Localized: "\xC1rea del destello"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732391947
+    m_Localized: "C\xE9lula de luz"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732391948
+    m_Localized: Empuje del destello
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732391949
+    m_Localized: "El cono de luz empuja a los enemigos alcanzados. Cuanto m\xE1s
+      cerca est\xE9n, mayor ser\xE1 el empuje."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732391950
+    m_Localized: Destello prolongado
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732391951
+    m_Localized: Enfoque restaurado
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732391952
+    m_Localized: "Onda de repulsi\xF3n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732391953
+    m_Localized: Cuchillas guardianas
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732391954
+    m_Localized: "Cada nivel a\xF1ade una cuchilla que orbita el Horno C\xF3smico.
+      Cada impacto en el horno destruye una cuchilla."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732391955
+    m_Localized: "Punter\xEDa firme"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732391956
+    m_Localized: "Cada nivel a\xF1ade un 5 % de probabilidad de cr\xEDtico. En el
+      nivel 4, el 15 % de los cr\xEDticos se vuelven supercr\xEDticos."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732391957
+    m_Localized: Potencia de fuego
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732391958
+    m_Localized: "\xDAltimo disparo"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732391959
+    m_Localized: "El disparo que vac\xEDa el cargador inflige el doble de da\xF1o."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732391960
+    m_Localized: Luz nutrida
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732391961
+    m_Localized: "Mono se\xF1uelo"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732391962
+    m_Localized: "Al usar el impulso, dejas un se\xF1uelo que atrae a los enemigos
+      durante 10 s. Se recarga en 18 s."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732391963
+    m_Localized: Disparo disperso
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732391964
+    m_Localized: "Disparas dos proyectiles m\xE1s y gastas una bala extra. Cada proyectil
+      inflige el 60 % del da\xF1o normal."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732391965
+    m_Localized: Vigor solar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732391966
+    m_Localized: "Cada nivel a\xF1ade un punto de salud inicial y m\xE1xima."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732391967
+    m_Localized: Cosecha de almas
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732391968
+    m_Localized: Cada nivel aumenta un 5 % la probabilidad de obtener un alma. En
+      el nivel 4, todos los enemigos derrotados dejan un alma.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732391969
+    m_Localized: Paso libre
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732391970
+    m_Localized: Cada nivel aumenta un 5 % la velocidad de movimiento.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732391971
+    m_Localized: Horno reforzado
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732391972
+    m_Localized: Legado
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732391973
+    m_Localized: "Siete pilotos grabaron sus iniciales en la madera. A\xFAn queda
+      espacio."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732391974
+    m_Localized: "Tr\xEDada"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732391975
+    m_Localized: "Las tres luces azules responden a una se\xF1al del vac\xEDo."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732391976
+    m_Localized: Luz de luna
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732391977
+    m_Localized: Dos lunas en la plata. En el cielo solo queda una.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732391978
+    m_Localized: "\xC1mbar"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732391979
+    m_Localized: "Una gota de \xE9ter qued\xF3 atrapada bajo el oro. A veces se mueve."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732391980
+    m_Localized: "Coraz\xF3n carmes\xED"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732391981
+    m_Localized: El cristal late al ritmo del horno.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732391982
+    m_Localized: Sol poniente
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732391983
+    m_Localized: "El metal a\xFAn conserva el color del \xFAltimo atardecer en la
+      Tierra."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732391984
+    m_Localized: Escarcha
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732391985
+    m_Localized: Deja un rastro de cristales de hielo en el fondo de tu mochila.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732391986
+    m_Localized: "F\xE1cil  \xB7  Ciudad abandonada con pocos invasores. Aprende
+      a defender el Horno C\xF3smico."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732391987
+    m_Localized: "\xC9ter"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732391988
+    m_Localized: "Dif\xEDcil  \xB7  Glaciares y hordas densas. Usa el destello para
+      abrirte paso."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732391989
+    m_Localized: "Cristal fr\xEDo"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732391990
+    m_Localized: "Muy dif\xEDcil  \xB7  Ca\xF1ones estrechos y oleadas m\xE1s resistentes."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732391991
+    m_Localized: Polvo estelar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732391992
+    m_Localized: "Muy dif\xEDcil  \xB7  Llanuras infestadas y ataques constantes
+      al Horno C\xF3smico."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732391993
+    m_Localized: "Fragmento umbr\xEDo"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732391994
+    m_Localized: "Extrema  \xB7  La mayor zona para purificar. Prep\xE1rate para
+      un asedio prolongado."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732391995
+    m_Localized: "N\xFAcleo carmes\xED"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732391996
+    m_Localized: "Muy dif\xEDcil  \xB7  Valle abierto, poca luz y enemigos resistentes."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732391997
+    m_Localized: Granalita
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732391998
+    m_Localized: Almas
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732391999
+    m_Localized: "Asignaci\xF3n de teclas (beta)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392000
+    m_Localized: Aplicar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392001
+    m_Localized: "Vibraci\xF3n de c\xE1mara"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392002
+    m_Localized: Audio e idioma
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392003
+    m_Localized: "Frecuencia de actualizaci\xF3n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392004
+    m_Localized: Idioma
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392005
+    m_Localized: Volver
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392006
+    m_Localized: Posprocesado
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392007
+    m_Localized: Ajustes del juego
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392008
+    m_Localized: "Part\xEDculas de sangre"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392009
+    m_Localized: Monitor
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392010
+    m_Localized: Modo de ventana
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392011
+    m_Localized: "Men\xFA principal"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392012
+    m_Localized: Volumen de botones
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392013
+    m_Localized: "Volumen de m\xFAsica"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392014
+    m_Localized: "Ajustes de v\xEDdeo"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392015
+    m_Localized: "Distorsi\xF3n de lente"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392016
+    m_Localized: Volumen de efectos
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392017
+    m_Localized: "La c\xE1mara sigue al rat\xF3n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392018
+    m_Localized: "Cantidad de part\xEDculas"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392019
+    m_Localized: "Sincronizaci\xF3n vertical"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392020
+    m_Localized: "Resoluci\xF3n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392021
+    m_Localized: Gamma
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392022
+    m_Localized: PULSA ESPACIO PARA RECARGAR
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392023
+    m_Localized: Luz
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392024
+    m_Localized: "Autom\xE1tica"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392025
+    m_Localized: "Rayo de energ\xEDa"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392026
+    m_Localized: Disparo flotante
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392027
+    m_Localized: "Semiautom\xE1tica"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392028
+    m_Localized: "ARMER\xCDA"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392029
+    m_Localized: Volver
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392030
+    m_Localized: ARMAS DISPONIBLES
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392031
+    m_Localized: "Desbloquea m\xE1s armas en la estaci\xF3n de habilidades de la
+      nave."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392032
+    m_Localized: "DA\xD1O"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392033
+    m_Localized: TIROS/S
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392034
+    m_Localized: CARGADOR
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392035
+    m_Localized: RECARGA
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392036
+    m_Localized: DPS BASE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392037
+    m_Localized: Equipar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392038
+    m_Localized: EN USO
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392039
+    m_Localized: "Equipada para la pr\xF3xima misi\xF3n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392040
+    m_Localized: EQUIPADA
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392041
+    m_Localized: EQUIPAR
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392042
+    m_Localized: "No se pudo guardar tu selecci\xF3n."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392043
+    m_Localized: '{0} proyectiles por disparo'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392044
+    m_Localized: "R\xE1faga de {0} disparos"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392045
+    m_Localized: "{0}\nDa\xF1o {1}   \xB7   Cadencia {2}\nCargador {3}   \xB7   Recarga
+      {4}\nDPS base {5}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392046
+    m_Localized: "En comparaci\xF3n con {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392047
+    m_Localized: Restablecer mejoras de TINS
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392048
+    m_Localized: MEJORAS DE TINS
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392049
+    m_Localized: "Estaci\xF3n de misiones"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392050
+    m_Localized: "Armer\xEDa"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392051
+    m_Localized: Habilidades
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392052
+    m_Localized: Purifica los planetas indicados para desbloquear esta ruta.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392053
+    m_Localized: "Esta misi\xF3n no est\xE1 disponible."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392054
+    m_Localized: "No se pudo cargar la misi\xF3n."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392055
+    m_Localized: PURIFICADO
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392056
+    m_Localized: BLOQUEADO
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392057
+    m_Localized: "M\xC1X."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392058
+    m_Localized: Comprar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392059
+    m_Localized: Coste
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392060
+    m_Localized: No se pudo comprar {0}. Comprueba el coste.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392061
+    m_Localized: Has equipado {0}.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392062
+    m_Localized: Has mejorado {0}.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392063
+    m_Localized: "Habilidades restablecidas. Se descont\xF3 un {0} % de las almas."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392064
+    m_Localized: <color=#FFCB70>ALMAS</color>  {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392065
+    m_Localized: MISIONES {0}/{1}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392066
+    m_Localized: Requiere {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392067
+    m_Localized: Acariciar al gato
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392068
+    m_Localized: Materiales ilimitados
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392069
+    m_Localized: Rescatar al gato
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392070
+    m_Localized: "\xBFVolver a la batalla?"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392071
+    m_Localized: "Ya tienes recursos para comprar una mejora. \xBFQu\xE9 tal si vuelves
+      a la nave para hacerte m\xE1s fuerte antes de intentarlo de nuevo?"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392072
+    m_Localized: Volver a la nave
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392073
+    m_Localized: Reintentar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392074
+    m_Localized: Reintentar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392075
+    m_Localized: HORNO DESTRUIDO
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392076
+    m_Localized: DERROTA
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392077
+    m_Localized: Tiempo de defensa
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392078
+    m_Localized: Enemigos abatidos
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392079
+    m_Localized: 'Total obtenido   '
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392080
+    m_Localized: "ABORTANDO MISI\xD3N..."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392081
+    m_Localized: "Recogidas  {0:N0}   \xB7   Bonificaci\xF3n  +{1:N0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392082
+    m_Localized: Incluye las almas entregadas   {0:N0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392083
+    m_Localized: "EXPEDICI\xD3N COMPLETADA"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392084
+    m_Localized: Continuar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392085
+    m_Localized: Ver total
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392086
+    m_Localized: "Purificaci\xF3n  {0}/{1}    \xB7    Enemigos abatidos  {2:N0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392087
+    m_Localized: "Recogidas con entregas +{0}    Bonificaci\xF3n +{1}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392088
+    m_Localized: "Dep\xF3sitos +{0}     Victoria +{1}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392089
+    m_Localized: Cuadrado
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392090
+    m_Localized: E o Espacio
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392091
+    m_Localized: "ESPACIO   \xB7   CONTINUAR"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392092
+    m_Localized: '   CONTINUAR'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392093
+    m_Localized: "Cr\xE9ditos"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392094
+    m_Localized: Volver
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392095
+    m_Localized: "Configuraci\xF3n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392096
+    m_Localized: "S\xED, borrar todo"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392097
+    m_Localized: Borrar partida
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392098
+    m_Localized: Cancelar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392099
+    m_Localized: "Perder\xE1s todo el progreso de la campa\xF1a."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392100
+    m_Localized: "No se pudo borrar la partida. Int\xE9ntalo de nuevo."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392101
+    m_Localized: "Men\xFA principal"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392102
+    m_Localized: Jugar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392103
+    m_Localized: Continuar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392104
+    m_Localized: Salir
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392105
+    m_Localized: Misiones
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392106
+    m_Localized: "Expedici\xF3n en pausa"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392107
+    m_Localized: Reanudar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392108
+    m_Localized: "Configuraci\xF3n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392109
+    m_Localized: "Reiniciar misi\xF3n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392110
+    m_Localized: Volver a la base
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392111
+    m_Localized: "Men\xFA principal"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392112
+    m_Localized: "\xBFVolver a la base?"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392113
+    m_Localized: "Perder\xE1s las recompensas de este intento."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392114
+    m_Localized: Cancelar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392115
+    m_Localized: "M\xFAsica"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392116
+    m_Localized: Efectos
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392117
+    m_Localized: Volver
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392118
+    m_Localized: "Has ca\xEDdo en combate."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392119
+    m_Localized: Zona purificada.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392120
+    m_Localized: "El Horno C\xF3smico ha sido destruido."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392121
+    m_Localized: "MISI\xD3N COMPLETADA"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392122
+    m_Localized: "MISI\xD3N FINALIZADA"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392123
+    m_Localized: "\xA1Purificaci\xF3n completa! Entra en el haz de luz junto al Horno
+      C\xF3smico para volver a la nave."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392124
+    m_Localized: "Conservas las almas que entregaste al Horno C\xF3smico."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392125
+    m_Localized: "Entrega almas al Horno C\xF3smico \xB7 {0}/{1}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392126
+    m_Localized: "{0} recogidas + {1} de bonificaci\xF3n\n{2}{3}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392127
+    m_Localized: "Ya puedes comprar {0} en la estaci\xF3n de habilidades."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392128
+    m_Localized: EMBARCANDO
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392129
+    m_Localized: "EXTRACCI\xD3N AL ESTE  \xB7  {0} m"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392130
+    m_Localized: "EXTRACCI\xD3N AL OESTE  \xB7  {0} m"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392131
+    m_Localized: "EXTRACCI\xD3N AL NORTE  \xB7  {0} m"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392132
+    m_Localized: "EXTRACCI\xD3N AL SUR  \xB7  {0} m"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392133
+    m_Localized: CERCO
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392134
+    m_Localized: NORTE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392135
+    m_Localized: SUR
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392136
+    m_Localized: ESTE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392137
+    m_Localized: OESTE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392138
+    m_Localized: "\xDALTIMA OLEADA"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392139
+    m_Localized: OLEADA
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392140
+    m_Localized: "JEFE  \xB7  {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392141
+    m_Localized: PRIMERA ALMA
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392142
+    m_Localized: Pasa sobre el alma para recogerla.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392143
+    m_Localized: Cargando
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392144
+    m_Localized: "Ac\xE9rcate al Horno C\xF3smico para entregar almas, repararlo
+      y ampliar su luz."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392145
+    m_Localized: "El Horno C\xF3smico recupera un coraz\xF3n por cada 10 almas entregadas."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392146
+    m_Localized: "Explora la penumbra para encontrar dep\xF3sitos de recursos."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392147
+    m_Localized: "La barra superior indica cu\xE1nto crecer\xE1 la luz con las almas
+      que llevas."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392148
+    m_Localized: "Usa el destello para aturdir a los invasores. Mientras est\xE9n
+      aturdidos, reciben el doble de da\xF1o."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392149
+    m_Localized: "Consejo  \xB7  "
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392150
+    m_Localized: Pulsa Espacio para saltar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392151
+    m_Localized: Espacio o {0} para saltar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392152
+    m_Localized: Opciones
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392153
+    m_Localized: "Idioma  \xB7  Espa\xF1ol"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392154
+    m_Localized: Recursos infinitos
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392155
+    m_Localized: "S\xED"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392156
+    m_Localized: No
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392157
+    m_Localized: "Audio y v\xEDdeo"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392158
+    m_Localized: Volver
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392159
+    m_Localized: Sol restaurado
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392160
+    m_Localized: Sol apagado
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392161
+    m_Localized: Fuera de la demo
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392162
+    m_Localized: Bloqueado
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392163
+    m_Localized: Purificado
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392164
+    m_Localized: Disponible  {0}/{1}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392165
+    m_Localized: "Demo completada. \xA1Gracias por jugar!"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392166
+    m_Localized: No hay rutas disponibles.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392167
+    m_Localized: Ruta bloqueada.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392168
+    m_Localized: "Tutorial  \xB7  Protege el Horno C\xF3smico y entrega nueve almas
+      para desbloquear el destello."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392169
+    m_Localized: RUTA BLOQUEADA
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392170
+    m_Localized: PLANETA PURIFICADO
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392171
+    m_Localized: "MISI\xD3N DISPONIBLE"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392172
+    m_Localized: Iniciar defensa
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392173
+    m_Localized: "Iniciar misi\xF3n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392174
+    m_Localized: '{0}/{1} planetas purificados'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392175
+    m_Localized: "{0} \xB7 Primera luz"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392176
+    m_Localized: "{0} rutas abiertas. Elige una misi\xF3n."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392177
+    m_Localized: Ruta abierta a {0}.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392178
+    m_Localized: "{0} no est\xE1 disponible en la demo."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392179
+    m_Localized: Ruta bloqueada. Purifica {0} ({1}/{2}).
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392180
+    m_Localized: "Purificaci\xF3n  {0}/{1}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392181
+    m_Localized: E / ESPACIO
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392182
+    m_Localized: EXPEDICIONES
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392183
+    m_Localized: "Cada alma entregada genera una onda que aleja a los invasores del
+      Horno C\xF3smico."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392184
+    m_Localized: "Cada alma expande m\xE1s la luz. Purifica la zona con menos entregas."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392185
+    m_Localized: "El destello aturde en un cono. Los enemigos aturdidos reciben el
+      doble de da\xF1o. +{0:0.#} % de duraci\xF3n por nivel."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392186
+    m_Localized: "Cada nivel a\xF1ade {0:0.#}\xB0 al cono y un {1:0.#} % al alcance
+      base."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392188
+    m_Localized: "\u2212{0:0.#} % de tiempo de recarga base por nivel."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392190
+    m_Localized: El destello coloca una trampa giratoria durante 11 s. Se recarga
+      en {0:0.#} s.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392191
+    m_Localized: "+{0:0.#} de salud m\xE1xima del Horno C\xF3smico por nivel."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392192
+    m_Localized: "Todos los proyectiles infligen un {0:0.#} % m\xE1s de da\xF1o por
+      nivel."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392193
+    m_Localized: "M\xC1X."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392194
+    m_Localized: "10 almas entregadas = +1 coraz\xF3n del horno"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392195
+    m_Localized: REINICIAR
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392196
+    m_Localized: Elige una habilidad
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392197
+    m_Localized: Se equipa al comprarla.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392198
+    m_Localized: "Disponible en la armer\xEDa."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392199
+    m_Localized: "NIVEL M\xC1X."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392200
+    m_Localized: COMPRAR
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392201
+    m_Localized: REEMBOLSAR
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392202
+    m_Localized: Recursos insuficientes
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392203
+    m_Localized: ' nivel '
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392204
+    m_Localized: 'Requiere '
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392205
+    m_Localized: ' y '
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392206
+    m_Localized: ' o '
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392207
+    m_Localized: Requisito no disponible.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392208
+    m_Localized: La primera compra desbloquea el destello.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392209
+    m_Localized: "Bonificaci\xF3n actual  "
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392210
+    m_Localized: 'Actual   '
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392211
+    m_Localized: '
+
+      Siguiente   '
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392212
+    m_Localized: "Esta habilidad ya est\xE1 al m\xE1ximo."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392213
+    m_Localized: Compra no disponible.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392214
+    m_Localized: Recursos insuficientes.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392215
+    m_Localized: "Equipada para la pr\xF3xima misi\xF3n."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392216
+    m_Localized: ' mejorada.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392217
+    m_Localized: Cancelar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392218
+    m_Localized: Confirmar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392219
+    m_Localized: No hay niveles que reembolsar.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392220
+    m_Localized: "\xBFRestablecer todas las habilidades compradas?"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392221
+    m_Localized: "REINICIAR  +{0}\n<size=80%>Comisi\xF3n del {1} %</size>"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392222
+    m_Localized: "Nivel {0} \xB7 Activa"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392223
+    m_Localized: NIVEL {0}/{1}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392224
+    m_Localized: "DEVOLVER  +{0}\n<size=80%>Comisi\xF3n del {1} %</size>"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392225
+    m_Localized: Incompatible con {0}.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392226
+    m_Localized: Requiere {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392227
+    m_Localized: Probabilidad actual  {0:0.#} %
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392228
+    m_Localized: "\nEl {0:0.#} % de los cr\xEDticos son supercr\xEDticos."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392229
+    m_Localized: "\nPr\xF3ximo nivel  {0:0.#} % de cr\xEDtico."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392230
+    m_Localized: "+{0:0.#} % de da\xF1o"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039736586240
+    m_Localized: "{0:0.#} un./s \xB7 radio {1:0.#}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039736586241
+    m_Localized: "+{0:0.#} un./s de empuje m\xE1ximo"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039736586242
+    m_Localized: "+{0:0.#} % de duraci\xF3n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039736586243
+    m_Localized: "+{0:0.#}\xB0 y +{1:0.#} % de alcance"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039736586245
+    m_Localized: "\u2212{0:0.#} % de tiempo de recarga"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039736586246
+    m_Localized: +{0:0.#} % de velocidad
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039736586247
+    m_Localized: +{0:0.#} de salud
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039736586248
+    m_Localized: "+{0:0.#} de salud m\xE1xima del horno"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039736586249
+    m_Localized: +{0:0.#} carga de impulso
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039736586250
+    m_Localized: +{0:0.#} de alcance
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039736586252
+    m_Localized: '{0:0.#} % de probabilidad de disparo extra'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039736586253
+    m_Localized: +{0:0.#} % de radio por alma
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039736586254
+    m_Localized: +{0:0.#} % de probabilidad de obtener un alma
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039736586255
+    m_Localized: "Recibir\xE1s {0} almas tras la comisi\xF3n del {1} %.\nRecuperar\xE1s
+      todos los materiales."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039736586256
+    m_Localized: "\xBFReembolsar un nivel de {0}?"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039736586257
+    m_Localized: Reembolsa primero {0}.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039736586258
+    m_Localized: "+{0} almas tras la comisi\xF3n."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039736586259
+    m_Localized: "Almas devueltas con una comisi\xF3n del {0} %."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039736586260
+    m_Localized: Masa de ojos
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039736586261
+    m_Localized: "Sirena \xF3sea"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039736586262
+    m_Localized: "Ara\xF1a del eclipse"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039736586263
+    m_Localized: Reptador del bosque
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039736586264
+    m_Localized: Espina errante
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039736586265
+    m_Localized: Eclipse segmentado
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039736586266
+    m_Localized: Profeta de las brasas
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039736586267
+    m_Localized: Corola vigilante
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039736586268
+    m_Localized: Coloso de monitores
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039736586269
+    m_Localized: Sombra
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039736586270
+    m_Localized: Flotador
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039736586271
+    m_Localized: MAPA DE EXPEDICIONES
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039736586272
+    m_Localized: "\xC1RBOL DE HABILIDADES"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039736586273
+    m_Localized: RECOMPENSA POR VICTORIA
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039736586274
+    m_Localized: "Arrastra para mover  \xB7  Usa la rueda para acercar o alejar"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039736586275
+    m_Localized: Expediciones
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039736586276
+    m_Localized: Disponible
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039736586277
+    m_Localized: Purificado
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039736586278
+    m_Localized: Bloqueado
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039736586279
+    m_Localized: Centrar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039736586280
+    m_Localized: Arrastrar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039736586281
+    m_Localized: Cerrar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039736586282
+    m_Localized: CERRAR
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039736586283
+    m_Localized: Volver
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039736586284
+    m_Localized: VOLVER
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039736586285
+    m_Localized: Restablecer habilidades
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039736586286
+    m_Localized: REEMBOLSAR
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039736586287
+    m_Localized: COMPRAR
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039736586288
+    m_Localized: Completa Primera luz en Dumont 14b.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039736586289
+    m_Localized: "HORNO C\xD3SMICO"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039736586290
+    m_Localized: Paso de la Escarcha
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039736586291
+    m_Localized: Tres Vientos
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039736586292
+    m_Localized: Ojo Azul
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039736586293
+    m_Localized: Corona del Norte
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039736586294
+    m_Localized: "ABRIR DEP\xD3SITO"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039740780544
+    m_Localized: "<size=85%>Horno +1 coraz\xF3n  \xB7  Entregadas: {0}/{1}</size>"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039744974848
+    m_Localized: 'CRISTALES: {0}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2472808628224
+    m_Localized: "Configuraci\xF3n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2472837988352
+    m_Localized: "V\xEDdeo"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2472837988353
+    m_Localized: Efectos visuales
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2472837988354
+    m_Localized: Audio e idioma
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3786691133440
+    m_Localized: RECURSO OBTENIDO
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3786749853696
+    m_Localized: RECURSOS OBTENIDOS
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3786749853697
+    m_Localized: "DESTELLO   \xB7   ACIERTA EN LA MARCA"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3786749853698
+    m_Localized: "ESPACIO   \xB7   ACIERTA EN LA MARCA"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3786749853699
+    m_Localized: Reintentar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3786749853700
+    m_Localized: "\xA1PERFECTO!"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3786749853701
+    m_Localized: "\xA1GENIAL!"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3786749853702
+    m_Localized: "\xA1FALLO!"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3786749853703
+    m_Localized: "ESPACIO   \xB7   REINTENTAR"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3786749853704
+    m_Localized: PRUEBA COMPLETADA
+    m_Metadata:
+      m_Items: []
+  - m_Id: 11228430811136
+    m_Localized: Zoom
+    m_Metadata:
+      m_Items: []
+  references:
+    version: 2
+    RefIds:
+    - rid: 1316632538645254
+      type: {class: SmartFormatTag, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_Entries: 
+        m_SharedEntries:
+        - id: 1039732392187
+        - id: 1039732392189
+        - id: 1039736586244
+        - id: 1039736586251
+        - id: 1039736586295

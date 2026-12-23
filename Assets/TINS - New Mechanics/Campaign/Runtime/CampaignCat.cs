@@ -144,7 +144,7 @@ namespace TINS.Campaign
                 if (progress == null || !progress.rescued) continue;
                 int slot = residents.Count;
                 if (slot >= Stops.Length) break;
-                var cat = new CampaignCat(home + Stops[slot], hud, CampaignText.Pick("Fazer carinho", "Pet cat"), progress.catCoat);
+                var cat = new CampaignCat(home + Stops[slot], hud, CampaignText.Get("cat.pet.cat"), progress.catCoat);
                 cat.Animate(CampaignCat.Pose.Sleep);
                 residents.Add(new Resident { cat = cat, destination = slot, rest = 2f + slot * .85f });
             }

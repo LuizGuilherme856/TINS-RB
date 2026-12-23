@@ -34,7 +34,6 @@ namespace TINS.Campaign
         private Action onClosed;
         private PlayerInputHandler player;
         private PopupTutorialManager template;
-        private PopupTutorialData hint;
         private TMP_Text body;
         private TMP_Text advance;
         private GameObject previousSelection;
@@ -62,8 +61,7 @@ namespace TINS.Campaign
                 return false;
 
             var template = FindFirstObjectByType<PopupTutorialManager>(FindObjectsInactive.Include);
-            var data = Resources.Load<PopupTutorialData>("Journey/" + key);
-            if (template == null || data == null)
+            if (template == null || string.IsNullOrEmpty(CampaignText.Find("journey." + key)))
             {
                 Debug.LogError("Dica de campanha indisponível: " + key);
                 return false;
@@ -77,7 +75,6 @@ namespace TINS.Campaign
             modal.hintKey = key;
             modal.onClosed = onClosed;
             modal.template = template;
-            modal.hint = data;
             modal.target = target;
             modal.belowTarget = belowTarget;
             modal.targetPoint = targetPoint;
@@ -150,7 +147,7 @@ namespace TINS.Campaign
         {
             var text = new GameObject(name, typeof(RectTransform), typeof(TextMeshProUGUI)).GetComponent<TextMeshProUGUI>();
             Place(text.rectTransform, parent, at, size);
-            text.font = style.font;
+            text.font = CampaignText.Face(style.font);
             text.spriteAsset = style.spriteAsset;
             text.color = style.color;
             text.fontSize = fontSize;
@@ -172,18 +169,18 @@ namespace TINS.Campaign
         private void RefreshPrompt()
         {
             var device = player != null ? player.CurrentPromptDevice : InputPromptDeviceType.KeyboardMouse;
-            string message = hint.GetDescription(CampaignText.Current);
+            string message = CampaignText.Get("journey." + hintKey);
             const string interact = "{INTERACTION_BUTTON}";
             string reload = device switch
             {
                 InputPromptDeviceType.KeyboardMouse => "R",
-                InputPromptDeviceType.PlayStation => CampaignText.Pick("Quadrado", "Square"),
+                InputPromptDeviceType.PlayStation => CampaignText.Get("journey.popup.square"),
                 InputPromptDeviceType.NintendoSwitch => "Y",
                 _ => "X"
             };
             message = message.Replace("{RELOAD_KEY}", reload)
                 .Replace("{TIMING_KEY}", device == InputPromptDeviceType.KeyboardMouse
-                    ? CampaignText.Pick("E ou Espaço", "E or Space") : interact);
+                    ? CampaignText.Get("journey.popup.e.or.space") : interact);
             bool keyboard = device == InputPromptDeviceType.KeyboardMouse && message.Contains(interact);
             if (interactionKey) interactionKey.gameObject.SetActive(false);
             if (keyboard)
@@ -205,8 +202,8 @@ namespace TINS.Campaign
             else body.text = template.ReplaceButtonPlaceholders(message, device, frameTextPrompts: true);
             // Keep submit inside the modal even while the pointer has no button focused.
             advance.text = device == InputPromptDeviceType.KeyboardMouse
-                ? CampaignText.Pick("ESPAÇO   ·   CONTINUAR", "SPACE   ·   CONTINUE")
-                : template.ReplaceButtonPlaceholders("{INTERACTION_BUTTON}", device) + CampaignText.Pick("   CONTINUAR", "   CONTINUE");
+                ? CampaignText.Get("journey.popup.space.continue")
+                : template.ReplaceButtonPlaceholders("{INTERACTION_BUTTON}", device) + CampaignText.Get("journey.popup.continue");
             EventSystem.current?.SetSelectedGameObject(gameObject);
         }
 

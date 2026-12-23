@@ -13,14 +13,30 @@ MonoBehaviour:
   m_Name: Localization-Assets-Shared
   m_EditorClassIdentifier: 
   m_GroupName: Localization-Assets-Shared
-  m_Data:
-    m_SerializedData: []
   m_GUID: 7c03706470deecf4f9f6d367af053c00
   m_SerializeEntries:
-  - m_GUID: ef682dc718fab4f48a51a6feda4ae1bc
-    m_Address: Assets/Packages B/Localization Settings/Tables/Menu&UI Shared Data.asset
+  - m_GUID: 44caca42a2c60bb4394ada3e01a95acd
+    m_Address: TinsUILatin
+    m_ReadOnly: 1
+    m_SerializedLabels:
+    - Locale-de
+    - Locale-en
+    - Locale-es-ES
+    - Locale-fr
+    - Locale-pl
+    - Locale-pt-BR
+    - Locale-ru
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 487f727348b9a8442b20d4b95108b673
+    m_Address: Assets/Localization/CampaignFonts Shared Data.asset
     m_ReadOnly: 1
     m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: fd462a97ca228234e9c463dd55e4d204
+    m_Address: Assets/Localization/Campaign Shared Data.asset
+    m_ReadOnly: 1
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
   m_ReadOnly: 1
   m_Settings: {fileID: 11400000, guid: ae1b2e4c37811f94f8cbbda358f7253e, type: 2}
   m_SchemaSet:

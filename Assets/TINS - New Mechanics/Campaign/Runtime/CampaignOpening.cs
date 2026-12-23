@@ -130,7 +130,7 @@ namespace TINS.Campaign
             label.transform.SetParent(transform, false);
             UIChrome.Place(label.rectTransform, Vector2.right, -208, 38, 360, 36);
             string button = Gamepad.current?.buttonSouth.shortDisplayName;
-            label.text = string.IsNullOrEmpty(button) ? CampaignText.Pick("Espaço para pular", "Press Space to skip") : (CampaignText.English ? $"Space or {button} to skip" : $"Espaço ou {button} para pular");
+            label.text = string.IsNullOrEmpty(button) ? CampaignText.Get("opening.press.space.to.skip") : CampaignText.Format("opening.space.or.to.skip", button);
             UIChrome.Type(label, 20, false, UIChrome.T.secondary);
             label.alignment = TextAlignmentOptions.MidlineRight;
             label.raycastTarget = false;

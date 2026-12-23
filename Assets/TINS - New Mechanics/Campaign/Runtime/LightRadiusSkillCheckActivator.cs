@@ -182,7 +182,7 @@ public sealed class LightRadiusSkillCheckActivator : MonoBehaviour
         if (interactionTextBox == null)
             interactionTextBox = FindFirstObjectByType<GeneralTextBoxUI>();
         if (interactionTextBox != null)
-            interactionTextBox.SetText(rechargePrompt);
+            interactionTextBox.SetText(CampaignText.Find("hud.recharge") ?? rechargePrompt);
     }
 
     private void HideRechargePrompt()

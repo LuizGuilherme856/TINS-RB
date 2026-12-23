@@ -13,7 +13,7 @@ namespace TINS.Campaign
         private const string ResourceFolder = "Mission Travel/";
         // The engine swell starts at 975 ms (frame 13) and fades over the last 400 ms of the shot.
         private const int FlightSoundFrame = 13;
-        private static string LoadingText => CampaignText.Pick("Carregando", "Loading");
+        private static string LoadingText => CampaignText.Get("mission.vignette.loading");
         private const string LoadingDots = "...";
 
         private static CampaignMissionVignette active;
@@ -249,16 +249,16 @@ namespace TINS.Campaign
         {
             var profile = CampaignBaseController.Active?.Profile;
             if (profile == null || !profile.IntroVictoryClaimed)
-                return CampaignText.Pick("Aproxime-se da Fornalha Cósmica para entregar as almas, curá-la e expandir a luz.", "Approach the Cosmic Furnace to deliver souls, heal it and expand its light.");
+                return CampaignText.Get("mission.vignette.approach.the.cosmic.furnace.to.deliver");
 
             // Cycle between flights, keeping the same line throughout a load.
             int index = nextTip++ % (profile.HasFlash ? 4 : 3);
             return index switch
             {
-                0 => CampaignText.Pick("A cada 10 almas entregues, a Fornalha Cósmica recupera um coração.", "The Cosmic Furnace recovers one heart for every 10 souls delivered."),
-                1 => CampaignText.Pick("Explore a penumbra para encontrar depósitos de recursos.", "Explore the shadows to find resource caches."),
-                2 => CampaignText.Pick("A barra no topo mostra até onde a luz vai crescer com as almas que você carrega.", "The top bar shows how far your carried souls will expand the light."),
-                _ => CampaignText.Pick("Use o Flash para atordoar os invasores. Eles recebem o dobro de dano enquanto estão atordoados.", "Use Flash to stun invaders. Stunned enemies take double damage.")
+                0 => CampaignText.Get("mission.vignette.the.cosmic.furnace.recovers.one.heart"),
+                1 => CampaignText.Get("mission.vignette.explore.the.shadows.to.find.resource"),
+                2 => CampaignText.Get("mission.vignette.the.top.bar.shows.how.far"),
+                _ => CampaignText.Get("mission.vignette.use.flash.to.stun.invaders.stunned")
             };
         }
 
@@ -284,7 +284,7 @@ namespace TINS.Campaign
             matte.raycastTarget = true;
 
             var label = AddLayer<TextMeshProUGUI>(overlay.transform, "Loading Label");
-            if (font != null) label.font = font;
+            if (font != null) label.font = CampaignText.Face(font);
             label.text = LoadingText + LoadingDots;
             label.fontSize = 30f;
             label.fontStyle = FontStyles.Bold;
@@ -304,7 +304,7 @@ namespace TINS.Campaign
             if (!string.IsNullOrEmpty(tip))
             {
                 var hint = AddLayer<TextMeshProUGUI>(overlay.transform, "Dica de viagem");
-                hint.text = CampaignText.Pick("Dica: ", "Tip  ·  ") + tip;
+                hint.text = CampaignText.Get("mission.vignette.tip") + tip;
                 UIChrome.Place(hint.rectTransform, Vector2.zero, 488, 48, 900, 62);
                 UIChrome.Type(hint, 23, false, UIChrome.T.secondary);
                 hint.alignment = TextAlignmentOptions.MidlineLeft;

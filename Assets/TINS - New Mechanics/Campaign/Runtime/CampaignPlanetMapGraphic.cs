@@ -76,7 +76,7 @@ namespace TINS.Campaign
             }
             if (sunStatus != null)
             {
-                sunStatus.text = lit ? CampaignText.Pick("Sol restaurado", "Sun restored") : CampaignText.Pick("Sol apagado", "Extinguished sun");
+                sunStatus.text = lit ? CampaignText.Get("planet.map.graphic.sun.restored") : CampaignText.Get("planet.map.graphic.extinguished.sun");
                 sunStatus.color = lit ? new Color32(255, 212, 115, 255) : blocked;
                 if (sun)
                 {

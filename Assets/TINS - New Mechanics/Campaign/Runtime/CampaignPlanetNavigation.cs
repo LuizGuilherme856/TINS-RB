@@ -266,15 +266,15 @@ namespace TINS.Campaign
             }
 
             if (campaignProgress != null)
-                campaignProgress.text = (CampaignText.English ? $"{purifiedCount}/{playableCount} planets purified" : $"{purifiedCount}/{playableCount} planetas purificados");
+                campaignProgress.text = CampaignText.Format("planet.navigation.planets.purified", purifiedCount, playableCount);
             // The demo completes after Kepler. Restoring the sun still requires the full campaign.
             bool allPurified = Array.TrueForAll(catalog.planets, p => p != null && profile.IsPurified(p));
             if (mapHint != null)
-                mapHint.text = !profile.IntroVictoryClaimed && firstAvailable != null ? (CampaignText.English ? $"{firstAvailable.displayName} · First light" : $"{firstAvailable.displayName} · Primeira luz")
-                    : purifiedCount == playableCount ? CampaignText.Pick("Demo concluída. Obrigado por jogar!", "Demo complete. Thank you for playing!")
-                    : availableCount > 1 ? (CampaignText.English ? $"{availableCount} routes open. Choose a mission." : $"{availableCount} rotas abertas. Escolha a próxima expedição.")
-                    : firstAvailable != null ? (CampaignText.English ? $"Route open to {firstAvailable.displayName}." : $"Rota aberta para {firstAvailable.displayName}.")
-                    : CampaignText.Pick("Nenhuma rota de expedição disponível.", "No routes available.");
+                mapHint.text = !profile.IntroVictoryClaimed && firstAvailable != null ? CampaignText.Format("planet.navigation.first.light", firstAvailable.displayName)
+                    : purifiedCount == playableCount ? CampaignText.Get("planet.navigation.demo.complete.thank.you.for.playing")
+                    : availableCount > 1 ? CampaignText.Format("planet.navigation.routes.open.choose.a.mission", availableCount)
+                    : firstAvailable != null ? CampaignText.Format("planet.navigation.route.open.to", firstAvailable.displayName)
+                    : CampaignText.Get("planet.navigation.no.routes.available");
             routeChart?.ShowSun(allPurified);
         }
 
@@ -290,8 +290,7 @@ namespace TINS.Campaign
             if (!planet.AvailableInDemo)
             {
                 CampaignAudio.Request(CampaignCue.Error);
-                if (mapHint) mapHint.text = CampaignText.Pick($"{planet.displayName} não está disponível na demo.",
-                    $"{planet.displayName} is not available in the demo.");
+                if (mapHint) mapHint.text = CampaignText.Format("planet.navigation.is.not.available.in.the.demo", planet.displayName);
                 return;
             }
             if (PendingRoute(index)) return;
@@ -301,8 +300,8 @@ namespace TINS.Campaign
                 CampaignPlanet required = profile.FirstUnpurifiedPrerequisite(catalog, index);
                 if (mapHint != null)
                     mapHint.text = required != null
-                        ? (CampaignText.English ? $"Route locked. Purify {required.displayName} ({profile.MissionsOn(required.id)}/{required.missionsToPurify})." : $"Rota bloqueada. Purifique {required.displayName} ({profile.MissionsOn(required.id)}/{required.missionsToPurify}).")
-                        : CampaignText.Pick("Rota bloqueada.", "Route locked.");
+                        ? CampaignText.Format("planet.navigation.route.locked.purify", required.displayName, profile.MissionsOn(required.id), required.missionsToPurify)
+                        : CampaignText.Get("planet.navigation.route.locked");
                 return;
             }
             if (!profile.IntroVictoryClaimed && index == 0)
@@ -335,13 +334,11 @@ namespace TINS.Campaign
             detailImage.sprite = icePreview ? icePreview : marker.DetailImage;
             planetName.text = planet.displayName;
             bool intro = !profile.IntroVictoryClaimed && planet.id == "velaria";
-            description.text = intro ? CampaignText.Pick("Tutorial  ·  Proteja a Fornalha Cósmica e entregue nove almas para obter o Flash.", "Tutorial  ·  Protect the Cosmic Furnace and deliver nine souls to unlock Flash.") : CampaignText.Pick(planet.description,
-                planet.id == "velaria" ? "Easy  ·  An abandoned city with few invaders. Learn to defend the Cosmic Furnace."
-                : "Hard  ·  Glaciers and dense hordes. Use Flash to clear a path.");
+            description.text = intro ? CampaignText.Get("planet.intro.description") : CampaignText.Find("planet." + planet.id + ".description") ?? planet.description;
             int minimum = intro ? CampaignProfile.IntroVictoryBonus + CampaignMissionTutorial.SoulGoal : planet.victorySouls;
             rewards.text = CampaignCatalog.Amount("almas", minimum) + "     " +
                 (intro ? "" : CampaignCatalog.Amount(planet.rewardResourceId, planet.rewardPerMission));
-            progress.text = (CampaignText.English ? $"Purification  {profile.MissionsOn(planet.id)}/{planet.missionsToPurify}" : $"Purificação  {profile.MissionsOn(planet.id)}/{planet.missionsToPurify}");
+            progress.text = CampaignText.Format("planet.navigation.purification", profile.MissionsOn(planet.id), planet.missionsToPurify);
             launchButton.interactable = true;
             if (detailMeter != null)
             {
@@ -355,16 +352,16 @@ namespace TINS.Campaign
                 detailStatus.color = DestinationColor(marker.State);
                 detailStatus.text = marker.State switch
                 {
-                    CampaignDestinationState.Locked => CampaignText.Pick("ROTA BLOQUEADA", "ROUTE LOCKED"),
-                    CampaignDestinationState.Purified => CampaignText.Pick("PLANETA PURIFICADO", "PLANET PURIFIED"),
-                    _ => CampaignText.Pick("EXPEDIÇÃO DISPONÍVEL", "MISSION AVAILABLE")
+                    CampaignDestinationState.Locked => CampaignText.Get("planet.navigation.route.locked.caps"),
+                    CampaignDestinationState.Purified => CampaignText.Get("planet.navigation.planet.purified"),
+                    _ => CampaignText.Get("planet.navigation.mission.available")
                 };
             }
             if (launchButton.GetComponentInChildren<TMP_Text>() is TMP_Text launchLabel)
             {
                 launchLabel.text = marker.State == CampaignDestinationState.Purified
-                    ? CampaignText.Pick("Iniciar missão de defesa", "Start Defense Mission")
-                    : CampaignText.Pick("Iniciar missão", "Start mission");
+                    ? CampaignText.Get("planet.navigation.start.defense.mission")
+                    : CampaignText.Get("planet.navigation.start.mission");
                 launchLabel.enableAutoSizing = true;
                 launchLabel.fontSizeMin = 18f;
             }

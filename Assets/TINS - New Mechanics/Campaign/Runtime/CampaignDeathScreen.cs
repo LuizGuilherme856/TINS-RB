@@ -32,10 +32,10 @@ namespace TINS.Campaign
         {
             screenCanvas = GetComponent<Canvas>();
             retryButton = Instantiate(returnButton, summary.transform, false);
-            retryButton.name = CampaignText.Pick("Tentar de novo", "Try again");
+            retryButton.name = CampaignText.Get("death.screen.try.again");
             retryButton.GetComponentInChildren<TMP_Text>(true).text = retryButton.name;
             CampaignButtonFeedback.Attach(retryButton);
-            returnButton.GetComponentInChildren<TMP_Text>(true).text = CampaignText.Pick("Voltar à nave", "Return to ship");
+            returnButton.GetComponentInChildren<TMP_Text>(true).text = CampaignText.Get("defeat.upgrade.ship");
             CampaignButtonFeedback.Attach(returnButton);
             retryButton.onClick.AddListener(() => Continue(true));
             returnButton.onClick.AddListener(() => Continue(false));
@@ -65,7 +65,7 @@ namespace TINS.Campaign
             shade.transform.SetSiblingIndex(summary.transform.GetSiblingIndex());
             shade.gameObject.SetActive(false);
 
-            reason.text = towerDestroyed ? CampaignText.Pick("FORNALHA DESTRUÍDA", "FURNACE DESTROYED") : CampaignText.Pick("VOCÊ FOI DERROTADO", "DEFEAT");
+            reason.text = towerDestroyed ? CampaignText.Get("death.screen.furnace.destroyed") : CampaignText.Get("death.screen.defeat");
             Place(reason.rectTransform, top, 0, -52, 860, 60);
             Type(reason, 44, true, T.danger);
             Shadow(reason);
@@ -93,8 +93,8 @@ namespace TINS.Campaign
             }
 
             var defense = Card("Defesa", -222);
-            Label(defense, CampaignText.Pick("Tempo de defesa", "Defense time"), -102, 22, 190, 22, T.secondary);
-            Label(defense, CampaignText.Pick("Inimigos abatidos", "Enemies slain"), 102, 22, 190, 22, T.secondary);
+            Label(defense, CampaignText.Get("death.screen.defense.time"), -102, 22, 190, 22, T.secondary);
+            Label(defense, CampaignText.Get("death.screen.enemies.slain"), 102, 22, 190, 22, T.secondary);
             var clock = Label(defense, "00:00", -102, -14, 190, 35, T.ink);
             var kills = Label(defense, "0", 102, -14, 190, 35, T.ink);
             var divider = Layer(defense, "Divisor", T.muted);
@@ -103,10 +103,10 @@ namespace TINS.Campaign
             var expedition = Card("Expedição", 222);
             int collected = mission.SoulsCollected;
             Label(expedition, mission.Planet.displayName, 0, 30, 388, 25, T.gold);
-            Label(expedition, (CampaignText.English ? $"Collected  {collected:N0}     ·     Bonus  +{souls - collected:N0}" : $"Coleta  {collected:N0}     ·     Bônus  +{souls - collected:N0}"), 0, 0, 388, 23, T.ink);
-            Label(expedition, (CampaignText.English ? $"Includes delivered souls   {mission.SoulsDelivered:N0}" : $"Almas entregues já incluídas   {mission.SoulsDelivered:N0}"), 0, -29, 388, 19, T.secondary);
+            Label(expedition, CampaignText.Format("death.screen.collected.bonus", collected, souls - collected), 0, 0, 388, 23, T.ink);
+            Label(expedition, CampaignText.Format("death.screen.includes.delivered.souls", mission.SoulsDelivered), 0, -29, 388, 19, T.secondary);
 
-            reward.text = CampaignText.Pick("Ganho total   ", "Total earned   ") + CampaignCatalog.ResourceIcon("almas") + $"+{souls:N0}";
+            reward.text = CampaignText.Get("death.screen.total.earned") + CampaignCatalog.ResourceIcon("almas") + $"+{souls:N0}";
             if (!string.IsNullOrEmpty(materials)) reward.text += $"   {materials}";
             Place(reward.rectTransform, bottom, 0, 116, 844, 44);
             Type(reward, 31, true, T.light);
@@ -118,7 +118,7 @@ namespace TINS.Campaign
 
             IEnumerator Sequence()
             {
-                var abort = Label((RectTransform)transform, CampaignText.Pick("ABORTANDO MISSÃO...", "ABORTING MISSION..."),
+                var abort = Label((RectTransform)transform, CampaignText.Get("death.screen.aborting.mission"),
                     0, 0, 820, 32, T.danger);
                 Place(abort.rectTransform, bottom, 0, 78, 820, 52);
                 abort.raycastTarget = false;
@@ -207,45 +207,10 @@ namespace TINS.Campaign
             Place(card.rectTransform, Center, 0, 0, 740, 316);
             Panel(card);
 
-            // The original settings menu also supports Spanish and Chinese.
-            var language = CampaignText.Current;
-            TMP_FontAsset chineseFont = null;
-            int saved = PlayerPrefs.GetInt("language", 0);
-            if (saved == 3) language = Language.spanish;
-            if (saved == 1)
-            {
-                foreach (var source in Resources.FindObjectsOfTypeAll<LanguageData>())
-                {
-                    if (source.currentLanguage != Language.chinese || !source.GetFont()) continue;
-                    chineseFont = source.GetFont();
-                    language = Language.chinese;
-                    break;
-                }
-            }
-
-            var (title, message, ship, again) = language switch
-            {
-                Language.portuguese => ("Voltar à batalha?",
-                    "Você já tem recursos para comprar uma melhoria. Que tal voltar à nave, ficar mais forte e tentar de novo?",
-                    "Voltar à nave", "Tentar novamente"),
-                Language.spanish => ("¿Volver a la batalla?",
-                    "Ya tienes recursos para comprar una mejora. ¿Qué tal si vuelves a la nave para hacerte más fuerte antes de intentarlo de nuevo?",
-                    "Volver a la nave", "Reintentar"),
-                Language.chinese => ("重返战场？",
-                    "你已有足够的资源购买升级。要不要先回飞船提升实力，再来挑战？",
-                    "返回飞船", "再试一次"),
-                _ => ("Back to battle?",
-                    "You can afford an upgrade. Why not return to the ship and get stronger before your next attempt?",
-                    "Return to ship", "Try again")
-            };
-
-            void SetText(TMP_Text label, string text)
-            {
-                label.text = text;
-                if (!chineseFont) return;
-                label.font = chineseFont;
-                label.fontSharedMaterial = chineseFont.material;
-            }
+            var title = CampaignText.Get("defeat.upgrade.title");
+            var message = CampaignText.Get("defeat.upgrade.message");
+            var ship = CampaignText.Get("defeat.upgrade.ship");
+            var again = CampaignText.Get("defeat.upgrade.again");
 
             void Caption(string text, int y, int height, bool heading)
             {
@@ -256,7 +221,6 @@ namespace TINS.Campaign
                 label.raycastTarget = false;
                 label.text = text;
                 Type(label, heading ? 34 : 25, heading, heading ? T.gold : T.ink);
-                SetText(label, text);
             }
 
             Caption(title, 102, 52, true);
@@ -267,7 +231,7 @@ namespace TINS.Campaign
             {
                 button.transform.SetParent(card.transform, false);
                 Place((RectTransform)button.transform, Center, x, -95, 300, 56);
-                SetText(button.GetComponentInChildren<TMP_Text>(true), text);
+                button.GetComponentInChildren<TMP_Text>(true).text = text;
             }
 
             MoveAction(returnButton, ship, -160);

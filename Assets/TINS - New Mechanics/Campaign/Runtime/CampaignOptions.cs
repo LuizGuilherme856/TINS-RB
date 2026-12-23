@@ -67,10 +67,13 @@ namespace TINS.Campaign
             EventSystem.current?.SetSelectedGameObject(language.gameObject);
         }
 
+        private void OnEnable() => UnityEngine.Localization.Settings.LocalizationSettings.SelectedLocaleChanged += LocaleChanged;
+        private void OnDisable() => UnityEngine.Localization.Settings.LocalizationSettings.SelectedLocaleChanged -= LocaleChanged;
+        private void LocaleChanged(UnityEngine.Localization.Locale locale) => Refresh();
+
         private void ChangeLanguage()
         {
             CampaignText.ChangeLanguage();
-            Refresh();
         }
 
         private void ToggleResources()
@@ -81,13 +84,18 @@ namespace TINS.Campaign
 
         private void Refresh()
         {
-            heading.text = CampaignText.Pick("Opções", "Options");
-            languageText.text = CampaignText.Pick("Idioma  ·  Português", "Language  ·  English");
-            resources.text = CampaignText.Pick("Recursos infinitos", "Infinite resources") + "  ·  " +
-                (InfiniteResources ? CampaignText.Pick("Sim", "On") : CampaignText.Pick("Não", "Off"));
-            resources.color = InfiniteResources ? T.light : T.ink;
-            settings.text = CampaignText.Pick("Áudio e vídeo", "Audio and video");
-            back.text = CampaignText.Pick("Voltar", "Back");
+            heading.text = CampaignText.Get("options.title");
+            languageText.text = CampaignText.Get("options.language");
+            resources.text = CampaignText.Get("options.infinite.resources") + "  ·  " +
+                (InfiniteResources ? CampaignText.Get("options.on") : CampaignText.Get("options.off"));
+
+            settings.text = CampaignText.Get("options.audio.and.video");
+            back.text = CampaignText.Get("options.back");
+            Type(heading, heading.fontSizeMax, true, heading.color);
+            Type(languageText, 24, true);
+            Type(resources, 24, true, InfiniteResources ? T.light : T.ink);
+            Type(settings, 24, true);
+            Type(back, 24, true);
         }
     }
 }

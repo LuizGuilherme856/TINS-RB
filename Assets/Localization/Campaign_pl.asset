@@ -1,0 +1,1638 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e9620f8c34305754d8cc9a7e49e852d9, type: 3}
+  m_Name: Campaign_pl
+  m_EditorClassIdentifier: Unity.Localization::UnityEngine.Localization.Tables.StringTable
+  m_LocaleId:
+    m_Code: pl
+  m_SharedData: {fileID: 11400000, guid: fd462a97ca228234e9c463dd55e4d204, type: 2}
+  m_Metadata:
+    m_Items:
+    - rid: 1316632538645260
+  m_TableData:
+  - m_Id: 1039732392187
+    m_Localized: "\u0141adunki b\u0142ysku: +{0:0.#} co poziom."
+    m_Metadata:
+      m_Items:
+      - rid: 1316632538645260
+  - m_Id: 1039732392189
+    m_Localized: "Pokonanie elity lub bossa odnawia \u0142adunki b\u0142ysku (+{0:0.#},
+      do limitu)."
+    m_Metadata:
+      m_Items:
+      - rid: 1316632538645260
+  - m_Id: 1039736586244
+    m_Localized: "\u0141adunki +{0:0.#}"
+    m_Metadata:
+      m_Items:
+      - rid: 1316632538645260
+  - m_Id: 1039736586251
+    m_Localized: 'Ostrza: {0:0.#}'
+    m_Metadata:
+      m_Items:
+      - rid: 1316632538645260
+  - m_Id: 1039736586295
+    m_Localized: " Zebrano: {0}\n<color=#8CECE2>Przy sobie: {1}   \xB7   Oddano:
+      {2}</color>"
+    m_Metadata:
+      m_Items:
+      - rid: 1316632538645260
+  - m_Id: 1039640117248
+    m_Localized: "Podejd\u017A i naci\u015Bnij {INTERACTION_BUTTON}, by otworzy\u0107
+      skrytk\u0119. Gdy wska\u017Anik dotrze do celu, naci\u015Bnij {TIMING_KEY}."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039724003328
+    m_Localized: "Dzi\u0119kujemy za gr\u0119 i gratulujemy uko\u0144czenia wersji
+      demo! Prace nad There Is No Sun wci\u0105\u017C trwaj\u0105."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039728197632
+    m_Localized: "Odblokowano zryw! Rusz w wybranym kierunku i naci\u015Bnij {DASH_BUTTON},
+      by zrobi\u0107 unik."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039728197633
+    m_Localized: "Wyceluj i naci\u015Bnij {MELEE_BUTTON}, by og\u0142uszy\u0107 naje\u017Ad\u017Ac\xF3w.
+      Zu\u017Cyj wszystkie \u0142adunki, by po\u0107wiczy\u0107 idealne \u0142adowanie."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039728197634
+    m_Localized: "B\u0142ysk og\u0142usza wrog\xF3w w sto\u017Cku \u015Bwiat\u0142a.
+      Wyceluj i naci\u015Bnij {MELEE_BUTTON}. Ka\u017Cde u\u017Cycie zu\u017Cywa
+      jeden \u0142adunek nad postaci\u0105."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039728197635
+    m_Localized: "Brak \u0142adunk\xF3w b\u0142ysku? Naci\u015Bnij {MELEE_BUTTON}
+      teraz, gdy kryszta\u0142 jest \u017C\xF3\u0142ty, aby odzyska\u0107 wszystkie."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039728197636
+    m_Localized: "Og\u0142uszeni wrogowie otrzymuj\u0105 podw\xF3jne obra\u017Cenia.
+      Atakuj, p\xF3ki s\u0105 bezbronni! Dzia\u0142a te\u017C na boss\xF3w."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039728197637
+    m_Localized: "Wyceluj i naci\u015Bnij {FIRE_BUTTON}, aby strzeli\u0107. Naci\u015Bnij
+      {RELOAD_KEY}, aby prze\u0142adowa\u0107, zanim opr\xF3\u017Cnisz magazynek."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039728197638
+    m_Localized: "Bro\u0144 Kosmicznego Pieca przed naje\u017Ad\u017Acami."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039728197639
+    m_Localized: "Podejd\u017A do Kosmicznego Pieca, by odda\u0107 dusze. Pierwsza
+      naprawia piec i zwi\u0119ksza zasi\u0119g \u015Bwiat\u0142a. Zachowujesz wszystkie
+      oddane dusze."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039728197640
+    m_Localized: "Serca u g\xF3ry pokazuj\u0105 wytrzyma\u0142o\u015B\u0107 Kosmicznego
+      Pieca."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039728197641
+    m_Localized: "Ka\u017Cda wygrana wype\u0142nia jeden segment pod planet\u0105.
+      Wype\u0142nij cztery na Dumont 14b, by otworzy\u0107 drog\u0119 na Kepler 33b."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039728197642
+    m_Localized: "Mapa holograficzna to terminal misji. Podejd\u017A i naci\u015Bnij
+      {INTERACTION_BUTTON}, by wybra\u0107 planet\u0119 i rozpocz\u0105\u0107 misj\u0119."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039728197643
+    m_Localized: "Wydaj dusze w terminalu umiej\u0119tno\u015Bci, aby odblokowa\u0107
+      b\u0142ysk. Wr\xF3\u0107 do mapy, aby rozpocz\u0105\u0107 kolejn\u0105 misj\u0119."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039728197644
+    m_Localized: "Czasem trzeba kilku pr\xF3b. Zachowujesz wszystkie zebrane dusze,
+      tak\u017Ce te oddane. Kup ulepszenia przy konsoli i spr\xF3buj ponownie."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039728197645
+    m_Localized: "Im bardziej oczyszczasz planet\u0119, tym zacieklej walcz\u0105
+      naje\u017Ad\u017Acy. Podczas ostatniej obrony Dumont 14b b\u0119dzie wi\u0119cej
+      wrog\xF3w."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039728197646
+    m_Localized: "Od nast\u0119pnej misji ka\u017Cde 10 oddanych dusz przywraca Kosmicznemu
+      Piecowi jedno serce. Na statku nadal mo\u017Cesz wyda\u0107 te dusze na ulepszenia."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732391936
+    m_Localized: "Wie\u017Cyczka z ostrzami"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732391937
+    m_Localized: "Magnes na kryszta\u0142y"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732391938
+    m_Localized: "Przyci\u0105ga lu\u017Ane kryszta\u0142y z wi\u0119kszej odleg\u0142o\u015Bci.
+      Zasi\u0119g ro\u015Bnie o 0,75 jednostki na poziom."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732391939
+    m_Localized: "Podw\xF3jny strza\u0142"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732391940
+    m_Localized: "Ka\u017Cdy poziom daje 18% szansy na dodatkowy pocisk bez zu\u017Cywania
+      amunicji."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732391941
+    m_Localized: "Odzysk b\u0142ysku"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732391942
+    m_Localized: "Wybuchowe prze\u0142adowanie"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732391943
+    m_Localized: "Prze\u0142adowanie pustego magazynka wywo\u0142uje wybuch wok\xF3\u0142
+      ciebie."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732391944
+    m_Localized: Zryw
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732391945
+    m_Localized: "Odblokowuje zryw z jednym \u0142adunkiem."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732391946
+    m_Localized: "Obszar b\u0142ysku"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732391947
+    m_Localized: "Ogniwo \u015Bwiat\u0142a"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732391948
+    m_Localized: "Odrzut b\u0142ysku"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732391949
+    m_Localized: "Sto\u017Cek \u015Bwiat\u0142a odpycha trafionych wrog\xF3w. Im
+      bli\u017Cej s\u0105, tym silniejszy odrzut."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732391950
+    m_Localized: "D\u0142u\u017Cszy b\u0142ysk"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732391951
+    m_Localized: "Powr\xF3t skupienia"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732391952
+    m_Localized: Fala odrzutu
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732391953
+    m_Localized: "Ostrza stra\u017Cnicze"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732391954
+    m_Localized: "Ka\u017Cdy poziom dodaje ostrze kr\u0105\u017C\u0105ce wok\xF3\u0142
+      Kosmicznego Pieca. Ka\u017Cde trafienie w piec niszczy jedno ostrze."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732391955
+    m_Localized: Pewny cel
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732391956
+    m_Localized: "Ka\u017Cdy poziom daje 5% szansy na trafienie krytyczne. Na poziomie
+      4 a\u017C 15% trafie\u0144 krytycznych staje si\u0119 superkrytyczne."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732391957
+    m_Localized: "Si\u0142a ognia"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732391958
+    m_Localized: "Ostatni strza\u0142"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732391959
+    m_Localized: "Strza\u0142 opr\xF3\u017Cniaj\u0105cy magazynek zadaje podw\xF3jne
+      obra\u017Cenia."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732391960
+    m_Localized: "Wzmocnione \u015Bwiat\u0142o"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732391961
+    m_Localized: "Ma\u0142pia przyn\u0119ta"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732391962
+    m_Localized: "Zryw pozostawia przyn\u0119t\u0119, kt\xF3ra wabi wrog\xF3w przez
+      10 s. Czas odnowienia wynosi 18 s."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732391963
+    m_Localized: "Strza\u0142 rozproszony"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732391964
+    m_Localized: "Wystrzel dwa dodatkowe pociski kosztem jednego naboju. Ka\u017Cdy
+      zadaje 60% zwyk\u0142ych obra\u017Ce\u0144."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732391965
+    m_Localized: "S\u0142oneczna si\u0142a"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732391966
+    m_Localized: "Pocz\u0105tkowe i maksymalne zdrowie ro\u015Bnie o 1 na poziom."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732391967
+    m_Localized: "\u017Bniwa dusz"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732391968
+    m_Localized: "Szansa na zdobycie duszy ro\u015Bnie o 5% na poziom. Na poziomie
+      4 ka\u017Cdy pokonany wr\xF3g zostawia dusz\u0119."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732391969
+    m_Localized: Swobodny krok
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732391970
+    m_Localized: "Szybko\u015B\u0107 ruchu ro\u015Bnie o 5% na poziom."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732391971
+    m_Localized: Wzmocniony piec
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732391972
+    m_Localized: Dziedzictwo
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732391973
+    m_Localized: "Siedmioro pilot\xF3w wyry\u0142o w drewnie swoje inicja\u0142y.
+      Jest jeszcze miejsce."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732391974
+    m_Localized: Triada
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732391975
+    m_Localized: "Trzy b\u0142\u0119kitne \u015Bwiat\u0142a odpowiadaj\u0105 na sygna\u0142
+      z pustki."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732391976
+    m_Localized: "Blask ksi\u0119\u017Cyca"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732391977
+    m_Localized: "Dwa ksi\u0119\u017Cyce w srebrze. Na niebie zosta\u0142 tylko jeden."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732391978
+    m_Localized: Bursztyn
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732391979
+    m_Localized: "Pod z\u0142otem uwi\u0119ziono kropl\u0119 eteru. Czasem si\u0119
+      porusza."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732391980
+    m_Localized: Karmazynowe serce
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732391981
+    m_Localized: "Kryszta\u0142 pulsuje w rytm pieca."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732391982
+    m_Localized: "Zachodz\u0105ce s\u0142o\u0144ce"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732391983
+    m_Localized: "Metal wci\u0105\u017C ma barw\u0119 ostatniego zachodu s\u0142o\u0144ca
+      na Ziemi."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732391984
+    m_Localized: Szron
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732391985
+    m_Localized: "Zostawia \u015Blad kryszta\u0142k\xF3w lodu na dnie plecaka."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732391986
+    m_Localized: "\u0141atwy  \xB7  Opuszczone miasto i niewielu wrog\xF3w. Naucz
+      si\u0119 broni\u0107 Kosmicznego Pieca."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732391987
+    m_Localized: Eter
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732391988
+    m_Localized: "Trudny  \xB7  Lodowce i zwarte hordy. Toruj sobie drog\u0119 b\u0142yskiem."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732391989
+    m_Localized: "Lodowy kryszta\u0142"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732391990
+    m_Localized: "Bardzo trudny  \xB7  W\u0105skie kaniony i silniejsze fale wrog\xF3w."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732391991
+    m_Localized: "Gwiezdny py\u0142"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732391992
+    m_Localized: "Bardzo trudny  \xB7  R\xF3wniny pe\u0142ne wrog\xF3w i ci\u0105g\u0142e
+      ataki na Kosmiczny Piec."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732391993
+    m_Localized: "Od\u0142amek cienia"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732391994
+    m_Localized: "Ekstremalny  \xB7  Najwi\u0119kszy obszar do oczyszczenia. Przygotuj
+      si\u0119 na d\u0142ugie obl\u0119\u017Cenie."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732391995
+    m_Localized: "Karmazynowy rdze\u0144"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732391996
+    m_Localized: "Bardzo trudny  \xB7  Otwarta dolina, ma\u0142o \u015Bwiat\u0142a
+      i wytrzymali wrogowie."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732391997
+    m_Localized: Granalit
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732391998
+    m_Localized: Dusze
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732391999
+    m_Localized: Klawisze (beta)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392000
+    m_Localized: Zastosuj
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392001
+    m_Localized: Drgania kamery
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392002
+    m_Localized: "D\u017Awi\u0119k i j\u0119zyk"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392003
+    m_Localized: "Od\u015Bwie\u017Canie"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392004
+    m_Localized: "J\u0119zyk"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392005
+    m_Localized: Wstecz
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392006
+    m_Localized: Przetwarzanie obrazu
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392007
+    m_Localized: Ustawienia gry
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392008
+    m_Localized: "Cz\u0105steczki krwi"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392009
+    m_Localized: Monitor
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392010
+    m_Localized: Tryb okna
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392011
+    m_Localized: "Menu g\u0142\xF3wne"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392012
+    m_Localized: "G\u0142o\u015Bno\u015B\u0107 przycisk\xF3w"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392013
+    m_Localized: "G\u0142o\u015Bno\u015B\u0107 muzyki"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392014
+    m_Localized: Ustawienia obrazu
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392015
+    m_Localized: "Zniekszta\u0142cenie soczewki"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392016
+    m_Localized: "G\u0142o\u015Bno\u015B\u0107 efekt\xF3w"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392017
+    m_Localized: "Kamera \u015Bledzi mysz"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392018
+    m_Localized: "Liczba cz\u0105steczek"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392019
+    m_Localized: Synchronizacja pionowa
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392020
+    m_Localized: "Rozdzielczo\u015B\u0107"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392021
+    m_Localized: Gamma
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392022
+    m_Localized: "SPACJA, ABY NA\u0141ADOWA\u0106"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392023
+    m_Localized: "\u015Awiat\u0142o"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392024
+    m_Localized: Automatyczny
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392025
+    m_Localized: "Promie\u0144 energii"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392026
+    m_Localized: "Unosz\u0105cy si\u0119 pocisk"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392027
+    m_Localized: "P\xF3\u0142automatyczny"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392028
+    m_Localized: ZBROJOWNIA
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392029
+    m_Localized: Wstecz
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392030
+    m_Localized: "DOST\u0118PNA BRO\u0143"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392031
+    m_Localized: "Odblokuj wi\u0119cej broni w terminalu umiej\u0119tno\u015Bci na
+      statku."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392032
+    m_Localized: "OBRA\u017BENIA"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392033
+    m_Localized: STRZ./S
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392034
+    m_Localized: MAGAZYNEK
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392035
+    m_Localized: "PRZE\u0141AD."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392036
+    m_Localized: BAZ. DPS
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392037
+    m_Localized: "Wyposa\u017C"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392038
+    m_Localized: "W U\u017BYCIU"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392039
+    m_Localized: "Wybrano na nast\u0119pn\u0105 misj\u0119"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392040
+    m_Localized: WYBRANO
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392041
+    m_Localized: "WYPOSA\u017B"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392042
+    m_Localized: "Nie uda\u0142o si\u0119 zapisa\u0107 wyboru."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392043
+    m_Localized: "Pociski na strza\u0142: {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392044
+    m_Localized: 'Pociski w serii: {0}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392045
+    m_Localized: "{0}\nObra\u017Cenia {1} \xB7 Tempo {2}\nMagazynek {3} \xB7 Prze\u0142ad.
+      {4}\nBaz. DPS {5}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392046
+    m_Localized: "Por\xF3wnanie z broni\u0105 {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392047
+    m_Localized: Resetuj ulepszenia TINS
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392048
+    m_Localized: ULEPSZENIA TINS
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392049
+    m_Localized: Terminal misji
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392050
+    m_Localized: Zbrojownia
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392051
+    m_Localized: "Umiej\u0119tno\u015Bci"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392052
+    m_Localized: "Oczy\u015B\u0107 wskazane planety, by otworzy\u0107 t\u0119 tras\u0119."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392053
+    m_Localized: "Ta misja jest niedost\u0119pna."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392054
+    m_Localized: "Nie uda\u0142o si\u0119 wczyta\u0107 misji."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392055
+    m_Localized: OCZYSZCZONO
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392056
+    m_Localized: BLOKADA
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392057
+    m_Localized: MAKS.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392058
+    m_Localized: Kup
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392059
+    m_Localized: Koszt
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392060
+    m_Localized: "Nie uda\u0142o si\u0119 kupi\u0107: {0}. Sprawd\u017A cen\u0119."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392061
+    m_Localized: "Wyposa\u017Cono: {0}."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392062
+    m_Localized: 'Ulepszono: {0}.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392063
+    m_Localized: "Zresetowano umiej\u0119tno\u015Bci. Pobrano {0}% dusz."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392064
+    m_Localized: <color=#FFCB70>DUSZE</color>  {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392065
+    m_Localized: MISJE {0}/{1}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392066
+    m_Localized: 'Wymaga: {0}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392067
+    m_Localized: "Pog\u0142aszcz kota"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392068
+    m_Localized: "Materia\u0142y bez limitu"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392069
+    m_Localized: Uratuj kota
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392070
+    m_Localized: Wracasz do walki?
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392071
+    m_Localized: "Masz zasoby na ulepszenie. Mo\u017Ce warto wr\xF3ci\u0107 na statek
+      i wzmocni\u0107 si\u0119 przed kolejn\u0105 pr\xF3b\u0105?"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392072
+    m_Localized: "Wr\xF3\u0107 na statek"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392073
+    m_Localized: "Spr\xF3buj ponownie"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392074
+    m_Localized: "Pon\xF3w"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392075
+    m_Localized: PIEC ZNISZCZONY
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392076
+    m_Localized: "PORA\u017BKA"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392077
+    m_Localized: Czas obrony
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392078
+    m_Localized: Pokonani wrogowie
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392079
+    m_Localized: "Zdobyto \u0142\u0105cznie   "
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392080
+    m_Localized: PRZERYWANIE MISJI...
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392081
+    m_Localized: "Zebrano {0:N0} \xB7 Premia +{1:N0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392082
+    m_Localized: 'W tym oddane dusze: {0:N0}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392083
+    m_Localized: "WYPRAWA UKO\u0143CZONA"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392084
+    m_Localized: Dalej
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392085
+    m_Localized: "Poka\u017C sum\u0119"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392086
+    m_Localized: "Oczyszczenie {0}/{1} \xB7 Pokonani wrogowie {2:N0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392087
+    m_Localized: Z oddanymi +{0}    Premia +{1}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392088
+    m_Localized: Skrytki +{0}    Wygrana +{1}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392089
+    m_Localized: Kwadrat
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392090
+    m_Localized: E lub spacja
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392091
+    m_Localized: "SPACJA   \xB7   DALEJ"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392092
+    m_Localized: '   DALEJ'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392093
+    m_Localized: "Tw\xF3rcy"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392094
+    m_Localized: Wstecz
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392095
+    m_Localized: Ustawienia
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392096
+    m_Localized: "Tak, usu\u0144 wszystko"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392097
+    m_Localized: "Usu\u0144 zapis"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392098
+    m_Localized: Anuluj
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392099
+    m_Localized: "Utracisz wszystkie post\u0119py kampanii."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392100
+    m_Localized: "Nie uda\u0142o si\u0119 usun\u0105\u0107 zapisu. Spr\xF3buj ponownie."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392101
+    m_Localized: "Menu g\u0142\xF3wne"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392102
+    m_Localized: Graj
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392103
+    m_Localized: Kontynuuj
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392104
+    m_Localized: "Wyjd\u017A"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392105
+    m_Localized: Misje
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392106
+    m_Localized: Wyprawa wstrzymana
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392107
+    m_Localized: "Wzn\xF3w"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392108
+    m_Localized: Ustawienia
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392109
+    m_Localized: Restart misji
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392110
+    m_Localized: "Wr\xF3\u0107 do bazy"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392111
+    m_Localized: "Menu g\u0142\xF3wne"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392112
+    m_Localized: "Wr\xF3ci\u0107 do bazy?"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392113
+    m_Localized: "Stracisz nagrody za t\u0119 pr\xF3b\u0119."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392114
+    m_Localized: Anuluj
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392115
+    m_Localized: Muzyka
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392116
+    m_Localized: Efekty
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392117
+    m_Localized: Wstecz
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392118
+    m_Localized: "Pora\u017Cka."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392119
+    m_Localized: Obszar oczyszczony.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392120
+    m_Localized: "Kosmiczny Piec zosta\u0142 zniszczony."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392121
+    m_Localized: MISJA WYKONANA
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392122
+    m_Localized: KONIEC MISJI
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392123
+    m_Localized: "Oczyszczanie zako\u0144czone! Wejd\u017A w promie\u0144 obok Kosmicznego
+      Pieca, aby wr\xF3ci\u0107 na statek."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392124
+    m_Localized: Zachowujesz dusze dostarczone do Kosmicznego Pieca.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392125
+    m_Localized: "Dostarcz dusze do Kosmicznego Pieca \xB7 {0}/{1}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392126
+    m_Localized: 'Zebrano: {0} + premia: {1}
+
+      {2}{3}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392127
+    m_Localized: "Na stacji umiej\u0119tno\u015Bci mo\u017Cesz teraz kupi\u0107 \u201E{0}\u201D."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392128
+    m_Localized: "WEJ\u015ACIE NA POK\u0141AD"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392129
+    m_Localized: "EWAKUACJA NA WSCHODZIE  \xB7  {0} m"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392130
+    m_Localized: "EWAKUACJA NA ZACHODZIE  \xB7  {0} m"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392131
+    m_Localized: "EWAKUACJA NA P\xD3\u0141NOCY  \xB7  {0} m"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392132
+    m_Localized: "EWAKUACJA NA PO\u0141UDNIU  \xB7  {0} m"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392133
+    m_Localized: "OKR\u0104\u017BENIE"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392134
+    m_Localized: "P\xD3\u0141NOC"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392135
+    m_Localized: "PO\u0141UDNIE"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392136
+    m_Localized: "WSCH\xD3D"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392137
+    m_Localized: "ZACH\xD3D"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392138
+    m_Localized: OSTATNIA FALA
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392139
+    m_Localized: FALA
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392140
+    m_Localized: "BOSS  \xB7  {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392141
+    m_Localized: PIERWSZA DUSZA
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392142
+    m_Localized: "Przejd\u017A po duszy, aby j\u0105 zebra\u0107."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392143
+    m_Localized: Wczytywanie
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392144
+    m_Localized: "Podejd\u017A do Kosmicznego Pieca, aby odda\u0107 dusze, uleczy\u0107
+      go i zwi\u0119kszy\u0107 zasi\u0119g \u015Bwiat\u0142a."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392145
+    m_Localized: Co 10 dostarczonych dusz Kosmiczny Piec odzyskuje jedno serce.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392146
+    m_Localized: Szukaj w mroku skrytek z zasobami.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392147
+    m_Localized: "G\xF3rny pasek pokazuje, jak bardzo niesione dusze zwi\u0119ksz\u0105
+      zasi\u0119g \u015Bwiat\u0142a."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392148
+    m_Localized: "Og\u0142usz naje\u017Ad\u017Ac\xF3w b\u0142yskiem. Og\u0142uszeni
+      wrogowie otrzymuj\u0105 podw\xF3jne obra\u017Cenia."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392149
+    m_Localized: "Wskaz\xF3wka  \xB7  "
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392150
+    m_Localized: "Spacja, aby pomin\u0105\u0107"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392151
+    m_Localized: "Spacja lub {0}, aby pomin\u0105\u0107"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392152
+    m_Localized: Opcje
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392153
+    m_Localized: "J\u0119zyk  \xB7  Polski"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392154
+    m_Localized: "Niesko\u0144czone zasoby"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392155
+    m_Localized: "W\u0142."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392156
+    m_Localized: "Wy\u0142."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392157
+    m_Localized: "D\u017Awi\u0119k i obraz"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392158
+    m_Localized: Wstecz
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392159
+    m_Localized: "S\u0142o\u0144ce przywr\xF3cone"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392160
+    m_Localized: "Zgas\u0142e s\u0142o\u0144ce"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392161
+    m_Localized: "Poza wersj\u0105 demo"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392162
+    m_Localized: Zablokowane
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392163
+    m_Localized: Oczyszczono
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392164
+    m_Localized: "Dost\u0119pne  {0}/{1}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392165
+    m_Localized: "Koniec wersji demo. Dzi\u0119kujemy za gr\u0119!"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392166
+    m_Localized: "Brak dost\u0119pnych tras."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392167
+    m_Localized: Trasa zablokowana.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392168
+    m_Localized: "Samouczek  \xB7  Chro\u0144 Kosmiczny Piec i dostarcz dziewi\u0119\u0107
+      dusz, aby odblokowa\u0107 b\u0142ysk."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392169
+    m_Localized: TRASA ZABLOKOWANA
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392170
+    m_Localized: PLANETA OCZYSZCZONA
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392171
+    m_Localized: "MISJA DOST\u0118PNA"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392172
+    m_Localized: "Rozpocznij obron\u0119"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392173
+    m_Localized: "Rozpocznij misj\u0119"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392174
+    m_Localized: 'Oczyszczone planety: {0}/{1}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392175
+    m_Localized: "{0} \xB7 Pierwsze \u015Bwiat\u0142o"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392176
+    m_Localized: "Otwarte trasy: {0}. Wybierz misj\u0119."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392177
+    m_Localized: Trasa do planety {0} otwarta.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392178
+    m_Localized: "Planeta {0} jest niedost\u0119pna w wersji demo."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392179
+    m_Localized: "Trasa zablokowana. Oczy\u015B\u0107 planet\u0119 {0} ({1}/{2})."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392180
+    m_Localized: Oczyszczanie  {0}/{1}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392181
+    m_Localized: E / SPACJA
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392182
+    m_Localized: EKSPEDYCJE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392183
+    m_Localized: "Ka\u017Cda dostarczona dusza wyzwala z Kosmicznego Pieca fal\u0119
+      odpychaj\u0105c\u0105 pobliskich wrog\xF3w."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392184
+    m_Localized: "Ka\u017Cda dusza bardziej zwi\u0119ksza zasi\u0119g \u015Bwiat\u0142a.
+      Oczyszczenie wymaga mniej dostaw."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392185
+    m_Localized: "B\u0142ysk og\u0142usza wrog\xF3w w sto\u017Cku. Otrzymuj\u0105
+      wtedy podw\xF3jne obra\u017Cenia. Czas trwania +{0:0.#}% co poziom."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392186
+    m_Localized: "Co poziom k\u0105t +{0:0.#}\xB0 i podstawowy zasi\u0119g +{1:0.#}%."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392188
+    m_Localized: "Podstawowy czas \u0142adowania \u2212{0:0.#}% co poziom."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392190
+    m_Localized: "B\u0142ysk stawia wiruj\u0105c\u0105 pu\u0142apk\u0119 na 11 s.
+      Odnowienie: {0:0.#} s."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392191
+    m_Localized: Maks. zdrowie Kosmicznego Pieca +{0:0.#} co poziom.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392192
+    m_Localized: "Obra\u017Cenia wszystkich pocisk\xF3w +{0:0.#}% co poziom."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392193
+    m_Localized: MAKS.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392194
+    m_Localized: 10 oddanych dusz = +1 serce Pieca
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392195
+    m_Localized: RESETUJ
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392196
+    m_Localized: "Wybierz umiej\u0119tno\u015B\u0107"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392197
+    m_Localized: "Wyposa\u017Casz po zakupie."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392198
+    m_Localized: "Dost\u0119pne w zbrojowni."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392199
+    m_Localized: MAKS. POZIOM
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392200
+    m_Localized: KUP
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392201
+    m_Localized: "ZWR\xD3\u0106"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392202
+    m_Localized: "Za ma\u0142o zasob\xF3w"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392203
+    m_Localized: ' poz. '
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392204
+    m_Localized: 'Wymaga: '
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392205
+    m_Localized: ' i '
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392206
+    m_Localized: ' lub '
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392207
+    m_Localized: "Wymaganie niedost\u0119pne."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392208
+    m_Localized: "Pierwszy zakup odblokowuje b\u0142ysk."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392209
+    m_Localized: 'Obecna premia  '
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392210
+    m_Localized: 'Obecnie   '
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392211
+    m_Localized: "\nNast\u0119pnie   "
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392212
+    m_Localized: "Ta umiej\u0119tno\u015B\u0107 ma maksymalny poziom."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392213
+    m_Localized: "Zakup niedost\u0119pny."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392214
+    m_Localized: "Za ma\u0142o zasob\xF3w."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392215
+    m_Localized: "Wyposa\u017Cono na kolejn\u0105 misj\u0119."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392216
+    m_Localized: " \u2014 ulepszono."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392217
+    m_Localized: Anuluj
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392218
+    m_Localized: "Potwierd\u017A"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392219
+    m_Localized: "Brak kupionych poziom\xF3w do zwrotu."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392220
+    m_Localized: "Zresetowa\u0107 wszystkie kupione umiej\u0119tno\u015Bci?"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392221
+    m_Localized: 'RESET  +{0}
+
+      <size=80%>Prowizja {1}%</size>'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392222
+    m_Localized: "Poziom {0} \xB7 Aktywne"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392223
+    m_Localized: POZIOM {0}/{1}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392224
+    m_Localized: "ZWR\xD3\u0106  +{0}\n<size=80%>Prowizja {1}%</size>"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392225
+    m_Localized: "Wyklucza si\u0119 z \u201E{0}\u201D."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392226
+    m_Localized: 'Wymaga: {0}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392227
+    m_Localized: Obecna szansa  {0:0.#}%
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392228
+    m_Localized: "\n{0:0.#}% trafie\u0144 krytycznych to trafienia superkrytyczne."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392229
+    m_Localized: '
+
+      Kolejny poziom: {0:0.#}% szansy na trafienie krytyczne.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392230
+    m_Localized: "Obra\u017Cenia +{0:0.#}%"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039736586240
+    m_Localized: "{0:0.#} jedn./s \xB7 promie\u0144 {1:0.#}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039736586241
+    m_Localized: Maks. odrzut +{0:0.#} jedn./s
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039736586242
+    m_Localized: Czas trwania +{0:0.#}%
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039736586243
+    m_Localized: "+{0:0.#}\xB0 i +{1:0.#}% zasi\u0119gu"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039736586245
+    m_Localized: "Czas \u0142adowania \u2212{0:0.#}%"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039736586246
+    m_Localized: "Szybko\u015B\u0107 +{0:0.#}%"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039736586247
+    m_Localized: Zdrowie +{0:0.#}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039736586248
+    m_Localized: Maks. zdrowie Pieca +{0:0.#}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039736586249
+    m_Localized: "\u0141adunki zrywu +{0:0.#}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039736586250
+    m_Localized: "Zasi\u0119g +{0:0.#}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039736586252
+    m_Localized: "Szansa na dodatkowy strza\u0142: {0:0.#}%"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039736586253
+    m_Localized: "Promie\u0144 +{0:0.#}% na dusz\u0119"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039736586254
+    m_Localized: "Szansa na wypadni\u0119cie duszy +{0:0.#}%"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039736586255
+    m_Localized: "Po odj\u0119ciu prowizji {1}% odzyskasz tyle dusz: {0}.\nOtrzymasz
+      z powrotem wszystkie materia\u0142y."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039736586256
+    m_Localized: "Zwr\xF3ci\u0107 jeden poziom umiej\u0119tno\u015Bci \u201E{0}\u201D?"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039736586257
+    m_Localized: "Najpierw zwr\xF3\u0107 \u201E{0}\u201D."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039736586258
+    m_Localized: "Dusze po odj\u0119ciu prowizji: +{0}."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039736586259
+    m_Localized: 'Prowizja za zwrot dusz: {0}%.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039736586260
+    m_Localized: "K\u0142\u0119bowisko Oczu"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039736586261
+    m_Localized: "Ko\u015Bciana Syrena"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039736586262
+    m_Localized: "Paj\u0105k Za\u0107mienia"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039736586263
+    m_Localized: "Pe\u0142zacz z Gaju"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039736586264
+    m_Localized: "Krocz\u0105cy Cier\u0144"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039736586265
+    m_Localized: "Cz\u0142onowane Za\u0107mienie"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039736586266
+    m_Localized: "Prorok \u017Baru"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039736586267
+    m_Localized: Czujna Korona Kwiatu
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039736586268
+    m_Localized: "Kolos Monitor\xF3w"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039736586269
+    m_Localized: "Cie\u0144"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039736586270
+    m_Localized: Lewitator
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039736586271
+    m_Localized: MAPA EKSPEDYCJI
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039736586272
+    m_Localized: "DRZEWO UMIEJ\u0118TNO\u015ACI"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039736586273
+    m_Localized: "NAGRODA ZA ZWYCI\u0118STWO"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039736586274
+    m_Localized: "Przeci\u0105gnij, aby przesun\u0105\u0107  \xB7  K\xF3\u0142ko
+      zmienia skal\u0119"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039736586275
+    m_Localized: Ekspedycje
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039736586276
+    m_Localized: "Dost\u0119pne"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039736586277
+    m_Localized: Oczyszczono
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039736586278
+    m_Localized: Zablokowane
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039736586279
+    m_Localized: "Wy\u015Brodkuj"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039736586280
+    m_Localized: "Przeci\u0105gnij"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039736586281
+    m_Localized: Zamknij
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039736586282
+    m_Localized: ZAMKNIJ
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039736586283
+    m_Localized: Wstecz
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039736586284
+    m_Localized: WSTECZ
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039736586285
+    m_Localized: "Resetuj umiej\u0119tno\u015Bci"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039736586286
+    m_Localized: "ZWR\xD3\u0106"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039736586287
+    m_Localized: KUP
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039736586288
+    m_Localized: "Uko\u0144cz \u201EPierwsze \u015Bwiat\u0142o\u201D na Dumont 14b."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039736586289
+    m_Localized: KOSMICZNY PIEC
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039736586290
+    m_Localized: "Mro\u017Ana Prze\u0142\u0119cz"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039736586291
+    m_Localized: Trzy Wiatry
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039736586292
+    m_Localized: "B\u0142\u0119kitne Oko"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039736586293
+    m_Localized: "Korona P\xF3\u0142nocy"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039736586294
+    m_Localized: "OTW\xD3RZ SKRYTK\u0118"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039740780544
+    m_Localized: "<size=85%>Piec +1 serce  \xB7  Oddano: {0}/{1}</size>"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039744974848
+    m_Localized: "KRYSZTA\u0141Y: {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2472808628224
+    m_Localized: Ustawienia
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2472837988352
+    m_Localized: Obraz
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2472837988353
+    m_Localized: Efekty wizualne
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2472837988354
+    m_Localized: "D\u017Awi\u0119k i j\u0119zyk"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3786691133440
+    m_Localized: "ZEBRANO ZAS\xD3B"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3786749853696
+    m_Localized: ZEBRANO ZASOBY
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3786749853697
+    m_Localized: "B\u0141YSK   \xB7   TRAF W ZNACZNIK"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3786749853698
+    m_Localized: "SPACJA   \xB7   TRAF W ZNACZNIK"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3786749853699
+    m_Localized: "Spr\xF3buj ponownie"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3786749853700
+    m_Localized: IDEALNIE!
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3786749853701
+    m_Localized: "\u015AWIETNIE!"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3786749853702
+    m_Localized: "PUD\u0141O!"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3786749853703
+    m_Localized: "SPACJA   \xB7   SPR\xD3BUJ PONOWNIE"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3786749853704
+    m_Localized: "TEST UKO\u0143CZONY"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 11228430811136
+    m_Localized: Skala
+    m_Metadata:
+      m_Items: []
+  references:
+    version: 2
+    RefIds:
+    - rid: 1316632538645260
+      type: {class: SmartFormatTag, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_Entries: 
+        m_SharedEntries:
+        - id: 1039732392187
+        - id: 1039732392189
+        - id: 1039736586244
+        - id: 1039736586251
+        - id: 1039736586295

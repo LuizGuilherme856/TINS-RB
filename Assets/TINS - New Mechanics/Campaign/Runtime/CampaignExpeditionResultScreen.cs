@@ -58,9 +58,9 @@ namespace TINS.Campaign
             UIChrome.Panel(panel.GetComponent<Image>());
             var divider = Box("Faixa",panel,new Vector2(0,halfHeight - 144f),new Vector2(412,8),Color.white);
             UIChrome.Rule(divider.GetComponent<Image>());
-            Label(panel, CampaignText.Pick("EXPEDIÇÃO CONCLUÍDA", "EXPEDITION COMPLETE"), halfHeight - 37f, 19f).color = new Color32(246, 217, 154, 255);
+            Label(panel, CampaignText.Get("expedition.result.screen.expedition.complete"), halfHeight - 37f, 19f).color = new Color32(246, 217, 154, 255);
             Label(panel, result.planet, halfHeight - 78f, 37f);
-            Label(panel, (CampaignText.English ? $"Purification  {result.completed}/{result.goal}    ·    Enemies slain  {result.kills:N0}" : $"Purificação  {result.completed}/{result.goal}    ·    Inimigos abatidos  {result.kills:N0}"), halfHeight - 117f, 19f);
+            Label(panel, CampaignText.Format("expedition.result.screen.purification.enemies.slain", result.completed, result.goal, result.kills), halfHeight - 117f, 19f);
             var souls = Label(panel, "", halfHeight - 180f, 34f);
             souls.color = new Color32(145, 243, 229, 255);
             var soulDetail = Label(panel, "", halfHeight - 214f, 18f);
@@ -68,11 +68,11 @@ namespace TINS.Campaign
             var materialDetail = Label(panel, "", halfHeight - 292f, 18f);
             materials.gameObject.SetActive(hasMaterial);
             materialDetail.gameObject.SetActive(hasMaterial);
-            var buttonRect = Box(CampaignText.Pick("Continuar", "Continue"), panel, new Vector2(0f, -halfHeight + 44f), new Vector2(212f, 46f),
+            var buttonRect = Box(CampaignText.Get("expedition.result.screen.continue"), panel, new Vector2(0f, -halfHeight + 44f), new Vector2(212f, 46f),
                 new Color32(109, 72, 110, 255));
             var button = buttonRect.gameObject.AddComponent<Button>();
             button.targetGraphic = buttonRect.GetComponent<Image>();
-            var caption = Label(buttonRect, CampaignText.Pick("Ver total", "Show total"), 0f, 22f);
+            var caption = Label(buttonRect, CampaignText.Get("expedition.result.screen.show.total"), 0f, 22f);
             button.onClick.AddListener(() =>
             {
                 if (!tallyComplete) { fastForward = true; return; }
@@ -98,15 +98,15 @@ namespace TINS.Campaign
                 }
                 group.alpha = 1f;
                 panel.anchoredPosition = Vector2.zero;
-                soulDetail.text = (CampaignText.English ? $"Collected incl. deliveries +{result.collectedSouls}    Bonus +{result.souls - result.collectedSouls}" : $"Coleta com entregas +{result.collectedSouls}    Bônus +{result.souls - result.collectedSouls}");
+                soulDetail.text = CampaignText.Format("expedition.result.screen.collected.incl.deliveries.bonus", result.collectedSouls, result.souls - result.collectedSouls);
                 yield return CountRow("almas", result.souls, souls);
                 if (hasMaterial)
                 {
-                    materialDetail.text = (CampaignText.English ? $"Caches +{result.cacheMaterials}     Victory +{result.resources - result.cacheMaterials}" : $"Depósitos +{result.cacheMaterials}     Vitória +{result.resources - result.cacheMaterials}");
+                    materialDetail.text = CampaignText.Format("expedition.result.screen.caches.victory", result.cacheMaterials, result.resources - result.cacheMaterials);
                     yield return CountRow(result.materialId, result.resources, materials);
                 }
                 tallyComplete = true;
-                caption.text = CampaignText.Pick("Continuar", "Continue");
+                caption.text = CampaignText.Get("expedition.result.screen.continue");
             }
         }
 
@@ -153,7 +153,7 @@ namespace TINS.Campaign
             rect.SetParent(parent, false);
             rect.sizeDelta = new Vector2(parent.sizeDelta.x - 20f, size * 1.4f);
             rect.anchoredPosition = new Vector2(0f, y);
-            label.font = font;
+            label.font = CampaignText.Face(font);
             UIChrome.Type(label, size * 1.12f, true);
             label.alignment = TextAlignmentOptions.Center;
             label.raycastTarget = false;

@@ -48,7 +48,7 @@ namespace TINS.Campaign
 
         internal static void Cache(TMP_Text prompt)
         {
-            prompt.text = CampaignText.Pick("ABRIR DEPÓSITO", "OPEN CACHE");
+            prompt.text = CampaignText.Get("prompt.open.cache");
             prompt.margin = new Vector4(38,0,0,0);
             Type(prompt,23,true);
             Key(prompt.transform,"E",-100,0);

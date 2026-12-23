@@ -12,6 +12,7 @@ public class TranslateText : MonoBehaviour
     [SerializeField] private bool changeFontOnly = false, fontWithTexture = false, simpleFont = false,
         changeOnlyChineseFont = false;
 
+    [SerializeField] private string localizationKey;
     [TextArea]
     [SerializeField] private string englishText, chineseText, portugueseText, spanishText;
 
@@ -25,41 +26,47 @@ public class TranslateText : MonoBehaviour
             languageData = AssetFinder.GetLanguageData();
         }
     }
-    // Start is called before the first frame update
-    void Start()
-    {
-        languageData.OnLanguageChange += SetCurrentLanguageText;
-    }
-
-    private void OnDestroy()
-    {
-        if (languageData) languageData.OnLanguageChange -= SetCurrentLanguageText;
-    }
-
     private void OnEnable()
     {
+        languageData.OnLanguageChange += SetCurrentLanguageText;
+        if (!string.IsNullOrEmpty(localizationKey))
+            UnityEngine.Localization.Settings.LocalizationSettings.SelectedLocaleChanged += LocaleChanged;
         SetCurrentLanguageText();
     }
-    // Update is called once per frame
-    void Update()
+
+    private void OnDisable()
     {
-        
+        if (languageData) languageData.OnLanguageChange -= SetCurrentLanguageText;
+        if (!string.IsNullOrEmpty(localizationKey))
+            UnityEngine.Localization.Settings.LocalizationSettings.SelectedLocaleChanged -= LocaleChanged;
     }
+
+    private void LocaleChanged(UnityEngine.Localization.Locale locale) => SetCurrentLanguageText();
 
     private void SetCurrentLanguageText()
     {
         SetTranslatedText(languageData.currentLanguage);
-        if(changeOnlyChineseFont && languageData.currentLanguage != Language.chinese)
+        if(changeOnlyChineseFont && languageData.currentLanguage != Language.chinese && string.IsNullOrEmpty(localizationKey))
         {
             return;
         }
 
-        textMesh.font = languageData.GetFont(fontWithTexture, simpleFont);
+        textMesh.font = TINS.Campaign.CampaignText.Face(languageData.GetFont(fontWithTexture, simpleFont));
     }
 
     private void SetTranslatedText(Language language)
     {
         if (changeFontOnly) return;
+
+        if (!string.IsNullOrEmpty(localizationKey))
+        {
+            var localized = TINS.Campaign.CampaignText.Find(localizationKey);
+            if (localized != null)
+            {
+                textMesh.text = localized;
+                return;
+            }
+        }
 
         switch (language)
         {

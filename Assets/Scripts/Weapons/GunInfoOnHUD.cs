@@ -146,7 +146,18 @@ public class GunInfoOnHUD : MonoBehaviour
         }
 
         if (gunIcon != null) gunIcon.sprite = currentGun.buyIcon;
-        if (gunNameText != null && languageData != null) gunNameText.text = currentGun.GetName(languageData.currentLanguage);
+        if (gunNameText != null && languageData != null)
+        {
+            string nameInCampaign = gunInventory && gunInventory.TryGetComponent<EnsureStartingPistol>(out var loadout)
+                ? loadout.WeaponName(currentGun) : null;
+            if (nameInCampaign != null)
+            {
+                gunNameText.enableAutoSizing = true;
+                gunNameText.fontSizeMin = 10;
+                gunNameText.fontSizeMax = 18;
+            }
+            gunNameText.text = nameInCampaign ?? currentGun.GetName(languageData.currentLanguage);
+        }
         changeWeaponFeedbacks?.PlayFeedbacks();
     }
 

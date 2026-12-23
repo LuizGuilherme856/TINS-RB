@@ -101,7 +101,7 @@ namespace TINS.Campaign
                 if (T.fallback && T.fallback.HasCharacters(text.text)) face = T.fallback;
                 else if (text.font && text.font.HasCharacters(text.text)) face = text.font;
             }
-            text.font = face;
+            text.font = CampaignText.Face(face);
             text.fontSharedMaterial = text.font.material;
             text.fontStyle = FontStyles.Normal;
             text.characterSpacing = 0;

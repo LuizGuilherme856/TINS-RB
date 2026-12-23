@@ -79,19 +79,68 @@ public static class CampaignAuthoringValidation
 
     private static void ValidateTranslations(CampaignCatalog catalog, List<string> issues)
     {
-        foreach (var hint in Resources.LoadAll<PopupTutorialData>("Journey"))
+        var collection = UnityEditor.Localization.LocalizationEditorSettings.GetStringTableCollection("Campaign");
+        if (collection == null || collection.SharedData.Entries.Count == 0)
         {
-            foreach (var language in new[] { Language.english, Language.portuguese })
-                if (string.IsNullOrWhiteSpace(hint.GetDescription(language)))
-                    issues.Add($"{hint.name} — missing tutorial text ({language}).");
+            issues.Add("Tabela de localização Campaign ausente ou vazia.");
+            return;
         }
 
+        var fonts = UnityEditor.Localization.LocalizationEditorSettings.GetAssetTableCollection("CampaignFonts");
+        var reference = collection.StringTables.FirstOrDefault(t => t.LocaleIdentifier.Code == "en");
+        // Check unique argument indexes, input tokens and markup. Word order and plural forms can vary.
+        static string Signature(string value) => string.Join("|", System.Text.RegularExpressions.Regex
+            .Matches(value, @"\{(?:\d+|[A-Z_]+)|<[^>]+>").Cast<System.Text.RegularExpressions.Match>()
+            .Select(m => m.Value).Distinct().OrderBy(x => x, StringComparer.Ordinal));
+
+        foreach (string code in new[] { "en", "zh-Hans", "pt-BR", "es-ES", "ru", "de", "fr", "ja", "pl", "ko" })
+        {
+            var table = collection.StringTables.FirstOrDefault(t => t.LocaleIdentifier.Code == code);
+            if (!table)
+            {
+                issues.Add($"Campaign — idioma ausente ({code}).");
+                continue;
+            }
+            var fontTable = fonts?.AssetTables.FirstOrDefault(t => t.LocaleIdentifier.Code == code);
+            var guid = fontTable?.GetEntry("UI")?.Guid;
+            var font = string.IsNullOrEmpty(guid) ? null :
+                AssetDatabase.LoadAssetAtPath<TMPro.TMP_FontAsset>(AssetDatabase.GUIDToAssetPath(guid));
+            if (!font || !font.sourceFontFile)
+                issues.Add($"CampaignFonts — fonte UI ausente ({code}).");
+            var characters = new HashSet<char>();
+            foreach (var key in collection.SharedData.Entries)
+            {
+                var value = table.GetEntry(key.Id)?.Value;
+                if (string.IsNullOrWhiteSpace(value))
+                {
+                    issues.Add($"Campaign — tradução ausente para {key.Key} ({code}).");
+                    continue;
+                }
+                if (reference && Signature(reference.GetEntry(key.Id)?.Value ?? "") != Signature(value))
+                    issues.Add($"Campaign — confira os marcadores de {key.Key} ({code}).");
+                characters.UnionWith(value);
+                characters.UnionWith(value.ToUpperInvariant());
+            }
+            if (font && font.sourceFontFile)
+            {
+                var missing = characters.Where(ch => !char.IsControl(ch) && !font.sourceFontFile.HasCharacter(ch));
+                string glyphs = new string(missing.ToArray());
+                if (glyphs.Length > 0) issues.Add($"CampaignFonts — caracteres ausentes ({code}): {glyphs}");
+            }
+        }
+
+        void RequireKey(string key)
+        {
+            if (collection.SharedData.GetEntry(key) == null)
+                issues.Add($"Campaign — chave ausente: {key}.");
+        }
+        foreach (var hint in Resources.LoadAll<PopupTutorialData>("Journey"))
+            RequireKey("journey." + hint.name);
         foreach (var skill in catalog.skills ?? Array.Empty<CampaignSkill>())
         {
             if (skill == null) continue;
-            var fields = new SerializedObject(skill);
-            if (string.IsNullOrWhiteSpace(fields.FindProperty("englishName").stringValue))
-                issues.Add($"{skill.name} — missing English skill name.");
+            RequireKey($"skill.{skill.id}.name");
+            RequireKey($"skill.{skill.id}.description");
         }
     }
 

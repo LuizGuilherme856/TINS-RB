@@ -52,6 +52,6 @@ public sealed class BlueCrystalCounterUI : MonoBehaviour
     private void SetCount(int count)
     {
         if (counterText != null)
-            counterText.text = CampaignText.English ? $"CRYSTALS: {count}" : $"CRISTAIS: {count}";
+            counterText.text = CampaignText.Format("blue.crystal.counter.ui.crystals", count);
     }
 }

@@ -22,7 +22,7 @@ namespace TINS.Campaign
             treeLabel = new GameObject("Vida da Fornalha Cósmica", typeof(RectTransform), typeof(TMPro.TextMeshProUGUI))
                 .GetComponent<TMPro.TMP_Text>();
             treeLabel.rectTransform.SetParent(transform, false);
-            treeLabel.text = CampaignText.Pick("FORNALHA CÓSMICA", "COSMIC FURNACE");
+            treeLabel.text = CampaignText.Get("tower.health.hud.cosmic.furnace");
             treeLabel.raycastTarget = false;
             treeLabel.alignment = TMPro.TextAlignmentOptions.Center;
             UIChrome.Type(treeLabel, 21, true, UIChrome.T.gold);

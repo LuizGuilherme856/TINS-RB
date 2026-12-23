@@ -1,0 +1,1639 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e9620f8c34305754d8cc9a7e49e852d9, type: 3}
+  m_Name: Campaign_fr
+  m_EditorClassIdentifier: Unity.Localization::UnityEngine.Localization.Tables.StringTable
+  m_LocaleId:
+    m_Code: fr
+  m_SharedData: {fileID: 11400000, guid: fd462a97ca228234e9c463dd55e4d204, type: 2}
+  m_Metadata:
+    m_Items:
+    - rid: 1316632538645258
+  m_TableData:
+  - m_Id: 1039732392187
+    m_Localized: 'Charges de flash : +{0:0.#} par niveau.'
+    m_Metadata:
+      m_Items:
+      - rid: 1316632538645258
+  - m_Id: 1039732392189
+    m_Localized: "\xC9liminez un ennemi d\u2019\xE9lite ou un boss pour r\xE9cup\xE9rer
+      des charges de flash (+{0:0.#}, sans d\xE9passer le maximum)."
+    m_Metadata:
+      m_Items:
+      - rid: 1316632538645258
+  - m_Id: 1039736586244
+    m_Localized: Charges +{0:0.#}
+    m_Metadata:
+      m_Items:
+      - rid: 1316632538645258
+  - m_Id: 1039736586251
+    m_Localized: 'Lames : {0:0.#}'
+    m_Metadata:
+      m_Items:
+      - rid: 1316632538645258
+  - m_Id: 1039736586295
+    m_Localized: " {0} r\xE9colt\xE9es\n<color=#8CECE2>{1} sur vous   \xB7   {2}
+      livr\xE9es</color>"
+    m_Metadata:
+      m_Items:
+      - rid: 1316632538645258
+  - m_Id: 1039640117248
+    m_Localized: "Approchez et appuyez sur {INTERACTION_BUTTON} pour ouvrir la r\xE9serve.
+      Appuyez sur {TIMING_KEY} quand le curseur atteint la cible."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039724003328
+    m_Localized: "Merci d\u2019avoir jou\xE9 et bravo pour avoir termin\xE9 la d\xE9mo
+      ! There Is No Sun est encore en d\xE9veloppement."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039728197632
+    m_Localized: "Ru\xE9e d\xE9bloqu\xE9e ! D\xE9placez-vous dans la direction voulue
+      et appuyez sur {DASH_BUTTON} pour esquiver."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039728197633
+    m_Localized: "Visez et appuyez sur {MELEE_BUTTON} pour \xE9tourdir les envahisseurs.
+      \xC9puisez vos charges pour vous entra\xEEner \xE0 la recharge parfaite."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039728197634
+    m_Localized: "Le flash \xE9tourdit les ennemis dans un c\xF4ne. Visez et appuyez
+      sur {MELEE_BUTTON}. Chaque utilisation consomme une charge au-dessus de votre
+      personnage."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039728197635
+    m_Localized: "Plus de charges de flash ? Appuyez sur {MELEE_BUTTON} maintenant,
+      tant que le cristal est jaune, pour les r\xE9cup\xE9rer toutes."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039728197636
+    m_Localized: "Les ennemis \xE9tourdis subissent le double de d\xE9g\xE2ts. Attaquez
+      tant qu\u2019ils sont vuln\xE9rables ! \xC7a marche aussi sur les boss."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039728197637
+    m_Localized: Visez et appuyez sur {FIRE_BUTTON} pour tirer. Appuyez sur {RELOAD_KEY}
+      pour recharger avant de vider le chargeur.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039728197638
+    m_Localized: "D\xE9fendez la Fournaise cosmique contre les envahisseurs."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039728197639
+    m_Localized: "Approchez de la Fournaise cosmique pour livrer vos \xE2mes. La
+      premi\xE8re la r\xE9pare et \xE9tend sa lumi\xE8re. Vous gardez toutes les
+      \xE2mes livr\xE9es."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039728197640
+    m_Localized: "Les c\u0153urs en haut indiquent la sant\xE9 de la Fournaise cosmique."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039728197641
+    m_Localized: "Chaque victoire remplit un segment sous la plan\xE8te. Remplissez
+      les quatre sur Dumont 14b pour ouvrir la route vers Kepler 33b."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039728197642
+    m_Localized: "La carte holographique est votre poste de missions. Approchez et
+      appuyez sur {INTERACTION_BUTTON} pour choisir une plan\xE8te et lancer une
+      mission."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039728197643
+    m_Localized: "D\xE9pensez vos \xE2mes au poste de comp\xE9tences pour d\xE9bloquer
+      le flash. Revenez ensuite \xE0 la carte pour lancer la mission suivante."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039728197644
+    m_Localized: "Il faut parfois plusieurs essais. Vous avez gard\xE9 toutes vos
+      \xE2mes, m\xEAme celles livr\xE9es. Achetez des am\xE9liorations \xE0 la console
+      et r\xE9essayez."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039728197645
+    m_Localized: "Plus vous purifiez la plan\xE8te, plus les envahisseurs s\u2019acharnent.
+      Attendez-vous \xE0 plus d\u2019ennemis lors de la d\xE9fense finale de Dumont
+      14b."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039728197646
+    m_Localized: "D\xE8s la prochaine mission, livrez 10 \xE2mes \xE0 la Fournaise
+      cosmique pour lui rendre un c\u0153ur. \xC0 bord, vous pourrez les d\xE9penser
+      en am\xE9liorations."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732391936
+    m_Localized: "Tourelle \xE0 lames"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732391937
+    m_Localized: "Aimant \xE0 cristaux"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732391938
+    m_Localized: "Attire les cristaux de plus loin. La port\xE9e augmente de 0,75
+      unit\xE9 par niveau."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732391939
+    m_Localized: Double tir
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732391940
+    m_Localized: "Chaque niveau ajoute 18 % de chances de tirer une balle de plus
+      sans d\xE9penser de munitions suppl\xE9mentaires."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732391941
+    m_Localized: "R\xE9cup\xE9ration du flash"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732391942
+    m_Localized: Recharge explosive
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732391943
+    m_Localized: Recharger un chargeur vide provoque une explosion autour de vous.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732391944
+    m_Localized: "Ru\xE9e"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732391945
+    m_Localized: "D\xE9bloque une ru\xE9e avec une charge."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732391946
+    m_Localized: Zone du flash
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732391947
+    m_Localized: Cellule lumineuse
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732391948
+    m_Localized: "Pouss\xE9e du flash"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732391949
+    m_Localized: "Le c\xF4ne repousse les ennemis touch\xE9s. Plus ils sont proches,
+      plus la pouss\xE9e est forte."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732391950
+    m_Localized: "Flash prolong\xE9"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732391951
+    m_Localized: "Focalisation r\xE9tablie"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732391952
+    m_Localized: "Onde de r\xE9pulsion"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732391953
+    m_Localized: Lames gardiennes
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732391954
+    m_Localized: "Chaque niveau ajoute une lame en orbite autour de la Fournaise
+      cosmique. Chaque coup re\xE7u par la Fournaise d\xE9truit une lame."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732391955
+    m_Localized: "Vis\xE9e pr\xE9cise"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732391956
+    m_Localized: +5 % de chances de coup critique par niveau. Au niveau 4, 15 % des
+      coups critiques deviennent supercritiques.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732391957
+    m_Localized: Puissance de feu
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732391958
+    m_Localized: Dernier tir
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732391959
+    m_Localized: "Le tir qui vide le chargeur inflige le double de d\xE9g\xE2ts."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732391960
+    m_Localized: "Lumi\xE8re nourrie"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732391961
+    m_Localized: Singe leurre
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732391962
+    m_Localized: "La ru\xE9e laisse un leurre qui attire les ennemis pendant 10 s.
+      Recharge en 18 s."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732391963
+    m_Localized: "Tir dispers\xE9"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732391964
+    m_Localized: "Tire deux projectiles de plus pour une munition suppl\xE9mentaire.
+      Chacun inflige 60 % des d\xE9g\xE2ts normaux."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732391965
+    m_Localized: Vigueur solaire
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732391966
+    m_Localized: "+1 point de sant\xE9 initiale et maximale par niveau."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732391967
+    m_Localized: "Moisson d\u2019\xE2mes"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732391968
+    m_Localized: "+5 % de chances d\u2019obtenir une \xE2me par niveau. Au niveau
+      4, chaque ennemi vaincu laisse une \xE2me."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732391969
+    m_Localized: Pas libre
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732391970
+    m_Localized: "+5 % de vitesse de d\xE9placement par niveau."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732391971
+    m_Localized: "Fournaise renforc\xE9e"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732391972
+    m_Localized: "H\xE9ritage"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732391973
+    m_Localized: "Sept pilotes ont grav\xE9 leurs initiales dans le bois. Il reste
+      de la place."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732391974
+    m_Localized: Triade
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732391975
+    m_Localized: "Trois lueurs bleues r\xE9pondent \xE0 un signal venu du vide."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732391976
+    m_Localized: Clair de lune
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732391977
+    m_Localized: "Deux lunes dans l\u2019argent. Une seule reste dans le ciel."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732391978
+    m_Localized: Ambre
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732391979
+    m_Localized: "Une goutte d\u2019\xE9ther est captive sous l\u2019or. Parfois,
+      elle bouge."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732391980
+    m_Localized: "C\u0153ur \xE9carlate"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732391981
+    m_Localized: Le cristal bat au rythme de la Fournaise.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732391982
+    m_Localized: Soleil couchant
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732391983
+    m_Localized: "Le m\xE9tal garde la couleur du dernier coucher de soleil sur Terre."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732391984
+    m_Localized: Givre
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732391985
+    m_Localized: "Laisse une tra\xEEn\xE9e de cristaux de glace au fond du sac."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732391986
+    m_Localized: "Facile  \xB7  Ville abandonn\xE9e, peu d\u2019ennemis. Apprenez
+      \xE0 d\xE9fendre la Fournaise cosmique."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732391987
+    m_Localized: "\xC9ther"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732391988
+    m_Localized: "Difficile  \xB7  Glaciers et hordes compactes. Frayez-vous un chemin
+      avec le flash."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732391989
+    m_Localized: Cristal de glace
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732391990
+    m_Localized: "Tr\xE8s difficile  \xB7  Canyons \xE9troits et vagues plus coriaces."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732391991
+    m_Localized: "Poussi\xE8re d\u2019\xE9toiles"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732391992
+    m_Localized: "Tr\xE8s difficile  \xB7  Plaines infest\xE9es et assauts incessants
+      contre la Fournaise cosmique."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732391993
+    m_Localized: "\xC9clat d\u2019ombre"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732391994
+    m_Localized: "Extr\xEAme  \xB7  La plus vaste zone \xE0 purifier. Pr\xE9parez-vous
+      \xE0 un long si\xE8ge."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732391995
+    m_Localized: "Noyau \xE9carlate"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732391996
+    m_Localized: "Tr\xE8s difficile  \xB7  Vall\xE9e ouverte, peu de lumi\xE8re et
+      ennemis r\xE9sistants."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732391997
+    m_Localized: Granalite
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732391998
+    m_Localized: "\xC2mes"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732391999
+    m_Localized: "Touches (b\xEAta)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392000
+    m_Localized: Appliquer
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392001
+    m_Localized: "Secousses de cam\xE9ra"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392002
+    m_Localized: Son et langue
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392003
+    m_Localized: "Fr\xE9quence d\u2019affichage"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392004
+    m_Localized: Langue
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392005
+    m_Localized: Retour
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392006
+    m_Localized: Post-traitement
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392007
+    m_Localized: Options du jeu
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392008
+    m_Localized: Particules de sang
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392009
+    m_Localized: "\xC9cran"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392010
+    m_Localized: "Mode d\u2019affichage"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392011
+    m_Localized: Menu principal
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392012
+    m_Localized: Volume des boutons
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392013
+    m_Localized: Volume de la musique
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392014
+    m_Localized: "Options vid\xE9o"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392015
+    m_Localized: Distorsion optique
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392016
+    m_Localized: Volume des effets
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392017
+    m_Localized: "Cam\xE9ra li\xE9e \xE0 la souris"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392018
+    m_Localized: Nombre de particules
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392019
+    m_Localized: Synchro verticale
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392020
+    m_Localized: "R\xE9solution"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392021
+    m_Localized: Gamma
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392022
+    m_Localized: ESPACE POUR RECHARGER
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392023
+    m_Localized: "Lumi\xE8re"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392024
+    m_Localized: Automatique
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392025
+    m_Localized: "Rayon d\u2019\xE9nergie"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392026
+    m_Localized: Tir flottant
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392027
+    m_Localized: Semi-automatique
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392028
+    m_Localized: ARMURERIE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392029
+    m_Localized: Retour
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392030
+    m_Localized: ARMES DISPONIBLES
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392031
+    m_Localized: "D\xE9bloquez d\u2019autres armes au poste de comp\xE9tences du
+      vaisseau."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392032
+    m_Localized: "D\xC9G\xC2TS"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392033
+    m_Localized: TIRS/S
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392034
+    m_Localized: CHARGEUR
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392035
+    m_Localized: RECHARGE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392036
+    m_Localized: DPS DE BASE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392037
+    m_Localized: "\xC9quiper"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392038
+    m_Localized: EN MAIN
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392039
+    m_Localized: "\xC9quip\xE9e pour la prochaine mission"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392040
+    m_Localized: "\xC9QUIP\xC9E"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392041
+    m_Localized: "\xC9QUIPER"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392042
+    m_Localized: "Impossible d\u2019enregistrer le choix."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392043
+    m_Localized: 'Projectiles par tir : {0}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392044
+    m_Localized: Rafale de {0} tirs
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392045
+    m_Localized: "{0}\nD\xE9g\xE2ts {1} \xB7 Cadence {2}\nChargeur {3} \xB7 Recharge
+      {4}\nDPS de base {5}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392046
+    m_Localized: Comparaison avec {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392047
+    m_Localized: "R\xE9initialiser les am\xE9liorations TINS"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392048
+    m_Localized: "AM\xC9LIORATIONS TINS"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392049
+    m_Localized: Poste de missions
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392050
+    m_Localized: Armurerie
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392051
+    m_Localized: "Comp\xE9tences"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392052
+    m_Localized: "Purifiez les plan\xE8tes indiqu\xE9es pour ouvrir cette route."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392053
+    m_Localized: Cette mission est indisponible.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392054
+    m_Localized: Impossible de charger la mission.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392055
+    m_Localized: "PURIFI\xC9E"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392056
+    m_Localized: "VERROUILL\xC9E"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392057
+    m_Localized: MAX
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392058
+    m_Localized: Acheter
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392059
+    m_Localized: "Co\xFBt"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392060
+    m_Localized: "Achat de {0} impossible. V\xE9rifiez le co\xFBt."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392061
+    m_Localized: "\xC9quipement : {0}."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392062
+    m_Localized: "Am\xE9lioration : {0}."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392063
+    m_Localized: "Comp\xE9tences r\xE9initialis\xE9es. Frais de {0} % des \xE2mes."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392064
+    m_Localized: "<color=#FFCB70>\xC2MES</color>  {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392065
+    m_Localized: MISSIONS {0}/{1}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392066
+    m_Localized: Requiert {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392067
+    m_Localized: Caresser le chat
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392068
+    m_Localized: "Mat\xE9riaux illimit\xE9s"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392069
+    m_Localized: Sauver le chat
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392070
+    m_Localized: Retour au combat ?
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392071
+    m_Localized: "Vous avez de quoi acheter une am\xE9lioration. Et si vous retourniez
+      au vaisseau pour vous renforcer avant de r\xE9essayer ?"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392072
+    m_Localized: Retour au vaisseau
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392073
+    m_Localized: "R\xE9essayer"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392074
+    m_Localized: "R\xE9essayer"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392075
+    m_Localized: "FOURNAISE D\xC9TRUITE"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392076
+    m_Localized: "D\xC9FAITE"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392077
+    m_Localized: "Temps de d\xE9fense"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392078
+    m_Localized: Ennemis abattus
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392079
+    m_Localized: "Total gagn\xE9   "
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392080
+    m_Localized: ABANDON DE LA MISSION...
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392081
+    m_Localized: "Collecte {0:N0} \xB7 Bonus +{1:N0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392082
+    m_Localized: "Dont \xE2mes livr\xE9es : {0:N0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392083
+    m_Localized: "EXP\xC9DITION TERMIN\xC9E"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392084
+    m_Localized: Continuer
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392085
+    m_Localized: Voir le total
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392086
+    m_Localized: "Purification {0}/{1} \xB7 Ennemis abattus {2:N0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392087
+    m_Localized: Collecte avec livraisons +{0}    Bonus +{1}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392088
+    m_Localized: "R\xE9serves +{0}    Victoire +{1}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392089
+    m_Localized: "Carr\xE9"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392090
+    m_Localized: E ou Espace
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392091
+    m_Localized: "ESPACE   \xB7   CONTINUER"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392092
+    m_Localized: '   CONTINUER'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392093
+    m_Localized: "Cr\xE9dits"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392094
+    m_Localized: Retour
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392095
+    m_Localized: "Param\xE8tres"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392096
+    m_Localized: Oui, tout effacer
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392097
+    m_Localized: Effacer la partie
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392098
+    m_Localized: Annuler
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392099
+    m_Localized: Toute la progression de la campagne sera perdue.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392100
+    m_Localized: "Impossible d\u2019effacer la partie. R\xE9essayez."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392101
+    m_Localized: Menu principal
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392102
+    m_Localized: Jouer
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392103
+    m_Localized: Continuer
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392104
+    m_Localized: Quitter
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392105
+    m_Localized: Missions
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392106
+    m_Localized: "Exp\xE9dition en pause"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392107
+    m_Localized: Reprendre
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392108
+    m_Localized: "Param\xE8tres"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392109
+    m_Localized: Relancer la mission
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392110
+    m_Localized: "Retour \xE0 la base"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392111
+    m_Localized: Menu principal
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392112
+    m_Localized: "Retour \xE0 la base ?"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392113
+    m_Localized: "Vous perdrez les r\xE9compenses de cette tentative."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392114
+    m_Localized: Annuler
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392115
+    m_Localized: Musique
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392116
+    m_Localized: Effets
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392117
+    m_Localized: Retour
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392118
+    m_Localized: Vous avez perdu.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392119
+    m_Localized: "Zone purifi\xE9e."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392120
+    m_Localized: "La Fournaise cosmique a \xE9t\xE9 d\xE9truite."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392121
+    m_Localized: MISSION ACCOMPLIE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392122
+    m_Localized: FIN DE MISSION
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392123
+    m_Localized: "Purification termin\xE9e ! Entrez dans le faisceau pr\xE8s de la
+      Fournaise cosmique pour regagner le vaisseau."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392124
+    m_Localized: "Vous gardez les \xE2mes livr\xE9es \xE0 la Fournaise cosmique."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392125
+    m_Localized: "Livrez des \xE2mes \xE0 la Fournaise cosmique \xB7 {0}/{1}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392126
+    m_Localized: "{0} r\xE9colt\xE9es + {1} en bonus\n{2}{3}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392127
+    m_Localized: "Vous pouvez acheter \xAB {0} \xBB \xE0 la station de comp\xE9tences."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392128
+    m_Localized: EMBARQUEMENT
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392129
+    m_Localized: "EXTRACTION \xC0 L\u2019EST  \xB7  {0} m"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392130
+    m_Localized: "EXTRACTION \xC0 L\u2019OUEST  \xB7  {0} m"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392131
+    m_Localized: "EXTRACTION AU NORD  \xB7  {0} m"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392132
+    m_Localized: "EXTRACTION AU SUD  \xB7  {0} m"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392133
+    m_Localized: ENCERCLEMENT
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392134
+    m_Localized: NORD
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392135
+    m_Localized: SUD
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392136
+    m_Localized: EST
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392137
+    m_Localized: OUEST
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392138
+    m_Localized: "DERNI\xC8RE VAGUE"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392139
+    m_Localized: VAGUE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392140
+    m_Localized: "BOSS  \xB7  {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392141
+    m_Localized: "PREMI\xC8RE \xC2ME"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392142
+    m_Localized: "Passez sur l\u2019\xE2me pour la ramasser."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392143
+    m_Localized: Chargement
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392144
+    m_Localized: "Approchez de la Fournaise cosmique pour livrer les \xE2mes, la
+      soigner et \xE9tendre sa lumi\xE8re."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392145
+    m_Localized: "La Fournaise cosmique r\xE9cup\xE8re un c\u0153ur toutes les 10
+      \xE2mes livr\xE9es."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392146
+    m_Localized: "Explorez les ombres pour trouver des r\xE9serves de ressources."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392147
+    m_Localized: "La barre du haut indique jusqu\u2019o\xF9 les \xE2mes transport\xE9es
+      \xE9tendront la lumi\xE8re."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392148
+    m_Localized: "\xC9tourdissez les envahisseurs avec le flash. Les ennemis \xE9tourdis
+      subissent le double de d\xE9g\xE2ts."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392149
+    m_Localized: "Astuce  \xB7  "
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392150
+    m_Localized: Espace pour passer
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392151
+    m_Localized: Espace ou {0} pour passer
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392152
+    m_Localized: Options
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392153
+    m_Localized: "Langue  \xB7  Fran\xE7ais"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392154
+    m_Localized: "Ressources illimit\xE9es"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392155
+    m_Localized: "Activ\xE9"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392156
+    m_Localized: "D\xE9sactiv\xE9"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392157
+    m_Localized: Son et image
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392158
+    m_Localized: Retour
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392159
+    m_Localized: "Soleil restaur\xE9"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392160
+    m_Localized: "Soleil \xE9teint"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392161
+    m_Localized: "Hors d\xE9mo"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392162
+    m_Localized: "Verrouill\xE9"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392163
+    m_Localized: "Purifi\xE9"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392164
+    m_Localized: Disponible  {0}/{1}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392165
+    m_Localized: "Fin de la d\xE9mo. Merci d\u2019avoir jou\xE9 !"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392166
+    m_Localized: "Aucun itin\xE9raire disponible."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392167
+    m_Localized: "Itin\xE9raire verrouill\xE9."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392168
+    m_Localized: "Tutoriel  \xB7  Prot\xE9gez la Fournaise cosmique et livrez neuf
+      \xE2mes pour d\xE9bloquer le flash."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392169
+    m_Localized: "ITIN\xC9RAIRE VERROUILL\xC9"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392170
+    m_Localized: "PLAN\xC8TE PURIFI\xC9E"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392171
+    m_Localized: MISSION DISPONIBLE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392172
+    m_Localized: "Lancer la d\xE9fense"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392173
+    m_Localized: Lancer la mission
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392174
+    m_Localized: "Plan\xE8tes purifi\xE9es : {0}/{1}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392175
+    m_Localized: "{0} \xB7 Premi\xE8re lueur"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392176
+    m_Localized: "Itin\xE9raires ouverts : {0}. Choisissez une mission."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392177
+    m_Localized: "Itin\xE9raire vers {0} ouvert."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392178
+    m_Localized: "{0} est inaccessible dans la d\xE9mo."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392179
+    m_Localized: "Itin\xE9raire verrouill\xE9. Purifiez {0} ({1}/{2})."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392180
+    m_Localized: Purification  {0}/{1}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392181
+    m_Localized: E / ESPACE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392182
+    m_Localized: "EXP\xC9DITIONS"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392183
+    m_Localized: "Chaque \xE2me livr\xE9e d\xE9clenche une onde qui repousse les
+      ennemis proches de la Fournaise cosmique."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392184
+    m_Localized: "Chaque \xE2me \xE9tend davantage la lumi\xE8re. Il faut moins de
+      livraisons pour purifier la zone."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392185
+    m_Localized: "Le flash \xE9tourdit les ennemis dans le c\xF4ne. Ils subissent
+      le double de d\xE9g\xE2ts. Dur\xE9e +{0:0.#}% par niveau."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392186
+    m_Localized: "Par niveau, angle +{0:0.#}\xB0 et port\xE9e de base +{1:0.#}%."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392188
+    m_Localized: "Temps de recharge de base \u2212{0:0.#}% par niveau."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392190
+    m_Localized: "Le flash pose un pi\xE8ge rotatif pendant 11 s. Recharge : {0:0.#}
+      s."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392191
+    m_Localized: Vie max. de la Fournaise cosmique +{0:0.#} par niveau.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392192
+    m_Localized: "D\xE9g\xE2ts de tous les projectiles +{0:0.#}% par niveau."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392193
+    m_Localized: MAX
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392194
+    m_Localized: "10 \xE2mes livr\xE9es = +1 c\u0153ur au fourneau"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392195
+    m_Localized: "R\xC9INITIALISER"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392196
+    m_Localized: "Choisir une comp\xE9tence"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392197
+    m_Localized: "\xC9quip\xE9 d\xE8s l\u2019achat."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392198
+    m_Localized: "Disponible \xE0 l\u2019armurerie."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392199
+    m_Localized: NIVEAU MAX
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392200
+    m_Localized: ACHETER
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392201
+    m_Localized: REMBOURSER
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392202
+    m_Localized: Ressources insuffisantes
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392203
+    m_Localized: ' niv. '
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392204
+    m_Localized: "Pr\xE9requis : "
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392205
+    m_Localized: ' et '
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392206
+    m_Localized: ' ou '
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392207
+    m_Localized: "Pr\xE9requis indisponible."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392208
+    m_Localized: "Le premier achat d\xE9bloque le flash."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392209
+    m_Localized: 'Bonus actuel  '
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392210
+    m_Localized: 'Actuel   '
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392211
+    m_Localized: '
+
+      Suivant   '
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392212
+    m_Localized: "Cette comp\xE9tence est au niveau maximum."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392213
+    m_Localized: Achat indisponible.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392214
+    m_Localized: Ressources insuffisantes.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392215
+    m_Localized: "\xC9quip\xE9 pour la prochaine mission."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392216
+    m_Localized: " : am\xE9lioration effectu\xE9e."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392217
+    m_Localized: Annuler
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392218
+    m_Localized: Confirmer
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392219
+    m_Localized: "Aucun niveau achet\xE9 \xE0 rembourser."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392220
+    m_Localized: "R\xE9initialiser toutes les comp\xE9tences achet\xE9es ?"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392221
+    m_Localized: "R\xC9INITIALISER  +{0}\n<size=80%>{1}% de frais</size>"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392222
+    m_Localized: "Niveau {0} \xB7 Actif"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392223
+    m_Localized: NIVEAU {0}/{1}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392224
+    m_Localized: 'REMBOURSER  +{0}
+
+      <size=80%>{1}% de frais</size>'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392225
+    m_Localized: "Incompatible avec \xAB {0} \xBB."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392226
+    m_Localized: "Pr\xE9requis : {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392227
+    m_Localized: Chance actuelle  {0:0.#}%
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392228
+    m_Localized: '
+
+      {0:0.#}% des coups critiques sont super critiques.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392229
+    m_Localized: '
+
+      Niveau suivant : {0:0.#}% de chances de critique.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039732392230
+    m_Localized: "D\xE9g\xE2ts +{0:0.#}%"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039736586240
+    m_Localized: "{0:0.#} unit\xE9s/s \xB7 rayon {1:0.#}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039736586241
+    m_Localized: "Recul max. +{0:0.#} unit\xE9s/s"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039736586242
+    m_Localized: "Dur\xE9e +{0:0.#}%"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039736586243
+    m_Localized: "+{0:0.#}\xB0 et port\xE9e +{1:0.#}%"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039736586245
+    m_Localized: "Temps de recharge \u2212{0:0.#}%"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039736586246
+    m_Localized: Vitesse +{0:0.#}%
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039736586247
+    m_Localized: Vie +{0:0.#}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039736586248
+    m_Localized: Vie max. de la Fournaise +{0:0.#}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039736586249
+    m_Localized: "Charges de ru\xE9e +{0:0.#}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039736586250
+    m_Localized: "Port\xE9e +{0:0.#}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039736586252
+    m_Localized: "Tir suppl\xE9mentaire : {0:0.#}% de chances"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039736586253
+    m_Localized: "Rayon +{0:0.#}% par \xE2me"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039736586254
+    m_Localized: "Chance d\u2019obtenir une \xE2me +{0:0.#}%"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039736586255
+    m_Localized: "Vous r\xE9cup\xE9rerez {0} \xE2mes apr\xE8s les {1}% de frais.\nTous
+      les mat\xE9riaux seront rendus."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039736586256
+    m_Localized: "Rembourser un niveau de \xAB {0} \xBB ?"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039736586257
+    m_Localized: "Remboursez d\u2019abord \xAB {0} \xBB."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039736586258
+    m_Localized: "+{0} \xE2mes apr\xE8s frais."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039736586259
+    m_Localized: "Remboursement des \xE2mes avec {0}% de frais."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039736586260
+    m_Localized: "Amas d\u2019yeux"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039736586261
+    m_Localized: "Sir\xE8ne d\u2019os"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039736586262
+    m_Localized: "Araign\xE9e de l\u2019\xE9clipse"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039736586263
+    m_Localized: Rampant du bosquet
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039736586264
+    m_Localized: "\xC9pine ambulante"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039736586265
+    m_Localized: "\xC9clipse segment\xE9e"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039736586266
+    m_Localized: "Proph\xE8te des braises"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039736586267
+    m_Localized: Corolle vigilante
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039736586268
+    m_Localized: "Colosse d\u2019\xE9crans"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039736586269
+    m_Localized: Ombre
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039736586270
+    m_Localized: Flotteur
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039736586271
+    m_Localized: "CARTE DES EXP\xC9DITIONS"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039736586272
+    m_Localized: "ARBRE DE COMP\xC9TENCES"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039736586273
+    m_Localized: "R\xC9COMPENSE DE VICTOIRE"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039736586274
+    m_Localized: "Glisser pour d\xE9placer  \xB7  Molette pour zoomer"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039736586275
+    m_Localized: "Exp\xE9ditions"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039736586276
+    m_Localized: Disponible
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039736586277
+    m_Localized: "Purifi\xE9"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039736586278
+    m_Localized: "Verrouill\xE9"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039736586279
+    m_Localized: Centrer
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039736586280
+    m_Localized: Glisser
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039736586281
+    m_Localized: Fermer
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039736586282
+    m_Localized: FERMER
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039736586283
+    m_Localized: Retour
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039736586284
+    m_Localized: RETOUR
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039736586285
+    m_Localized: "R\xE9initialiser les comp\xE9tences"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039736586286
+    m_Localized: REMBOURSER
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039736586287
+    m_Localized: ACHETER
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039736586288
+    m_Localized: "Terminez \xAB Premi\xE8re lueur \xBB sur Dumont 14b."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039736586289
+    m_Localized: FOURNAISE COSMIQUE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039736586290
+    m_Localized: Col du givre
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039736586291
+    m_Localized: Trois Vents
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039736586292
+    m_Localized: "\u0152il bleu"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039736586293
+    m_Localized: Couronne du Nord
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039736586294
+    m_Localized: "OUVRIR LA R\xC9SERVE"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039740780544
+    m_Localized: "<size=85%>Fournaise +1 c\u0153ur  \xB7  {0}/{1} livr\xE9es</size>"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039744974848
+    m_Localized: 'CRISTAUX : {0}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2472808628224
+    m_Localized: "Param\xE8tres"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2472837988352
+    m_Localized: "Vid\xE9o"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2472837988353
+    m_Localized: Effets visuels
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2472837988354
+    m_Localized: Son et langue
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3786691133440
+    m_Localized: "RESSOURCE R\xC9COLT\xC9E"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3786749853696
+    m_Localized: "RESSOURCES R\xC9COLT\xC9ES"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3786749853697
+    m_Localized: "FLASH   \xB7   VISEZ LE REP\xC8RE"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3786749853698
+    m_Localized: "ESPACE   \xB7   VISEZ LE REP\xC8RE"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3786749853699
+    m_Localized: "R\xE9essayer"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3786749853700
+    m_Localized: PARFAIT !
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3786749853701
+    m_Localized: SUPER !
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3786749853702
+    m_Localized: "RAT\xC9 !"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3786749853703
+    m_Localized: "ESPACE   \xB7   R\xC9ESSAYER"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3786749853704
+    m_Localized: "TEST R\xC9USSI"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 11228430811136
+    m_Localized: Zoom
+    m_Metadata:
+      m_Items: []
+  references:
+    version: 2
+    RefIds:
+    - rid: 1316632538645258
+      type: {class: SmartFormatTag, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_Entries: 
+        m_SharedEntries:
+        - id: 1039732392187
+        - id: 1039732392189
+        - id: 1039736586244
+        - id: 1039736586251
+        - id: 1039736586295

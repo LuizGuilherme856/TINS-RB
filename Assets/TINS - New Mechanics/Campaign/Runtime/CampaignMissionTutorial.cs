@@ -27,13 +27,15 @@ namespace TINS.Campaign
         {
             foreach (var label in GetComponentsInChildren<TMP_Text>(true))
             {
+                if (label.name is "Instruction Heading" or "Instruction Text")
+                    label.font = CampaignText.Face(label.font);
                 switch (label.name)
                 {
                     case "Instruction Heading":
-                        label.text = CampaignText.Pick("PRIMEIRA ALMA", "FIRST SOUL");
+                        label.text = CampaignText.Get("mission.tutorial.first.soul");
                         break;
                     case "Instruction Text":
-                        label.text = CampaignText.Pick("Passe por cima da alma para recolher.", "Walk over the soul to collect it.");
+                        label.text = CampaignText.Get("mission.tutorial.walk.over.the.soul.to.collect");
                         break;
                 }
             }

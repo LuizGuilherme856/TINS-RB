@@ -1,0 +1,3503 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5b11a58205ec3474ca216360e9fa74a8, type: 3}
+  m_Name: Campaign Shared Data
+  m_EditorClassIdentifier: Unity.Localization::UnityEngine.Localization.Tables.SharedTableData
+  m_TableCollectionName: Campaign
+  m_TableCollectionNameGuidString: fd462a97ca228234e9c463dd55e4d204
+  m_Entries:
+  - m_Id: 1039640117248
+    m_Key: journey.cache-timing
+    m_Metadata:
+      m_Items:
+      - rid: 1316632538644813
+  - m_Id: 1039724003328
+    m_Key: journey.choose-route
+    m_Metadata:
+      m_Items:
+      - rid: 1316632538644814
+  - m_Id: 1039728197632
+    m_Key: journey.dash-use
+    m_Metadata:
+      m_Items:
+      - rid: 1316632538644815
+  - m_Id: 1039728197633
+    m_Key: journey.flash-aim
+    m_Metadata:
+      m_Items:
+      - rid: 1316632538644816
+  - m_Id: 1039728197634
+    m_Key: journey.flash-purchased
+    m_Metadata:
+      m_Items:
+      - rid: 1316632538644817
+  - m_Id: 1039728197635
+    m_Key: journey.flash-recharge-timing
+    m_Metadata:
+      m_Items:
+      - rid: 1316632538644818
+  - m_Id: 1039728197636
+    m_Key: journey.flash-stunned
+    m_Metadata:
+      m_Items:
+      - rid: 1316632538644819
+  - m_Id: 1039728197637
+    m_Key: journey.intro-aim
+    m_Metadata:
+      m_Items:
+      - rid: 1316632538644820
+  - m_Id: 1039728197638
+    m_Key: journey.intro-defense
+    m_Metadata:
+      m_Items:
+      - rid: 1316632538644821
+  - m_Id: 1039728197639
+    m_Key: journey.intro-deposit
+    m_Metadata:
+      m_Items:
+      - rid: 1316632538644822
+  - m_Id: 1039728197640
+    m_Key: journey.intro-life
+    m_Metadata:
+      m_Items:
+      - rid: 1316632538644823
+  - m_Id: 1039728197641
+    m_Key: journey.map-purification
+    m_Metadata:
+      m_Items:
+      - rid: 1316632538644824
+  - m_Id: 1039728197642
+    m_Key: journey.nav-board
+    m_Metadata:
+      m_Items:
+      - rid: 1316632538644825
+  - m_Id: 1039728197643
+    m_Key: journey.nav-skills
+    m_Metadata:
+      m_Items:
+      - rid: 1316632538644826
+  - m_Id: 1039728197644
+    m_Key: journey.retry-upgrade
+    m_Metadata:
+      m_Items:
+      - rid: 1316632538644827
+  - m_Id: 1039728197645
+    m_Key: journey.velaria-pressure
+    m_Metadata:
+      m_Items:
+      - rid: 1316632538644828
+  - m_Id: 1039728197646
+    m_Key: journey.velaria-upgrades
+    m_Metadata:
+      m_Items:
+      - rid: 1316632538644829
+  - m_Id: 1039732391936
+    m_Key: skill.blade-turret.name
+    m_Metadata:
+      m_Items:
+      - rid: 1316632538644830
+  - m_Id: 1039732391937
+    m_Key: skill.crystal-magnet.name
+    m_Metadata:
+      m_Items:
+      - rid: 1316632538644831
+  - m_Id: 1039732391938
+    m_Key: skill.crystal-magnet.description
+    m_Metadata:
+      m_Items:
+      - rid: 1316632538644832
+  - m_Id: 1039732391939
+    m_Key: skill.double-tap.name
+    m_Metadata:
+      m_Items:
+      - rid: 1316632538644833
+  - m_Id: 1039732391940
+    m_Key: skill.double-tap.description
+    m_Metadata:
+      m_Items:
+      - rid: 1316632538644834
+  - m_Id: 1039732391941
+    m_Key: skill.elite-flash-recovery.name
+    m_Metadata:
+      m_Items:
+      - rid: 1316632538644835
+  - m_Id: 1039732391942
+    m_Key: skill.explosive-reload.name
+    m_Metadata:
+      m_Items:
+      - rid: 1316632538644836
+  - m_Id: 1039732391943
+    m_Key: skill.explosive-reload.description
+    m_Metadata:
+      m_Items:
+      - rid: 1316632538644837
+  - m_Id: 1039732391944
+    m_Key: skill.extra-dash.name
+    m_Metadata:
+      m_Items:
+      - rid: 1316632538644838
+  - m_Id: 1039732391945
+    m_Key: skill.extra-dash.description
+    m_Metadata:
+      m_Items:
+      - rid: 1316632538644839
+  - m_Id: 1039732391946
+    m_Key: skill.flash-area.name
+    m_Metadata:
+      m_Items:
+      - rid: 1316632538644840
+  - m_Id: 1039732391947
+    m_Key: skill.flash-capacity.name
+    m_Metadata:
+      m_Items:
+      - rid: 1316632538644841
+  - m_Id: 1039732391948
+    m_Key: skill.flash-cone-push.name
+    m_Metadata:
+      m_Items:
+      - rid: 1316632538644842
+  - m_Id: 1039732391949
+    m_Key: skill.flash-cone-push.description
+    m_Metadata:
+      m_Items:
+      - rid: 1316632538644843
+  - m_Id: 1039732391950
+    m_Key: skill.flash-duration.name
+    m_Metadata:
+      m_Items:
+      - rid: 1316632538644844
+  - m_Id: 1039732391951
+    m_Key: skill.flash-recharge.name
+    m_Metadata:
+      m_Items:
+      - rid: 1316632538644845
+  - m_Id: 1039732391952
+    m_Key: skill.flash-repulsion.name
+    m_Metadata:
+      m_Items:
+      - rid: 1316632538644846
+  - m_Id: 1039732391953
+    m_Key: skill.guardian-blades.name
+    m_Metadata:
+      m_Items:
+      - rid: 1316632538644847
+  - m_Id: 1039732391954
+    m_Key: skill.guardian-blades.description
+    m_Metadata:
+      m_Items:
+      - rid: 1316632538644848
+  - m_Id: 1039732391955
+    m_Key: skill.gun-critical.name
+    m_Metadata:
+      m_Items:
+      - rid: 1316632538644849
+  - m_Id: 1039732391956
+    m_Key: skill.gun-critical.description
+    m_Metadata:
+      m_Items:
+      - rid: 1316632538644850
+  - m_Id: 1039732391957
+    m_Key: skill.gun-damage.name
+    m_Metadata:
+      m_Items:
+      - rid: 1316632538644851
+  - m_Id: 1039732391958
+    m_Key: skill.last-shot.name
+    m_Metadata:
+      m_Items:
+      - rid: 1316632538644852
+  - m_Id: 1039732391959
+    m_Key: skill.last-shot.description
+    m_Metadata:
+      m_Items:
+      - rid: 1316632538644853
+  - m_Id: 1039732391960
+    m_Key: skill.light-growth.name
+    m_Metadata:
+      m_Items:
+      - rid: 1316632538644854
+  - m_Id: 1039732391961
+    m_Key: skill.monkey-decoy.name
+    m_Metadata:
+      m_Items:
+      - rid: 1316632538644855
+  - m_Id: 1039732391962
+    m_Key: skill.monkey-decoy.description
+    m_Metadata:
+      m_Items:
+      - rid: 1316632538644856
+  - m_Id: 1039732391963
+    m_Key: skill.scatter-shot.name
+    m_Metadata:
+      m_Items:
+      - rid: 1316632538644857
+  - m_Id: 1039732391964
+    m_Key: skill.scatter-shot.description
+    m_Metadata:
+      m_Items:
+      - rid: 1316632538644858
+  - m_Id: 1039732391965
+    m_Key: skill.solar-vigor.name
+    m_Metadata:
+      m_Items:
+      - rid: 1316632538644859
+  - m_Id: 1039732391966
+    m_Key: skill.solar-vigor.description
+    m_Metadata:
+      m_Items:
+      - rid: 1316632538644860
+  - m_Id: 1039732391967
+    m_Key: skill.soul-drop.name
+    m_Metadata:
+      m_Items:
+      - rid: 1316632538644861
+  - m_Id: 1039732391968
+    m_Key: skill.soul-drop.description
+    m_Metadata:
+      m_Items:
+      - rid: 1316632538644862
+  - m_Id: 1039732391969
+    m_Key: skill.speed.name
+    m_Metadata:
+      m_Items:
+      - rid: 1316632538644863
+  - m_Id: 1039732391970
+    m_Key: skill.speed.description
+    m_Metadata:
+      m_Items:
+      - rid: 1316632538644864
+  - m_Id: 1039732391971
+    m_Key: skill.tower-health.name
+    m_Metadata:
+      m_Items:
+      - rid: 1316632538644865
+  - m_Id: 1039732391972
+    m_Key: skill.weapon-auto-pistol.name
+    m_Metadata:
+      m_Items:
+      - rid: 1316632538644866
+  - m_Id: 1039732391973
+    m_Key: skill.weapon-auto-pistol.description
+    m_Metadata:
+      m_Items:
+      - rid: 1316632538644867
+  - m_Id: 1039732391974
+    m_Key: skill.weapon-fuzil.name
+    m_Metadata:
+      m_Items:
+      - rid: 1316632538644868
+  - m_Id: 1039732391975
+    m_Key: skill.weapon-fuzil.description
+    m_Metadata:
+      m_Items:
+      - rid: 1316632538644869
+  - m_Id: 1039732391976
+    m_Key: skill.weapon-laser-pistol.name
+    m_Metadata:
+      m_Items:
+      - rid: 1316632538644870
+  - m_Id: 1039732391977
+    m_Key: skill.weapon-laser-pistol.description
+    m_Metadata:
+      m_Items:
+      - rid: 1316632538644871
+  - m_Id: 1039732391978
+    m_Key: skill.weapon-sawedoff-shotgun.name
+    m_Metadata:
+      m_Items:
+      - rid: 1316632538644872
+  - m_Id: 1039732391979
+    m_Key: skill.weapon-sawedoff-shotgun.description
+    m_Metadata:
+      m_Items:
+      - rid: 1316632538644873
+  - m_Id: 1039732391980
+    m_Key: skill.weapon-simple-revolver.name
+    m_Metadata:
+      m_Items:
+      - rid: 1316632538644874
+  - m_Id: 1039732391981
+    m_Key: skill.weapon-simple-revolver.description
+    m_Metadata:
+      m_Items:
+      - rid: 1316632538644875
+  - m_Id: 1039732391982
+    m_Key: skill.weapon-ww1-veteran.name
+    m_Metadata:
+      m_Items:
+      - rid: 1316632538644876
+  - m_Id: 1039732391983
+    m_Key: skill.weapon-ww1-veteran.description
+    m_Metadata:
+      m_Items:
+      - rid: 1316632538644877
+  - m_Id: 1039732391984
+    m_Key: weapon.starting.name
+    m_Metadata:
+      m_Items:
+      - rid: 1316632538644878
+  - m_Id: 1039732391985
+    m_Key: weapon.starting.description
+    m_Metadata:
+      m_Items:
+      - rid: 1316632538644879
+  - m_Id: 1039732391986
+    m_Key: planet.velaria.description
+    m_Metadata:
+      m_Items:
+      - rid: 1316632538644880
+  - m_Id: 1039732391987
+    m_Key: resource.ether
+    m_Metadata:
+      m_Items:
+      - rid: 1316632538644881
+  - m_Id: 1039732391988
+    m_Key: planet.nivora.description
+    m_Metadata:
+      m_Items:
+      - rid: 1316632538644882
+  - m_Id: 1039732391989
+    m_Key: resource.cristal-frio
+    m_Metadata:
+      m_Items:
+      - rid: 1316632538644883
+  - m_Id: 1039732391990
+    m_Key: planet.asterim.description
+    m_Metadata:
+      m_Items:
+      - rid: 1316632538644884
+  - m_Id: 1039732391991
+    m_Key: resource.poeira-solar
+    m_Metadata:
+      m_Items:
+      - rid: 1316632538644885
+  - m_Id: 1039732391992
+    m_Key: planet.dorsalia.description
+    m_Metadata:
+      m_Items:
+      - rid: 1316632538644886
+  - m_Id: 1039732391993
+    m_Key: resource.fragmento-umbral
+    m_Metadata:
+      m_Items:
+      - rid: 1316632538644887
+  - m_Id: 1039732391994
+    m_Key: planet.varkora.description
+    m_Metadata:
+      m_Items:
+      - rid: 1316632538644888
+  - m_Id: 1039732391995
+    m_Key: resource.nucleo-rubro
+    m_Metadata:
+      m_Items:
+      - rid: 1316632538644889
+  - m_Id: 1039732391996
+    m_Key: planet.marevia.description
+    m_Metadata:
+      m_Items:
+      - rid: 1316632538644890
+  - m_Id: 1039732391997
+    m_Key: resource.sal-estelar
+    m_Metadata:
+      m_Items:
+      - rid: 1316632538644891
+  - m_Id: 1039732391998
+    m_Key: resource.almas
+    m_Metadata:
+      m_Items:
+      - rid: 1316632538644892
+  - m_Id: 1039732391999
+    m_Key: settings.key.bindings.beta
+    m_Metadata:
+      m_Items:
+      - rid: 1316632538644893
+  - m_Id: 1039732392000
+    m_Key: settings.apply
+    m_Metadata:
+      m_Items:
+      - rid: 1316632538644894
+  - m_Id: 1039732392001
+    m_Key: settings.camera.shake
+    m_Metadata:
+      m_Items:
+      - rid: 1316632538644895
+  - m_Id: 1039732392002
+    m_Key: settings.audio.language
+    m_Metadata:
+      m_Items:
+      - rid: 1316632538644896
+  - m_Id: 1039732392003
+    m_Key: settings.refresh.rate
+    m_Metadata:
+      m_Items:
+      - rid: 1316632538644897
+  - m_Id: 1039732392004
+    m_Key: settings.language
+    m_Metadata:
+      m_Items:
+      - rid: 1316632538644898
+  - m_Id: 1039732392005
+    m_Key: settings.back
+    m_Metadata:
+      m_Items:
+      - rid: 1316632538644899
+  - m_Id: 1039732392006
+    m_Key: settings.post.processing
+    m_Metadata:
+      m_Items:
+      - rid: 1316632538644900
+  - m_Id: 1039732392007
+    m_Key: settings.game.settings
+    m_Metadata:
+      m_Items:
+      - rid: 1316632538644901
+  - m_Id: 1039732392008
+    m_Key: settings.blood.particles
+    m_Metadata:
+      m_Items:
+      - rid: 1316632538644902
+  - m_Id: 1039732392009
+    m_Key: settings.monitor
+    m_Metadata:
+      m_Items:
+      - rid: 1316632538644903
+  - m_Id: 1039732392010
+    m_Key: settings.window.mode
+    m_Metadata:
+      m_Items:
+      - rid: 1316632538644904
+  - m_Id: 1039732392011
+    m_Key: settings.main.menu
+    m_Metadata:
+      m_Items:
+      - rid: 1316632538644905
+  - m_Id: 1039732392012
+    m_Key: settings.buttons.volume
+    m_Metadata:
+      m_Items:
+      - rid: 1316632538644906
+  - m_Id: 1039732392013
+    m_Key: settings.music.volume
+    m_Metadata:
+      m_Items:
+      - rid: 1316632538644907
+  - m_Id: 1039732392014
+    m_Key: settings.video.settings
+    m_Metadata:
+      m_Items:
+      - rid: 1316632538644908
+  - m_Id: 1039732392015
+    m_Key: settings.lens.distortion
+    m_Metadata:
+      m_Items:
+      - rid: 1316632538644909
+  - m_Id: 1039732392016
+    m_Key: settings.sfx.volume
+    m_Metadata:
+      m_Items:
+      - rid: 1316632538644910
+  - m_Id: 1039732392017
+    m_Key: settings.camera.follows.the.mouse
+    m_Metadata:
+      m_Items:
+      - rid: 1316632538644911
+  - m_Id: 1039732392018
+    m_Key: settings.number.of.particles
+    m_Metadata:
+      m_Items:
+      - rid: 1316632538644912
+  - m_Id: 1039732392019
+    m_Key: settings.v.sync
+    m_Metadata:
+      m_Items:
+      - rid: 1316632538644913
+  - m_Id: 1039732392020
+    m_Key: settings.resolution
+    m_Metadata:
+      m_Items:
+      - rid: 1316632538644914
+  - m_Id: 1039732392021
+    m_Key: settings.gamma
+    m_Metadata:
+      m_Items:
+      - rid: 1316632538644915
+  - m_Id: 1039732392022
+    m_Key: hud.recharge
+    m_Metadata:
+      m_Items:
+      - rid: 1316632538644916
+  - m_Id: 1039732392023
+    m_Key: beam.melee.uses.hud.light
+    m_Metadata:
+      m_Items:
+      - rid: 1316632538644917
+  - m_Id: 1039732392024
+    m_Key: armory.automatic
+    m_Metadata:
+      m_Items:
+      - rid: 1316632538644918
+  - m_Id: 1039732392025
+    m_Key: armory.energy.beam
+    m_Metadata:
+      m_Items:
+      - rid: 1316632538644919
+  - m_Id: 1039732392026
+    m_Key: armory.hovering.shot
+    m_Metadata:
+      m_Items:
+      - rid: 1316632538644920
+  - m_Id: 1039732392027
+    m_Key: armory.semi.automatic
+    m_Metadata:
+      m_Items:
+      - rid: 1316632538644921
+  - m_Id: 1039732392028
+    m_Key: armory.armory
+    m_Metadata:
+      m_Items:
+      - rid: 1316632538644922
+  - m_Id: 1039732392029
+    m_Key: armory.back
+    m_Metadata:
+      m_Items:
+      - rid: 1316632538644923
+  - m_Id: 1039732392030
+    m_Key: armory.available.weapons
+    m_Metadata:
+      m_Items:
+      - rid: 1316632538644924
+  - m_Id: 1039732392031
+    m_Key: armory.unlock.more.weapons.at.the.ship
+    m_Metadata:
+      m_Items:
+      - rid: 1316632538644925
+  - m_Id: 1039732392032
+    m_Key: armory.damage
+    m_Metadata:
+      m_Items:
+      - rid: 1316632538644926
+  - m_Id: 1039732392033
+    m_Key: armory.shots.s
+    m_Metadata:
+      m_Items:
+      - rid: 1316632538644927
+  - m_Id: 1039732392034
+    m_Key: armory.mag
+    m_Metadata:
+      m_Items:
+      - rid: 1316632538644928
+  - m_Id: 1039732392035
+    m_Key: armory.reload
+    m_Metadata:
+      m_Items:
+      - rid: 1316632538644929
+  - m_Id: 1039732392036
+    m_Key: armory.base.dps
+    m_Metadata:
+      m_Items:
+      - rid: 1316632538644930
+  - m_Id: 1039732392037
+    m_Key: armory.equip
+    m_Metadata:
+      m_Items:
+      - rid: 1316632538644931
+  - m_Id: 1039732392038
+    m_Key: armory.in.use
+    m_Metadata:
+      m_Items:
+      - rid: 1316632538644932
+  - m_Id: 1039732392039
+    m_Key: armory.equipped.for.the.next.mission
+    m_Metadata:
+      m_Items:
+      - rid: 1316632538644933
+  - m_Id: 1039732392040
+    m_Key: armory.equipped
+    m_Metadata:
+      m_Items:
+      - rid: 1316632538644934
+  - m_Id: 1039732392041
+    m_Key: armory.equip.caps
+    m_Metadata:
+      m_Items:
+      - rid: 1316632538644935
+  - m_Id: 1039732392042
+    m_Key: armory.could.not.save.your.selection
+    m_Metadata:
+      m_Items:
+      - rid: 1316632538644936
+  - m_Id: 1039732392043
+    m_Key: armory.projectiles.per.shot
+    m_Metadata:
+      m_Items:
+      - rid: 1316632538644937
+  - m_Id: 1039732392044
+    m_Key: armory.round.burst
+    m_Metadata:
+      m_Items:
+      - rid: 1316632538644938
+  - m_Id: 1039732392045
+    m_Key: armory.damage.rate.mag.reload.base.dps
+    m_Metadata:
+      m_Items:
+      - rid: 1316632538644939
+  - m_Id: 1039732392046
+    m_Key: armory.compared.to
+    m_Metadata:
+      m_Items:
+      - rid: 1316632538644940
+  - m_Id: 1039732392047
+    m_Key: base.controller.reset.tins.upgrades
+    m_Metadata:
+      m_Items:
+      - rid: 1316632538644941
+  - m_Id: 1039732392048
+    m_Key: base.controller.tins.upgrades
+    m_Metadata:
+      m_Items:
+      - rid: 1316632538644942
+  - m_Id: 1039732392049
+    m_Key: base.controller.mission.station
+    m_Metadata:
+      m_Items:
+      - rid: 1316632538644943
+  - m_Id: 1039732392050
+    m_Key: base.controller.armory
+    m_Metadata:
+      m_Items:
+      - rid: 1316632538644944
+  - m_Id: 1039732392051
+    m_Key: base.controller.skills
+    m_Metadata:
+      m_Items:
+      - rid: 1316632538644945
+  - m_Id: 1039732392052
+    m_Key: base.controller.purify.the.required.planets.to.unlock
+    m_Metadata:
+      m_Items:
+      - rid: 1316632538644946
+  - m_Id: 1039732392053
+    m_Key: base.controller.this.mission.is.unavailable
+    m_Metadata:
+      m_Items:
+      - rid: 1316632538644947
+  - m_Id: 1039732392054
+    m_Key: base.controller.could.not.load.the.mission
+    m_Metadata:
+      m_Items:
+      - rid: 1316632538644948
+  - m_Id: 1039732392055
+    m_Key: base.controller.purified
+    m_Metadata:
+      m_Items:
+      - rid: 1316632538644949
+  - m_Id: 1039732392056
+    m_Key: base.controller.locked
+    m_Metadata:
+      m_Items:
+      - rid: 1316632538644950
+  - m_Id: 1039732392057
+    m_Key: base.controller.max
+    m_Metadata:
+      m_Items:
+      - rid: 1316632538644951
+  - m_Id: 1039732392058
+    m_Key: base.controller.buy
+    m_Metadata:
+      m_Items:
+      - rid: 1316632538644952
+  - m_Id: 1039732392059
+    m_Key: base.controller.cost
+    m_Metadata:
+      m_Items:
+      - rid: 1316632538644953
+  - m_Id: 1039732392060
+    m_Key: base.controller.could.not.buy.check.the.price
+    m_Metadata:
+      m_Items:
+      - rid: 1316632538644954
+  - m_Id: 1039732392061
+    m_Key: base.controller.equipped
+    m_Metadata:
+      m_Items:
+      - rid: 1316632538644955
+  - m_Id: 1039732392062
+    m_Key: base.controller.upgraded
+    m_Metadata:
+      m_Items:
+      - rid: 1316632538644956
+  - m_Id: 1039732392063
+    m_Key: base.controller.skills.reset.a.soul.fee.was
+    m_Metadata:
+      m_Items:
+      - rid: 1316632538644957
+  - m_Id: 1039732392064
+    m_Key: base.controller.souls
+    m_Metadata:
+      m_Items:
+      - rid: 1316632538644958
+  - m_Id: 1039732392065
+    m_Key: base.controller.missions
+    m_Metadata:
+      m_Items:
+      - rid: 1316632538644959
+  - m_Id: 1039732392066
+    m_Key: base.controller.requires
+    m_Metadata:
+      m_Items:
+      - rid: 1316632538644960
+  - m_Id: 1039732392067
+    m_Key: cat.pet.cat
+    m_Metadata:
+      m_Items:
+      - rid: 1316632538644961
+  - m_Id: 1039732392068
+    m_Key: catalog.unlimited.materials
+    m_Metadata:
+      m_Items:
+      - rid: 1316632538644962
+  - m_Id: 1039732392069
+    m_Key: cat.rescue.rescue.cat
+    m_Metadata:
+      m_Items:
+      - rid: 1316632538644963
+  - m_Id: 1039732392070
+    m_Key: defeat.upgrade.title
+    m_Metadata:
+      m_Items:
+      - rid: 1316632538644964
+  - m_Id: 1039732392071
+    m_Key: defeat.upgrade.message
+    m_Metadata:
+      m_Items:
+      - rid: 1316632538644965
+  - m_Id: 1039732392072
+    m_Key: defeat.upgrade.ship
+    m_Metadata:
+      m_Items:
+      - rid: 1316632538644966
+  - m_Id: 1039732392073
+    m_Key: defeat.upgrade.again
+    m_Metadata:
+      m_Items:
+      - rid: 1316632538644967
+  - m_Id: 1039732392074
+    m_Key: death.screen.try.again
+    m_Metadata:
+      m_Items:
+      - rid: 1316632538644968
+  - m_Id: 1039732392075
+    m_Key: death.screen.furnace.destroyed
+    m_Metadata:
+      m_Items:
+      - rid: 1316632538644969
+  - m_Id: 1039732392076
+    m_Key: death.screen.defeat
+    m_Metadata:
+      m_Items:
+      - rid: 1316632538644970
+  - m_Id: 1039732392077
+    m_Key: death.screen.defense.time
+    m_Metadata:
+      m_Items:
+      - rid: 1316632538644971
+  - m_Id: 1039732392078
+    m_Key: death.screen.enemies.slain
+    m_Metadata:
+      m_Items:
+      - rid: 1316632538644972
+  - m_Id: 1039732392079
+    m_Key: death.screen.total.earned
+    m_Metadata:
+      m_Items:
+      - rid: 1316632538644973
+  - m_Id: 1039732392080
+    m_Key: death.screen.aborting.mission
+    m_Metadata:
+      m_Items:
+      - rid: 1316632538644974
+  - m_Id: 1039732392081
+    m_Key: death.screen.collected.bonus
+    m_Metadata:
+      m_Items:
+      - rid: 1316632538644975
+  - m_Id: 1039732392082
+    m_Key: death.screen.includes.delivered.souls
+    m_Metadata:
+      m_Items:
+      - rid: 1316632538644976
+  - m_Id: 1039732392083
+    m_Key: expedition.result.screen.expedition.complete
+    m_Metadata:
+      m_Items:
+      - rid: 1316632538644977
+  - m_Id: 1039732392084
+    m_Key: expedition.result.screen.continue
+    m_Metadata:
+      m_Items:
+      - rid: 1316632538644978
+  - m_Id: 1039732392085
+    m_Key: expedition.result.screen.show.total
+    m_Metadata:
+      m_Items:
+      - rid: 1316632538644979
+  - m_Id: 1039732392086
+    m_Key: expedition.result.screen.purification.enemies.slain
+    m_Metadata:
+      m_Items:
+      - rid: 1316632538644980
+  - m_Id: 1039732392087
+    m_Key: expedition.result.screen.collected.incl.deliveries.bonus
+    m_Metadata:
+      m_Items:
+      - rid: 1316632538644981
+  - m_Id: 1039732392088
+    m_Key: expedition.result.screen.caches.victory
+    m_Metadata:
+      m_Items:
+      - rid: 1316632538644982
+  - m_Id: 1039732392089
+    m_Key: journey.popup.square
+    m_Metadata:
+      m_Items:
+      - rid: 1316632538644983
+  - m_Id: 1039732392090
+    m_Key: journey.popup.e.or.space
+    m_Metadata:
+      m_Items:
+      - rid: 1316632538644984
+  - m_Id: 1039732392091
+    m_Key: journey.popup.space.continue
+    m_Metadata:
+      m_Items:
+      - rid: 1316632538644985
+  - m_Id: 1039732392092
+    m_Key: journey.popup.continue
+    m_Metadata:
+      m_Items:
+      - rid: 1316632538644986
+  - m_Id: 1039732392093
+    m_Key: main.menu.credits
+    m_Metadata:
+      m_Items:
+      - rid: 1316632538644987
+  - m_Id: 1039732392094
+    m_Key: main.menu.back
+    m_Metadata:
+      m_Items:
+      - rid: 1316632538644988
+  - m_Id: 1039732392095
+    m_Key: main.menu.settings
+    m_Metadata:
+      m_Items:
+      - rid: 1316632538644989
+  - m_Id: 1039732392096
+    m_Key: main.menu.yes.delete.all
+    m_Metadata:
+      m_Items:
+      - rid: 1316632538644990
+  - m_Id: 1039732392097
+    m_Key: main.menu.delete.save
+    m_Metadata:
+      m_Items:
+      - rid: 1316632538644991
+  - m_Id: 1039732392098
+    m_Key: main.menu.cancel
+    m_Metadata:
+      m_Items:
+      - rid: 1316632538644992
+  - m_Id: 1039732392099
+    m_Key: main.menu.all.campaign.progress.will.be.lost
+    m_Metadata:
+      m_Items:
+      - rid: 1316632538644993
+  - m_Id: 1039732392100
+    m_Key: main.menu.could.not.delete.progress.try.again
+    m_Metadata:
+      m_Items:
+      - rid: 1316632538644994
+  - m_Id: 1039732392101
+    m_Key: main.menu.main.menu
+    m_Metadata:
+      m_Items:
+      - rid: 1316632538644995
+  - m_Id: 1039732392102
+    m_Key: main.menu.play
+    m_Metadata:
+      m_Items:
+      - rid: 1316632538644996
+  - m_Id: 1039732392103
+    m_Key: main.menu.continue
+    m_Metadata:
+      m_Items:
+      - rid: 1316632538644997
+  - m_Id: 1039732392104
+    m_Key: main.menu.quit
+    m_Metadata:
+      m_Items:
+      - rid: 1316632538644998
+  - m_Id: 1039732392105
+    m_Key: main.menu.missions
+    m_Metadata:
+      m_Items:
+      - rid: 1316632538644999
+  - m_Id: 1039732392106
+    m_Key: mission.pause.expedition.paused
+    m_Metadata:
+      m_Items:
+      - rid: 1316632538645000
+  - m_Id: 1039732392107
+    m_Key: mission.pause.resume
+    m_Metadata:
+      m_Items:
+      - rid: 1316632538645001
+  - m_Id: 1039732392108
+    m_Key: mission.pause.settings
+    m_Metadata:
+      m_Items:
+      - rid: 1316632538645002
+  - m_Id: 1039732392109
+    m_Key: mission.pause.restart.mission
+    m_Metadata:
+      m_Items:
+      - rid: 1316632538645003
+  - m_Id: 1039732392110
+    m_Key: mission.pause.go.to.base
+    m_Metadata:
+      m_Items:
+      - rid: 1316632538645004
+  - m_Id: 1039732392111
+    m_Key: mission.pause.main.menu
+    m_Metadata:
+      m_Items:
+      - rid: 1316632538645005
+  - m_Id: 1039732392112
+    m_Key: mission.pause.confirm.base
+    m_Metadata:
+      m_Items:
+      - rid: 1316632538645006
+  - m_Id: 1039732392113
+    m_Key: mission.pause.you.will.lose.the.rewards.from
+    m_Metadata:
+      m_Items:
+      - rid: 1316632538645007
+  - m_Id: 1039732392114
+    m_Key: mission.pause.cancel
+    m_Metadata:
+      m_Items:
+      - rid: 1316632538645008
+  - m_Id: 1039732392115
+    m_Key: mission.pause.music
+    m_Metadata:
+      m_Items:
+      - rid: 1316632538645009
+  - m_Id: 1039732392116
+    m_Key: mission.pause.effects
+    m_Metadata:
+      m_Items:
+      - rid: 1316632538645010
+  - m_Id: 1039732392117
+    m_Key: mission.pause.back
+    m_Metadata:
+      m_Items:
+      - rid: 1316632538645011
+  - m_Id: 1039732392118
+    m_Key: mission.runtime.you.were.defeated
+    m_Metadata:
+      m_Items:
+      - rid: 1316632538645012
+  - m_Id: 1039732392119
+    m_Key: mission.runtime.area.purified
+    m_Metadata:
+      m_Items:
+      - rid: 1316632538645013
+  - m_Id: 1039732392120
+    m_Key: mission.runtime.the.cosmic.furnace.was.destroyed
+    m_Metadata:
+      m_Items:
+      - rid: 1316632538645014
+  - m_Id: 1039732392121
+    m_Key: mission.runtime.mission.complete
+    m_Metadata:
+      m_Items:
+      - rid: 1316632538645015
+  - m_Id: 1039732392122
+    m_Key: mission.runtime.mission.ended
+    m_Metadata:
+      m_Items:
+      - rid: 1316632538645016
+  - m_Id: 1039732392123
+    m_Key: mission.runtime.purification.complete.step.into.the.beam
+    m_Metadata:
+      m_Items:
+      - rid: 1316632538645017
+  - m_Id: 1039732392124
+    m_Key: mission.runtime.you.keep.the.souls.you.delivered
+    m_Metadata:
+      m_Items:
+      - rid: 1316632538645018
+  - m_Id: 1039732392125
+    m_Key: mission.runtime.deliver.souls.to.the.cosmic.furnace
+    m_Metadata:
+      m_Items:
+      - rid: 1316632538645019
+  - m_Id: 1039732392126
+    m_Key: mission.runtime.collected.bonus
+    m_Metadata:
+      m_Items:
+      - rid: 1316632538645020
+  - m_Id: 1039732392127
+    m_Key: defeat.upgrade.tip
+    m_Metadata:
+      m_Items:
+      - rid: 1316632538645021
+  - m_Id: 1039732392128
+    m_Key: mission.timeline.boarding
+    m_Metadata:
+      m_Items:
+      - rid: 1316632538645022
+  - m_Id: 1039732392129
+    m_Key: mission.timeline.extraction.east.m
+    m_Metadata:
+      m_Items:
+      - rid: 1316632538645023
+  - m_Id: 1039732392130
+    m_Key: mission.timeline.extraction.west.m
+    m_Metadata:
+      m_Items:
+      - rid: 1316632538645024
+  - m_Id: 1039732392131
+    m_Key: mission.timeline.extraction.north.m
+    m_Metadata:
+      m_Items:
+      - rid: 1316632538645025
+  - m_Id: 1039732392132
+    m_Key: mission.timeline.extraction.south.m
+    m_Metadata:
+      m_Items:
+      - rid: 1316632538645026
+  - m_Id: 1039732392133
+    m_Key: mission.timeline.surrounded
+    m_Metadata:
+      m_Items:
+      - rid: 1316632538645027
+  - m_Id: 1039732392134
+    m_Key: mission.timeline.north
+    m_Metadata:
+      m_Items:
+      - rid: 1316632538645028
+  - m_Id: 1039732392135
+    m_Key: mission.timeline.south
+    m_Metadata:
+      m_Items:
+      - rid: 1316632538645029
+  - m_Id: 1039732392136
+    m_Key: mission.timeline.east
+    m_Metadata:
+      m_Items:
+      - rid: 1316632538645030
+  - m_Id: 1039732392137
+    m_Key: mission.timeline.west
+    m_Metadata:
+      m_Items:
+      - rid: 1316632538645031
+  - m_Id: 1039732392138
+    m_Key: mission.timeline.final.wave
+    m_Metadata:
+      m_Items:
+      - rid: 1316632538645032
+  - m_Id: 1039732392139
+    m_Key: mission.timeline.wave
+    m_Metadata:
+      m_Items:
+      - rid: 1316632538645033
+  - m_Id: 1039732392140
+    m_Key: mission.timeline.boss
+    m_Metadata:
+      m_Items:
+      - rid: 1316632538645034
+  - m_Id: 1039732392141
+    m_Key: mission.tutorial.first.soul
+    m_Metadata:
+      m_Items:
+      - rid: 1316632538645035
+  - m_Id: 1039732392142
+    m_Key: mission.tutorial.walk.over.the.soul.to.collect
+    m_Metadata:
+      m_Items:
+      - rid: 1316632538645036
+  - m_Id: 1039732392143
+    m_Key: mission.vignette.loading
+    m_Metadata:
+      m_Items:
+      - rid: 1316632538645037
+  - m_Id: 1039732392144
+    m_Key: mission.vignette.approach.the.cosmic.furnace.to.deliver
+    m_Metadata:
+      m_Items:
+      - rid: 1316632538645038
+  - m_Id: 1039732392145
+    m_Key: mission.vignette.the.cosmic.furnace.recovers.one.heart
+    m_Metadata:
+      m_Items:
+      - rid: 1316632538645039
+  - m_Id: 1039732392146
+    m_Key: mission.vignette.explore.the.shadows.to.find.resource
+    m_Metadata:
+      m_Items:
+      - rid: 1316632538645040
+  - m_Id: 1039732392147
+    m_Key: mission.vignette.the.top.bar.shows.how.far
+    m_Metadata:
+      m_Items:
+      - rid: 1316632538645041
+  - m_Id: 1039732392148
+    m_Key: mission.vignette.use.flash.to.stun.invaders.stunned
+    m_Metadata:
+      m_Items:
+      - rid: 1316632538645042
+  - m_Id: 1039732392149
+    m_Key: mission.vignette.tip
+    m_Metadata:
+      m_Items:
+      - rid: 1316632538645043
+  - m_Id: 1039732392150
+    m_Key: opening.press.space.to.skip
+    m_Metadata:
+      m_Items:
+      - rid: 1316632538645044
+  - m_Id: 1039732392151
+    m_Key: opening.space.or.to.skip
+    m_Metadata:
+      m_Items:
+      - rid: 1316632538645045
+  - m_Id: 1039732392152
+    m_Key: options.title
+    m_Metadata:
+      m_Items:
+      - rid: 1316632538645046
+  - m_Id: 1039732392153
+    m_Key: options.language
+    m_Metadata:
+      m_Items:
+      - rid: 1316632538645047
+  - m_Id: 1039732392154
+    m_Key: options.infinite.resources
+    m_Metadata:
+      m_Items:
+      - rid: 1316632538645048
+  - m_Id: 1039732392155
+    m_Key: options.on
+    m_Metadata:
+      m_Items:
+      - rid: 1316632538645049
+  - m_Id: 1039732392156
+    m_Key: options.off
+    m_Metadata:
+      m_Items:
+      - rid: 1316632538645050
+  - m_Id: 1039732392157
+    m_Key: options.audio.and.video
+    m_Metadata:
+      m_Items:
+      - rid: 1316632538645051
+  - m_Id: 1039732392158
+    m_Key: options.back
+    m_Metadata:
+      m_Items:
+      - rid: 1316632538645052
+  - m_Id: 1039732392159
+    m_Key: planet.map.graphic.sun.restored
+    m_Metadata:
+      m_Items:
+      - rid: 1316632538645053
+  - m_Id: 1039732392160
+    m_Key: planet.map.graphic.extinguished.sun
+    m_Metadata:
+      m_Items:
+      - rid: 1316632538645054
+  - m_Id: 1039732392161
+    m_Key: planet.marker.not.in.demo
+    m_Metadata:
+      m_Items:
+      - rid: 1316632538645055
+  - m_Id: 1039732392162
+    m_Key: planet.marker.locked
+    m_Metadata:
+      m_Items:
+      - rid: 1316632538645056
+  - m_Id: 1039732392163
+    m_Key: planet.marker.purified
+    m_Metadata:
+      m_Items:
+      - rid: 1316632538645057
+  - m_Id: 1039732392164
+    m_Key: planet.marker.available
+    m_Metadata:
+      m_Items:
+      - rid: 1316632538645058
+  - m_Id: 1039732392165
+    m_Key: planet.navigation.demo.complete.thank.you.for.playing
+    m_Metadata:
+      m_Items:
+      - rid: 1316632538645059
+  - m_Id: 1039732392166
+    m_Key: planet.navigation.no.routes.available
+    m_Metadata:
+      m_Items:
+      - rid: 1316632538645060
+  - m_Id: 1039732392167
+    m_Key: planet.navigation.route.locked
+    m_Metadata:
+      m_Items:
+      - rid: 1316632538645061
+  - m_Id: 1039732392168
+    m_Key: planet.intro.description
+    m_Metadata:
+      m_Items:
+      - rid: 1316632538645062
+  - m_Id: 1039732392169
+    m_Key: planet.navigation.route.locked.caps
+    m_Metadata:
+      m_Items:
+      - rid: 1316632538645063
+  - m_Id: 1039732392170
+    m_Key: planet.navigation.planet.purified
+    m_Metadata:
+      m_Items:
+      - rid: 1316632538645064
+  - m_Id: 1039732392171
+    m_Key: planet.navigation.mission.available
+    m_Metadata:
+      m_Items:
+      - rid: 1316632538645065
+  - m_Id: 1039732392172
+    m_Key: planet.navigation.start.defense.mission
+    m_Metadata:
+      m_Items:
+      - rid: 1316632538645066
+  - m_Id: 1039732392173
+    m_Key: planet.navigation.start.mission
+    m_Metadata:
+      m_Items:
+      - rid: 1316632538645067
+  - m_Id: 1039732392174
+    m_Key: planet.navigation.planets.purified
+    m_Metadata:
+      m_Items:
+      - rid: 1316632538645068
+  - m_Id: 1039732392175
+    m_Key: planet.navigation.first.light
+    m_Metadata:
+      m_Items:
+      - rid: 1316632538645069
+  - m_Id: 1039732392176
+    m_Key: planet.navigation.routes.open.choose.a.mission
+    m_Metadata:
+      m_Items:
+      - rid: 1316632538645070
+  - m_Id: 1039732392177
+    m_Key: planet.navigation.route.open.to
+    m_Metadata:
+      m_Items:
+      - rid: 1316632538645071
+  - m_Id: 1039732392178
+    m_Key: planet.navigation.is.not.available.in.the.demo
+    m_Metadata:
+      m_Items:
+      - rid: 1316632538645072
+  - m_Id: 1039732392179
+    m_Key: planet.navigation.route.locked.purify
+    m_Metadata:
+      m_Items:
+      - rid: 1316632538645073
+  - m_Id: 1039732392180
+    m_Key: planet.navigation.purification
+    m_Metadata:
+      m_Items:
+      - rid: 1316632538645074
+  - m_Id: 1039732392181
+    m_Key: resource.caches.e.space
+    m_Metadata:
+      m_Items:
+      - rid: 1316632538645075
+  - m_Id: 1039732392182
+    m_Key: ship.journey.expeditions
+    m_Metadata:
+      m_Items:
+      - rid: 1316632538645076
+  - m_Id: 1039732392183
+    m_Key: skill.flash-repulsion.description
+    m_Metadata:
+      m_Items:
+      - rid: 1316632538645077
+  - m_Id: 1039732392184
+    m_Key: skill.light-growth.description
+    m_Metadata:
+      m_Items:
+      - rid: 1316632538645078
+  - m_Id: 1039732392185
+    m_Key: skill.flash-duration.description
+    m_Metadata:
+      m_Items:
+      - rid: 1316632538645079
+  - m_Id: 1039732392186
+    m_Key: skill.flash-area.description
+    m_Metadata:
+      m_Items:
+      - rid: 1316632538645080
+  - m_Id: 1039732392187
+    m_Key: skill.flash-capacity.description
+    m_Metadata:
+      m_Items:
+      - rid: 1316632538645081
+  - m_Id: 1039732392188
+    m_Key: skill.flash-recharge.description
+    m_Metadata:
+      m_Items:
+      - rid: 1316632538645082
+  - m_Id: 1039732392189
+    m_Key: skill.elite-flash-recovery.description
+    m_Metadata:
+      m_Items:
+      - rid: 1316632538645083
+  - m_Id: 1039732392190
+    m_Key: skill.blade-turret.description
+    m_Metadata:
+      m_Items:
+      - rid: 1316632538645084
+  - m_Id: 1039732392191
+    m_Key: skill.tower-health.description
+    m_Metadata:
+      m_Items:
+      - rid: 1316632538645085
+  - m_Id: 1039732392192
+    m_Key: skill.gun-damage.description
+    m_Metadata:
+      m_Items:
+      - rid: 1316632538645086
+  - m_Id: 1039732392193
+    m_Key: skill.tree.node.view.max
+    m_Metadata:
+      m_Items:
+      - rid: 1316632538645087
+  - m_Id: 1039732392194
+    m_Key: skill.tree.view.souls.delivered.furnace.heart
+    m_Metadata:
+      m_Items:
+      - rid: 1316632538645088
+  - m_Id: 1039732392195
+    m_Key: skill.tree.view.reset
+    m_Metadata:
+      m_Items:
+      - rid: 1316632538645089
+  - m_Id: 1039732392196
+    m_Key: skill.tree.view.select.a.skill
+    m_Metadata:
+      m_Items:
+      - rid: 1316632538645090
+  - m_Id: 1039732392197
+    m_Key: skill.tree.view.equipped.on.purchase
+    m_Metadata:
+      m_Items:
+      - rid: 1316632538645091
+  - m_Id: 1039732392198
+    m_Key: skill.tree.view.available.in.the.armory
+    m_Metadata:
+      m_Items:
+      - rid: 1316632538645092
+  - m_Id: 1039732392199
+    m_Key: skill.tree.view.max.level
+    m_Metadata:
+      m_Items:
+      - rid: 1316632538645093
+  - m_Id: 1039732392200
+    m_Key: skill.tree.view.buy
+    m_Metadata:
+      m_Items:
+      - rid: 1316632538645094
+  - m_Id: 1039732392201
+    m_Key: skill.tree.view.refund
+    m_Metadata:
+      m_Items:
+      - rid: 1316632538645095
+  - m_Id: 1039732392202
+    m_Key: skill.tree.view.not.enough.resources
+    m_Metadata:
+      m_Items:
+      - rid: 1316632538645096
+  - m_Id: 1039732392203
+    m_Key: skill.tree.view.level
+    m_Metadata:
+      m_Items:
+      - rid: 1316632538645097
+  - m_Id: 1039732392204
+    m_Key: skill.tree.view.requires
+    m_Metadata:
+      m_Items:
+      - rid: 1316632538645098
+  - m_Id: 1039732392205
+    m_Key: skill.tree.view.and
+    m_Metadata:
+      m_Items:
+      - rid: 1316632538645099
+  - m_Id: 1039732392206
+    m_Key: skill.tree.view.or
+    m_Metadata:
+      m_Items:
+      - rid: 1316632538645100
+  - m_Id: 1039732392207
+    m_Key: skill.tree.view.prerequisite.unavailable
+    m_Metadata:
+      m_Items:
+      - rid: 1316632538645101
+  - m_Id: 1039732392208
+    m_Key: skill.tree.view.the.first.purchase.unlocks.flash
+    m_Metadata:
+      m_Items:
+      - rid: 1316632538645102
+  - m_Id: 1039732392209
+    m_Key: skill.tree.view.current.bonus
+    m_Metadata:
+      m_Items:
+      - rid: 1316632538645103
+  - m_Id: 1039732392210
+    m_Key: skill.tree.view.current
+    m_Metadata:
+      m_Items:
+      - rid: 1316632538645104
+  - m_Id: 1039732392211
+    m_Key: skill.tree.view.next
+    m_Metadata:
+      m_Items:
+      - rid: 1316632538645105
+  - m_Id: 1039732392212
+    m_Key: skill.tree.view.this.skill.is.at.max.level
+    m_Metadata:
+      m_Items:
+      - rid: 1316632538645106
+  - m_Id: 1039732392213
+    m_Key: skill.tree.view.purchase.unavailable
+    m_Metadata:
+      m_Items:
+      - rid: 1316632538645107
+  - m_Id: 1039732392214
+    m_Key: skill.tree.view.not.enough.resources.label
+    m_Metadata:
+      m_Items:
+      - rid: 1316632538645108
+  - m_Id: 1039732392215
+    m_Key: skill.tree.view.equipped.for.the.next.mission
+    m_Metadata:
+      m_Items:
+      - rid: 1316632538645109
+  - m_Id: 1039732392216
+    m_Key: skill.tree.view.upgraded
+    m_Metadata:
+      m_Items:
+      - rid: 1316632538645110
+  - m_Id: 1039732392217
+    m_Key: skill.tree.view.cancel
+    m_Metadata:
+      m_Items:
+      - rid: 1316632538645111
+  - m_Id: 1039732392218
+    m_Key: skill.tree.view.confirm
+    m_Metadata:
+      m_Items:
+      - rid: 1316632538645112
+  - m_Id: 1039732392219
+    m_Key: skill.tree.view.no.purchased.levels.to.refund
+    m_Metadata:
+      m_Items:
+      - rid: 1316632538645113
+  - m_Id: 1039732392220
+    m_Key: skill.tree.view.reset.all.purchased.skills
+    m_Metadata:
+      m_Items:
+      - rid: 1316632538645114
+  - m_Id: 1039732392221
+    m_Key: skill.tree.view.reset.fee
+    m_Metadata:
+      m_Items:
+      - rid: 1316632538645115
+  - m_Id: 1039732392222
+    m_Key: skill.tree.view.level.active
+    m_Metadata:
+      m_Items:
+      - rid: 1316632538645116
+  - m_Id: 1039732392223
+    m_Key: skill.tree.view.level.caps
+    m_Metadata:
+      m_Items:
+      - rid: 1316632538645117
+  - m_Id: 1039732392224
+    m_Key: skill.tree.view.refund.fee
+    m_Metadata:
+      m_Items:
+      - rid: 1316632538645118
+  - m_Id: 1039732392225
+    m_Key: skill.tree.view.incompatible.with
+    m_Metadata:
+      m_Items:
+      - rid: 1316632538645119
+  - m_Id: 1039732392226
+    m_Key: skill.tree.view.requires.label
+    m_Metadata:
+      m_Items:
+      - rid: 1316632538645120
+  - m_Id: 1039732392227
+    m_Key: skill.tree.view.current.chance
+    m_Metadata:
+      m_Items:
+      - rid: 1316632538645121
+  - m_Id: 1039732392228
+    m_Key: skill.tree.view.of.critical.hits.are.super.critical
+    m_Metadata:
+      m_Items:
+      - rid: 1316632538645122
+  - m_Id: 1039732392229
+    m_Key: skill.tree.view.next.level.critical.chance
+    m_Metadata:
+      m_Items:
+      - rid: 1316632538645123
+  - m_Id: 1039732392230
+    m_Key: skill.tree.view.damage
+    m_Metadata:
+      m_Items:
+      - rid: 1316632538645124
+  - m_Id: 1039736586240
+    m_Key: skill.tree.view.units.s.radius
+    m_Metadata:
+      m_Items:
+      - rid: 1316632538645125
+  - m_Id: 1039736586241
+    m_Key: skill.tree.view.units.s.max.push
+    m_Metadata:
+      m_Items:
+      - rid: 1316632538645126
+  - m_Id: 1039736586242
+    m_Key: skill.tree.view.duration
+    m_Metadata:
+      m_Items:
+      - rid: 1316632538645127
+  - m_Id: 1039736586243
+    m_Key: skill.tree.view.and.range
+    m_Metadata:
+      m_Items:
+      - rid: 1316632538645128
+  - m_Id: 1039736586244
+    m_Key: skill.tree.charges
+    m_Metadata:
+      m_Items:
+      - rid: 1316632538645129
+  - m_Id: 1039736586245
+    m_Key: skill.tree.view.recharge.time
+    m_Metadata:
+      m_Items:
+      - rid: 1316632538645130
+  - m_Id: 1039736586246
+    m_Key: skill.tree.view.speed
+    m_Metadata:
+      m_Items:
+      - rid: 1316632538645131
+  - m_Id: 1039736586247
+    m_Key: skill.tree.view.health
+    m_Metadata:
+      m_Items:
+      - rid: 1316632538645132
+  - m_Id: 1039736586248
+    m_Key: skill.tree.view.max.furnace.health
+    m_Metadata:
+      m_Items:
+      - rid: 1316632538645133
+  - m_Id: 1039736586249
+    m_Key: skill.tree.view.dash.charge
+    m_Metadata:
+      m_Items:
+      - rid: 1316632538645134
+  - m_Id: 1039736586250
+    m_Key: skill.tree.view.range
+    m_Metadata:
+      m_Items:
+      - rid: 1316632538645135
+  - m_Id: 1039736586251
+    m_Key: skill.tree.blades
+    m_Metadata:
+      m_Items:
+      - rid: 1316632538645136
+  - m_Id: 1039736586252
+    m_Key: skill.tree.view.extra.shot.chance
+    m_Metadata:
+      m_Items:
+      - rid: 1316632538645137
+  - m_Id: 1039736586253
+    m_Key: skill.tree.view.radius.per.soul
+    m_Metadata:
+      m_Items:
+      - rid: 1316632538645138
+  - m_Id: 1039736586254
+    m_Key: skill.tree.view.soul.drop.chance
+    m_Metadata:
+      m_Items:
+      - rid: 1316632538645139
+  - m_Id: 1039736586255
+    m_Key: skill.tree.refund.details
+    m_Metadata:
+      m_Items:
+      - rid: 1316632538645140
+  - m_Id: 1039736586256
+    m_Key: skill.tree.view.refund.one.level.of
+    m_Metadata:
+      m_Items:
+      - rid: 1316632538645141
+  - m_Id: 1039736586257
+    m_Key: skill.tree.view.refund.first
+    m_Metadata:
+      m_Items:
+      - rid: 1316632538645142
+  - m_Id: 1039736586258
+    m_Key: skill.tree.view.souls.after.fees
+    m_Metadata:
+      m_Items:
+      - rid: 1316632538645143
+  - m_Id: 1039736586259
+    m_Key: skill.tree.view.souls.refunded.with.a.fee
+    m_Metadata:
+      m_Items:
+      - rid: 1316632538645144
+  - m_Id: 1039736586260
+    m_Key: enemy.mass.of.eyes
+    m_Metadata:
+      m_Items:
+      - rid: 1316632538645145
+  - m_Id: 1039736586261
+    m_Key: enemy.bone.siren
+    m_Metadata:
+      m_Items:
+      - rid: 1316632538645146
+  - m_Id: 1039736586262
+    m_Key: enemy.eclipse.spider
+    m_Metadata:
+      m_Items:
+      - rid: 1316632538645147
+  - m_Id: 1039736586263
+    m_Key: enemy.grove.crawler
+    m_Metadata:
+      m_Items:
+      - rid: 1316632538645148
+  - m_Id: 1039736586264
+    m_Key: enemy.walking.thorn
+    m_Metadata:
+      m_Items:
+      - rid: 1316632538645149
+  - m_Id: 1039736586265
+    m_Key: enemy.segmented.eclipse
+    m_Metadata:
+      m_Items:
+      - rid: 1316632538645150
+  - m_Id: 1039736586266
+    m_Key: enemy.ember.prophet
+    m_Metadata:
+      m_Items:
+      - rid: 1316632538645151
+  - m_Id: 1039736586267
+    m_Key: enemy.watchful.corolla
+    m_Metadata:
+      m_Items:
+      - rid: 1316632538645152
+  - m_Id: 1039736586268
+    m_Key: enemy.monitor.colossus
+    m_Metadata:
+      m_Items:
+      - rid: 1316632538645153
+  - m_Id: 1039736586269
+    m_Key: enemy.shade
+    m_Metadata:
+      m_Items:
+      - rid: 1316632538645154
+  - m_Id: 1039736586270
+    m_Key: enemy.floater
+    m_Metadata:
+      m_Items:
+      - rid: 1316632538645155
+  - m_Id: 1039736586271
+    m_Key: ship.expedition.map
+    m_Metadata:
+      m_Items:
+      - rid: 1316632538645156
+  - m_Id: 1039736586272
+    m_Key: ship.skill.tree
+    m_Metadata:
+      m_Items:
+      - rid: 1316632538645157
+  - m_Id: 1039736586273
+    m_Key: ship.victory.reward
+    m_Metadata:
+      m_Items:
+      - rid: 1316632538645158
+  - m_Id: 1039736586274
+    m_Key: ship.drag.to.move.scroll.to.zoom
+    m_Metadata:
+      m_Items:
+      - rid: 1316632538645159
+  - m_Id: 1039736586275
+    m_Key: ship.expeditions
+    m_Metadata:
+      m_Items:
+      - rid: 1316632538645160
+  - m_Id: 1039736586276
+    m_Key: ship.available
+    m_Metadata:
+      m_Items:
+      - rid: 1316632538645161
+  - m_Id: 1039736586277
+    m_Key: ship.purified
+    m_Metadata:
+      m_Items:
+      - rid: 1316632538645162
+  - m_Id: 1039736586278
+    m_Key: ship.locked
+    m_Metadata:
+      m_Items:
+      - rid: 1316632538645163
+  - m_Id: 1039736586279
+    m_Key: ship.center
+    m_Metadata:
+      m_Items:
+      - rid: 1316632538645164
+  - m_Id: 1039736586280
+    m_Key: ship.drag
+    m_Metadata:
+      m_Items:
+      - rid: 1316632538645165
+  - m_Id: 1039736586281
+    m_Key: ship.close
+    m_Metadata:
+      m_Items:
+      - rid: 1316632538645166
+  - m_Id: 1039736586282
+    m_Key: ship.close.caps
+    m_Metadata:
+      m_Items:
+      - rid: 1316632538645167
+  - m_Id: 1039736586283
+    m_Key: ship.back
+    m_Metadata:
+      m_Items:
+      - rid: 1316632538645168
+  - m_Id: 1039736586284
+    m_Key: ship.back.caps
+    m_Metadata:
+      m_Items:
+      - rid: 1316632538645169
+  - m_Id: 1039736586285
+    m_Key: ship.reset.skills
+    m_Metadata:
+      m_Items:
+      - rid: 1316632538645170
+  - m_Id: 1039736586286
+    m_Key: ship.refund
+    m_Metadata:
+      m_Items:
+      - rid: 1316632538645171
+  - m_Id: 1039736586287
+    m_Key: ship.buy
+    m_Metadata:
+      m_Items:
+      - rid: 1316632538645172
+  - m_Id: 1039736586288
+    m_Key: skill.requirement.first-light
+    m_Metadata:
+      m_Items:
+      - rid: 1316632538645173
+  - m_Id: 1039736586289
+    m_Key: tower.health.hud.cosmic.furnace
+    m_Metadata:
+      m_Items:
+      - rid: 1316632538645174
+  - m_Id: 1039736586290
+    m_Key: kepler.terrain.frost.pass
+    m_Metadata:
+      m_Items:
+      - rid: 1316632538645175
+  - m_Id: 1039736586291
+    m_Key: kepler.terrain.three.winds
+    m_Metadata:
+      m_Items:
+      - rid: 1316632538645176
+  - m_Id: 1039736586292
+    m_Key: kepler.terrain.blue.eye
+    m_Metadata:
+      m_Items:
+      - rid: 1316632538645177
+  - m_Id: 1039736586293
+    m_Key: kepler.terrain.crown.of.the.north
+    m_Metadata:
+      m_Items:
+      - rid: 1316632538645178
+  - m_Id: 1039736586294
+    m_Key: prompt.open.cache
+    m_Metadata:
+      m_Items:
+      - rid: 1316632538645179
+  - m_Id: 1039736586295
+    m_Key: hud.souls
+    m_Metadata:
+      m_Items:
+      - rid: 1316632538645180
+  - m_Id: 1039740780544
+    m_Key: hud.heal
+    m_Metadata:
+      m_Items:
+      - rid: 1316632538645181
+  - m_Id: 1039744974848
+    m_Key: blue.crystal.counter.ui.crystals
+    m_Metadata:
+      m_Items:
+      - rid: 1316632538645182
+  - m_Id: 2472808628224
+    m_Key: settings.heading.settings
+    m_Metadata:
+      m_Items:
+      - rid: 1316632538645201
+  - m_Id: 2472837988352
+    m_Key: settings.heading.video
+    m_Metadata:
+      m_Items:
+      - rid: 1316632538645202
+  - m_Id: 2472837988353
+    m_Key: settings.heading.visual-effects
+    m_Metadata:
+      m_Items:
+      - rid: 1316632538645203
+  - m_Id: 2472837988354
+    m_Key: settings.heading.audio-and-language
+    m_Metadata:
+      m_Items:
+      - rid: 1316632538645204
+  - m_Id: 3786691133440
+    m_Key: timing.cache.single
+    m_Metadata:
+      m_Items:
+      - rid: 1316632538645220
+  - m_Id: 3786749853696
+    m_Key: timing.cache.multiple
+    m_Metadata:
+      m_Items:
+      - rid: 1316632538645221
+  - m_Id: 3786749853697
+    m_Key: timing.flash
+    m_Metadata:
+      m_Items:
+      - rid: 1316632538645222
+  - m_Id: 3786749853698
+    m_Key: timing.target
+    m_Metadata:
+      m_Items:
+      - rid: 1316632538645223
+  - m_Id: 3786749853699
+    m_Key: timing.retry
+    m_Metadata:
+      m_Items:
+      - rid: 1316632538645224
+  - m_Id: 3786749853700
+    m_Key: timing.perfect
+    m_Metadata:
+      m_Items:
+      - rid: 1316632538645225
+  - m_Id: 3786749853701
+    m_Key: timing.great
+    m_Metadata:
+      m_Items:
+      - rid: 1316632538645226
+  - m_Id: 3786749853702
+    m_Key: timing.miss
+    m_Metadata:
+      m_Items:
+      - rid: 1316632538645227
+  - m_Id: 3786749853703
+    m_Key: timing.retry.space
+    m_Metadata:
+      m_Items:
+      - rid: 1316632538645228
+  - m_Id: 3786749853704
+    m_Key: timing.complete
+    m_Metadata:
+      m_Items:
+      - rid: 1316632538645229
+  - m_Id: 11228430811136
+    m_Key: ship.zoom
+    m_Metadata:
+      m_Items:
+      - rid: 1316632538645279
+  m_Metadata:
+    m_Items: []
+  m_KeyGenerator:
+    rid: 1316632538644809
+  references:
+    version: 2
+    RefIds:
+    - rid: 1316632538644809
+      type: {class: DistributedUIDGenerator, ns: UnityEngine.Localization.Tables, asm: Unity.Localization}
+      data:
+        m_CustomEpoch: 1797970172510
+    - rid: 1316632538644813
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: Tutorial. Keep input tokens like {DASH_BUTTON} intact.
+    - rid: 1316632538644814
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: Tutorial. Keep input tokens like {DASH_BUTTON} intact.
+    - rid: 1316632538644815
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: Tutorial. Keep input tokens like {DASH_BUTTON} intact.
+    - rid: 1316632538644816
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: Tutorial. Keep input tokens like {DASH_BUTTON} intact.
+    - rid: 1316632538644817
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: Tutorial. Keep input tokens like {DASH_BUTTON} intact.
+    - rid: 1316632538644818
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: Tutorial. Keep input tokens like {DASH_BUTTON} intact.
+    - rid: 1316632538644819
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: Tutorial. Keep input tokens like {DASH_BUTTON} intact.
+    - rid: 1316632538644820
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: Tutorial. Keep input tokens like {DASH_BUTTON} intact.
+    - rid: 1316632538644821
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: Tutorial. Keep input tokens like {DASH_BUTTON} intact.
+    - rid: 1316632538644822
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: Tutorial. Keep input tokens like {DASH_BUTTON} intact.
+    - rid: 1316632538644823
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: Tutorial. Keep input tokens like {DASH_BUTTON} intact.
+    - rid: 1316632538644824
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: Tutorial. Keep input tokens like {DASH_BUTTON} intact.
+    - rid: 1316632538644825
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: Tutorial. Keep input tokens like {DASH_BUTTON} intact.
+    - rid: 1316632538644826
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: Tutorial. Keep input tokens like {DASH_BUTTON} intact.
+    - rid: 1316632538644827
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: Tutorial. Keep input tokens like {DASH_BUTTON} intact.
+    - rid: 1316632538644828
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: Tutorial. Keep input tokens like {DASH_BUTTON} intact.
+    - rid: 1316632538644829
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: Tutorial. Keep input tokens like {DASH_BUTTON} intact.
+    - rid: 1316632538644830
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: skill.blade-turret.name
+    - rid: 1316632538644831
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: skill.crystal-magnet.name
+    - rid: 1316632538644832
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: skill.crystal-magnet.description
+    - rid: 1316632538644833
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: skill.double-tap.name
+    - rid: 1316632538644834
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: skill.double-tap.description
+    - rid: 1316632538644835
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: skill.elite-flash-recovery.name
+    - rid: 1316632538644836
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: skill.explosive-reload.name
+    - rid: 1316632538644837
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: skill.explosive-reload.description
+    - rid: 1316632538644838
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: skill.extra-dash.name
+    - rid: 1316632538644839
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: skill.extra-dash.description
+    - rid: 1316632538644840
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: skill.flash-area.name
+    - rid: 1316632538644841
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: skill.flash-capacity.name
+    - rid: 1316632538644842
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: skill.flash-cone-push.name
+    - rid: 1316632538644843
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: skill.flash-cone-push.description
+    - rid: 1316632538644844
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: skill.flash-duration.name
+    - rid: 1316632538644845
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: skill.flash-recharge.name
+    - rid: 1316632538644846
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: skill.flash-repulsion.name
+    - rid: 1316632538644847
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: skill.guardian-blades.name
+    - rid: 1316632538644848
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: skill.guardian-blades.description
+    - rid: 1316632538644849
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: skill.gun-critical.name
+    - rid: 1316632538644850
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: skill.gun-critical.description
+    - rid: 1316632538644851
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: skill.gun-damage.name
+    - rid: 1316632538644852
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: skill.last-shot.name
+    - rid: 1316632538644853
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: skill.last-shot.description
+    - rid: 1316632538644854
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: skill.light-growth.name
+    - rid: 1316632538644855
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: skill.monkey-decoy.name
+    - rid: 1316632538644856
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: skill.monkey-decoy.description
+    - rid: 1316632538644857
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: skill.scatter-shot.name
+    - rid: 1316632538644858
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: skill.scatter-shot.description
+    - rid: 1316632538644859
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: skill.solar-vigor.name
+    - rid: 1316632538644860
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: skill.solar-vigor.description
+    - rid: 1316632538644861
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: skill.soul-drop.name
+    - rid: 1316632538644862
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: skill.soul-drop.description
+    - rid: 1316632538644863
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: skill.speed.name
+    - rid: 1316632538644864
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: skill.speed.description
+    - rid: 1316632538644865
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: skill.tower-health.name
+    - rid: 1316632538644866
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: skill.weapon-auto-pistol.name
+    - rid: 1316632538644867
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: skill.weapon-auto-pistol.description
+    - rid: 1316632538644868
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: skill.weapon-fuzil.name
+    - rid: 1316632538644869
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: skill.weapon-fuzil.description
+    - rid: 1316632538644870
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: skill.weapon-laser-pistol.name
+    - rid: 1316632538644871
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: skill.weapon-laser-pistol.description
+    - rid: 1316632538644872
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: skill.weapon-sawedoff-shotgun.name
+    - rid: 1316632538644873
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: skill.weapon-sawedoff-shotgun.description
+    - rid: 1316632538644874
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: skill.weapon-simple-revolver.name
+    - rid: 1316632538644875
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: skill.weapon-simple-revolver.description
+    - rid: 1316632538644876
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: skill.weapon-ww1-veteran.name
+    - rid: 1316632538644877
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: skill.weapon-ww1-veteran.description
+    - rid: 1316632538644878
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: weapon.starting.name
+    - rid: 1316632538644879
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: weapon.starting.description
+    - rid: 1316632538644880
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: planet.velaria.description
+    - rid: 1316632538644881
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: resource.ether
+    - rid: 1316632538644882
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: planet.nivora.description
+    - rid: 1316632538644883
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: resource.cristal-frio
+    - rid: 1316632538644884
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: planet.asterim.description
+    - rid: 1316632538644885
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: resource.poeira-solar
+    - rid: 1316632538644886
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: planet.dorsalia.description
+    - rid: 1316632538644887
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: resource.fragmento-umbral
+    - rid: 1316632538644888
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: planet.varkora.description
+    - rid: 1316632538644889
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: resource.nucleo-rubro
+    - rid: 1316632538644890
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: planet.marevia.description
+    - rid: 1316632538644891
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: resource.sal-estelar
+    - rid: 1316632538644892
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: resource.almas
+    - rid: 1316632538644893
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: Audio and video settings
+    - rid: 1316632538644894
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: Audio and video settings
+    - rid: 1316632538644895
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: Audio and video settings
+    - rid: 1316632538644896
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: Audio and video settings
+    - rid: 1316632538644897
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: Audio and video settings
+    - rid: 1316632538644898
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: Audio and video settings
+    - rid: 1316632538644899
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: Audio and video settings
+    - rid: 1316632538644900
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: Audio and video settings
+    - rid: 1316632538644901
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: Audio and video settings
+    - rid: 1316632538644902
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: Audio and video settings
+    - rid: 1316632538644903
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: Audio and video settings
+    - rid: 1316632538644904
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: Audio and video settings
+    - rid: 1316632538644905
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: Audio and video settings
+    - rid: 1316632538644906
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: Audio and video settings
+    - rid: 1316632538644907
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: Audio and video settings
+    - rid: 1316632538644908
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: Audio and video settings
+    - rid: 1316632538644909
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: Audio and video settings
+    - rid: 1316632538644910
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: Audio and video settings
+    - rid: 1316632538644911
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: Audio and video settings
+    - rid: 1316632538644912
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: Audio and video settings
+    - rid: 1316632538644913
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: Audio and video settings
+    - rid: 1316632538644914
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: Audio and video settings
+    - rid: 1316632538644915
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: Audio and video settings
+    - rid: 1316632538644916
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: hud.recharge
+    - rid: 1316632538644917
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: BeamMeleeUsesHUD
+    - rid: 1316632538644918
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: CampaignArmory
+    - rid: 1316632538644919
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: CampaignArmory
+    - rid: 1316632538644920
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: CampaignArmory
+    - rid: 1316632538644921
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: CampaignArmory
+    - rid: 1316632538644922
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: CampaignArmory
+    - rid: 1316632538644923
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: CampaignArmory
+    - rid: 1316632538644924
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: CampaignArmory
+    - rid: 1316632538644925
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: CampaignArmory
+    - rid: 1316632538644926
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: CampaignArmory
+    - rid: 1316632538644927
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: CampaignArmory
+    - rid: 1316632538644928
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: CampaignArmory
+    - rid: 1316632538644929
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: CampaignArmory
+    - rid: 1316632538644930
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: CampaignArmory
+    - rid: 1316632538644931
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: CampaignArmory
+    - rid: 1316632538644932
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: CampaignArmory
+    - rid: 1316632538644933
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: CampaignArmory
+    - rid: 1316632538644934
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: CampaignArmory
+    - rid: 1316632538644935
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: CampaignArmory
+    - rid: 1316632538644936
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: CampaignArmory
+    - rid: 1316632538644937
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: CampaignArmory | 0 = projectiles
+    - rid: 1316632538644938
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: CampaignArmory | 0 = burst
+    - rid: 1316632538644939
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: CampaignArmory | 0 = Type, 1 = Damage(b), 2 = Rate(b), 3 =
+          Capacity(b), 4 = Reload(b), 5 = Dps(b)
+    - rid: 1316632538644940
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: CampaignArmory | 0 = choices[equipped].Name
+    - rid: 1316632538644941
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: CampaignBaseController
+    - rid: 1316632538644942
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: CampaignBaseController
+    - rid: 1316632538644943
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: CampaignBaseController
+    - rid: 1316632538644944
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: CampaignBaseController
+    - rid: 1316632538644945
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: CampaignBaseController
+    - rid: 1316632538644946
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: CampaignBaseController
+    - rid: 1316632538644947
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: CampaignBaseController
+    - rid: 1316632538644948
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: CampaignBaseController
+    - rid: 1316632538644949
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: CampaignBaseController
+    - rid: 1316632538644950
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: CampaignBaseController
+    - rid: 1316632538644951
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: CampaignBaseController
+    - rid: 1316632538644952
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: CampaignBaseController
+    - rid: 1316632538644953
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: CampaignBaseController
+    - rid: 1316632538644954
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: CampaignBaseController | 0 = skill.DisplayName
+    - rid: 1316632538644955
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: CampaignBaseController | 0 = skill.DisplayName
+    - rid: 1316632538644956
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: CampaignBaseController | 0 = skill.DisplayName
+    - rid: 1316632538644957
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: CampaignBaseController | 0 = CampaignProfile.RefundFeePercent
+    - rid: 1316632538644958
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: CampaignBaseController | 0 = souls
+    - rid: 1316632538644959
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: CampaignBaseController | 0 = done, 1 = planet.missionsToPurify
+    - rid: 1316632538644960
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: CampaignBaseController | 0 = catalog.FlashSkill.DisplayName
+    - rid: 1316632538644961
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: CampaignCat
+    - rid: 1316632538644962
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: CampaignCatalog
+    - rid: 1316632538644963
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: CampaignCatRescue
+    - rid: 1316632538644964
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: defeat.upgrade.title
+    - rid: 1316632538644965
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: defeat.upgrade.message
+    - rid: 1316632538644966
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: defeat.upgrade.ship
+    - rid: 1316632538644967
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: defeat.upgrade.again
+    - rid: 1316632538644968
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: CampaignDeathScreen
+    - rid: 1316632538644969
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: CampaignDeathScreen
+    - rid: 1316632538644970
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: CampaignDeathScreen
+    - rid: 1316632538644971
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: CampaignDeathScreen
+    - rid: 1316632538644972
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: CampaignDeathScreen
+    - rid: 1316632538644973
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: CampaignDeathScreen
+    - rid: 1316632538644974
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: CampaignDeathScreen
+    - rid: 1316632538644975
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: CampaignDeathScreen | 0 = collected, 1 = souls - collected
+    - rid: 1316632538644976
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: CampaignDeathScreen | 0 = mission.SoulsDelivered
+    - rid: 1316632538644977
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: CampaignExpeditionResultScreen
+    - rid: 1316632538644978
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: CampaignExpeditionResultScreen
+    - rid: 1316632538644979
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: CampaignExpeditionResultScreen
+    - rid: 1316632538644980
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: CampaignExpeditionResultScreen | 0 = result.completed, 1 =
+          result.goal, 2 = result.kills
+    - rid: 1316632538644981
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: CampaignExpeditionResultScreen | 0 = result.collectedSouls,
+          1 = result.souls - result.collectedSouls
+    - rid: 1316632538644982
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: CampaignExpeditionResultScreen | 0 = result.cacheMaterials,
+          1 = result.resources - result.cacheMaterials
+    - rid: 1316632538644983
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: CampaignJourneyPopup
+    - rid: 1316632538644984
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: CampaignJourneyPopup
+    - rid: 1316632538644985
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: CampaignJourneyPopup
+    - rid: 1316632538644986
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: CampaignJourneyPopup
+    - rid: 1316632538644987
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: CampaignMainMenu
+    - rid: 1316632538644988
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: CampaignMainMenu
+    - rid: 1316632538644989
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: CampaignMainMenu
+    - rid: 1316632538644990
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: CampaignMainMenu
+    - rid: 1316632538644991
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: CampaignMainMenu
+    - rid: 1316632538644992
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: CampaignMainMenu
+    - rid: 1316632538644993
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: CampaignMainMenu
+    - rid: 1316632538644994
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: CampaignMainMenu
+    - rid: 1316632538644995
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: CampaignMainMenu
+    - rid: 1316632538644996
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: CampaignMainMenu
+    - rid: 1316632538644997
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: CampaignMainMenu
+    - rid: 1316632538644998
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: CampaignMainMenu
+    - rid: 1316632538644999
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: CampaignMainMenu
+    - rid: 1316632538645000
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: CampaignMissionPause
+    - rid: 1316632538645001
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: CampaignMissionPause
+    - rid: 1316632538645002
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: CampaignMissionPause
+    - rid: 1316632538645003
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: CampaignMissionPause
+    - rid: 1316632538645004
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: CampaignMissionPause
+    - rid: 1316632538645005
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: CampaignMissionPause
+    - rid: 1316632538645006
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: CampaignMissionPause
+    - rid: 1316632538645007
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: CampaignMissionPause
+    - rid: 1316632538645008
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: CampaignMissionPause
+    - rid: 1316632538645009
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: CampaignMissionPause
+    - rid: 1316632538645010
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: CampaignMissionPause
+    - rid: 1316632538645011
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: CampaignMissionPause
+    - rid: 1316632538645012
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: CampaignMissionRuntime
+    - rid: 1316632538645013
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: CampaignMissionRuntime
+    - rid: 1316632538645014
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: CampaignMissionRuntime
+    - rid: 1316632538645015
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: CampaignMissionRuntime
+    - rid: 1316632538645016
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: CampaignMissionRuntime
+    - rid: 1316632538645017
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: CampaignMissionRuntime
+    - rid: 1316632538645018
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: CampaignMissionRuntime
+    - rid: 1316632538645019
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: CampaignMissionRuntime | 0 = displayedDeliveries, 1 = CampaignMissionTutorial.SoulGoal
+    - rid: 1316632538645020
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: CampaignMissionRuntime | 0 = CampaignCatalog.Amount("almas",
+          returnedSouls), 1 = CampaignProfile.IntroVictoryBonus, 2 = CampaignCatalog.ResourceIcon("almas"),
+          3 = returnedSouls + CampaignProfile.IntroVictoryBonus
+    - rid: 1316632538645021
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: CampaignMissionRuntime | 0 = upgrade.DisplayName
+    - rid: 1316632538645022
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: CampaignMissionTimeline
+    - rid: 1316632538645023
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: CampaignMissionTimeline
+    - rid: 1316632538645024
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: CampaignMissionTimeline
+    - rid: 1316632538645025
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: CampaignMissionTimeline
+    - rid: 1316632538645026
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: CampaignMissionTimeline
+    - rid: 1316632538645027
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: CampaignMissionTimeline
+    - rid: 1316632538645028
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: CampaignMissionTimeline
+    - rid: 1316632538645029
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: CampaignMissionTimeline
+    - rid: 1316632538645030
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: CampaignMissionTimeline
+    - rid: 1316632538645031
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: CampaignMissionTimeline
+    - rid: 1316632538645032
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: CampaignMissionTimeline
+    - rid: 1316632538645033
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: CampaignMissionTimeline
+    - rid: 1316632538645034
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: CampaignMissionTimeline | 0 = bossName.ToUpperInvariant()
+    - rid: 1316632538645035
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: CampaignMissionTutorial
+    - rid: 1316632538645036
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: CampaignMissionTutorial
+    - rid: 1316632538645037
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: CampaignMissionVignette
+    - rid: 1316632538645038
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: CampaignMissionVignette
+    - rid: 1316632538645039
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: CampaignMissionVignette
+    - rid: 1316632538645040
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: CampaignMissionVignette
+    - rid: 1316632538645041
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: CampaignMissionVignette
+    - rid: 1316632538645042
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: CampaignMissionVignette
+    - rid: 1316632538645043
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: CampaignMissionVignette
+    - rid: 1316632538645044
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: CampaignOpening
+    - rid: 1316632538645045
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: CampaignOpening | 0 = button
+    - rid: 1316632538645046
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: CampaignOptions
+    - rid: 1316632538645047
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: CampaignOptions
+    - rid: 1316632538645048
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: CampaignOptions
+    - rid: 1316632538645049
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: CampaignOptions
+    - rid: 1316632538645050
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: CampaignOptions
+    - rid: 1316632538645051
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: CampaignOptions
+    - rid: 1316632538645052
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: CampaignOptions
+    - rid: 1316632538645053
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: CampaignPlanetMapGraphic
+    - rid: 1316632538645054
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: CampaignPlanetMapGraphic
+    - rid: 1316632538645055
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: CampaignPlanetMarker
+    - rid: 1316632538645056
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: CampaignPlanetMarker
+    - rid: 1316632538645057
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: CampaignPlanetMarker
+    - rid: 1316632538645058
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: CampaignPlanetMarker | 0 = Completed, 1 = Goal
+    - rid: 1316632538645059
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: CampaignPlanetNavigation
+    - rid: 1316632538645060
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: CampaignPlanetNavigation
+    - rid: 1316632538645061
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: CampaignPlanetNavigation
+    - rid: 1316632538645062
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: CampaignPlanetNavigation
+    - rid: 1316632538645063
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: CampaignPlanetNavigation
+    - rid: 1316632538645064
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: CampaignPlanetNavigation
+    - rid: 1316632538645065
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: CampaignPlanetNavigation
+    - rid: 1316632538645066
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: CampaignPlanetNavigation
+    - rid: 1316632538645067
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: CampaignPlanetNavigation
+    - rid: 1316632538645068
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: CampaignPlanetNavigation | 0 = purifiedCount, 1 = playableCount
+    - rid: 1316632538645069
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: CampaignPlanetNavigation | 0 = firstAvailable.displayName
+    - rid: 1316632538645070
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: CampaignPlanetNavigation | 0 = availableCount
+    - rid: 1316632538645071
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: CampaignPlanetNavigation | 0 = firstAvailable.displayName
+    - rid: 1316632538645072
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: CampaignPlanetNavigation | 0 = planet.displayName
+    - rid: 1316632538645073
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: CampaignPlanetNavigation | 0 = required.displayName, 1 = profile.MissionsOn(required.id),
+          2 = required.missionsToPurify
+    - rid: 1316632538645074
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: CampaignPlanetNavigation | 0 = profile.MissionsOn(planet.id),
+          1 = planet.missionsToPurify
+    - rid: 1316632538645075
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: CampaignResourceCaches
+    - rid: 1316632538645076
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: CampaignShipJourney
+    - rid: 1316632538645077
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: CampaignSkill
+    - rid: 1316632538645078
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: CampaignSkill
+    - rid: 1316632538645079
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: CampaignSkill | 0 = bonus.x * 100f
+    - rid: 1316632538645080
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: CampaignSkill | 0 = bonus.x, 1 = bonus.y * 100f
+    - rid: 1316632538645081
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: CampaignSkill | 0 = bonus.x
+    - rid: 1316632538645082
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: CampaignSkill | 0 = bonus.x * 100f
+    - rid: 1316632538645083
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: CampaignSkill | 0 = bonus.x
+    - rid: 1316632538645084
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: CampaignSkill | 0 = bonus.x
+    - rid: 1316632538645085
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: CampaignSkill | 0 = bonus.x
+    - rid: 1316632538645086
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: CampaignSkill | 0 = bonus.x * 100f
+    - rid: 1316632538645087
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: CampaignSkillTreeNodeView
+    - rid: 1316632538645088
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: CampaignSkillTreeView
+    - rid: 1316632538645089
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: CampaignSkillTreeView
+    - rid: 1316632538645090
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: CampaignSkillTreeView
+    - rid: 1316632538645091
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: CampaignSkillTreeView
+    - rid: 1316632538645092
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: CampaignSkillTreeView
+    - rid: 1316632538645093
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: CampaignSkillTreeView
+    - rid: 1316632538645094
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: CampaignSkillTreeView
+    - rid: 1316632538645095
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: CampaignSkillTreeView
+    - rid: 1316632538645096
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: CampaignSkillTreeView
+    - rid: 1316632538645097
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: CampaignSkillTreeView
+    - rid: 1316632538645098
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: CampaignSkillTreeView
+    - rid: 1316632538645099
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: CampaignSkillTreeView
+    - rid: 1316632538645100
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: CampaignSkillTreeView
+    - rid: 1316632538645101
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: CampaignSkillTreeView
+    - rid: 1316632538645102
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: CampaignSkillTreeView
+    - rid: 1316632538645103
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: CampaignSkillTreeView
+    - rid: 1316632538645104
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: CampaignSkillTreeView
+    - rid: 1316632538645105
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: CampaignSkillTreeView
+    - rid: 1316632538645106
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: CampaignSkillTreeView
+    - rid: 1316632538645107
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: CampaignSkillTreeView
+    - rid: 1316632538645108
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: CampaignSkillTreeView
+    - rid: 1316632538645109
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: CampaignSkillTreeView
+    - rid: 1316632538645110
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: CampaignSkillTreeView
+    - rid: 1316632538645111
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: CampaignSkillTreeView
+    - rid: 1316632538645112
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: CampaignSkillTreeView
+    - rid: 1316632538645113
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: CampaignSkillTreeView
+    - rid: 1316632538645114
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: CampaignSkillTreeView
+    - rid: 1316632538645115
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: CampaignSkillTreeView | 0 = net, 1 = CampaignProfile.RefundFeePercent
+    - rid: 1316632538645116
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: CampaignSkillTreeView | 0 = rank
+    - rid: 1316632538645117
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: CampaignSkillTreeView | 0 = rank, 1 = skill.maximumRank
+    - rid: 1316632538645118
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: CampaignSkillTreeView | 0 = profile.RefundValue(skill), 1
+          = CampaignProfile.RefundFeePercent
+    - rid: 1316632538645119
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: CampaignSkillTreeView | 0 = conflictingSkill.DisplayName
+    - rid: 1316632538645120
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: CampaignSkillTreeView | 0 = catalog.FlashSkill.DisplayName
+    - rid: 1316632538645121
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: CampaignSkillTreeView | 0 = skill.EffectAtRank(rank).x
+    - rid: 1316632538645122
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: CampaignSkillTreeView | 0 = skill.secondaryEffectPerRank *
+          100f
+    - rid: 1316632538645123
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: CampaignSkillTreeView | 0 = skill.EffectAtRank(rank + 1).x
+    - rid: 1316632538645124
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: CampaignSkillTreeView | 0 = primary * 100f
+    - rid: 1316632538645125
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: CampaignSkillTreeView | 0 = primary, 1 = secondary
+    - rid: 1316632538645126
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: CampaignSkillTreeView | 0 = primary
+    - rid: 1316632538645127
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: CampaignSkillTreeView | 0 = primary * 100f
+    - rid: 1316632538645128
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: CampaignSkillTreeView | 0 = primary, 1 = secondary * 100f
+    - rid: 1316632538645129
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: CampaignSkillTreeView | 0 = primary
+    - rid: 1316632538645130
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: CampaignSkillTreeView | 0 = primary * 100f
+    - rid: 1316632538645131
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: CampaignSkillTreeView | 0 = primary * 100f
+    - rid: 1316632538645132
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: CampaignSkillTreeView | 0 = primary
+    - rid: 1316632538645133
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: CampaignSkillTreeView | 0 = primary
+    - rid: 1316632538645134
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: CampaignSkillTreeView | 0 = primary
+    - rid: 1316632538645135
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: CampaignSkillTreeView | 0 = primary
+    - rid: 1316632538645136
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: CampaignSkillTreeView | 0 = primary
+    - rid: 1316632538645137
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: CampaignSkillTreeView | 0 = primary * 100f
+    - rid: 1316632538645138
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: CampaignSkillTreeView | 0 = primary * 100f
+    - rid: 1316632538645139
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: CampaignSkillTreeView | 0 = primary * 100f
+    - rid: 1316632538645140
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: CampaignSkillTreeView | 0 = souls, 1 = CampaignProfile.RefundFeePercent
+    - rid: 1316632538645141
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: CampaignSkillTreeView | 0 = skill.DisplayName
+    - rid: 1316632538645142
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: CampaignSkillTreeView | 0 = blocker.DisplayName
+    - rid: 1316632538645143
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: CampaignSkillTreeView | 0 = value
+    - rid: 1316632538645144
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: CampaignSkillTreeView | 0 = CampaignProfile.RefundFeePercent
+    - rid: 1316632538645145
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: enemy.mass.of.eyes
+    - rid: 1316632538645146
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: enemy.bone.siren
+    - rid: 1316632538645147
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: enemy.eclipse.spider
+    - rid: 1316632538645148
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: enemy.grove.crawler
+    - rid: 1316632538645149
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: enemy.walking.thorn
+    - rid: 1316632538645150
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: enemy.segmented.eclipse
+    - rid: 1316632538645151
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: enemy.ember.prophet
+    - rid: 1316632538645152
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: enemy.watchful.corolla
+    - rid: 1316632538645153
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: enemy.monitor.colossus
+    - rid: 1316632538645154
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: enemy.shade
+    - rid: 1316632538645155
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: enemy.floater
+    - rid: 1316632538645156
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: ship.expedition.map
+    - rid: 1316632538645157
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: ship.skill.tree
+    - rid: 1316632538645158
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: ship.victory.reward
+    - rid: 1316632538645159
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: ship.drag.to.move.scroll.to.zoom
+    - rid: 1316632538645160
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: ship.expeditions
+    - rid: 1316632538645161
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: ship.available
+    - rid: 1316632538645162
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: ship.purified
+    - rid: 1316632538645163
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: ship.locked
+    - rid: 1316632538645164
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: ship.center
+    - rid: 1316632538645165
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: ship.drag
+    - rid: 1316632538645166
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: ship.close
+    - rid: 1316632538645167
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: ship.close.caps
+    - rid: 1316632538645168
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: ship.back
+    - rid: 1316632538645169
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: ship.back.caps
+    - rid: 1316632538645170
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: ship.reset.skills
+    - rid: 1316632538645171
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: ship.refund
+    - rid: 1316632538645172
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: ship.buy
+    - rid: 1316632538645173
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: CampaignText
+    - rid: 1316632538645174
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: CampaignTowerHealthHUD
+    - rid: 1316632538645175
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: KeplerTerrain
+    - rid: 1316632538645176
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: KeplerTerrain
+    - rid: 1316632538645177
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: KeplerTerrain
+    - rid: 1316632538645178
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: KeplerTerrain
+    - rid: 1316632538645179
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: CampaignPrompt
+    - rid: 1316632538645180
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: 0 collected, 1 carried, 2 delivered
+    - rid: 1316632538645181
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: 0 progress, 1 target
+    - rid: 1316632538645182
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: BlueCrystalCounterUI | 0 = count
+    - rid: 1316632538645201
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: Settings screen heading
+    - rid: 1316632538645202
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: Settings screen heading
+    - rid: 1316632538645203
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: Settings screen heading
+    - rid: 1316632538645204
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: Settings screen heading
+    - rid: 1316632538645220
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: "SkillCheckBar \xB7 Flash / resource cache"
+    - rid: 1316632538645221
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: "SkillCheckBar \xB7 Flash / resource cache"
+    - rid: 1316632538645222
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: "SkillCheckBar \xB7 Flash / resource cache"
+    - rid: 1316632538645223
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: "SkillCheckBar \xB7 Flash / resource cache"
+    - rid: 1316632538645224
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: "SkillCheckBar \xB7 Flash / resource cache"
+    - rid: 1316632538645225
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: "SkillCheckBar \xB7 Flash / resource cache"
+    - rid: 1316632538645226
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: "SkillCheckBar \xB7 Flash / resource cache"
+    - rid: 1316632538645227
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: "SkillCheckBar \xB7 Flash / resource cache"
+    - rid: 1316632538645228
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: "SkillCheckBar \xB7 Flash / resource cache"
+    - rid: 1316632538645229
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: "SkillCheckBar \xB7 Flash / resource cache"
+    - rid: 1316632538645279
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: "Dica da roda do mouse na \xE1rvore de habilidades."
