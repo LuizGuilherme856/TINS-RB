@@ -25,7 +25,7 @@ namespace TINS.Campaign
                 frame.gameObject.AddComponent<UITitleAnchor>().Bind(surface, (RectTransform)surface.Find("Credits link"));
                 return;
             }
-            Place(frame, Center, 0, 0, 404, 264);
+            Place(frame, Center, 0, 0, 470, 264);
             Stretch(surface);
             Panel(body);
             var rule = surface.Find("Accent").GetComponent<Image>();
@@ -37,15 +37,16 @@ namespace TINS.Campaign
 
             foreach (var b in surface.GetComponentsInChildren<Button>(true))
             {
-                float x = 0, y = 48, w = 316, h = 52;
+                float x = 0, y = 48, w = 382, h = 52;
                 if (b != play)
                 {
-                    y = -15; h = 48; w = 152;
+                    y = -15; h = 48; w = 184;
                     switch (b.name)
                     {
-                        case "Missions": w = 316; break;
-                        case "Return to Title": x = -82; y = -74; break;
-                        case "Quit": x = 82; y = -74; break;
+                        case "Missions": x = -99; break;
+                        case "Ship achievements": x = 99; break;
+                        case "Return to Title": x = -99; y = -74; break;
+                        case "Quit": x = 99; y = -74; break;
                     }
                 }
                 Place((RectTransform)b.transform,Center,x,y,w,h);
@@ -76,9 +77,9 @@ namespace TINS.Campaign
             Links(lowerRight,right ?? left,null,lowerLeft,null);
         }
 
-        internal static void TitleOptions(Button play, Button settings, Button reset, Button credits, Button quit, TMP_Text warning)
+        internal static void TitleOptions(Button play, Button achievements, Button settings, Button reset, Button credits, Button quit, TMP_Text warning)
         {
-            var rows = new[] { play, settings, reset, quit, credits };
+            var rows = new[] { play, achievements, settings, reset, quit, credits };
             Button previous = null;
             int index = 0;
             foreach (var button in rows)
@@ -86,7 +87,7 @@ namespace TINS.Campaign
                 if (!button || !button.gameObject.activeSelf) continue;
                 if (button != credits)
                 {
-                    Place((RectTransform)button.transform, Center, 0, 23 - index * 87, 322, 64);
+                    Place((RectTransform)button.transform, Center, 0, 23 - index * 83, 322, 64);
                     var label = button.GetComponentInChildren<TMP_Text>(true);
                     Stretch(label.rectTransform, 4);
                     Action(button, button == play);

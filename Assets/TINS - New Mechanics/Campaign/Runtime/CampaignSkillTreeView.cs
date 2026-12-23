@@ -350,7 +350,7 @@ namespace TINS.Campaign
             return CampaignText.Get("skill.tree.view.current") + currentText + CampaignText.Get("skill.tree.view.next") + nextText;
         }
 
-        private static string FormatEffectValue(CampaignSkill skill, float primary, float secondary)
+        internal static string FormatEffectValue(CampaignSkill skill, float primary, float secondary)
         {
             switch (skill.effectType)
             {

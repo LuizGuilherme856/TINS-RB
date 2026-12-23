@@ -14,6 +14,7 @@ namespace TINS.Campaign
         private float previousTimeScale;
         private bool couldMove, volumeChanged;
         private GameObject previousSelection;
+        private int toggledFrame = -1;
 
         internal static CampaignMissionPause Create(CampaignMissionRuntime mission, PlayerInputHandler player, TMP_Text style)
         {
@@ -35,17 +36,18 @@ namespace TINS.Campaign
             panel.color = new Color32(31, 21, 41, 255);
             UIChrome.Panel(panel);
             menu.actions = Page(CampaignText.Get("mission.pause.expedition.paused"));
-            menu.resume = AddButton(menu.actions, CampaignText.Get("mission.pause.resume"), 108, menu.Toggle, true);
-            menu.openSettings = AddButton(menu.actions, CampaignText.Get("mission.pause.settings"), 37,
+            menu.resume = AddButton(menu.actions, CampaignText.Get("mission.pause.resume"), 123, menu.Toggle, true);
+            menu.openSettings = AddButton(menu.actions, CampaignText.Get("mission.pause.settings"), 61,
                 () => menu.ShowSettings(true));
-            AddButton(menu.actions, CampaignText.Get("mission.pause.restart.mission"), -34, () => mission.ExitPause(CampaignMissionRuntime.PauseExit.Restart));
+            AddButton(menu.actions, AchievementMenu.Caption("title"), -1, AchievementMenu.Open);
+            AddButton(menu.actions, CampaignText.Get("mission.pause.restart.mission"), -63, () => mission.ExitPause(CampaignMissionRuntime.PauseExit.Restart));
             string baseCaption = CampaignText.Get("mission.pause.go.to.base");
-            menu.goToBase = AddButton(menu.actions, baseCaption, -105, () =>
+            menu.goToBase = AddButton(menu.actions, baseCaption, -125, () =>
             {
                 if (mission.AwaitingExtraction) mission.ExitPause(CampaignMissionRuntime.PauseExit.Base);
                 else menu.ConfirmBase(true);
             });
-            AddButton(menu.actions, CampaignText.Get("mission.pause.main.menu"), -176, () => mission.ExitPause(CampaignMissionRuntime.PauseExit.Title));
+            AddButton(menu.actions, CampaignText.Get("mission.pause.main.menu"), -187, () => mission.ExitPause(CampaignMissionRuntime.PauseExit.Title));
 
             menu.confirmExit = Page(CampaignText.Get("mission.pause.confirm.base"));
             var warning = MakeLabel(menu.confirmExit, style, CampaignText.Get("mission.pause.you.will.lose.the.rewards.from"), 25f);
@@ -55,8 +57,7 @@ namespace TINS.Campaign
             menu.confirmExit.gameObject.SetActive(false);
 
             var settings = FindFirstObjectByType<GameDataAndSettings>();
-            menu.openSettings.interactable = settings && settings.audioMixer;
-            if (menu.openSettings.interactable)
+            if (settings && settings.audioMixer)
             {
                 menu.audioPage = Page(CampaignText.Get("mission.pause.settings"));
                 menu.firstVolume = AddVolume(CampaignText.Get("mission.pause.music"), 78, settings.MUSIC_VOLUME_NAME,
@@ -65,8 +66,30 @@ namespace TINS.Campaign
                     settings.sfxVolume, value => settings.sfxVolume = value);
                 AddVolume("Interface", -58, settings.UI_VOLUME_NAME,
                     settings.uiVolume, value => settings.uiVolume = value);
-                AddButton(menu.audioPage, CampaignText.Get("mission.pause.back"), -141, () => menu.ShowSettings(false), true);
+                AddButton(menu.audioPage, CampaignText.Get("controls.title"), -123, CampaignControlMenu.Open);
+                AddButton(menu.audioPage, CampaignText.Get("mission.pause.back"), -188, () => menu.ShowSettings(false), true);
+                LinkRows(menu.audioPage);
                 menu.audioPage.gameObject.SetActive(false);
+            }
+            else
+            {
+                menu.openSettings.onClick.RemoveAllListeners();
+                menu.openSettings.onClick.AddListener(CampaignControlMenu.Open);
+            }
+            LinkRows(menu.actions);
+            LinkRows(menu.confirmExit);
+
+            // Keep navigation on this page. Automatic navigation can pick a hidden legacy menu.
+            static void LinkRows(RectTransform page)
+            {
+                var rows = page.GetComponentsInChildren<Selectable>(true);
+                for (int i = 0; i < rows.Length; i++)
+                    rows[i].navigation = new Navigation
+                    {
+                        mode = Navigation.Mode.Explicit,
+                        selectOnUp = i > 0 ? rows[i - 1] : null,
+                        selectOnDown = i + 1 < rows.Length ? rows[i + 1] : null
+                    };
             }
 
             RectTransform Page(string caption)
@@ -151,7 +174,9 @@ namespace TINS.Campaign
 
         internal void Toggle()
         {
-            if (CampaignMissionVignette.IsLoading || CampaignInterface.Switching) return;
+            if (CampaignMissionVignette.IsLoading || CampaignInterface.Switching ||
+                CampaignControlMenu.Blocking || AchievementMenu.Blocking || toggledFrame == Time.frameCount) return;
+            toggledFrame = Time.frameCount;
             if (gameObject.activeSelf)
             {
                 if (confirmExit.gameObject.activeSelf)
@@ -177,6 +202,17 @@ namespace TINS.Campaign
             Time.timeScale = 0f;
             gameObject.SetActive(true);
             EventSystem.current?.SetSelectedGameObject(resume.gameObject);
+        }
+
+        private void Update()
+        {
+            if (CampaignControlMenu.Blocking || AchievementMenu.Blocking) return;
+            var pad = UnityEngine.InputSystem.Gamepad.current;
+            if (EventSystem.current && !EventSystem.current.currentSelectedGameObject && pad != null &&
+                (pad.leftStick.ReadValue().sqrMagnitude > .25f || pad.dpad.ReadValue() != Vector2.zero))
+                EventSystem.current.SetSelectedGameObject(confirmExit.gameObject.activeSelf ? cancelExit.gameObject :
+                    audioPage && audioPage.gameObject.activeSelf ? firstVolume.gameObject : resume.gameObject);
+            if (CampaignControls.Back) Toggle();
         }
 
         private void OnDisable()

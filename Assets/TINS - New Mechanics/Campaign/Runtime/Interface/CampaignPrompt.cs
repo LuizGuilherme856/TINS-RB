@@ -28,20 +28,13 @@ namespace TINS.Campaign
             label.rectTransform.anchoredPosition = Vector2.up * (depth * .5f);
         }
 
-        internal static Image Station(TMP_Text owner, string station, Sprite device)
+        internal static Image Station(TMP_Text owner, string station)
         {
             var card = Layer(owner.canvas.rootCanvas.transform,"Estação",Color.white);
             Place(card.rectTransform,new Vector2(.5f,0),0,64,302,62);
             Slice(card,T.inset,Color.white);
             Label(card.transform,station,24,0,230,48);
-            if (device != null)
-            {
-                var glyph = Layer(card.transform,"Controle",Color.white);
-                Place(glyph.rectTransform,Center,-112,0,38,38);
-                glyph.preserveAspect = true;
-                glyph.sprite = device;
-            }
-            else Key(card.transform,"E",-112,0);
+            Interaction(card.transform, -112);
             Enter(card.gameObject);
             return card;
         }
@@ -51,9 +44,15 @@ namespace TINS.Campaign
             prompt.text = CampaignText.Get("prompt.open.cache");
             prompt.margin = new Vector4(38,0,0,0);
             Type(prompt,23,true);
-            Key(prompt.transform,"E",-100,0);
+            Interaction(prompt.transform, -100);
             Shadow(prompt);
             Enter(prompt.gameObject);
+        }
+
+        private static void Interaction(Transform parent, int x)
+        {
+            var key = Key(parent, "", x, 0);
+            key.gameObject.AddComponent<CampaignInteractionKey>();
         }
 
         private static void Label(Transform parent,string text,float x,float y,float w,float h)
@@ -64,6 +63,7 @@ namespace TINS.Campaign
             label.raycastTarget = false;
             label.alignment = TextAlignmentOptions.Center;
             Type(label,24,true);
+            label.spriteAsset = CampaignControls.Icons;
             label.text = text;
         }
     }

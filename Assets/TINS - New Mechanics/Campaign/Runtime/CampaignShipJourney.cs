@@ -160,7 +160,7 @@ namespace TINS.Campaign
                 moveGlyph = UnityEngine.Object.Instantiate(hudTemplate, hudTemplate.canvas.rootCanvas.transform, false);
                 moveGlyph.name = "Primeiro passo";
                 moveGlyph.raycastTarget = false;
-                moveGlyph.spriteAsset = controlGlyphs;
+                moveGlyph.spriteAsset = CampaignControls.Icons;
                 moveGlyph.alignment = TextAlignmentOptions.Center;
                 moveGlyph.richText = true;
                 moveGlyph.enableAutoSizing = false;
@@ -172,10 +172,10 @@ namespace TINS.Campaign
                 rect.anchoredPosition = new Vector2(0f, 22f);
                 keys = new GameObject("Movimento",typeof(RectTransform)).transform;
                 keys.SetParent(rect,false);
-                CampaignPrompt.Key(keys,"W",0,20);
-                CampaignPrompt.Key(keys,"A",-42,-18);
-                CampaignPrompt.Key(keys,"S",0,-18);
-                CampaignPrompt.Key(keys,"D",42,-18);
+                CampaignPrompt.Key(keys,CampaignControls.Prompt("Move", InputPromptDeviceType.KeyboardMouse, true, "up"),0,20);
+                CampaignPrompt.Key(keys,CampaignControls.Prompt("Move", InputPromptDeviceType.KeyboardMouse, true, "left"),-42,-18);
+                CampaignPrompt.Key(keys,CampaignControls.Prompt("Move", InputPromptDeviceType.KeyboardMouse, true, "down"),0,-18);
+                CampaignPrompt.Key(keys,CampaignControls.Prompt("Move", InputPromptDeviceType.KeyboardMouse, true, "right"),42,-18);
             }
             moveGlyph.gameObject.SetActive(true);
             moveGlyph.enabled = true;
@@ -188,7 +188,7 @@ namespace TINS.Campaign
             if (moveGlyph == null || !moveGlyph.isActiveAndEnabled || input == null) return;
             bool keyboard = input.CurrentPromptDevice == InputPromptDeviceType.KeyboardMouse;
             keys.gameObject.SetActive(keyboard);
-            moveGlyph.text = keyboard ? string.Empty : "<size=160%><sprite name=\"LEFT_ANALOG\"></size>";
+            moveGlyph.text = keyboard ? string.Empty : "<size=160%>" + CampaignControls.Prompt("Move", input.CurrentPromptDevice) + "</size>";
         }
 
         public void CheckFirstStep()

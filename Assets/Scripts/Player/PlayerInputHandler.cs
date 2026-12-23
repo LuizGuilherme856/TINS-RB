@@ -3,7 +3,6 @@ using System.Collections.Generic;
 using UnityEngine;
 using System;
 using UnityEngine.InputSystem;
-using UnityEngine.InputSystem.Utilities;
 using UnityEngine.Rendering.Universal;
 using UnityEngine.SceneManagement;
 using TINS.Campaign;
@@ -44,7 +43,6 @@ public class PlayerInputHandler : MonoBehaviour
 
     private float changeGunDelay = 0.5f;//Throttle weapon switching.
     private float changeGunDelayTimer;
-    private IDisposable anyButtonPressListener_TechBooh;
 
     // TechBooh: serialize this state so recompiling in Play Mode
     // does not temporarily change A prompts back to E.
@@ -87,19 +85,15 @@ public class PlayerInputHandler : MonoBehaviour
     private void OnEnable()
     {
         ApplyConsoleOnlyInputMode();
+        if (playerInput) CampaignControls.ApplySaved(playerInput.actions);
+        SetInputPromptDevice_TechBooh(CampaignControls.DeviceType);
         flashAction = playerInput?.actions.FindAction("Player/Flash");
         if (flashAction != null) flashAction.performed += ReadFlashInput;
-        // TechBooh: menus use InputSystemUIInputModule and may bypass
-        // gameplay callbacks; this listener updates prompts for UI input too.
-        anyButtonPressListener_TechBooh?.Dispose();
-        anyButtonPressListener_TechBooh = InputSystem.onAnyButtonPress.Call(HandleAnyButtonPress_TechBooh);
     }
 
     private void OnDisable()
     {
         if (flashAction != null) flashAction.performed -= ReadFlashInput;
-        anyButtonPressListener_TechBooh?.Dispose();
-        anyButtonPressListener_TechBooh = null;
     }
     void Start()
     {
@@ -110,7 +104,6 @@ public class PlayerInputHandler : MonoBehaviour
 
     private void OnDestroy()
     {
-        anyButtonPressListener_TechBooh?.Dispose();
         SceneManager.sceneLoaded -= HandleSceneLoaded_TechBooh;
     }
 
@@ -121,8 +114,9 @@ public class PlayerInputHandler : MonoBehaviour
             changeGunDelayTimer -= Time.deltaTime;
         }
 
-        CheckIfIsUsingMouseOrController();
-        DetectPointerAndAnalogInput_TechBooh();
+        if (CampaignControlMenu.Blocking) return;
+        if (CurrentPromptDevice != CampaignControls.DeviceType)
+            SetInputPromptDevice_TechBooh(CampaignControls.DeviceType);
         if (isOnMenu) return;
         if (canMove == false) return;
         
@@ -175,42 +169,7 @@ public class PlayerInputHandler : MonoBehaviour
         InputDevice inputDevice = context.control?.device;
         if (inputDevice is Gamepad || inputDevice is Keyboard || inputDevice is Mouse)
         {
-            SetInputPromptDevice_TechBooh(InputPromptDeviceDetector_TechBooh.Detect(inputDevice));
-        }
-    }
-
-    private void HandleAnyButtonPress_TechBooh(InputControl control)
-    {
-        InputDevice inputDevice = control?.device;
-        if (inputDevice is Gamepad || inputDevice is Keyboard || inputDevice is Mouse)
-        {
-            SetInputPromptDevice_TechBooh(InputPromptDeviceDetector_TechBooh.Detect(inputDevice));
-        }
-    }
-
-    private void DetectPointerAndAnalogInput_TechBooh()
-    {
-        Gamepad gamepad = Gamepad.current;
-        if (gamepad != null && gamepad.wasUpdatedThisFrame)
-        {
-            Vector2 leftStick = gamepad.leftStick.ReadValue();
-            Vector2 rightStick = gamepad.rightStick.ReadValue();
-            if (leftStick.sqrMagnitude > 0.09f || rightStick.sqrMagnitude > 0.09f)
-            {
-                SetInputPromptDevice_TechBooh(InputPromptDeviceDetector_TechBooh.Detect(gamepad));
-                return;
-            }
-        }
-
-        if (IsConsoleOnlyInputBuild())
-        {
-            return;
-        }
-
-        Mouse mouse = Mouse.current;
-        if (mouse != null && mouse.wasUpdatedThisFrame && mouse.delta.ReadValue().sqrMagnitude > 1f)
-        {
-            SetInputPromptDevice_TechBooh(InputPromptDeviceType.KeyboardMouse);
+            SetInputPromptDevice_TechBooh(CampaignControls.Detect(inputDevice));
         }
     }
 
@@ -321,30 +280,6 @@ public class PlayerInputHandler : MonoBehaviour
         return skillCheckMovementLocked ? Vector2.zero : movementInput;
     }
 
-    private void CheckIfIsUsingMouseOrController()
-    {
-        if (IsConsoleOnlyInputBuild())
-        {
-            SetIfItsUsingController(true);
-            return;
-        }
-
-        // Vector2 joystickAim = new Vector2(Input.GetAxisRaw("JoystickAimHorizontal"), Input.GetAxisRaw("JoystickAimVertical"));
-
-        // Debug.LogWarning("Analog-input detection needs improvement because controller layouts may differ.");
-
-        //This uses Unity's legacy input API.
-        if (Input.GetButtonDown("KeyboardCheck") || Input.GetButtonDown("MouseCheck"))
-        {
-            SetIfItsUsingController(false);
-        }
-        else if (Input.GetButtonDown("ControllerCheck") /*|| joystickAim.magnitude > 0.5f */)
-        {
-            SetIfItsUsingController(true);
-        }
-       
-    }
-
     public void SetIfItsUsingController(bool isUsingController)
     {
         if (IsConsoleOnlyInputBuild() && isUsingController == false)
@@ -368,6 +303,7 @@ public class PlayerInputHandler : MonoBehaviour
             return;
         }
 
+        CampaignControls.Observe(deviceType);
         // Raise the event when switching between controller families too,
         // even when the controller-used boolean remains unchanged.
         if (CurrentPromptDevice == deviceType && isUsingController == usingController)
@@ -572,7 +508,7 @@ public class PlayerInputHandler : MonoBehaviour
     public void ReadInteractInput(InputAction.CallbackContext context)
     {
         UpdateInputDeviceFromContext_TechBooh(context);
-        if (context.canceled || CampaignJourneyPopup.IsOpen)
+        if (context.canceled || CampaignControlMenu.Blocking || CampaignJourneyPopup.IsOpen)
         {
             IsInteractHeld = false;
             return;
@@ -593,7 +529,7 @@ public class PlayerInputHandler : MonoBehaviour
     public void ReadPauseInput(InputAction.CallbackContext context)
     {
         UpdateInputDeviceFromContext_TechBooh(context);
-        if (!context.performed || CampaignJourneyPopup.IsOpen) return;
+        if (!context.performed || CampaignControlMenu.Blocking || CampaignJourneyPopup.IsOpen) return;
         if (!playerClone && CampaignBaseController.Active != null &&
             CampaignBaseController.Active.TryRequestPause()) return;
         if (!playerClone && CampaignMissionRuntime.Active != null &&
@@ -655,7 +591,8 @@ public class PlayerInputHandler : MonoBehaviour
         if (CampaignBaseController.Active != null || CampaignJourneyPopup.IsOpen) return;
         if (!playerClone && CampaignMissionRuntime.Active != null)
         {
-            if (context.action.triggered) CampaignMissionRuntime.Active.TryRequestPause(this);
+            if (context.performed && !CampaignControlMenu.Blocking && !HasCampaignOverride(context.control))
+                CampaignMissionRuntime.Active.TryRequestPause(this);
             return;
         }
         if (forceReadKey && context.action.triggered) OnInventory?.Invoke();
@@ -671,9 +608,17 @@ public class PlayerInputHandler : MonoBehaviour
         }
     }
 
+    private static bool HasCampaignOverride(InputControl control)
+    {
+        if (control == null) return false;
+        string layout = control.device is Gamepad ? "<Gamepad>" : "<Keyboard>";
+        return CampaignControls.RemappedTo(layout + control.path.Substring(control.device.path.Length));
+    }
+
     public void ReadChangeGun(InputAction.CallbackContext context)
     {
-        if ((CampaignMissionRuntime.Active || CampaignBaseController.Active) && context.control?.device is Mouse) return;
+        if ((CampaignMissionRuntime.Active || CampaignBaseController.Active) &&
+            (context.control?.device is Mouse || HasCampaignOverride(context.control))) return;
         UpdateInputDeviceFromContext_TechBooh(context);
 
         if (playerClone) return;

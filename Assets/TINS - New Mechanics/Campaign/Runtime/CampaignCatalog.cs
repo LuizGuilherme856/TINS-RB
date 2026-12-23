@@ -93,6 +93,8 @@ namespace TINS.Campaign
     {
         [SerializeField, InspectorName("Câmera dos bosses")]
         internal CampaignBossCameraSettings bossCamera = new();
+        [SerializeField] internal UnityEngine.InputSystem.InputActionAsset inputActions;
+        [SerializeField] internal TMP_SpriteAsset inputIcons;
 
         public CampaignPlanet[] planets =
         {

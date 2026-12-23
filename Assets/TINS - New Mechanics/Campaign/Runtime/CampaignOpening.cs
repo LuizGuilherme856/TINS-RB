@@ -59,6 +59,8 @@ namespace TINS.Campaign
             int columns = sheet.width / CellWidth;
             int rows = sheet.height / CellHeight;
             var hint = SkipHint();
+            Gamepad shownPad = null;
+            int hintRevision = -1;
 
             var catalog = Resources.Load<CampaignCatalog>("CampaignCatalog");
             var effectsGroup = catalog ? catalog.missionMixer : null;
@@ -90,6 +92,14 @@ namespace TINS.Campaign
                     displayed = cell;
                 }
 
+                if (hintRevision != CampaignControls.Revision || shownPad != Gamepad.current)
+                {
+                    shownPad = Gamepad.current;
+                    hintRevision = CampaignControls.Revision;
+                    hint.text = shownPad == null ? CampaignText.Get("opening.press.space.to.skip")
+                        : CampaignText.Format("opening.space.or.to.skip",
+                            CampaignControls.Display("<Gamepad>/buttonSouth", CampaignControls.Detect(shownPad)));
+                }
                 hint.alpha = Mathf.Clamp01((float)(3.8 - elapsed) * 2f) * .68f;
                 if (elapsed > .25 && (Keyboard.current?.spaceKey.wasPressedThisFrame == true ||
                     Gamepad.current?.buttonSouth.wasPressedThisFrame == true))
@@ -129,8 +139,7 @@ namespace TINS.Campaign
                 .GetComponent<TextMeshProUGUI>();
             label.transform.SetParent(transform, false);
             UIChrome.Place(label.rectTransform, Vector2.right, -208, 38, 360, 36);
-            string button = Gamepad.current?.buttonSouth.shortDisplayName;
-            label.text = string.IsNullOrEmpty(button) ? CampaignText.Get("opening.press.space.to.skip") : CampaignText.Format("opening.space.or.to.skip", button);
+            label.spriteAsset = CampaignControls.Icons;
             UIChrome.Type(label, 20, false, UIChrome.T.secondary);
             label.alignment = TextAlignmentOptions.MidlineRight;
             label.raycastTarget = false;

@@ -13,7 +13,8 @@ namespace TINS.Campaign
     {
         private static CampaignJourneyPopup active;
         private static int closedFrame = -1;
-        public static bool IsOpen => active != null || Time.frameCount == closedFrame;
+        public static bool IsOpen => active != null || Time.frameCount == closedFrame ||
+            (CampaignMissionRuntime.Active && CampaignMissionRuntime.Active.ChoosingBonus);
 
         internal const string RechargeHint = "flash-recharge-timing";
 
@@ -164,46 +165,27 @@ namespace TINS.Campaign
             rect.anchoredPosition = position;
         }
 
-        private Image interactionKey;
 
         private void RefreshPrompt()
         {
             var device = player != null ? player.CurrentPromptDevice : InputPromptDeviceType.KeyboardMouse;
             string message = CampaignText.Get("journey." + hintKey);
-            const string interact = "{INTERACTION_BUTTON}";
-            string reload = device switch
+            string Show(string action)
             {
-                InputPromptDeviceType.KeyboardMouse => "R",
-                InputPromptDeviceType.PlayStation => CampaignText.Get("journey.popup.square"),
-                InputPromptDeviceType.NintendoSwitch => "Y",
-                _ => "X"
-            };
-            message = message.Replace("{RELOAD_KEY}", reload)
-                .Replace("{TIMING_KEY}", device == InputPromptDeviceType.KeyboardMouse
-                    ? CampaignText.Get("journey.popup.e.or.space") : interact);
-            bool keyboard = device == InputPromptDeviceType.KeyboardMouse && message.Contains(interact);
-            if (interactionKey) interactionKey.gameObject.SetActive(false);
-            if (keyboard)
-            {
-                // Reserve a cell on the actual text line, including when the hint wraps.
-                string key = template.ReplaceButtonPlaceholders(interact, device, useTMP: false);
-                const string cell = "<link=key><mspace=46px><color=#FFFFFF00>M</color></mspace></link>";
-                body.text = template.ReplaceButtonPlaceholders(message.Replace(interact, cell), device, frameTextPrompts: true);
-                body.ForceMeshUpdate();
-                if (body.textInfo.linkCount > 0)
-                {
-                    var letter = body.textInfo.characterInfo[body.textInfo.linkInfo[0].linkTextfirstCharacterIndex];
-                    if (!interactionKey) interactionKey = CampaignPrompt.Key(body.transform, key, 0, 0);
-                    interactionKey.rectTransform.anchoredPosition = new Vector2(
-                        letter.xAdvance - 23f, (letter.ascender + letter.descender) * .5f);
-                    interactionKey.gameObject.SetActive(true);
-                }
+                string value = CampaignControls.Prompt(action, device);
+                return value.StartsWith("<sprite") ? value : $"<color=#FFCB70>[{value}]</color>";
             }
-            else body.text = template.ReplaceButtonPlaceholders(message, device, frameTextPrompts: true);
-            // Keep submit inside the modal even while the pointer has no button focused.
+            body.spriteAsset = advance.spriteAsset = CampaignControls.Icons;
+            body.text = message.Replace("{INTERACTION_BUTTON}", Show("Interact"))
+                .Replace("{RELOAD_KEY}", Show("Reload"))
+                .Replace("{FIRE_BUTTON}", Show("Fire"))
+                .Replace("{DASH_BUTTON}", Show("Dash"))
+                .Replace("{MELEE_BUTTON}", Show("Flash"))
+                .Replace("{TIMING_KEY}", Show("Interact"));
+            // Continue is the UI submit button, independent of the gameplay interaction binding.
             advance.text = device == InputPromptDeviceType.KeyboardMouse
                 ? CampaignText.Get("journey.popup.space.continue")
-                : template.ReplaceButtonPlaceholders("{INTERACTION_BUTTON}", device) + CampaignText.Get("journey.popup.continue");
+                : CampaignControls.Display("<Gamepad>/buttonSouth", device) + CampaignText.Get("journey.popup.continue");
             EventSystem.current?.SetSelectedGameObject(gameObject);
         }
 

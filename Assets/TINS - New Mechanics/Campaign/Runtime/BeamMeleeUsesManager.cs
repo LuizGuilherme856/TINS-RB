@@ -70,7 +70,11 @@ public sealed class BeamMeleeUsesManager : MonoBehaviour
 
             LastNoChargeAttemptResolvedSkillCheck = true;
             LastNoChargeAttemptSucceeded = IsPerfectRechargeWindow;
-            if (LastNoChargeAttemptSucceeded) RefillUses(true);
+            if (LastNoChargeAttemptSucceeded)
+            {
+                RefillUses(true);
+                CampaignMissionRuntime.Active?.RegisterPerfectRecharge(this);
+            }
             else
             {
                 skillCheckFailedThisCharge = true;

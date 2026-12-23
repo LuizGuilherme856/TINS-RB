@@ -13,6 +13,7 @@ namespace TINS.Campaign
         private readonly List<TMP_Text> labels = new();
         private readonly List<TMP_Text> headings = new();
         private LanguageData language;
+        private TMP_Text controlsCaption;
 
         private void Start()
         {
@@ -75,15 +76,39 @@ namespace TINS.Campaign
                     feedback.CooldownDuration = Mathf.Max(feedback.CooldownDuration, .16f);
             foreach (var b in root.GetComponentsInChildren<Button>(true))
             {
-                if (!b.name.Contains("Settings button") && !b.name.StartsWith("Back button") &&
+                bool bindings = b.name == "key bindings button_1";
+                if (bindings)
+                {
+                    // Reuse the dormant beta entry, replacing its old tab and selection callbacks.
+                    b.onClick = new Button.ButtonClickedEvent();
+                    b.onClick.AddListener(CampaignControlMenu.Open);
+                    var nav = b.navigation;
+                    if (nav.selectOnUp)
+                    {
+                        var above = nav.selectOnUp.navigation;
+                        above.selectOnDown = b;
+                        nav.selectOnUp.navigation = above;
+                    }
+                    if (nav.selectOnDown)
+                    {
+                        var below = nav.selectOnDown.navigation;
+                        below.selectOnUp = b;
+                        nav.selectOnDown.navigation = below;
+                    }
+                    controlsCaption = b.GetComponentInChildren<TMP_Text>(true);
+                    if (controlsCaption.TryGetComponent<TranslateText>(out var legacy)) legacy.enabled = false;
+                    controlsCaption.text = CampaignText.Get("controls.title");
+                    b.gameObject.SetActive(true);
+                }
+                if (!bindings && !b.name.Contains("Settings button") && !b.name.StartsWith("Back button") &&
                     !b.name.StartsWith("Main menu button")) continue;
-                if (b.name.Contains("Settings button") || b.name.StartsWith("Main menu button"))
+                if (bindings || b.name.Contains("Settings button") || b.name.StartsWith("Main menu button"))
                 {
                     var r = (RectTransform)b.transform;
                     float y = b.name switch
                     {
-                        "Video Settings button" => 190, "Game Settings button" => 60,
-                        "Audio Settings button" => -70, _ => -286
+                        "Video Settings button" => 220, "Game Settings button" => 102,
+                        "Audio Settings button" => -16, "key bindings button_1" => -134, _ => -286
                     };
                     Place(r,Center,0,y,y < -200 ? 520 : 820,98);
                     var coord = (RectTransform)root;
@@ -135,6 +160,7 @@ namespace TINS.Campaign
 
         private void LocalizeHeadings()
         {
+            if (controlsCaption) controlsCaption.text = CampaignText.Get("controls.title");
             foreach (var text in labels)
             {
                 bool row = text.name == "TextTf" || text.name == "ValueTf";

@@ -28,6 +28,7 @@ namespace TINS.Campaign
     [Serializable]
     public sealed class CampaignProfile
     {
+        [SerializeField] internal CampaignAchievements achievements = new();
         public const string FlashSkillId = "flash-duration";
         private const int CurrentVersion = 4;
         public const int IntroVictoryBonus = 7;
@@ -194,7 +195,13 @@ namespace TINS.Campaign
         private static readonly object SaveLock = new object();
         [NonSerialized] private bool recoveredFromBackup;
 
-        public static CampaignProfile Load() => LoadFrom(SavePath);
+        public static CampaignProfile Load()
+        {
+            var profile = LoadFrom(SavePath);
+            profile.achievements ??= new CampaignAchievements();
+            profile.achievements.Sync(profile, true);
+            return profile;
+        }
 
         internal static CampaignProfile LoadFrom(string path)
         {
@@ -275,7 +282,13 @@ namespace TINS.Campaign
             }
         }
 
-        public bool Save() => SaveTo(SavePath);
+        public bool Save()
+        {
+            achievements.Sync(this, false);
+            if (!SaveTo(SavePath)) return false;
+            achievements.NotifySaved();
+            return true;
+        }
 
         public static bool DeleteSavedProfile()
         {

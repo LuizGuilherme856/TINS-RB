@@ -14,7 +14,7 @@ namespace TINS.Campaign
         private static void ResetCheat() => InfiniteResources = false;
 
         private Button language;
-        private TMP_Text heading, languageText, resources, settings, back;
+        private TMP_Text heading, languageText, resources, settings, controls, back;
 
         internal static CampaignOptions Create(Transform parent, UnityEngine.Events.UnityAction close,
             UnityEngine.Events.UnityAction openSettings)
@@ -23,14 +23,15 @@ namespace TINS.Campaign
             Panel(panel);
             var view = panel.gameObject.AddComponent<CampaignOptions>();
             view.heading = Label(panel.transform, 38, T.gold);
-            Place(view.heading.rectTransform, Center, 0, 151, 320, 54);
+            Place(view.heading.rectTransform, Center, 0, 164, 320, 44);
             var rule = Layer(panel.transform, "Divider", T.muted);
-            Place(rule.rectTransform, Center, 0, 113, 306, 8);
+            Place(rule.rectTransform, Center, 0, 133, 306, 8);
             Rule(rule);
-            view.language = view.Row("Language", 69, view.ChangeLanguage, out view.languageText);
-            view.Row("Infinite Resources", 3, view.ToggleResources, out view.resources);
-            view.Row("Game Settings", -63, openSettings, out view.settings);
-            view.Row("Back", -139, close, out view.back, true);
+            view.language = view.Row("Language", 96, view.ChangeLanguage, out view.languageText);
+            view.Row("Infinite Resources", 34, view.ToggleResources, out view.resources);
+            view.Row("Controls", -28, CampaignControlMenu.Open, out view.controls);
+            view.Row("Game Settings", -90, openSettings, out view.settings);
+            view.Row("Back", -152, close, out view.back, true);
             panel.gameObject.SetActive(false);
             return view;
         }
@@ -89,6 +90,8 @@ namespace TINS.Campaign
             resources.text = CampaignText.Get("options.infinite.resources") + "  ·  " +
                 (InfiniteResources ? CampaignText.Get("options.on") : CampaignText.Get("options.off"));
 
+            controls.text = CampaignText.Get("controls.title");
+            Type(controls, 24, true);
             settings.text = CampaignText.Get("options.audio.and.video");
             back.text = CampaignText.Get("options.back");
             Type(heading, heading.fontSizeMax, true, heading.color);

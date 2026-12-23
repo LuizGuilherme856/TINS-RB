@@ -46,7 +46,7 @@ namespace TINS.Campaign
 
         internal void Prompt(bool show)
         {
-            if (show && hud && !prompt) prompt = CampaignPrompt.Station(hud, action, null);
+            if (show && hud && !prompt) prompt = CampaignPrompt.Station(hud, action);
             if (!show && prompt)
             {
                 Object.Destroy(prompt.gameObject);
@@ -125,6 +125,7 @@ namespace TINS.Campaign
 
         private readonly Transform player;
         private readonly Vector2 home;
+        private readonly CampaignProfile profile;
         private readonly System.Collections.Generic.List<Resident> residents = new();
         // Offsets from the cabin aisle. Keep the three station approaches clear.
         private static readonly Vector2[] Stops =
@@ -139,6 +140,7 @@ namespace TINS.Campaign
         {
             this.player = player;
             this.home = home;
+            this.profile = profile;
             foreach (var progress in profile.planetProgress)
             {
                 if (progress == null || !progress.rescued) continue;
@@ -414,6 +416,8 @@ namespace TINS.Campaign
                 resident.pets = 0;
                 resident.lookAtPlayer = 0f;
                 resident.reaction = Reaction.Hissing;
+                profile.achievements.Reach(CampaignAchievements.Hiss, 1);
+                if (profile.achievements.HasNew) profile.Save();
                 CampaignAudio.Play(CampaignSound.CatHiss, .32f, .025f);
                 return;
             }

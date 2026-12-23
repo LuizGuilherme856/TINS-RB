@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Audio;
+using TINS.Campaign;
 
 public class PlayerMovement : MonoBehaviour
 {
@@ -57,11 +58,18 @@ public class PlayerMovement : MonoBehaviour
     {
         Vector2 input = velocity.normalized;
         Vector2 walkDirection = input;
+        var weather = CampaignMissionRuntime.Active?.Weather;
+        bool sliding = weather && weather.Slippery(rb.position);
         if (input != Vector2.zero)
         {
-            StopOnDirectionChange(input);
+            if (!sliding) StopOnDirectionChange(input);
             walkDirection = GetWalkDirection(input);
-            rb.AddForce(walkDirection * (playerData.walkSpeed * globalStats.ForCurrentRun.playerWalkSpeedMultiplier * campaignSpeedMultiplier));
+        }
+        if (input != Vector2.zero || sliding || (weather && weather.Windy))
+        {
+            var force = walkDirection * (playerData.walkSpeed * globalStats.ForCurrentRun.playerWalkSpeedMultiplier * campaignSpeedMultiplier);
+            if (weather && (sliding || weather.Windy)) force = weather.WalkForce(rb, force, sliding);
+            rb.AddForce(force);
         }
 
         lastInput = input;
@@ -243,10 +251,12 @@ public class PlayerMovement : MonoBehaviour
 
         // Assisted movement can use an axis the player is not pressing.
         Vector2 velocity = rb.linearVelocity;
+        var weather = CampaignMissionRuntime.Active?.Weather;
+        float cutoff = weather && (weather.Windy || weather.Slippery(rb.position)) ? .08f : playerData.minVelocity;
         Vector2 limitedVelocity = velocity;
-        if (lastInput.x == 0f && Mathf.Abs(lastWalkDirection.x) < 0.001f && Mathf.Abs(velocity.x) < playerData.minVelocity)
+        if (lastInput.x == 0f && Mathf.Abs(lastWalkDirection.x) < 0.001f && Mathf.Abs(velocity.x) < cutoff)
             limitedVelocity.x = 0f;
-        if (lastInput.y == 0f && Mathf.Abs(lastWalkDirection.y) < 0.001f && Mathf.Abs(velocity.y) < playerData.minVelocity)
+        if (lastInput.y == 0f && Mathf.Abs(lastWalkDirection.y) < 0.001f && Mathf.Abs(velocity.y) < cutoff)
             limitedVelocity.y = 0f;
         if (!limitedVelocity.Equals(velocity))
             rb.linearVelocity = limitedVelocity;

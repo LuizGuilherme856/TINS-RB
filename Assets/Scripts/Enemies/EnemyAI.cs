@@ -126,9 +126,11 @@ public class EnemyAI : MonoBehaviour
             return;
         }
 
+        var weather = !isNPC && !onMenu ? CampaignMissionRuntime.Active?.Weather : null;
         if (pausedForTowerAttack)
         {
-            if (myRigidbody != null && myRigidbody.bodyType != RigidbodyType2D.Static)
+            if (myRigidbody && weather && weather.Windy) weather.MoveEnemy(myRigidbody, Vector2.zero);
+            else if (myRigidbody != null && myRigidbody.bodyType != RigidbodyType2D.Static)
                 myRigidbody.linearVelocity = Vector2.zero;
             return;
         }
@@ -138,12 +140,18 @@ public class EnemyAI : MonoBehaviour
             if (target == null || myRigidbody == null || currentStatusEffect == StatusEffect.Frozen ||
                 currentStatusEffect == StatusEffect.Electrocuted) return;
             Vector2 offset = (Vector2)target.position - myRigidbody.position;
-            if (offset.sqrMagnitude <= 0.64f) return;
+            if (offset.sqrMagnitude <= 0.64f)
+            {
+                if (weather) weather.MoveEnemy(myRigidbody, Vector2.zero);
+                return;
+            }
             desiredDirection = CampaignCityRoutes.Direction(myRigidbody.position, target);
             walkSpeed = GetWalkSpeed() * CampaignCombatRules.EnemySpeedMultiplier * towerLightSpeedMultiplier;
             if (currentStatusEffect == StatusEffect.Concussion) walkSpeed *= 0.2f;
             float mass = myRigidbody.mass;
-            myRigidbody.AddForce(desiredDirection * walkSpeed * Time.fixedDeltaTime * mass);
+            Vector2 drive = desiredDirection * walkSpeed * Time.fixedDeltaTime * mass;
+            if (weather) weather.MoveEnemy(myRigidbody, drive);
+            else myRigidbody.AddForce(drive);
             return;
         }
 

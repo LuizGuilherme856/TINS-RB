@@ -57,7 +57,7 @@ public class SettingsMenu : MonoBehaviour
 
     private void Update()
     {
-        if (standaloneReturnButton == null) return;
+        if (standaloneReturnButton == null || TINS.Campaign.CampaignControlMenu.Blocking) return;
         if (Keyboard.current?.escapeKey.wasPressedThisFrame != true &&
             Gamepad.current?.buttonEast.wasPressedThisFrame != true) return;
 

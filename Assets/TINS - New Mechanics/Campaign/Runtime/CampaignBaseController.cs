@@ -270,6 +270,7 @@ namespace TINS.Campaign
         {
             bool pause = pauseRequested;
             pauseRequested = false;
+            if (CampaignControlMenu.Blocking || AchievementMenu.Blocking) return;
             shipCats?.Tick(currentPanel == Panel.None && !launchingMission && !CampaignInterface.Switching &&
                 !CampaignMissionVignette.IsLoading && !CampaignJourneyPopup.IsOpen, nearbyStation != null);
             if (launchingMission || CampaignInterface.Switching || CampaignMissionVignette.IsLoading || CampaignJourneyPopup.IsOpen || currentPanel == Panel.Results) return;
@@ -293,7 +294,6 @@ namespace TINS.Campaign
                 if (CampaignJourneyPopup.Show(profile, "flash-purchased", RestoreSkillFocus, campaignSkillTree?.InitialButton?.transform)) return;
             }
             UpdateNearbyStation();
-            bool back = Gamepad.current?.buttonEast.wasPressedThisFrame == true;
             if (currentPanel == Panel.None)
             {
                 if (pause && mainMenu && !CampaignMissionVignette.IsLoading)
@@ -304,7 +304,7 @@ namespace TINS.Campaign
                 return;
             }
             if (currentPanel == Panel.Skills) FitSkillPanelToCanvas();
-            if (pause || back)
+            if ((pause && !CampaignControls.Submitting) || CampaignControls.Back)
             {
                 if (currentPanel == Panel.Missions && planetNavigation != null && planetNavigation.TryGoBack()) return;
                 ClosePanels();
@@ -368,8 +368,7 @@ namespace TINS.Campaign
                             BaseStationType.MissionBoard => CampaignText.Get("base.controller.mission.station"),
                             BaseStationType.WeaponRack => CampaignText.Get("base.controller.armory"),
                             _ => CampaignText.Get("base.controller.skills")
-                        },
-                        device == InputPromptDeviceType.KeyboardMouse ? null : nearbyStation.PromptSprite);
+                        });
             }
             shipJourney?.UpdateMoveGlyph();
         }

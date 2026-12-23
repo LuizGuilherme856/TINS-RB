@@ -90,6 +90,7 @@ namespace GraveyardShift.Gameplay
         private PlayerInputHandler lockedPlayerInput;
         private bool movementLockApplied;
         private string manualPrompt;
+        private int controlRevision = -1;
         private TMPro.TextMeshProUGUI manualReward;
 
         public void PrepareManualReward(TMPro.TMP_FontAsset font)
@@ -223,6 +224,12 @@ namespace GraveyardShift.Gameplay
 
         private void Update()
         {
+            if (manualPrompt != null && controlRevision != CampaignControls.Revision)
+            {
+                controlRevision = CampaignControls.Revision;
+                manualPrompt = CampaignControls.Timing;
+                if (isRunning && promptLabel) promptLabel.text = manualPrompt;
+            }
             if (!Application.isPlaying)
                 return;
 

@@ -72,7 +72,12 @@ public class MoveTowardsPlayer : MonoBehaviour
                 return;
             }
         }
-        if (pausedForTowerAttack) return;
+        var weather = isEnemy && enemyHealth ? CampaignMissionRuntime.Active?.Weather : null;
+        if (pausedForTowerAttack)
+        {
+            if (rb2d && weather && weather.Windy) weather.MoveEnemy(rb2d, Vector2.zero);
+            return;
+        }
         if (target == null || rb2d == null || enemyData == null) return;
         if (CampaignCombatRules.IsCampaignMission && purificationReveal == null)
             purificationReveal = CampaignMissionRuntime.Active?.TowerLight;
@@ -113,10 +118,9 @@ public class MoveTowardsPlayer : MonoBehaviour
 
 
         //Check if we need to follow object then do so 
-        if (Vector3.Distance(target.transform.position, rb2d.transform.position) > minDistance)
-        {
-            rb2d.AddForce(direction * walkSpeed, ForceMode2D.Force);
-        }
+        bool moving = Vector3.Distance(target.transform.position, rb2d.transform.position) > minDistance;
+        if (weather) weather.MoveEnemy(rb2d, moving ? direction * walkSpeed : Vector2.zero);
+        else if (moving) rb2d.AddForce(direction * walkSpeed, ForceMode2D.Force);
 
     }
 

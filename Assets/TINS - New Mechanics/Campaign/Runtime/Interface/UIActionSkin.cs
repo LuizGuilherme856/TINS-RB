@@ -12,6 +12,8 @@ namespace TINS.Campaign
     {
         private Button button;
         private Image face, focus;
+        private TMP_Text submitGlyph;
+        private int inputRevision = -1;
         private TMP_Text label;
         private bool primary, hover, held, selected;
         private float pressUntil;
@@ -84,9 +86,39 @@ namespace TINS.Campaign
         public void OnSubmit(BaseEventData e) => pressUntil = Time.unscaledTime + T.transition;
         private void LateUpdate() => Redraw();
 
+        private void RefreshSubmitGlyph()
+        {
+            bool show = selected && CampaignControls.UsingPad && !CampaignControlMenu.Blocking &&
+                button.IsInteractable() && label && face.rectTransform.rect.width >= 3 * face.rectTransform.rect.height;
+            if (!show)
+            {
+                if (submitGlyph) submitGlyph.enabled = false;
+                return;
+            }
+            if (!submitGlyph)
+            {
+                submitGlyph = new GameObject("Submit glyph", typeof(RectTransform), typeof(TextMeshProUGUI))
+                    .GetComponent<TextMeshProUGUI>();
+                submitGlyph.transform.SetParent(transform, false);
+                submitGlyph.spriteAsset = CampaignControls.Icons;
+                submitGlyph.alignment = TextAlignmentOptions.Center;
+                submitGlyph.raycastTarget = false;
+                float side = face.rectTransform.rect.height * .65f;
+                Place(submitGlyph.rectTransform, new Vector2(0f, .5f), -side * .76f, 0f, side, side);
+                Type(submitGlyph, side * .85f);
+            }
+            submitGlyph.enabled = true;
+            if (inputRevision != CampaignControls.Revision)
+            {
+                inputRevision = CampaignControls.Revision;
+                submitGlyph.text = CampaignControls.SubmitIcon;
+            }
+        }
+
         private void Redraw()
         {
             if (!button) return;
+            RefreshSubmitGlyph();
             int next = !button.IsInteractable() ? 4 : held || Time.unscaledTime < pressUntil ? 3 :
                 hover ? 2 : selected ? 1 : 0;
             if (next != state)

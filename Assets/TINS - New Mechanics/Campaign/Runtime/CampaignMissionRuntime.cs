@@ -102,6 +102,8 @@ namespace TINS.Campaign
         private CampaignExtractionBeam extractionBeam;
         private PixelVoidMusic music;
         private CampaignMissionPause missionPause;
+        private CampaignMissionBonus bonuses;
+        internal bool ChoosingBonus => bonuses?.Blocking == true;
         private bool teachDash;
         private bool teachRecharge;
 
@@ -111,7 +113,7 @@ namespace TINS.Campaign
                 !CampaignMissionVignette.IsLoading && (!resolved || AwaitingExtraction))
             {
                 if (missionPause == null) missionPause = CampaignMissionPause.Create(this, source, missionLabel);
-                missionPause.Toggle();
+                if (!missionPause.isActiveAndEnabled || !CampaignControls.Submitting) missionPause.Toggle();
             }
             return true;
         }
@@ -157,10 +159,38 @@ namespace TINS.Campaign
         public bool IsResolved => resolved;
         internal int EnemiesDefeated { get; private set; }
         internal CampaignCityRoutes CityRoutes { get; private set; }
+        internal KeplerWeather Weather { get; private set; }
+
+        private int recordedSouls, recordedCaches, perfectRecharges, bonusesChosen;
+        private bool furnaceHit;
 
         internal void RegisterKill()
         {
-            if (!resolved) EnemiesDefeated++;
+            if (resolved) return;
+            EnemiesDefeated++;
+            if (profile == null) return;
+            profile.achievements.Kill(EnemiesDefeated);
+            if (profile.achievements.HasNew) profile.Save();
+        }
+
+        internal void RegisterPerfectRecharge(BeamMeleeUsesManager source)
+        {
+            if (resolved || profile == null || source != playerCharges) return;
+            profile.achievements.PerfectRecharge(++perfectRecharges);
+            if (profile.achievements.HasNew) profile.Save();
+        }
+
+        private void TrackAchievements()
+        {
+            int delivered = SoulsDelivered;
+            int opened = resourceCaches?.Opened ?? 0;
+            if (delivered == recordedSouls && opened == recordedCaches) return;
+            if (delivered > recordedSouls)
+                profile.achievements.Deliver(delivered - recordedSouls, delivered);
+            if (opened > recordedCaches) profile.achievements.OpenCaches(opened - recordedCaches);
+            recordedSouls = delivered;
+            recordedCaches = opened;
+            if (!resolved && profile.achievements.HasNew) profile.Save();
         }
         public CampaignProfile Profile => profile;
         public bool IsIntroMission { get; private set; }
@@ -243,6 +273,12 @@ namespace TINS.Campaign
             if (darkness == null) darkness = FindFirstObjectByType<CampaignDarknessBands>();
             int victories = profile.MissionsOn(planet.id);
             darkness?.ConfigurePlanet(planet, victories);
+            if (planet.id == "nivora" && darkness && darkness.SceneScenery &&
+                darkness.SceneScenery.TryGetComponent(out KeplerTerrain ice))
+            {
+                Weather = ice.gameObject.AddComponent<KeplerWeather>();
+                Weather.Initialize(this, ice, playerHealth.transform);
+            }
             if (darkness != null && darkness.SceneScenery != null)
                 CityRoutes = CampaignCityRoutes.Build(darkness.SceneScenery, tower.transform.position);
             bool cachesEnabled = darkness != null && planet.resourceCacheCount > 0 && planet.resourceCacheSprite != null &&
@@ -283,6 +319,8 @@ namespace TINS.Campaign
             if (playerInput != null) playerInput.OnInteract += InteractWithNearbyObject;
             arrival = tower.GetComponentInChildren<FurnaceArrival>();
             ApplyCampaignSkills();
+            if (!IsIntroMission && planet.id is "velaria" or "nivora")
+                bonuses = new CampaignMissionBonus(catalog, profile.HasFlash, playerInput, ApplyMissionBonus);
             if (deposit)
                 deposit.GetComponent<TowerRadiusStageAnimation>()?.BeginMission(deposit,
                     IsIntroMission ? CampaignMissionTutorial.SoulGoal : 0,
@@ -438,8 +476,14 @@ namespace TINS.Campaign
         private void Update()
         {
             if (CampaignMissionVignette.IsLoading) return;
+            if (ChoosingBonus)
+            {
+                bonuses.Tick(0f);
+                return;
+            }
             bool nearCat = rescueCat?.Tick(resourceCaches?.Busy == true) == true;
             if (resolved) return;
+            TrackAchievements();
             defenseTime += Time.deltaTime;
             if (tower != null && tower.currentLife <= 0)
             {
@@ -471,6 +515,12 @@ namespace TINS.Campaign
                 else if (teachDash && defenseTime >= 3.5f && CampaignJourneyPopup.Show(profile, "dash-use"))
                     teachDash = false;
             }
+            if (bonuses != null && FurnaceReady && resourceCaches?.Busy != true && !nearCat)
+            {
+                // Only delivered souls move the real light. The HUD also previews carried souls.
+                bonuses.Tick(Mathf.InverseLerp(planet.initialLightRadius, planet.missionTargetRadius, lightReveal.Radius));
+                if (ChoosingBonus) return;
+            }
             if (resourceCaches != null && darkness != null)
                 resourceCaches.Update(playerHealth.transform.position, darkness.BreuRadius, nearCat);
         }
@@ -480,7 +530,11 @@ namespace TINS.Campaign
             if (catalog) BossIntroduction.Tick(darkness, lightReveal, catalog.bossCamera);
         }
 
-        private void OnDisable() => BossIntroduction.Stop();
+        private void OnDisable()
+        {
+            bonuses?.Close();
+            BossIntroduction.Stop();
+        }
 
         private void RefreshIntroObjective()
         {
@@ -509,6 +563,7 @@ namespace TINS.Campaign
 
         private void OnDefenseCoreDamaged()
         {
+            furnaceHit = true;
             // The fatal hit has its own collapse sound.
             if (tower.currentLife <= 0 || resolved) return;
             CampaignAudio.Play(CampaignSound.FurnaceHit, .82f, .04f);
@@ -528,6 +583,10 @@ namespace TINS.Campaign
         {
             if (resolved) return;
             resolved = true;
+            bonuses?.Close();
+            TrackAchievements();
+            if (success && !IsIntroMission && !furnaceHit)
+                profile.achievements.Reach(CampaignAchievements.Pristine, 1);
             // Capture the playable radius before the cinematic wave expands past the map.
             if (success)
                 ExtractionBoundary = Mathf.Max(Mathf.Max(14f, EnemySpawnBoundary + 2f),
@@ -677,8 +736,10 @@ namespace TINS.Campaign
         internal void ExitPause(PauseExit destination)
         {
             if (CampaignMissionVignette.IsLoading || Boarding) return;
-            // Abandon the current attempt without settling rewards or triggering a defeat.
+            // Keep achievement progress without awarding abandoned mission loot.
             resolved = true;
+            TrackAchievements();
+            profile.Save();
             Boarding = true;
             playerInput?.SetCanMove(false);
             playerInput?.SetPauseInputBlocked(true);
@@ -876,6 +937,19 @@ namespace TINS.Campaign
                 elapsed += Time.unscaledDeltaTime;
             }
             darkness?.SetPurificationWave(0f, 0f, 0f);
+        }
+
+        private void ApplyMissionBonus(CampaignSkillEffectType type, float bonus)
+        {
+            profile.achievements.Reach(CampaignAchievements.Boost, ++bonusesChosen);
+            if (profile.achievements.HasNew) profile.Save();
+            var total = SkillEffect(type) + new Vector2(bonus, 0f);
+            skillEffects[type] = total;
+            // Other effects are read live on each shot, pickup or Flash hit.
+            if (type == CampaignSkillEffectType.MovementSpeed)
+                playerHealth.GetComponent<PlayerMovement>()?.SetCampaignSpeedMultiplier(1f + total.x);
+            if (type == CampaignSkillEffectType.FlashDuration)
+                playerHealth.GetComponent<BeamMeleeAttack>()?.SetCampaignDurationMultiplier(1f + total.x);
         }
 
         private void ApplyCampaignSkills()

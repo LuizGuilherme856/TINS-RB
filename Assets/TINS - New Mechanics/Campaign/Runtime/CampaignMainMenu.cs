@@ -17,7 +17,7 @@ namespace TINS.Campaign
 
         private bool loadingScene;
         private bool confirmingReset;
-        private Button resetProgress;
+        private Button resetProgress, achievements;
         private CampaignOptions options;
         private TMP_Text creditsTitle;
         private bool ShowingOptions => options && options.gameObject.activeSelf;
@@ -42,6 +42,10 @@ namespace TINS.Campaign
             overlay.interactable = true;
             PixelVoidMusic.PlayTitle(transform);
             var settingsRect = (RectTransform)titleSettingsButton.transform;
+            achievements = Instantiate(titleSettingsButton, settingsRect.parent, false);
+            achievements.name = "Achievements link";
+            achievements.onClick = new Button.ButtonClickedEvent();
+            achievements.onClick.AddListener(AchievementMenu.Open);
             resetProgress = Instantiate(titleSettingsButton, settingsRect.parent, false);
             resetProgress.name = "Reset Campaign";
             resetProgress.onClick.AddListener(OnResetSelected);
@@ -171,6 +175,8 @@ namespace TINS.Campaign
             UIChrome.Type(creditsTitle, 40, true, UIChrome.T.gold);
             UIChrome.Type(backLabel, 25, true);
             titleSettingsButton.gameObject.SetActive(!confirm);
+            achievements.gameObject.SetActive(!confirm);
+            achievements.GetComponentInChildren<TMP_Text>(true).text = AchievementMenu.Caption("title");
             creditsButton.gameObject.SetActive(!confirm);
             resetProgress.gameObject.SetActive(hasSave || confirm);
             resetProgress.GetComponentInChildren<TMP_Text>(true).text = confirm ? CampaignText.Get("main.menu.yes.delete.all") : CampaignText.Get("main.menu.delete.save");
@@ -184,14 +190,18 @@ namespace TINS.Campaign
             quit.gameObject.SetActive(!confirm);
 #endif
             var exit = quit.gameObject.activeSelf ? quit : null;
-            CampaignMenuStyle.TitleOptions(explore, titleSettingsButton, resetProgress, creditsButton, exit, resetNotice);
+            CampaignMenuStyle.TitleOptions(explore, achievements, titleSettingsButton, resetProgress, creditsButton, exit, resetNotice);
             EventSystem.current?.SetSelectedGameObject(explore.gameObject);
         }
 
         private void OnResetSelected()
         {
             if (!confirmingReset) ShowTitleOptions(true);
-            else if (CampaignProfile.DeleteSavedProfile()) ShowTitleOptions(false);
+            else if (CampaignProfile.DeleteSavedProfile())
+            {
+                AchievementToast.Clear();
+                ShowTitleOptions(false);
+            }
             else
             {
                 CampaignAudio.Request(CampaignCue.Error);
@@ -215,6 +225,11 @@ namespace TINS.Campaign
             skills.gameObject.SetActive(false);
             if (gameObject.scene.name == CampaignTravel.BaseScene)
             {
+                skills.name = "Ship achievements";
+                skills.onClick = new Button.ButtonClickedEvent();
+                skills.onClick.AddListener(AchievementMenu.Open);
+                skills.GetComponentInChildren<TMP_Text>(true).text = AchievementMenu.Caption("title");
+                skills.gameObject.SetActive(true);
                 AddReturnToTitleButton();
                 CampaignMenuStyle.Apply(explore, false);
             }
@@ -242,7 +257,12 @@ namespace TINS.Campaign
             quitRect.anchoredPosition = new Vector2(rightColumn.anchoredPosition.x, quitRect.anchoredPosition.y);
 #endif
             button.gameObject.SetActive(true);
-            CampaignMenuStyle.NavigationGrid(explore,missions,null,button,quit.gameObject.activeSelf ? quit : null);
+            CampaignMenuStyle.NavigationGrid(explore,missions,skills,button,
+#if UNITY_WEBGL && !UNITY_EDITOR
+                null);
+#else
+                quit.gameObject.activeSelf ? quit : null);
+#endif
         }
 
         internal void Prepare(bool titleScreen, bool hasSave)
@@ -262,6 +282,7 @@ namespace TINS.Campaign
 
         private void Update()
         {
+            if (CampaignControlMenu.Blocking || AchievementMenu.Blocking) return;
             var events = EventSystem.current;
             var pad = UnityEngine.InputSystem.Gamepad.current;
             var keyboard = UnityEngine.InputSystem.Keyboard.current;

@@ -30,6 +30,7 @@ namespace TINS.Campaign
         private float hideResultAt;
 
         public int Collected { get; private set; }
+        internal int Opened { get; private set; }
         public bool Busy => activeCache != null || hideResultAt > 0f;
 
         public CampaignResourceCaches(Transform parent, Vector2 center, CampaignPlanet planet, Sprite depletedSprite,
@@ -125,7 +126,7 @@ namespace TINS.Campaign
             timingObject.SetActive(false);
             timingObject.transform.SetParent(parent, false);
             var timing = timingObject.AddComponent<SkillCheckBar>();
-            timing.ConfigureManualPrompt(CampaignText.Get("resource.caches.e.space"));
+            timing.ConfigureManualPrompt(CampaignControls.Timing);
             timingObject.SetActive(true);
             return timing;
         }
@@ -229,7 +230,8 @@ namespace TINS.Campaign
         }
 
         internal static bool ConfirmWithSpace => Time.timeScale > 0f && !CampaignJourneyPopup.IsOpen &&
-            UnityEngine.InputSystem.Keyboard.current?.spaceKey.wasPressedThisFrame == true;
+            UnityEngine.InputSystem.Keyboard.current?.spaceKey.wasPressedThisFrame == true &&
+            !CampaignControls.RemappedTo("<Keyboard>/space");
 
         public void Finish(bool success)
         {
@@ -267,6 +269,7 @@ namespace TINS.Campaign
             CampaignAudio.Stop(CampaignSound.Timing);
             if (result.hitTarget && remaining.Remove(activeCache))
             {
+                Opened++;
                 Collected += resourcePerCache;
                 skillCheck.ShowManualResult($"{CampaignCatalog.ResourceIcon(resourceId)}+{resourcePerCache}", resourcePerCache);
                 activeCache.sprite = depletedSprite;

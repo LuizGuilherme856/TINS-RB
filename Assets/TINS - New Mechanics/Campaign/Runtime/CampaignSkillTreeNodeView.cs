@@ -237,7 +237,8 @@ namespace TINS.Campaign
         private void Click()
         {
             pulse = .12f;
-            selectHandler?.Invoke(this);
+            if (CampaignControls.UsingPad && selectedNode) purchaseHandler?.Invoke(this);
+            else selectHandler?.Invoke(this);
         }
 
         public void SetSkillId(string id) => skillId = id;
