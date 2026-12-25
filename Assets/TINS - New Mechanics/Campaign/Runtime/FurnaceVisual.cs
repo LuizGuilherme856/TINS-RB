@@ -106,6 +106,30 @@ namespace TINS.Campaign
             pulse.enabled = false;
         }
 
+        private float highlightUntil;
+        private Vector3 flameScale;
+        private Color flameTint;
+
+        internal void SignalUpgrade()
+        {
+            if (!flame || !flame.enabled) return;
+            if (highlightUntil <= 0f)
+            {
+                flameScale = flame.transform.localScale;
+                flameTint = flame.color;
+            }
+            highlightUntil = Time.time + .36f;
+        }
+
+        private void LateUpdate()
+        {
+            if (highlightUntil <= 0f || !flame || !flame.enabled) return;
+            float pulse = Mathf.Sin(Mathf.Clamp01((highlightUntil - Time.time) / .36f) * Mathf.PI);
+            if (Time.time >= highlightUntil) highlightUntil = 0f;
+            flame.transform.localScale = flameScale * (1f + .55f * pulse);
+            flame.color = flameTint * new Color(1f + pulse, 1f + pulse, 1f + pulse, 1f);
+        }
+
         public void Activate()
         {
             if (!hasRing || !isActiveAndEnabled) return;

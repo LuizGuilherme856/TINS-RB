@@ -13,22 +13,29 @@ MonoBehaviour:
   m_Name: crystal-magnet
   m_EditorClassIdentifier: Assembly-CSharp::TINS.Campaign.CampaignSkill
   id: crystal-magnet
-  displayName: "Ímã de Cristais"
-  englishName: "Crystal Magnet"
-  englishDescription: "Pull loose crystals from farther away. Attraction range increases by 0.75 units per level."
-  description: "Atrai cristais soltos de mais longe. Aumenta o alcance de atração em 0,75 unidade por nível."
+  displayName: "\xCDm\xE3 de Cristais"
+  englishName: Crystal Magnet
+  englishDescription: Pull loose crystals from farther away. Attraction range increases
+    by 0.75 units per level.
+  description: "Atrai cristais soltos de mais longe. Aumenta o alcance de atra\xE7\xE3o
+    em 0,75 unidade por n\xEDvel."
   icon: {fileID: 1962357341, guid: 852e340944c9cd6468329e12ce36e914, type: 3}
   maximumRank: 3
   soulCost: 80
   unlockCost: 0
   soulCostGrowth: 2
-  soulCostsByRank: []
+  soulCostsByRank: 
   requiresFlash: 0
-  requiredResourceId: ""
+  requiredResourceId: 
   requiredResourceAmount: 0
   resourceStartsAtRank: 1
   resourceCostGrowth: 2
-  resourceCostsByRank: []
+  resourceCostsByRank: 
+  laterResourceId: 
+  laterResourceStartsAtRank: 5
+  laterResourceAmount: 0
+  unlockedWeapon: {fileID: 0}
+  unlockedWeaponResourcePath: 
   effectType: 13
   effectPerRank: 0.75
   secondaryEffectPerRank: 0
@@ -38,9 +45,9 @@ MonoBehaviour:
   visibleAtStart: 0
   requireAllRevealPrerequisites: 1
   requireAllPrerequisites: 1
+  revealPrerequisites: []
   prerequisites:
   - skill: {fileID: 11400000, guid: 8c522b9b302a4328af8fc802bbac0da5, type: 2}
     minimumRank: 1
-  revealPrerequisites: []
   exclusiveWith: []
-  editorPosition: {x: -899, y: -194}
+  editorPosition: {x: -650, y: 195}

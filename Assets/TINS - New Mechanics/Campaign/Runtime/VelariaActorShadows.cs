@@ -35,7 +35,7 @@ namespace TINS.Campaign
         private readonly Material material;
         private readonly int pass;
         private readonly List<Actor> enemies = new(32);
-        private Actor hero;
+        private Actor hero, partner;
 
         internal VelariaActorShadows(Scene scene, Material material, Vector4 bounds, int size)
         {
@@ -81,6 +81,12 @@ namespace TINS.Campaign
             commands.ClearRenderTarget(false, true, Color.clear);
             commands.SetGlobalVector(MapId, bounds);
             if (player) Project(hero, center, radius, penumbra);
+            var duo = CampaignMissionRuntime.Active?.Duo;
+            if (duo && duo.Guest)
+            {
+                if (!partner.body) partner = new Actor(duo.Guest.transform);
+                Project(partner, center, radius, penumbra);
+            }
             for (int i = enemies.Count - 1; i >= 0; --i)
             {
                 var actor = enemies[i];

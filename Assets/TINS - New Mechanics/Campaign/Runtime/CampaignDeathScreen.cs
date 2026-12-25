@@ -103,7 +103,13 @@ namespace TINS.Campaign
             var expedition = Card("Expedição", 222);
             int collected = mission.SoulsCollected;
             Label(expedition, mission.Planet.displayName, 0, 30, 388, 25, T.gold);
-            Label(expedition, CampaignText.Format("death.screen.collected.bonus", collected, souls - collected), 0, 0, 388, 23, T.ink);
+            var soul = CampaignCatalog.ResourceIcon("almas");
+            var breakdown = CampaignText.Get("death.screen.collected.bonus")
+                .Replace("{0", soul + "{0").Replace("+{1", soul + "+{1");
+            var amounts = Label(expedition, string.Format(breakdown, collected, souls - collected), 0, 0, 392, 22, T.ink);
+            amounts.enableAutoSizing = true;
+            amounts.fontSizeMin = 15;
+            amounts.fontSizeMax = 22;
             Label(expedition, CampaignText.Format("death.screen.includes.delivered.souls", mission.SoulsDelivered), 0, -29, 388, 19, T.secondary);
 
             reward.text = CampaignText.Get("death.screen.total.earned") + CampaignCatalog.ResourceIcon("almas") + $"+{souls:N0}";

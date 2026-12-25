@@ -25,6 +25,8 @@ public sealed class BeamMeleeAttack : MonoBehaviour
     private float campaignAngleBonus;
     private float campaignRangeFractionBonus;
 
+    internal Light2D CurrentCone => activeBeams.Count == 0 ? null : activeBeams[activeBeams.Count - 1].coneLight;
+
     private sealed class ActiveBeam
     {
         public Transform transform;
@@ -180,7 +182,7 @@ public sealed class BeamMeleeAttack : MonoBehaviour
         Vector3 origin = beamOrigin.position;
         Vector2 direction;
 
-        if (playerInput != null && playerInput.isUsingController)
+        if (playerInput != null && (playerInput.UsesSeatInput || playerInput.isUsingController))
         {
             float angle = playerInput.GetAimAngle() * Mathf.Deg2Rad;
             direction = new Vector2(Mathf.Cos(angle), Mathf.Sin(angle));

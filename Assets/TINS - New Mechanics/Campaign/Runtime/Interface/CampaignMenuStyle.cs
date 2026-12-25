@@ -25,28 +25,29 @@ namespace TINS.Campaign
                 frame.gameObject.AddComponent<UITitleAnchor>().Bind(surface, (RectTransform)surface.Find("Credits link"));
                 return;
             }
-            Place(frame, Center, 0, 0, 470, 264);
+            Place(frame, Center, 0, 0, 470, 328);
             Stretch(surface);
             Panel(body);
             var rule = surface.Find("Accent").GetComponent<Image>();
-            Place(rule.rectTransform,Center,0,90,310,8);
+            Place(rule.rectTransform,Center,0,125,310,8);
             Rule(rule);
             var crest = Layer(surface, "Órbita", Color.white);
-            Place(crest.rectTransform,Center,0,90,56,20);
+            Place(crest.rectTransform,Center,0,125,56,20);
             Icon(crest, T.crest, Color.white);
 
             foreach (var b in surface.GetComponentsInChildren<Button>(true))
             {
-                float x = 0, y = 48, w = 382, h = 52;
+                float x = 0, y = 84, w = 382, h = 52;
                 if (b != play)
                 {
-                    y = -15; h = 48; w = 184;
+                    y = -38; h = 48; w = 184;
                     switch (b.name)
                     {
+                        case "Ship settings": y = 22; w = 382; break;
                         case "Missions": x = -99; break;
                         case "Ship achievements": x = 99; break;
-                        case "Return to Title": x = -99; y = -74; break;
-                        case "Quit": x = 99; y = -74; break;
+                        case "Return to Title": x = -99; y = -97; break;
+                        case "Quit": x = 99; y = -97; break;
                     }
                 }
                 Place((RectTransform)b.transform,Center,x,y,w,h);
@@ -58,7 +59,7 @@ namespace TINS.Campaign
             }
         }
 
-        internal static void NavigationGrid(Button top, Button left, Button right, Button lowerLeft, Button lowerRight)
+        internal static void NavigationGrid(Button top, Button settings, Button left, Button right, Button lowerLeft, Button lowerRight)
         {
             // A wide top row makes automatic navigation skip the two middle columns.
             static void Links(Button button, Button up, Button down, Button prev, Button next)
@@ -70,9 +71,10 @@ namespace TINS.Campaign
                     selectOnLeft = prev, selectOnRight = next
                 };
             }
-            Links(top,null,left ?? right,null,null);
-            Links(left,top,lowerLeft ?? lowerRight,null,right);
-            Links(right,top,lowerRight ?? lowerLeft,left,null);
+            Links(top,null,settings,null,null);
+            Links(settings,top,left ?? right,null,null);
+            Links(left,settings,lowerLeft ?? lowerRight,null,right);
+            Links(right,settings,lowerRight ?? lowerLeft,left,null);
             Links(lowerLeft,left ?? right,null,null,lowerRight);
             Links(lowerRight,right ?? left,null,lowerLeft,null);
         }

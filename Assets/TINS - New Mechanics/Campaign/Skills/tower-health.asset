@@ -13,9 +13,9 @@ MonoBehaviour:
   m_Name: tower-health
   m_EditorClassIdentifier: Assembly-CSharp::TINS.Campaign.CampaignSkill
   id: tower-health
-  displayName: "Fornalha Cósmica Reforçada"
-  englishName: "Reinforced Furnace"
-  englishDescription: ""
+  displayName: "Fornalha C\xF3smica Refor\xE7ada"
+  englishName: Reinforced Furnace
+  englishDescription: 
   description: 
   icon: {fileID: 21300000, guid: 9b2d37aaeb031c547b36613cc584eb9f, type: 3}
   maximumRank: 1
@@ -29,6 +29,10 @@ MonoBehaviour:
   resourceStartsAtRank: 1
   resourceCostGrowth: 1.4
   resourceCostsByRank: 
+  laterResourceId: 
+  laterResourceStartsAtRank: 5
+  laterResourceAmount: 0
+  unlockedWeapon: {fileID: 0}
   unlockedWeaponResourcePath: 
   effectType: 22
   effectPerRank: 1
@@ -44,4 +48,4 @@ MonoBehaviour:
   - skill: {fileID: 11400000, guid: c6ca6601c77bc514e9fe47a5a9bfdc8a, type: 2}
     minimumRank: 1
   exclusiveWith: []
-  editorPosition: {x: -508, y: -649}
+  editorPosition: {x: -696, y: -196}

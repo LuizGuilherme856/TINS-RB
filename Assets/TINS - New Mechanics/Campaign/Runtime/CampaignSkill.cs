@@ -29,7 +29,9 @@ namespace TINS.Campaign
         SoulDropChance,
         TowerHealth,
         FlashConePush,
-        GunDamage
+        GunDamage,
+        FurnaceRepair,
+        SuperCritical
     }
 
     [Serializable]

@@ -108,6 +108,7 @@ public sealed class BlueCrystalPickup : MonoBehaviour
 
         var inventory = other.GetComponentInParent<BlueCrystalInventory>();
         if (inventory == null) return;
+        if (CampaignMissionRuntime.Active?.Duo && inventory.TryGetComponent<Health>(out var health) && !health.IsAlive()) return;
         inventory.Collect(this, value);
     }
 
@@ -240,7 +241,7 @@ public sealed class BlueCrystalPickup : MonoBehaviour
     private void AttractToCollector()
     {
         CampaignMissionRuntime mission = CampaignMissionRuntime.Active;
-        BlueCrystalInventory target = mission?.CrystalCollector;
+        BlueCrystalInventory target = mission?.CollectorAt(transform.position);
         if (target == null || !target.isActiveAndEnabled) return;
 
         float reachBonus = mission.SkillEffect(CampaignSkillEffectType.CrystalMagnet).x;

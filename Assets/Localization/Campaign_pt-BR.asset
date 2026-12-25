@@ -64,8 +64,8 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 1039728197639
-    m_Localized: "Aproxime-se da Fornalha C\xF3smica para entregar as almas. A primeira
-      alma cura a fornalha e expande a luz. As almas entregues continuam suas."
+    m_Localized: "Aproxime-se da Fornalha C\xF3smica para entregar almas e expandir
+      a luz."
     m_Metadata:
       m_Items: []
   - m_Id: 1039728197640
@@ -83,8 +83,8 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 1039728197643
-    m_Localized: "Gaste almas na esta\xE7\xE3o de habilidades para liberar o Flash.
-      Depois, volte ao mapa para iniciar a pr\xF3xima miss\xE3o."
+    m_Localized: "Use suas almas na esta\xE7\xE3o de habilidades para desbloquear
+      o Flash."
     m_Metadata:
       m_Items: []
   - m_Id: 1039728197644
@@ -165,7 +165,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 1039732391950
-    m_Localized: Flash Prolongado
+    m_Localized: Flash
     m_Metadata:
       m_Items: []
   - m_Id: 1039732391951
@@ -190,8 +190,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 1039732391956
-    m_Localized: "Aumenta a chance de cr\xEDtico da arma em 5% por n\xEDvel. No n\xEDvel
-      4, 15% dos cr\xEDticos viram supercr\xEDticos."
+    m_Localized: "Aumenta a chance de cr\xEDtico em 5% por n\xEDvel."
     m_Metadata:
       m_Items: []
   - m_Id: 1039732391957
@@ -931,7 +930,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 1039732392138
-    m_Localized: ONDA FINAL
+    m_Localized: "ONDA FINAL \xB7 CHEFE"
     m_Metadata:
       m_Items: []
   - m_Id: 1039732392139
@@ -1784,7 +1783,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 296871031554050
-    m_Localized: Derrote 500 inimigos no total.
+    m_Localized: Derrote 900 inimigos no total.
     m_Metadata:
       m_Items: []
   - m_Id: 296871031554051
@@ -1792,7 +1791,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 296871031554052
-    m_Localized: "Derrote 50 inimigos em uma miss\xE3o."
+    m_Localized: "Derrote 85 inimigos em uma miss\xE3o."
     m_Metadata:
       m_Items: []
   - m_Id: 296871031554053
@@ -1808,7 +1807,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 296871031554056
-    m_Localized: "Acerte 3 recargas perfeitas do Flash em uma miss\xE3o."
+    m_Localized: "Acerte 5 recargas perfeitas do Flash em uma miss\xE3o."
     m_Metadata:
       m_Items: []
   - m_Id: 296871031554057
@@ -1824,7 +1823,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 296871031554060
-    m_Localized: "Entregue 35 almas \xE0 Fornalha em uma miss\xE3o."
+    m_Localized: "Entregue 55 almas \xE0 Fornalha em uma miss\xE3o."
     m_Metadata:
       m_Items: []
   - m_Id: 296871031554061
@@ -1840,7 +1839,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 296871031554064
-    m_Localized: "Abra 10 dep\xF3sitos de recursos no total."
+    m_Localized: "Abra 16 dep\xF3sitos de recursos no total."
     m_Metadata:
       m_Items: []
   - m_Id: 296871031554065
@@ -1889,6 +1888,104 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 296871031554076
     m_Localized: "Fa\xE7a carinho no mesmo gato 5 vezes seguidas at\xE9 ele chiar."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 310304653262848
+    m_Localized: "Teste cooperativo local \u2022 Avenida"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 310304724566016
+    m_Localized: Conecte um controle para continuar | Esc para sair
+    m_Metadata:
+      m_Items: []
+  - m_Id: 310304724566017
+    m_Localized: Aproxime-se de {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 310304724566018
+    m_Localized: Segure {0} para reanimar {1}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 310304724566019
+    m_Localized: Os dois devem entrar no feixe
+    m_Metadata:
+      m_Items: []
+  - m_Id: 310304724566020
+    m_Localized: Vida
+    m_Metadata:
+      m_Items: []
+  - m_Id: 310304724566021
+    m_Localized: "Muni\xE7\xE3o"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 310304724566022
+    m_Localized: "Treino \u2022 O progresso n\xE3o ser\xE1 salvo"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 344377467682816
+    m_Localized: Aperte Start no controle para entrar como P2
+    m_Metadata:
+      m_Items: []
+  - m_Id: 344377513820160
+    m_Localized: Pronto
+    m_Metadata:
+      m_Items: []
+  - m_Id: 344377513820161
+    m_Localized: Preparando
+    m_Metadata:
+      m_Items: []
+  - m_Id: 344377513820162
+    m_Localized: "Start para ficar pronto   \xB7   Segure Select para sair"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 344377513820163
+    m_Localized: "P1 \u2022 Partir na mesa de miss\xF5es ou com F2   \xB7   Start
+      para cancelar o preparo"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 344377513820164
+    m_Localized: Aguardando P2
+    m_Metadata:
+      m_Items: []
+  - m_Id: 344377513820165
+    m_Localized: "Aguardando o anfitri\xE3o"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 344377513820166
+    m_Localized: Conectado
+    m_Metadata:
+      m_Items: []
+  - m_Id: 344377513820167
+    m_Localized: "Conex\xE3o perdida"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 715257196658688
+    m_Localized: NEVASCA A CAMINHO
+    m_Metadata:
+      m_Items: []
+  - m_Id: 715257242796032
+    m_Localized: "Volte ao mapa hologr\xE1fico para iniciar a pr\xF3xima expedi\xE7\xE3o."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 715257242796033
+    m_Localized: Reparo da Fornalha
+    m_Metadata:
+      m_Items: []
+  - m_Id: 715257242796034
+    m_Localized: "Recupera 1 cora\xE7\xE3o a cada 10, 9 ou 8 almas, conforme o n\xEDvel.
+      Entregas parciais contam."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 715257242796035
+    m_Localized: "Supercr\xEDtico"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 715257242796036
+    m_Localized: "15% dos acertos cr\xEDticos viram supercr\xEDticos."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 715257242796037
+    m_Localized: Gato resgatado
     m_Metadata:
       m_Items: []
   references:

@@ -40,6 +40,8 @@ namespace TINS.Campaign
         [Min(0)] public int rewardPerMission = 1;
         [Min(0), Tooltip("Minimum total souls on a normal victory, including souls collected.")]
         public int victorySouls;
+        [Min(0), Tooltip("Base for defeat compensation. Zero uses the victory minimum.")]
+        public int defeatSoulReference;
 
         public float SoulChance(float bonus) => Mathf.Clamp01(soulDropChance + bonus);
 
@@ -52,7 +54,8 @@ namespace TINS.Campaign
             float goal = Mathf.Max(1f, (missionTargetRadius - initialLightRadius) / Mathf.Max(.01f, lightGrowthPerSoul));
             // Velária's shorter missions should not pay more for the same collection.
             float progress = Mathf.Clamp01(collected / Mathf.Max(52f, goal));
-            int recovery = Mathf.RoundToInt(victorySouls * .8f * Mathf.Sqrt(progress));
+            int baseline = defeatSoulReference > 0 ? defeatSoulReference : victorySouls;
+            int recovery = Mathf.RoundToInt(baseline * .8f * Mathf.Sqrt(progress));
             return Mathf.Max(collected, recovery);
         }
         [Range(0f, 1f)] public float mapX = .5f;
@@ -98,8 +101,8 @@ namespace TINS.Campaign
 
         public CampaignPlanet[] planets =
         {
-            new CampaignPlanet { id="velaria", displayName="Dumont 14b", missionsToPurify=4, initialLightRadius=4f, initialPenumbraRadius=12.17f, missionTargetRadius=15.4f, finalPenumbraRadius=20.4f, enemySpeedMultiplier=1.65f, victorySouls=110, rewardResourceId="ether", rewardResourceName="Éter", rewardPerMission=5, mapX=0.125f, mapY=0.515f },
-            new CampaignPlanet { id="nivora", displayName="Kepler 33b", prerequisitePlanetIds=new[] { "velaria" }, missionTargetRadius=20f, finalPenumbraRadius=23.5f, lightGrowthPerSoul=.17f, soulDropChance=.82f, enemySpeedMultiplier=1.68f, victorySouls=170, rewardResourceId="cristal-frio", rewardResourceName="Cristal Frio", rewardPerMission=4, mapX=0.295f, mapY=0.49f },
+            new CampaignPlanet { id="velaria", displayName="Dumont 14b", missionsToPurify=4, initialLightRadius=4f, initialPenumbraRadius=12.17f, missionTargetRadius=15.4f, finalPenumbraRadius=20.4f, enemySpeedMultiplier=1.65f, victorySouls=220, defeatSoulReference=110, rewardResourceId="ether", rewardResourceName="Éter", rewardPerMission=5, mapX=0.125f, mapY=0.515f },
+            new CampaignPlanet { id="nivora", displayName="Kepler 33b", prerequisitePlanetIds=new[] { "velaria" }, missionTargetRadius=20f, finalPenumbraRadius=23.5f, lightGrowthPerSoul=.17f, soulDropChance=.82f, enemySpeedMultiplier=1.68f, victorySouls=400, defeatSoulReference=170, rewardResourceId="cristal-frio", rewardResourceName="Cristal Frio", rewardPerMission=4, mapX=0.295f, mapY=0.49f },
             new CampaignPlanet { id="asterim", displayName="Lutz 45", prerequisitePlanetIds=new[] { "nivora" }, missionTargetRadius=22f, finalPenumbraRadius=26f, lightGrowthPerSoul=.18f, soulDropChance=.85f, enemySpeedMultiplier=1.7f, victorySouls=255, rewardResourceId="poeira-solar", rewardResourceName="Poeira Estelar", rewardPerMission=2, mapX=0.445f, mapY=0.30f },
             new CampaignPlanet { id="dorsalia", displayName="Planck 21", prerequisitePlanetIds=new[] { "marevia" }, missionTargetRadius=24f, finalPenumbraRadius=28.5f, lightGrowthPerSoul=.19f, soulDropChance=.88f, enemySpeedMultiplier=1.72f, victorySouls=275, rewardResourceId="fragmento-umbral", rewardResourceName="Fragmento Umbral", rewardPerMission=3, mapX=0.865f, mapY=0.545f },
             new CampaignPlanet { id="varkora", displayName="Lattes 47", prerequisitePlanetIds=new[] { "asterim", "dorsalia" }, missionTargetRadius=26f, finalPenumbraRadius=31f, lightGrowthPerSoul=.2f, soulDropChance=.9f, enemySpeedMultiplier=1.74f, victorySouls=320, rewardResourceId="nucleo-rubro", rewardResourceName="Núcleo Rubro", rewardPerMission=1, mapX=0.675f, mapY=0.235f },

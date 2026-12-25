@@ -35,9 +35,18 @@ namespace TINS.Campaign
         private System.Collections.IEnumerator Start()
         {
             if (gameObject.scene.name != TitleScene) yield break;
+            ShipCrew.Clear();
             overlay.alpha = 0f;
             overlay.interactable = false;
             yield return CampaignText.Load();
+            if (AvenueLink.Enabled)
+            {
+                QualitySettings.vSyncCount = 0;
+                Application.targetFrameRate = 60;
+                AvenueCoop.QueueCrew(false);
+                UnityEngine.SceneManagement.SceneManager.LoadScene(AvenueCoop.Scene);
+                yield break;
+            }
             overlay.alpha = 1f;
             overlay.interactable = true;
             PixelVoidMusic.PlayTitle(transform);
@@ -240,8 +249,29 @@ namespace TINS.Campaign
 #endif
         }
 
+        internal bool ShipSettingsActive { get; private set; }
+        internal int ClosedSettingsFrame { get; private set; } = -1;
+
         private void AddReturnToTitleButton()
         {
+            var settings = Instantiate(skills, skills.transform.parent, false);
+            settings.name = "Ship settings";
+            settings.onClick = new Button.ButtonClickedEvent();
+            var text = settings.GetComponentInChildren<TMP_Text>(true);
+            text.text = CampaignText.Get("mission.pause.settings");
+            settings.onClick.AddListener(() =>
+            {
+                if (ShipSettingsActive) return;
+                ShipSettingsActive = true;
+                overlay.interactable = false;
+                CampaignMissionPause.ShowShipSettings(text, () =>
+                {
+                    ShipSettingsActive = false;
+                    ClosedSettingsFrame = Time.frameCount;
+                    overlay.interactable = true;
+                    EventSystem.current?.SetSelectedGameObject(settings.gameObject);
+                });
+            });
             var quitRect = (RectTransform)quit.transform;
             var button = Instantiate(quit, quitRect.parent, false);
             button.name = "Return to Title";
@@ -257,7 +287,7 @@ namespace TINS.Campaign
             quitRect.anchoredPosition = new Vector2(rightColumn.anchoredPosition.x, quitRect.anchoredPosition.y);
 #endif
             button.gameObject.SetActive(true);
-            CampaignMenuStyle.NavigationGrid(explore,missions,skills,button,
+            CampaignMenuStyle.NavigationGrid(explore,settings,missions,skills,button,
 #if UNITY_WEBGL && !UNITY_EDITOR
                 null);
 #else
@@ -282,10 +312,15 @@ namespace TINS.Campaign
 
         private void Update()
         {
-            if (CampaignControlMenu.Blocking || AchievementMenu.Blocking) return;
+            if (ShipSettingsActive || CampaignControlMenu.Blocking || AchievementMenu.Blocking) return;
             var events = EventSystem.current;
             var pad = UnityEngine.InputSystem.Gamepad.current;
             var keyboard = UnityEngine.InputSystem.Keyboard.current;
+            if (!loadingScene && !ShowingOptions && !ShowingCredits && !confirmingReset && gameObject.scene.name == TitleScene && AvenueCoop.TryLaunch())
+            {
+                loadingScene = true;
+                return;
+            }
             if (keyboard?.escapeKey.wasPressedThisFrame == true || pad?.buttonEast.wasPressedThisFrame == true)
             {
                 if (ShowingOptions) ShowOptions(false);

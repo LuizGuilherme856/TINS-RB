@@ -144,6 +144,13 @@ public class RunDataManager : MonoBehaviour
             runData.guns = gunInventory.GetGuns();
     }
 
+    // A second actor must never subscribe the host's run to its health or inventory events.
+    internal RunData CreateGuestRun()
+    {
+        onMenu = true;
+        return runData = Instantiate(runData);
+    }
+
     public RunData GetRunData()
     {
         return runData;

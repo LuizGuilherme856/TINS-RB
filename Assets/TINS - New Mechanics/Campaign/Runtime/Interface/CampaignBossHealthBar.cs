@@ -12,6 +12,8 @@ namespace TINS.Campaign
         private PurificationReveal lightReveal;
         private RectTransform root, bar, fill;
         private Image frame;
+        private RectTransform recent;
+        private float trailing, holdUntil, previousFraction;
         private Camera uiCamera;
 
         internal static void Create(Canvas canvas, EnemyHealth enemy, SpriteRenderer sprite,
@@ -19,12 +21,15 @@ namespace TINS.Campaign
         {
             var frame = UIChrome.Layer(canvas.transform, "Boss HP", new Color32(26, 14, 31, 255));
             UIChrome.Place(frame.rectTransform, UIChrome.Center, 0, 0, 108, 12);
+            var damage = UIChrome.Layer(frame.transform, "Recent damage", new Color32(255, 229, 159, 255));
+            UIChrome.Stretch(damage.rectTransform, 2);
             var life = UIChrome.Layer(frame.transform, "HP", new Color32(255, 78, 101, 255));
             UIChrome.Stretch(life.rectTransform, 2);
             var hud = frame.gameObject.AddComponent<CampaignBossHealthBar>();
             hud.root = (RectTransform)canvas.transform;
             hud.uiCamera = canvas.renderMode == RenderMode.ScreenSpaceOverlay ? null : canvas.worldCamera;
             hud.frame = frame;
+            hud.recent = damage.rectTransform;
             hud.bar = frame.rectTransform;
             hud.fill = life.rectTransform;
             hud.enemy = enemy;
@@ -47,17 +52,22 @@ namespace TINS.Campaign
             bool visible = camera && CampaignBossIntroduction.Visible(camera, sprite, darkness, lightReveal);
             frame.enabled = visible;
             fill.gameObject.SetActive(visible);
+            recent.gameObject.SetActive(visible);
             if (!visible) return;
             Bounds bounds = sprite.bounds;
-            Vector3 above = new Vector3(bounds.center.x, bounds.max.y, bounds.center.z);
+            Vector3 above = new Vector3(bounds.center.x, bounds.max.y - bounds.size.y * .13f, bounds.center.z);
             if (RectTransformUtility.ScreenPointToLocalPointInRectangle(root, camera.WorldToScreenPoint(above),
                 uiCamera, out var point))
             {
-                point.y = Mathf.Min(point.y + 15f, root.rect.yMax - 12f);
+                point.y = Mathf.Min(point.y + 9f, root.rect.yMax - 12f);
                 point.x = Mathf.Clamp(point.x, root.rect.xMin + 56f, root.rect.xMax - 56f);
                 bar.localPosition = point;
             }
             float fraction = Mathf.Clamp01(enemy.currentHealth / Mathf.Max(1f, enemy.maxHealth));
+            if (fraction < previousFraction) holdUntil = Time.time + .16f;
+            previousFraction = fraction;
+            trailing = Mathf.Max(fraction, Time.time < holdUntil ? trailing : Mathf.MoveTowards(trailing, fraction, Time.deltaTime * 1.6f));
+            recent.offsetMax = new Vector2(-2f - (bar.rect.width - 4f) * (1f - trailing), -2f);
             fill.offsetMax = new Vector2(-2f - (bar.rect.width - 4f) * (1f - fraction), -2f);
         }
 

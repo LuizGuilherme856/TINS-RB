@@ -150,11 +150,11 @@ public sealed class EnemySpawnManager : MonoBehaviour
         return pool == null ? null : ActivateEnemy(pool, elite, position, rotation);
     }
 
-    public GameObject SpawnCampaignInvader(Vector3 position)
+    public GameObject SpawnCampaignInvader(Vector3 position, bool tutorialTarget = false)
     {
         if (campaignSettings == null) return null;
         var pool = SelectEnemyPool(out bool elite);
-        if (!IsHiddenCampaignSpawn(position))
+        if (!tutorialTarget && !IsHiddenCampaignSpawn(position))
             position = FindHiddenSpawn(position - SpawnCenter);
         return pool != null ? ActivateEnemy(pool, elite, position, Quaternion.identity) : null;
     }
@@ -357,7 +357,37 @@ public sealed class EnemySpawnManager : MonoBehaviour
 
         if (encounter)
         {
+            if (final) CampaignMissionRuntime.Active?.BeginFinalDefense();
             foreach (var group in groups) SpawnEncounterGroup(group, direction, final);
+            // A purified planet has a second assault. Completion already waits for every
+            // tracked boss, so never insert a timer after the last kill.
+            if (final && CampaignMissionRuntime.Active?.IsRepeatDefense == true)
+            {
+                WaveDirection = Vector2Int.zero;
+                // Keep the first group alive as the gate for the second. Overlapping both
+                // boss groups would double damage pressure without extending the fight.
+                float nextReinforcement = Time.time;
+                int side = 1;
+                while (finalEnemies.Count > 0)
+                {
+                    if (activeEnemies < maxEnemies && Time.time >= nextReinforcement)
+                    {
+                        SpawnEnemy(direction * side);
+                        side = -side;
+                        nextReinforcement = Time.time + .55f;
+                    }
+                    yield return null;
+                }
+                WaveDirection = -direction;
+                waveWarningEndsAt = Time.time + warning;
+                CampaignAudio.Play(CampaignSound.Surround, .35f);
+                while (Time.time < waveWarningEndsAt)
+                {
+                    if (activeEnemies < maxEnemies) SpawnEnemy(direction);
+                    yield return new WaitForSeconds(.33f);
+                }
+                foreach (var group in groups) SpawnEncounterGroup(group, -direction, true);
+            }
             if (final) finalWaveSpawned = true;
         }
         else

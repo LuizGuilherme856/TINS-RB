@@ -13,22 +13,28 @@ MonoBehaviour:
   m_Name: explosive-reload
   m_EditorClassIdentifier: Assembly-CSharp::TINS.Campaign.CampaignSkill
   id: explosive-reload
-  displayName: "Recarga Explosiva"
-  englishName: "Explosive Reload"
-  englishDescription: "Reloading an empty magazine triggers an explosion around you."
-  description: "Iniciar uma recarga com o pente vazio detona uma explosão ao redor do jogador."
+  displayName: Recarga Explosiva
+  englishName: Explosive Reload
+  englishDescription: Reloading an empty magazine triggers an explosion around you.
+  description: "Iniciar uma recarga com o pente vazio detona uma explos\xE3o ao redor
+    do jogador."
   icon: {fileID: -1076811945, guid: 9ed87a1e0ff8e8b49a52692b3fc16558, type: 3}
   maximumRank: 1
   soulCost: 215
   unlockCost: 0
   soulCostGrowth: 1.75
-  soulCostsByRank: []
+  soulCostsByRank: 
   requiresFlash: 0
   requiredResourceId: ether
   requiredResourceAmount: 2
   resourceStartsAtRank: 1
   resourceCostGrowth: 1.4
-  resourceCostsByRank: []
+  resourceCostsByRank: 
+  laterResourceId: 
+  laterResourceStartsAtRank: 5
+  laterResourceAmount: 0
+  unlockedWeapon: {fileID: 0}
+  unlockedWeaponResourcePath: 
   effectType: 9
   effectPerRank: 1
   secondaryEffectPerRank: 0
@@ -38,9 +44,9 @@ MonoBehaviour:
   visibleAtStart: 0
   requireAllRevealPrerequisites: 1
   requireAllPrerequisites: 1
+  revealPrerequisites: []
   prerequisites:
   - skill: {fileID: 11400000, guid: e7456d8d37d4530da428c189f61dc3e6, type: 2}
     minimumRank: 1
-  revealPrerequisites: []
   exclusiveWith: []
-  editorPosition: {x: 361, y: -753}
+  editorPosition: {x: 425, y: -595}

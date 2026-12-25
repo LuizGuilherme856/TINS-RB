@@ -43,12 +43,16 @@ namespace TINS.Campaign
             var frame = fill.transform.parent.parent.GetComponent<Image>();
             if (frame) UIChrome.Slice(frame,theme.track,theme.muted);
             UIChrome.SolidFill(fill, theme.light);
-            UIChrome.Type(status,20,true,theme.gold);
-            status.rectTransform.SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical,28f);
-            status.rectTransform.anchoredPosition += Vector2.down*8f;
+            UIChrome.Type(status,32,true,theme.gold);
+            status.fontSizeMax = 40;
+            status.fontSizeMin = 20;
+            status.rectTransform.SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal, 748f);
+            status.rectTransform.SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical, 60f);
+            status.textWrappingMode = TextWrappingModes.NoWrap;
+            status.rectTransform.anchoredPosition += Vector2.down*26f;
             UIChrome.Shadow(status);
             // The diamond separates delivered souls from the projected end of the same solid fill.
-            preview = CreateSpan("Carried Souls Preview", theme.light);
+            preview = CreateSpan("Carried Souls Preview", new Color32(48, 30, 70, 255));
             preview.rectTransform.SetSiblingIndex(fill.rectTransform.GetSiblingIndex() + 1);
 
             if (spawner != null)
@@ -143,10 +147,19 @@ namespace TINS.Campaign
                 }
                 format = waveFormat;
             }
+            bool imminent = spawner != null && spawner.IsBossWaveAnnounced;
+            bool storm = mission.Weather && mission.Weather.WarningActive;
+            if (!mission.IsResolved && storm && !imminent)
+            {
+                format = CampaignText.Get("mission.storm.warning");
+                value = 0;
+            }
             if (value != previousValue || format != previousFormat)
             {
                 previousFormat = format;
                 previousValue = value;
+                status.fontSizeMax = imminent || storm ? 40 : spawner != null && !string.IsNullOrEmpty(spawner.ActiveBossName) ? 34 : 28;
+                status.fontSize = status.fontSizeMax;
                 status.SetText(format, value);
             }
 

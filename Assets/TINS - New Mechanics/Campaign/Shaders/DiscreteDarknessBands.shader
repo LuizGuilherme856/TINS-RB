@@ -76,6 +76,7 @@ Shader "TINS/Campaign/Discrete Darkness Bands"
             float _PurifiedRadius;
             sampler2D _FlashTrail;
             float4 _FlashTrailBounds;
+            float4 _IceShadowMap;
 
             #include "VelariaLighting.hlsl"
 
@@ -252,6 +253,15 @@ Shader "TINS/Campaign/Discrete Darkness Bands"
                         ground *= 1.0 + 1.5 * exp2(-lightStrength * 3.4);
                     if (_VelariaBounds.z > 0)
                         ground = VelariaLight(i.world, ground, _FloorMapParams.xy, light);
+                    if (_IceShadowMap.z > 0)
+                    {
+                        float2 uv = (i.world - _IceShadowMap.xy) * _IceShadowMap.zw;
+                        ground *= 1.0h - .68h * tex2D(_VelariaActorShadows, saturate(uv)).r;
+                    }
+                    // Trace the threshold in the actual, shadowed URP flash buffer.
+                    half cone = smoothstep(.055h, .24h, lightStrength);
+                    half rim = saturate(fwidth(cone) * 2.5h);
+                    ground += half3(.28h, .75h, .68h) * (rim + .14h * cone);
                     // Compress the HDR peak so the beam reveals the surface instead of bleaching it.
                     half3 reflectedLight = light / (1.0 + 0.65 * lightStrength) * (0.035 + 0.48 * ground);
                     return half4(ground + reflectedLight, opacity);

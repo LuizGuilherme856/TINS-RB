@@ -31,6 +31,22 @@ namespace TINS.Campaign
             music.title.Play();
         }
 
+        // Called before separating the host simulation from the guest presentation.
+        // Both load the same autoplay sources, but only the host starts the new stems.
+        internal static void StopLegacyTrack(CampaignMissionRuntime runtime, CampaignCatalog catalog)
+        {
+            if (!catalog || !catalog.missionMixer || runtime.Planet.id is not ("velaria" or "nivora")) return;
+            var groups = catalog.missionMixer.audioMixer.FindMatchingGroups("Music");
+            if (groups.Length == 0) return;
+            foreach (var source in FindObjectsByType<AudioSource>(FindObjectsSortMode.None))
+                if (source.gameObject.scene == runtime.gameObject.scene && source.playOnAwake &&
+                    source.loop && source.outputAudioMixerGroup == groups[0])
+                {
+                    source.Stop();
+                    source.playOnAwake = false;
+                }
+        }
+
         internal static PixelVoidMusic PlayMission(CampaignMissionRuntime runtime, Health health, EnemySpawnManager enemies)
         {
             string soundtrack = runtime.Planet.id switch
@@ -46,15 +62,6 @@ namespace TINS.Campaign
             music.player = health;
             music.maxHp = Mathf.Max(1f, health.GetCurrentHealth());
             music.spawner = enemies;
-
-            // Only replace the legacy autoplay track in this mission, never ship or ambience.
-            foreach (var source in FindObjectsByType<AudioSource>(FindObjectsSortMode.None))
-                if (source.gameObject.scene == runtime.gameObject.scene && source.playOnAwake &&
-                    source.loop && source.outputAudioMixerGroup == music.output)
-                {
-                    source.Stop();
-                    source.playOnAwake = false;
-                }
 
             music.atmosphere = music.Channel("Atmosphere", true);
             music.bass = music.Channel("Bass", true);

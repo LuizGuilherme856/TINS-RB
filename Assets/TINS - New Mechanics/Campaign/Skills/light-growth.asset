@@ -14,22 +14,27 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::TINS.Campaign.CampaignSkill
   id: light-growth
   displayName: Luz Nutrida
-  englishName: "Nourished Light"
-  englishDescription: ""
-  description: "Purifique mais rápido. Cada alma expande a luz em mais 8% por nível."
+  englishName: Nourished Light
+  englishDescription: 
+  description: "Purifique mais r\xE1pido. Cada alma expande a luz em mais 8% por
+    n\xEDvel."
   icon: {fileID: 21300000, guid: d9d83804ca88408fa7663b8a86262458, type: 3}
   maximumRank: 4
   soulCost: 130
   unlockCost: 0
   soulCostGrowth: 2
-  soulCostsByRank: []
+  soulCostsByRank: 
   requiresFlash: 0
   requiredResourceId: ether
   requiredResourceAmount: 2
   resourceStartsAtRank: 2
   resourceCostGrowth: 2
-  resourceCostsByRank: []
-  unlockedWeaponResourcePath:
+  resourceCostsByRank: 
+  laterResourceId: 
+  laterResourceStartsAtRank: 5
+  laterResourceAmount: 0
+  unlockedWeapon: {fileID: 0}
+  unlockedWeaponResourcePath: 
   effectType: 20
   effectPerRank: 0.08
   secondaryEffectPerRank: 0
@@ -44,4 +49,4 @@ MonoBehaviour:
   - skill: {fileID: 11400000, guid: 2c01afba9fd0535a88955d41a2ee3cdf, type: 2}
     minimumRank: 1
   exclusiveWith: []
-  editorPosition: {x: -509, y: -417}
+  editorPosition: {x: -464, y: -196}

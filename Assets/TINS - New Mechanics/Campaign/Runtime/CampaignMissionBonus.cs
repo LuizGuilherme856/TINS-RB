@@ -33,7 +33,8 @@ namespace TINS.Campaign
         private int promptRevision = -1;
         private GameObject focusedCard;
         private int count, closedFrame = -1;
-        private float previousScale, readyAt, nextChoiceAt;
+        private float previousScale, readyAt, nextChoiceAt, openingAt;
+        private readonly RectTransform[] cards = new RectTransform[3];
         internal bool Blocking => overlay || closedFrame == Time.frameCount;
 
         internal CampaignMissionBonus(CampaignCatalog catalog, bool hasFlash, PlayerInputHandler player,
@@ -64,6 +65,17 @@ namespace TINS.Campaign
             {
                 Time.timeScale = 0f;
                 RefreshShortcuts();
+                float arrival = Mathf.Clamp01(1f - (readyAt - Time.unscaledTime) / .38f);
+                for (int i = 0; i < cards.Length; i++)
+                    if (cards[i] && arrival < 1f)
+                        cards[i].localScale = Vector3.one * Mathf.LerpUnclamped(.6f, 1f,
+                            1f - Mathf.Pow(1f - arrival, 3f) + .06f * Mathf.Sin(arrival * Mathf.PI));
+                if (arrival < 1f) return;
+                if (openingAt > 0f)
+                {
+                    foreach (var card in cards) if (card) card.localScale = Vector3.one;
+                    openingAt = 0f;
+                }
                 var keys = Keyboard.current;
                 if (keys == null) return;
                 if (keys.digit1Key.wasPressedThisFrame) Pick(0);
@@ -76,6 +88,13 @@ namespace TINS.Campaign
                 !player || !player.MovementInputEnabled || player.PauseInputBlocked || CampaignJourneyPopup.IsOpen)
                 return;
 
+            if (openingAt <= 0f)
+            {
+                openingAt = Time.time + .36f;
+                CampaignMissionRuntime.Active?.DefenseCore?.GetComponent<TowerCrystalDeposit>()?.SignalUpgrade();
+                return;
+            }
+            if (Time.time < openingAt) return;
             // Sample without replacement. Only the chosen card leaves the pool.
             for (int i = 0; i < 3; i++)
             {
@@ -84,7 +103,7 @@ namespace TINS.Campaign
             }
             previousScale = Time.timeScale;
             previousSelection = EventSystem.current?.currentSelectedGameObject;
-            readyAt = Time.unscaledTime + .2f;
+            readyAt = Time.unscaledTime + .38f;
             Build();
             player.SetCanMove(false);
             player.SetPauseInputBlocked(true);
@@ -101,6 +120,7 @@ namespace TINS.Campaign
             nextChoiceAt = Time.time + 1.5f;
             apply(offer.skill.effectType, offer.amount);
             Close();
+            CampaignMissionRuntime.Active?.ResumeAfterUpgrade();
         }
 
         internal void Close()
@@ -145,6 +165,8 @@ namespace TINS.Campaign
                 Offer offer = pool[i];
                 var card = Layer(root, offer.skill.id, T.surface);
                 Place(card.rectTransform, Center, (i - 1) * 354, -99, 330, 306);
+                cards[i] = card.rectTransform;
+                cards[i].localScale = Vector3.one * .6f;
                 var rim = Panel(card);
                 card.raycastTarget = true;
                 var button = buttons[i] = card.gameObject.AddComponent<Button>();

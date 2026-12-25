@@ -112,6 +112,14 @@ public sealed class BeamMeleeUsesManager : MonoBehaviour
         TowerAudioFeedbacks.Instance?.PlayBeamRecharge();
     }
 
+    internal void SyncCharges(int uses, float progress)
+    {
+        rechargeTimer = RechargeDuration * (1f - Mathf.Clamp01(progress));
+        if (uses == UsesRemaining) return;
+        UsesRemaining = Mathf.Clamp(uses, 0, MaxUses);
+        OnUsesChanged?.Invoke(UsesRemaining, MaxUses);
+    }
+
     public void RefillUses() => RefillUses(false);
 
     private void RefillUses(bool perfect)

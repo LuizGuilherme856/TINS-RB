@@ -92,9 +92,8 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 1039728197639
-    m_Localized: "Podejd\u017A do Kosmicznego Pieca, by odda\u0107 dusze. Pierwsza
-      naprawia piec i zwi\u0119ksza zasi\u0119g \u015Bwiat\u0142a. Zachowujesz wszystkie
-      oddane dusze."
+    m_Localized: "Podejd\u017A do kosmicznego pieca, by odda\u0107 dusze i rozszerzy\u0107
+      \u015Bwiat\u0142o."
     m_Metadata:
       m_Items: []
   - m_Id: 1039728197640
@@ -113,8 +112,8 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 1039728197643
-    m_Localized: "Wydaj dusze w terminalu umiej\u0119tno\u015Bci, aby odblokowa\u0107
-      b\u0142ysk. Wr\xF3\u0107 do mapy, aby rozpocz\u0105\u0107 kolejn\u0105 misj\u0119."
+    m_Localized: "Wydaj dusze na stacji umiej\u0119tno\u015Bci, aby odblokowa\u0107
+      B\u0142ysk."
     m_Metadata:
       m_Items: []
   - m_Id: 1039728197644
@@ -194,7 +193,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 1039732391950
-    m_Localized: "D\u0142u\u017Cszy b\u0142ysk"
+    m_Localized: "B\u0142ysk"
     m_Metadata:
       m_Items: []
   - m_Id: 1039732391951
@@ -219,8 +218,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 1039732391956
-    m_Localized: "Ka\u017Cdy poziom daje 5% szansy na trafienie krytyczne. Na poziomie
-      4 a\u017C 15% trafie\u0144 krytycznych staje si\u0119 superkrytyczne."
+    m_Localized: +5% szansy na trafienie krytyczne na poziom.
     m_Metadata:
       m_Items: []
   - m_Id: 1039732391957
@@ -966,7 +964,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 1039732392138
-    m_Localized: OSTATNIA FALA
+    m_Localized: "OSTATNIA FALA \xB7 BOSS"
     m_Metadata:
       m_Items: []
   - m_Id: 1039732392139
@@ -1794,7 +1792,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 296871031554050
-    m_Localized: "Pokonaj \u0142\u0105cznie 500 wrog\xF3w."
+    m_Localized: "Pokonaj \u0142\u0105cznie 900 wrog\xF3w."
     m_Metadata:
       m_Items: []
   - m_Id: 296871031554051
@@ -1802,7 +1800,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 296871031554052
-    m_Localized: "Pokonaj 50 wrog\xF3w w jednej misji."
+    m_Localized: "Pokonaj 85 wrog\xF3w w jednej misji."
     m_Metadata:
       m_Items: []
   - m_Id: 296871031554053
@@ -1818,7 +1816,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 296871031554056
-    m_Localized: "Na\u0142aduj b\u0142ysk idealnie 3 razy w jednej misji."
+    m_Localized: "Na\u0142aduj b\u0142ysk idealnie 5 razy w jednej misji."
     m_Metadata:
       m_Items: []
   - m_Id: 296871031554057
@@ -1834,7 +1832,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 296871031554060
-    m_Localized: Dostarcz do Pieca 35 dusz w jednej misji.
+    m_Localized: Dostarcz do Pieca 55 dusz w jednej misji.
     m_Metadata:
       m_Items: []
   - m_Id: 296871031554061
@@ -1850,7 +1848,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 296871031554064
-    m_Localized: "Otw\xF3rz \u0142\u0105cznie 10 skrytek z zasobami."
+    m_Localized: "Otw\xF3rz \u0142\u0105cznie 16 skrytek z zasobami."
     m_Metadata:
       m_Items: []
   - m_Id: 296871031554065
@@ -1899,6 +1897,105 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 296871031554076
     m_Localized: "Pog\u0142aszcz tego samego kota 5 razy z rz\u0119du, a\u017C zasyczy."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 310304653262848
+    m_Localized: "Test lokalnej kooperacji \u2022 Aleja"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 310304724566016
+    m_Localized: "Pod\u0142\u0105cz kontroler, aby kontynuowa\u0107 | Esc, aby wyj\u015B\u0107"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 310304724566017
+    m_Localized: "Podejd\u017A do {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 310304724566018
+    m_Localized: "Przytrzymaj {0}, aby ocuci\u0107 {1}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 310304724566019
+    m_Localized: "Obaj gracze musz\u0105 wej\u015B\u0107 w promie\u0144"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 310304724566020
+    m_Localized: "P\u017B"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 310304724566021
+    m_Localized: Amunicja
+    m_Metadata:
+      m_Items: []
+  - m_Id: 310304724566022
+    m_Localized: "Trening \u2022 Post\u0119py nie s\u0105 zapisywane"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 344377467682816
+    m_Localized: "Naci\u015Bnij Start na kontrolerze, aby do\u0142\u0105czy\u0107
+      jako P2"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 344377513820160
+    m_Localized: Gotowy
+    m_Metadata:
+      m_Items: []
+  - m_Id: 344377513820161
+    m_Localized: Przygotowania
+    m_Metadata:
+      m_Items: []
+  - m_Id: 344377513820162
+    m_Localized: "Start oznacza gotowo\u015B\u0107 \xB7 Przytrzymaj Select, aby wyj\u015B\u0107"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 344377513820163
+    m_Localized: "P1 \xB7 Wyrusz przy mapie lub przez F2 \xB7 Start anuluje gotowo\u015B\u0107"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 344377513820164
+    m_Localized: Oczekiwanie na P2
+    m_Metadata:
+      m_Items: []
+  - m_Id: 344377513820165
+    m_Localized: Oczekiwanie na gospodarza
+    m_Metadata:
+      m_Items: []
+  - m_Id: 344377513820166
+    m_Localized: "Po\u0142\u0105czono"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 344377513820167
+    m_Localized: "Utracono po\u0142\u0105czenie"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 715257196658688
+    m_Localized: "NADCI\u0104GA ZAMIE\u0106"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 715257242796032
+    m_Localized: "Wr\xF3\u0107 do mapy holograficznej, aby rozpocz\u0105\u0107 kolejn\u0105
+      wypraw\u0119."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 715257242796033
+    m_Localized: Naprawa pieca
+    m_Metadata:
+      m_Items: []
+  - m_Id: 715257242796034
+    m_Localized: "Odzyskaj 1 serce co 10, 9 lub 8 dusz zale\u017Cnie od poziomu.
+      Dostawy si\u0119 sumuj\u0105."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 715257242796035
+    m_Localized: Superkrytyk
+    m_Metadata:
+      m_Items: []
+  - m_Id: 715257242796036
+    m_Localized: "15% trafie\u0144 krytycznych staje si\u0119 superkrytycznych."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 715257242796037
+    m_Localized: Uratowano kota
     m_Metadata:
       m_Items: []
   references:

@@ -26,7 +26,8 @@ namespace TINS.Campaign
         private readonly SkillCheckBar skillCheck;
         private SpriteRenderer nearbyCache;
         private SpriteRenderer activeCache;
-        private int startedFrame;
+        private int startedFrame, stage, stageCount;
+        private readonly Dictionary<SpriteRenderer,int> difficulty = new();
         private float hideResultAt;
 
         public int Collected { get; private set; }
@@ -147,16 +148,18 @@ namespace TINS.Campaign
             cache.SetPropertyBlock(outline);
         }
 
-        public void Update(Vector2 playerPosition, float breuRadius, bool suppressPrompt)
+        private bool guestTiming;
+        public void Update(Vector2 playerPosition, float breuRadius, bool suppressPrompt, Vector2? guest = null)
         {
             var previous = nearbyCache;
             nearbyCache = null;
             float reachableRadiusSquared = breuRadius * breuRadius;
             if (activeCache != null)
             {
-                if (!InRange(activeCache, playerPosition, reachableRadiusSquared))
+                if ((guestTiming && !guest.HasValue) ||
+                    !InRange(activeCache, guestTiming ? guest.Value : playerPosition, reachableRadiusSquared))
                     Cancel();
-                else if (skillCheck.CurrentMarkerPosition >= 1f || (Time.frameCount > startedFrame && ConfirmWithSpace))
+                else if (skillCheck.CurrentMarkerPosition >= 1f || (Time.frameCount > startedFrame && !guestTiming && ConfirmWithSpace))
                     skillCheck.ResolveSkillCheck();
                 return;
             }
@@ -178,6 +181,7 @@ namespace TINS.Campaign
                 Vector2 position = cache.transform.position;
                 if ((position - center).sqrMagnitude >= reachableRadiusSquared) continue;
                 float distance = (position - playerPosition).sqrMagnitude;
+                if (guest.HasValue) distance = Mathf.Min(distance, (position - guest.Value).sqrMagnitude);
                 if (distance > hintDistance) continue;
                 hintDistance = distance;
                 hintTarget = cache;
@@ -208,11 +212,12 @@ namespace TINS.Campaign
             }
         }
 
-        public void Interact(Vector2 playerPosition, float breuRadius)
+        public void Interact(Vector2 playerPosition, float breuRadius, bool guest = false)
         {
             float reachableRadiusSquared = breuRadius * breuRadius;
             if (activeCache != null)
             {
+                if (guest != guestTiming || (Time.frameCount <= startedFrame && CampaignMissionRuntime.Active?.Duo)) return;
                 if (InRange(activeCache, playerPosition, reachableRadiusSquared))
                     skillCheck.ResolveSkillCheck();
                 else
@@ -221,12 +226,23 @@ namespace TINS.Campaign
             }
             if (nearbyCache == null || !InRange(nearbyCache, playerPosition, reachableRadiusSquared)) return;
 
+            guestTiming = guest;
             activeCache = nearbyCache;
+            if (!difficulty.TryGetValue(activeCache, out stageCount))
+                difficulty[activeCache] = stageCount = Opened == 0 ? 1 : Random.Range(1, 4);
+            stage = 1;
             startedFrame = Time.frameCount;
             nearbyCache = null;
             prompt.gameObject.SetActive(false);
             CampaignAudio.Play(CampaignSound.Timing, .19f);
+            BeginStage();
+        }
+
+        private void BeginStage()
+        {
+            startedFrame = Time.frameCount;
             skillCheck.BeginSkillCheckAt(Random.Range(.35f, .82f), timingDuration);
+            if (stageCount > 1) skillCheck.ShowCacheStep(stage, stageCount);
         }
 
         internal static bool ConfirmWithSpace => Time.timeScale > 0f && !CampaignJourneyPopup.IsOpen &&
@@ -267,12 +283,20 @@ namespace TINS.Campaign
         {
             if (!activeCache) return; // The rescue can also own the shared timing bar.
             CampaignAudio.Stop(CampaignSound.Timing);
+            if (result.hitTarget && stage < stageCount)
+            {
+                ++stage;
+                CampaignAudio.Play(CampaignSound.Timing, .23f);
+                BeginStage();
+                return;
+            }
             if (result.hitTarget && remaining.Remove(activeCache))
             {
                 Opened++;
                 Collected += resourcePerCache;
                 skillCheck.ShowManualResult($"{CampaignCatalog.ResourceIcon(resourceId)}+{resourcePerCache}", resourcePerCache);
                 activeCache.sprite = depletedSprite;
+                Object.FindFirstObjectByType<ControlCameraShake>()?.TriggerCameraShake(90f, .16f);
                 TowerAudioFeedbacks.Instance?.PlayResourceCachePickup();
             }
             Highlight(activeCache, false);

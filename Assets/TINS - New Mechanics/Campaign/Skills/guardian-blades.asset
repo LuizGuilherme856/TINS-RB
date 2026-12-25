@@ -13,22 +13,29 @@ MonoBehaviour:
   m_Name: guardian-blades
   m_EditorClassIdentifier: Assembly-CSharp::TINS.Campaign.CampaignSkill
   id: guardian-blades
-  displayName: "Lâminas Guardiãs"
-  englishName: "Guardian Blades"
-  englishDescription: "One blade per level orbits the Cosmic Furnace. Each hit on the furnace destroys a blade."
-  description: "Uma lâmina por nível orbita a Fornalha Cósmica. Cada golpe na Fornalha Cósmica destrói uma lâmina."
+  displayName: "L\xE2minas Guardi\xE3s"
+  englishName: Guardian Blades
+  englishDescription: One blade per level orbits the Cosmic Furnace. Each hit on
+    the furnace destroys a blade.
+  description: "Uma l\xE2mina por n\xEDvel orbita a Fornalha C\xF3smica. Cada golpe
+    na Fornalha C\xF3smica destr\xF3i uma l\xE2mina."
   icon: {fileID: -1907998311, guid: 852e340944c9cd6468329e12ce36e914, type: 3}
   maximumRank: 2
   soulCost: 180
   unlockCost: 0
   soulCostGrowth: 2
-  soulCostsByRank: []
+  soulCostsByRank: 
   requiresFlash: 0
   requiredResourceId: fragmento-umbral
   requiredResourceAmount: 4
   resourceStartsAtRank: 2
   resourceCostGrowth: 2
-  resourceCostsByRank: []
+  resourceCostsByRank: 
+  laterResourceId: 
+  laterResourceStartsAtRank: 5
+  laterResourceAmount: 0
+  unlockedWeapon: {fileID: 0}
+  unlockedWeaponResourcePath: 
   effectType: 12
   effectPerRank: 1
   secondaryEffectPerRank: 2.15
@@ -38,9 +45,9 @@ MonoBehaviour:
   visibleAtStart: 0
   requireAllRevealPrerequisites: 1
   requireAllPrerequisites: 1
+  revealPrerequisites: []
   prerequisites:
   - skill: {fileID: 11400000, guid: f73c54c6c3ba4954ea493441fc8c4548, type: 2}
     minimumRank: 1
-  revealPrerequisites: []
   exclusiveWith: []
-  editorPosition: {x: -535, y: -852}
+  editorPosition: {x: -696, y: -396}

@@ -10,6 +10,7 @@ namespace TINS.Campaign
         private float lastUnit;
 
         private readonly List<UnityEngine.UI.Image> slots = new();
+        internal Transform HintTarget => visibleSlots > 0 ? slots[visibleSlots / 2].transform : transform;
         private readonly List<float> lostAt = new();
         private readonly List<float> healedAt = new();
         private TowerController tower;
@@ -45,6 +46,7 @@ namespace TINS.Campaign
         private void LateUpdate()
         {
             if (tower == null) return;
+            treeLabel.enabled = !CampaignJourneyPopup.ShowingHearts;
 
             int capacity = Mathf.Max(0, tower.maxLife);
             bool capacityChanged = visibleSlots != capacity;
@@ -123,8 +125,8 @@ namespace TINS.Campaign
                 bool alive = i < life;
                 var sequence = alive ? theme.healFrames : theme.damageFrames;
                 float elapsed = now - (alive ? healedAt[i] : lostAt[i]);
-                Sprite sprite = elapsed < sequence.Length * theme.frameDuration
-                    ? sequence[Mathf.FloorToInt(elapsed / theme.frameDuration)]
+                Sprite sprite = sequence is { Length: > 0 } && theme.frameDuration > 0 && elapsed >= 0 && elapsed < sequence.Length * theme.frameDuration
+                    ? sequence[Mathf.Min(sequence.Length - 1, Mathf.FloorToInt(elapsed / theme.frameDuration))]
                     : alive ? theme.heart : theme.heartEmpty;
                 if (slots[i].sprite != sprite) slots[i].sprite = sprite;
             }

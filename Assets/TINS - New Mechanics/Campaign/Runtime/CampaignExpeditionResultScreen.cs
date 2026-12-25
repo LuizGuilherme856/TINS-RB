@@ -9,10 +9,10 @@ namespace TINS.Campaign
 {
     internal sealed class CampaignExpeditionResult
     {
-        internal readonly string planet, materialId;
+        internal readonly string planet, materialId, rescuedCoat;
         internal readonly int souls, resources, collectedSouls, cacheMaterials, completed, goal, kills;
 
-        internal CampaignExpeditionResult(string planet, int souls, int resources, string materialId, int collectedSouls, int cacheMaterials, int completed, int goal, int kills)
+        internal CampaignExpeditionResult(string planet, int souls, int resources, string materialId, int collectedSouls, int cacheMaterials, int completed, int goal, int kills, string rescuedCoat = null)
         {
             this.planet = planet;
             this.souls = souls;
@@ -23,6 +23,7 @@ namespace TINS.Campaign
             this.completed = completed;
             this.goal = goal;
             this.kills = kills;
+            this.rescuedCoat = rescuedCoat;
         }
     }
 
@@ -53,13 +54,14 @@ namespace TINS.Campaign
         private void Build(CampaignExpeditionResult result, Action onClose)
         {
             bool hasMaterial = result.resources > 0;
-            float halfHeight = hasMaterial ? 207f : 166f;
-            var panel = Box("Resumo", transform, Vector2.zero, new Vector2(548f, halfHeight * 2f), new Color32(39, 28, 48, 255));
+            bool hasCat = !string.IsNullOrEmpty(result.rescuedCoat);
+            float halfHeight = (hasMaterial ? 213f : 172f) + (hasCat ? 32f : 0f);
+            var panel = Box("Resumo", transform, Vector2.zero, new Vector2(642f, halfHeight * 2f), new Color32(39, 28, 48, 255));
             UIChrome.Panel(panel.GetComponent<Image>());
             var divider = Box("Faixa",panel,new Vector2(0,halfHeight - 144f),new Vector2(412,8),Color.white);
             UIChrome.Rule(divider.GetComponent<Image>());
-            Label(panel, CampaignText.Get("expedition.result.screen.expedition.complete"), halfHeight - 37f, 19f).color = new Color32(246, 217, 154, 255);
-            Label(panel, result.planet, halfHeight - 78f, 37f);
+            Label(panel, CampaignText.Get("expedition.result.screen.expedition.complete"), halfHeight - 37f, 31f).color = new Color32(145, 243, 229, 255);
+            Label(panel, result.planet, halfHeight - 79f, 26f).color = UIChrome.T.gold;
             Label(panel, CampaignText.Format("expedition.result.screen.purification.enemies.slain", result.completed, result.goal, result.kills), halfHeight - 117f, 19f);
             var souls = Label(panel, "", halfHeight - 180f, 34f);
             souls.color = new Color32(145, 243, 229, 255);
@@ -68,6 +70,20 @@ namespace TINS.Campaign
             var materialDetail = Label(panel, "", halfHeight - 292f, 18f);
             materials.gameObject.SetActive(hasMaterial);
             materialDetail.gameObject.SetActive(hasMaterial);
+            if (hasCat)
+            {
+                var sheet = Resources.LoadAll<Sprite>(result.rescuedCoat == "Original" ? "RescueCat" : "CatCoats/" + result.rescuedCoat);
+                var row = Label(panel, CampaignText.Get("expedition.cat"), -halfHeight + 116f, 23f);
+                row.color = UIChrome.T.gold;
+                row.rectTransform.anchoredPosition += Vector2.right * 29;
+                if (sheet.Length > 0)
+                {
+                    var portrait = UIChrome.Layer(panel, "Rescue", Color.white);
+                    portrait.sprite = sheet[0];
+                    portrait.preserveAspect = true;
+                    UIChrome.Place(portrait.rectTransform, UIChrome.Center, -row.preferredWidth / 2f - 16f, -halfHeight + 144f, 96, 96);
+                }
+            }
             var buttonRect = Box(CampaignText.Get("expedition.result.screen.continue"), panel, new Vector2(0f, -halfHeight + 44f), new Vector2(212f, 46f),
                 new Color32(109, 72, 110, 255));
             var button = buttonRect.gameObject.AddComponent<Button>();

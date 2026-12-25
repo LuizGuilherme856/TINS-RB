@@ -25,10 +25,12 @@ namespace TINS.Campaign
         private Vector2 Player => mission.SpawnPlayer.position;
         private Vector2 Core => mission.TowerLight.transform.position;
         private bool InReach => Vector2.Distance(Player, cat.Position) <= Reach;
+        internal string Coat { get; }
         internal bool Befriended { get; private set; }
 
         internal CampaignCatRescue(CampaignMissionRuntime mission, TMP_Text hud, SkillCheckBar timing, string coat)
         {
+            Coat = coat;
             this.mission = mission;
             this.timing = timing;
             enemies = new ContactFilter2D

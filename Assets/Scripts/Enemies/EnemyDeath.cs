@@ -76,6 +76,21 @@ public class EnemyDeath : MonoBehaviour
                     if (TryGetComponent(out SpriteRenderer livingSprite))
                         corpse.GetComponent<SpriteRenderer>().flipX = livingSprite.flipX ^ (transform.lossyScale.x < 0f);
                 }
+                if (TINS.Campaign.CampaignCombatRules.IsCampaignMission && lastHitDirection.sqrMagnitude > 0f)
+                {
+                    // Death runs before the projectile pushes the living rigidbody. Use the fatal
+                    // hit even for the ordinary corpses that have no AnimatedEnemyCorpse.
+                    if (!corpse.TryGetComponent(out Rigidbody2D body)) body = corpse.AddComponent<Rigidbody2D>();
+                    body.bodyType = RigidbodyType2D.Dynamic;
+                    body.gravityScale = 0f;
+                    body.linearDamping = 5.5f;
+                    body.constraints = RigidbodyConstraints2D.FreezeRotation;
+                    foreach (var col in corpse.GetComponentsInChildren<Collider2D>()) col.enabled = false;
+                    Vector2 impulse = lastHitDirection;
+                    Vector2 inherited = TryGetComponent(out Rigidbody2D victim) ? victim.linearVelocity : Vector2.zero;
+                    body.linearVelocity = impulse.normalized * Mathf.Clamp(14f + impulse.magnitude, 14f, 24f)
+                        + Vector2.ClampMagnitude(inherited, 4f);
+                }
                 ApplyCorpseAppearance(corpse);
                 TINS.Campaign.CampaignMissionRuntime.Active?.TrackCorpse(corpse);
             }

@@ -14,31 +14,38 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::TINS.Campaign.CampaignSkill
   id: solar-vigor
   displayName: Vigor Solar
-  englishName: "Solar Vigor"
-  englishDescription: "Gain one point of starting and maximum health per level."
-  description: "Aumenta sua vida máxima e inicial em 1 ponto por nível."
+  englishName: Solar Vigor
+  englishDescription: Gain one point of starting and maximum health per level.
+  description: "Aumenta sua vida m\xE1xima e inicial em 1 ponto por n\xEDvel."
   icon: {fileID: -1894353090, guid: 9605c09272d0f6343b7f9cd60331c4c0, type: 3}
   maximumRank: 5
   soulCost: 115
   unlockCost: 0
   soulCostGrowth: 2
-  soulCostsByRank: []
+  soulCostsByRank: 
   requiresFlash: 0
-  requiredResourceId: ""
+  requiredResourceId: 
   requiredResourceAmount: 0
   resourceStartsAtRank: 1
   resourceCostGrowth: 2
-  resourceCostsByRank: []
+  resourceCostsByRank: 
+  laterResourceId: 
+  laterResourceStartsAtRank: 5
+  laterResourceAmount: 0
+  unlockedWeapon: {fileID: 0}
   unlockedWeaponResourcePath: 
   effectType: 6
   effectPerRank: 1
   secondaryEffectPerRank: 0
+  effectPrefab: {fileID: 0}
+  orbitalEffect: {fileID: 0}
   effectStartsAtRank: 1
   visibleAtStart: 0
   requireAllRevealPrerequisites: 1
   requireAllPrerequisites: 1
+  revealPrerequisites: []
   prerequisites:
   - skill: {fileID: 11400000, guid: 8c522b9b302a4328af8fc802bbac0da5, type: 2}
     minimumRank: 1
-  revealPrerequisites: []
-  editorPosition: {x: -666, y: -183}
+  exclusiveWith: []
+  editorPosition: {x: -410, y: 195}

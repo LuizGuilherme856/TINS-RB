@@ -13,22 +13,29 @@ MonoBehaviour:
   m_Name: monkey-decoy
   m_EditorClassIdentifier: Assembly-CSharp::TINS.Campaign.CampaignSkill
   id: monkey-decoy
-  displayName: "Mamaco Isca"
-  englishName: "Monkey Decoy"
-  englishDescription: "Leave a decoy behind when you dash. It draws enemies for 10 seconds and has an 18-second cooldown."
-  description: "Deixa uma isca no ponto de saída do dash. Atrai inimigos por 10 s. Intervalo de 18 s."
+  displayName: Mamaco Isca
+  englishName: Monkey Decoy
+  englishDescription: Leave a decoy behind when you dash. It draws enemies for 10
+    seconds and has an 18-second cooldown.
+  description: "Deixa uma isca no ponto de sa\xEDda do dash. Atrai inimigos por 10
+    s. Intervalo de 18 s."
   icon: {fileID: 1818746327, guid: 6f4d673c5680ce44292665edbb15fa58, type: 3}
   maximumRank: 1
   soulCost: 190
   unlockCost: 0
   soulCostGrowth: 1.75
-  soulCostsByRank: []
+  soulCostsByRank: 
   requiresFlash: 0
   requiredResourceId: sal-estelar
   requiredResourceAmount: 2
   resourceStartsAtRank: 1
   resourceCostGrowth: 1.4
-  resourceCostsByRank: []
+  resourceCostsByRank: 
+  laterResourceId: 
+  laterResourceStartsAtRank: 5
+  laterResourceAmount: 0
+  unlockedWeapon: {fileID: 0}
+  unlockedWeaponResourcePath: 
   effectType: 18
   effectPerRank: 18
   secondaryEffectPerRank: 0
@@ -38,9 +45,9 @@ MonoBehaviour:
   visibleAtStart: 0
   requireAllRevealPrerequisites: 1
   requireAllPrerequisites: 1
+  revealPrerequisites: []
   prerequisites:
   - skill: {fileID: 11400000, guid: 43ec0af3717e5bc69a66935c03af5bb3, type: 2}
     minimumRank: 1
-  revealPrerequisites: []
   exclusiveWith: []
-  editorPosition: {x: -939, y: 24}
+  editorPosition: {x: -696, y: 0}

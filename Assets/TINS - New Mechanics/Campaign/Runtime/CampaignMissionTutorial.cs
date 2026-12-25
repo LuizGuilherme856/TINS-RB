@@ -8,7 +8,7 @@ namespace TINS.Campaign
     public sealed class CampaignMissionTutorial : MonoBehaviour
     {
         private const int Stages = 3;
-        private const int SoulsPerStage = 3;
+        private const int SoulsPerStage = 6;
         public const int SoulGoal = Stages * SoulsPerStage;
         [SerializeField, Min(1f)] private float secondsBetweenInvaders = 22.5f;
         [SerializeField, Min(0f)] private float secondsAfterDelivery = 2f;
@@ -54,18 +54,19 @@ namespace TINS.Campaign
             yield return null;
             while (!mission.FurnaceReady && !mission.IsResolved) yield return null;
             if (mission.IsResolved) yield break;
-            var firstEnemy = Spawn(spawner, tree.position + new Vector3(2.4f, .65f));
+            var firstEnemy = Spawn(spawner, tree.position + new Vector3(2.1f, .65f), true);
             mission.EnableLandingInput();
             CampaignJourneyPopup.Show(mission.Profile, "intro-defense", target: tree);
             while (CampaignJourneyPopup.IsOpen) yield return null;
             if (mission.IsResolved) yield break;
-            CampaignJourneyPopup.Show(mission.Profile, "intro-life", target: tree);
+            CampaignJourneyPopup.Show(mission.Profile, "intro-life", target: mission.HeartsTarget, belowTarget: true);
             while (CampaignJourneyPopup.IsOpen) yield return null;
             while (firstEnemy != null && firstEnemy.activeInHierarchy && !mission.IsResolved)
             {
                 var camera = Camera.main;
                 Vector3 view = camera != null ? camera.WorldToViewportPoint(firstEnemy.transform.position) : Vector3.zero;
-                if (camera == null || (view.z > 0f && view.x > .08f && view.x < .92f && view.y > .15f && view.y < .85f))
+                if (Vector2.Distance(tree.position, firstEnemy.transform.position) <= mission.TowerLight.Radius * .85f &&
+                    (camera == null || (view.z > 0f && view.x > .08f && view.x < .92f && view.y > .15f && view.y < .85f)))
                 {
                     if (mission.SoulsCollected == 0)
                         CampaignJourneyPopup.Show(mission.Profile, "intro-aim", target: firstEnemy.transform);
@@ -123,9 +124,9 @@ namespace TINS.Campaign
             }
         }
 
-        private GameObject Spawn(EnemySpawnManager spawner, Vector3 position)
+        private GameObject Spawn(EnemySpawnManager spawner, Vector3 position, bool firstTarget = false)
         {
-            GameObject enemy = spawner.SpawnCampaignInvader(position);
+            GameObject enemy = spawner.SpawnCampaignInvader(position, firstTarget);
             if (enemy != null) invaders.Add(enemy.GetComponent<EnemyHealth>());
             return enemy;
         }

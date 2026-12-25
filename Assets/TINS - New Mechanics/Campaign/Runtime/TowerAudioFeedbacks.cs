@@ -92,7 +92,7 @@ public sealed class TowerAudioFeedbacks : MonoBehaviour
     public void PlayNoCharges() => Play(noChargesPlayer);
     public void PlaySkillCheckError() => Play(skillCheckErrorPlayer);
     public void PlayCrystalPickup() => Play(crystalPickupPlayer);
-    public void PlayResourceCachePickup() => CampaignAudio.Play(CampaignSound.Material, .31f, .025f);
+    public void PlayResourceCachePickup() => CampaignAudio.Play(CampaignSound.Material, .52f, .025f);
     public void PlayCrystalDeposit(int deliveredCount)
     {
         if (crystalDeliverySource == null || crystalDeliveryClip == null) return;

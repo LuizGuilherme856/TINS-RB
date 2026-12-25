@@ -124,6 +124,13 @@ namespace TINS.Campaign
         }
 
         private readonly Transform player;
+        internal Transform Partner { get; set; }
+        private Vector2 Closest(Vector2 point)
+        {
+            Vector2 p1 = player.position;
+            return Partner && ((Vector2)Partner.position - point).sqrMagnitude < (p1 - point).sqrMagnitude
+                ? (Vector2)Partner.position : p1;
+        }
         private readonly Vector2 home;
         private readonly CampaignProfile profile;
         private readonly System.Collections.Generic.List<Resident> residents = new();
@@ -189,7 +196,7 @@ namespace TINS.Campaign
 
         private bool ReadyToPlay(Resident resident) =>
             resident.rest > 0f && resident.CanPet && resident.lookAtPlayer <= 0f &&
-            (resident.cat.Position - (Vector2)player.position).sqrMagnitude > 2.2f * 2.2f;
+            (resident.cat.Position - Closest(resident.cat.Position)).sqrMagnitude > 2.2f * 2.2f;
 
         private void TryStartPlay()
         {
@@ -207,7 +214,7 @@ namespace TINS.Campaign
                     if (!ReadyToPlay(b)) continue;
                     Vector2 start = a.cat.Position, end = b.cat.Position;
                     float length = Vector2.Distance(start, end);
-                    if (length < 3.8f || length > 7.5f || TooClose(player.position, start, end)) continue;
+                    if (length < 3.8f || length > 7.5f || TooClose(player.position, start, end) || (Partner && TooClose(Partner.position, start, end))) continue;
                     if (!ClearPath(a, end, b) || Random.Range(0, ++pairs) != 0) continue;
                     first = a;
                     second = b;
@@ -302,7 +309,7 @@ namespace TINS.Campaign
         private bool TryChooseRetreat(Resident resident)
         {
             Vector2 start = resident.cat.Position;
-            Vector2 away = (start - (Vector2)player.position).normalized;
+            Vector2 away = (start - Closest(start)).normalized;
             float best = float.NegativeInfinity;
             int choice = -1;
             for (int i = 0; i < Stops.Length; i++)
@@ -310,7 +317,7 @@ namespace TINS.Campaign
                 Vector2 goal = home + Stops[i];
                 Vector2 step = goal - start;
                 float distance = step.magnitude;
-                if (distance < 1.5f || distance > 7f || (goal - (Vector2)player.position).sqrMagnitude < 4f)
+                if (distance < 1.5f || distance > 7f || (goal - Closest(goal)).sqrMagnitude < 4f)
                     continue;
                 float score = 3f * Vector2.Dot(away, step / distance) - Mathf.Abs(distance - 4f);
                 if (score <= best || !ClearPath(resident, goal)) continue;
@@ -323,13 +330,13 @@ namespace TINS.Campaign
             return true;
         }
 
-        private Resident Nearest()
+        private Resident Nearest(Transform visitor)
         {
             Resident nearest = null;
             float best = 1.25f * 1.25f;
             foreach (var resident in residents)
             {
-                float distance = ((Vector2)player.position - resident.cat.Position).sqrMagnitude;
+                float distance = ((Vector2)visitor.position - resident.cat.Position).sqrMagnitude;
                 if (distance > best) continue;
                 best = distance;
                 nearest = resident;
@@ -339,11 +346,12 @@ namespace TINS.Campaign
 
         internal void Tick(bool active, bool nearStation)
         {
-            var nearest = active && !nearStation ? Nearest() : null;
+            var nearest = active && !nearStation ? Nearest(player) : null;
+            var partner = active && Partner ? Nearest(Partner) : null;
             if (active && Time.timeScale > 0f && residents.Count > 1) UpdatePlay(nearest);
             foreach (var resident in residents)
             {
-                bool close = resident == nearest;
+                bool close = resident == nearest || resident == partner;
                 resident.cat.Prompt(close && resident.CanPet);
                 if (!active || Time.timeScale <= 0f) continue;
                 if (!close) resident.pets = 0;
@@ -354,7 +362,7 @@ namespace TINS.Campaign
         private void UpdateResident(Resident resident, bool close)
         {
             var cat = resident.cat;
-            Vector2 delta = (Vector2)player.position - cat.Position;
+            Vector2 delta = Closest(cat.Position) - cat.Position;
             if (resident.reaction == Reaction.Hissing)
             {
                 cat.Face(delta.x);
@@ -404,9 +412,9 @@ namespace TINS.Campaign
             resident.rest = Random.Range(4.5f, 8f);
         }
 
-        internal void TryPet()
+        internal void TryPet(Transform visitor = null)
         {
-            var resident = Nearest();
+            var resident = Nearest(visitor ? visitor : player);
             if (resident == null || !resident.CanPet || Time.timeScale <= 0f) return;
             if (resident == runner || resident == chaser) EndPlay();
             var cat = resident.cat;

@@ -13,22 +13,27 @@ MonoBehaviour:
   m_Name: last-shot
   m_EditorClassIdentifier: Assembly-CSharp::TINS.Campaign.CampaignSkill
   id: last-shot
-  displayName: "Último Tiro"
-  englishName: "Last Shot"
-  englishDescription: "The shot that empties your magazine deals double damage."
-  description: "O disparo que esvazia o pente causa o dobro de dano."
+  displayName: "\xDAltimo Tiro"
+  englishName: Last Shot
+  englishDescription: The shot that empties your magazine deals double damage.
+  description: O disparo que esvazia o pente causa o dobro de dano.
   icon: {fileID: -1250704754, guid: 9ed87a1e0ff8e8b49a52692b3fc16558, type: 3}
   maximumRank: 1
   soulCost: 130
   unlockCost: 0
   soulCostGrowth: 1.75
-  soulCostsByRank: []
+  soulCostsByRank: 
   requiresFlash: 0
-  requiredResourceId: ""
+  requiredResourceId: 
   requiredResourceAmount: 0
   resourceStartsAtRank: 1
   resourceCostGrowth: 1.4
-  resourceCostsByRank: []
+  resourceCostsByRank: 
+  laterResourceId: 
+  laterResourceStartsAtRank: 5
+  laterResourceAmount: 0
+  unlockedWeapon: {fileID: 0}
+  unlockedWeaponResourcePath: 
   effectType: 8
   effectPerRank: 1
   secondaryEffectPerRank: 0
@@ -38,11 +43,11 @@ MonoBehaviour:
   visibleAtStart: 0
   requireAllRevealPrerequisites: 1
   requireAllPrerequisites: 0
+  revealPrerequisites: []
   prerequisites:
   - skill: {fileID: 11400000, guid: b77ead77667940fa98ec29b03a362edc, type: 2}
     minimumRank: 1
   - skill: {fileID: 11400000, guid: d50ad80fb6154ea880d63877c392af81, type: 2}
     minimumRank: 1
-  revealPrerequisites: []
   exclusiveWith: []
-  editorPosition: {x: 454, y: -390}
+  editorPosition: {x: 435, y: -396}

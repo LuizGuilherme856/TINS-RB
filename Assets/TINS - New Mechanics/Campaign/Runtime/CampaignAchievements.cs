@@ -10,37 +10,36 @@ namespace TINS.Campaign
     {
         internal sealed class Goal
         {
-            internal readonly string id, icon;
+            internal readonly string id;
             internal readonly int target;
 
-            internal Goal(string id, string icon, int target = 1)
+            internal Goal(string id, int target = 1)
             {
                 this.id = id;
-                this.icon = icon;
                 this.target = target;
             }
         }
 
-        private static readonly Goal Intro = new("intro", "light-growth");
-        private static readonly Goal Dumont = new("dumont", "flash-repulsion");
-        private static readonly Goal Landing = new("landing", "speed");
-        private static readonly Goal Kepler = new("kepler", "flash-area");
-        internal static readonly Goal Pristine = new("pristine", "tower-health");
-        private static readonly Goal Hundred = new("hundred", "gun-damage", 100);
-        private static readonly Goal Legion = new("legion", "blade-turret", 500);
-        private static readonly Goal Stand = new("stand", "last-shot", 50);
-        private static readonly Goal Timing = new("timing", "flash-recharge");
-        private static readonly Goal Rhythm = new("rhythm", "elite-flash-recovery", 3);
-        private static readonly Goal Souls = new("souls", "soul-drop", 100);
-        private static readonly Goal Feast = new("feast", "crystal-magnet", 35);
-        private static readonly Goal Cache = new("cache", "gun-critical");
-        private static readonly Goal Salvage = new("salvage", "explosive-reload", 10);
-        internal static readonly Goal Boost = new("boost", "double-tap", 2);
-        private static readonly Goal Flash = new("flash", "flash-duration");
-        private static readonly Goal Ranks = new("ranks", "solar-vigor", 10);
-        private static readonly Goal Arsenal = new("arsenal", "weapon-auto-pistol", 3);
-        private static readonly Goal Rescue = new("rescue", "heart");
-        internal static readonly Goal Hiss = new("hiss", "claws");
+        private static readonly Goal Intro = new("intro");
+        private static readonly Goal Dumont = new("dumont");
+        private static readonly Goal Landing = new("landing");
+        private static readonly Goal Kepler = new("kepler");
+        internal static readonly Goal Pristine = new("pristine");
+        private static readonly Goal Hundred = new("hundred", 100);
+        private static readonly Goal Legion = new("legion", 900);
+        private static readonly Goal Stand = new("stand", 85);
+        private static readonly Goal Timing = new("timing");
+        private static readonly Goal Rhythm = new("rhythm", 5);
+        private static readonly Goal Souls = new("souls", 100);
+        private static readonly Goal Feast = new("feast", 55);
+        private static readonly Goal Cache = new("cache");
+        private static readonly Goal Salvage = new("salvage", 16);
+        internal static readonly Goal Boost = new("boost", 2);
+        private static readonly Goal Flash = new("flash");
+        private static readonly Goal Ranks = new("ranks", 10);
+        private static readonly Goal Arsenal = new("arsenal", 3);
+        private static readonly Goal Rescue = new("rescue");
+        internal static readonly Goal Hiss = new("hiss");
 
         internal static readonly Goal[] All =
         {
@@ -55,6 +54,7 @@ namespace TINS.Campaign
         {
             public string id;
             public int best;
+            public bool revisedGoals;
         }
 
         [SerializeField] private List<Record> records = new();
@@ -65,7 +65,21 @@ namespace TINS.Campaign
         {
             if (records != null)
                 foreach (var entry in records)
-                    if (entry != null && entry.id == goal.id) return entry;
+                    if (entry != null && entry.id == goal.id)
+                    {
+                        if (!entry.revisedGoals)
+                        {
+                            // Honor earned badges in saves made before the higher targets.
+                            int previous = goal.id switch
+                            {
+                                "legion" => 500, "stand" => 50, "rhythm" => 3,
+                                "feast" => 35, "salvage" => 10, _ => goal.target
+                            };
+                            if (entry.best >= previous) entry.best = goal.target;
+                            entry.revisedGoals = true;
+                        }
+                        return entry;
+                    }
             return null;
         }
 
@@ -79,7 +93,7 @@ namespace TINS.Campaign
             var record = Find(goal);
             if (record == null)
             {
-                record = new Record { id = goal.id };
+                record = new Record { id = goal.id, revisedGoals = true };
                 (records ??= new List<Record>()).Add(record);
             }
             if (record.best >= value || record.best >= goal.target) return;

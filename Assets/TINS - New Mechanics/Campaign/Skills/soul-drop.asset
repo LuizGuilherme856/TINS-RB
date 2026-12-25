@@ -14,9 +14,11 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::TINS.Campaign.CampaignSkill
   id: soul-drop
   displayName: Colheita de Almas
-  englishName: "Soul Harvest"
-  englishDescription: "Gain 5% soul drop chance per level. At level 4, every defeated enemy drops a soul."
-  description: "Ganhe 5% de chance de obter uma alma por nível. No nível 4, todo inimigo derrotado deixa uma alma."
+  englishName: Soul Harvest
+  englishDescription: Gain 5% soul drop chance per level. At level 4, every defeated
+    enemy drops a soul.
+  description: "Ganhe 5% de chance de obter uma alma por n\xEDvel. No n\xEDvel 4,
+    todo inimigo derrotado deixa uma alma."
   icon: {fileID: 21300000, guid: 772c1c5a90e6469dbd4a52848dc4ae1a, type: 3}
   maximumRank: 4
   soulCost: 75
@@ -24,12 +26,16 @@ MonoBehaviour:
   soulCostGrowth: 2
   soulCostsByRank: 4b0000006e00000096000000d2000000
   requiresFlash: 0
-  requiredResourceId: ""
+  requiredResourceId: 
   requiredResourceAmount: 0
   resourceStartsAtRank: 1
   resourceCostGrowth: 2
-  resourceCostsByRank: []
-  unlockedWeaponResourcePath:
+  resourceCostsByRank: 
+  laterResourceId: 
+  laterResourceStartsAtRank: 5
+  laterResourceAmount: 0
+  unlockedWeapon: {fileID: 0}
+  unlockedWeaponResourcePath: 
   effectType: 21
   effectPerRank: 0.05
   secondaryEffectPerRank: 0
@@ -44,4 +50,4 @@ MonoBehaviour:
   - skill: {fileID: 11400000, guid: 0cb72b933761460395d2a6b0071057ea, type: 2}
     minimumRank: 3
   exclusiveWith: []
-  editorPosition: {x: 0, y: 220}
+  editorPosition: {x: 0, y: -196}

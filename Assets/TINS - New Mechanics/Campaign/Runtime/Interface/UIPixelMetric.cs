@@ -8,6 +8,7 @@ namespace TINS.Campaign
     {
         private Image image;
         private bool native;
+        private int iconScale = 1;
         private int w, h;
         private bool dirty;
         private Canvas root;
@@ -24,10 +25,11 @@ namespace TINS.Campaign
             return scale > 0f ? CampaignUITheme.Current.Pixel / scale : 2f;
         }
 
-        internal void Bind(Image target, bool fixedSize)
+        internal void Bind(Image target, bool fixedSize, int multiplier = 1)
         {
             image = target;
             native = fixedSize;
+            iconScale = Mathf.Max(1, multiplier);
             Refresh();
         }
 
@@ -52,7 +54,7 @@ namespace TINS.Campaign
             float unit = Unit(image.rectTransform);
             if (native)
             {
-                var size = image.sprite.rect.size * unit;
+                var size = image.sprite.rect.size * unit * iconScale;
                 var r = image.rectTransform;
                 if (!Mathf.Approximately(r.rect.width, size.x)) r.SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal, size.x);
                 if (!Mathf.Approximately(r.rect.height, size.y)) r.SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical, size.y);

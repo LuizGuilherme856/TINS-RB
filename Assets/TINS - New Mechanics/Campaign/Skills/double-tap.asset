@@ -13,22 +13,29 @@ MonoBehaviour:
   m_Name: double-tap
   m_EditorClassIdentifier: Assembly-CSharp::TINS.Campaign.CampaignSkill
   id: double-tap
-  displayName: "Disparo Duplo"
-  englishName: "Double Tap"
-  englishDescription: "Each shot has an 18% chance per level to fire an extra bullet without using more ammo."
-  description: "Cada disparo tem 18% de chance por nível de lançar uma bala extra sem gastar outro cartucho."
+  displayName: Disparo Duplo
+  englishName: Double Tap
+  englishDescription: Each shot has an 18% chance per level to fire an extra bullet
+    without using more ammo.
+  description: "Cada disparo tem 18% de chance por n\xEDvel de lan\xE7ar uma bala
+    extra sem gastar outro cartucho."
   icon: {fileID: -1571886300, guid: 1d2158c54df9b8a4ca43bf0e49b48de3, type: 3}
   maximumRank: 2
   soulCost: 140
   unlockCost: 0
   soulCostGrowth: 2
-  soulCostsByRank: []
+  soulCostsByRank: 
   requiresFlash: 0
   requiredResourceId: cristal-frio
   requiredResourceAmount: 2
   resourceStartsAtRank: 1
   resourceCostGrowth: 2
-  resourceCostsByRank: []
+  resourceCostsByRank: 
+  laterResourceId: 
+  laterResourceStartsAtRank: 5
+  laterResourceAmount: 0
+  unlockedWeapon: {fileID: 0}
+  unlockedWeaponResourcePath: 
   effectType: 14
   effectPerRank: 0.18
   secondaryEffectPerRank: 0
@@ -38,10 +45,10 @@ MonoBehaviour:
   visibleAtStart: 0
   requireAllRevealPrerequisites: 1
   requireAllPrerequisites: 1
+  revealPrerequisites: []
   prerequisites:
   - skill: {fileID: 11400000, guid: e7456d8d37d4530da428c189f61dc3e6, type: 2}
     minimumRank: 1
-  revealPrerequisites: []
   exclusiveWith:
   - {fileID: 11400000, guid: 27000d4baf97562c8d33809aeb1b3799, type: 2}
-  editorPosition: {x: 560, y: -640}
+  editorPosition: {x: 665, y: -595}

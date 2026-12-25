@@ -13,30 +13,38 @@ MonoBehaviour:
   m_Name: weapon-auto-pistol
   m_EditorClassIdentifier: Assembly-CSharp::TINS.Campaign.CampaignSkill
   id: weapon-auto-pistol
-  displayName: "Herança"
-  englishName: "Legacy"
-  englishDescription: "Seven pilots carved their initials in the wood. There is still room."
-  description: "Sete pilotos gravaram suas iniciais na madeira. Ainda há espaço."
+  displayName: "Heran\xE7a"
+  englishName: Legacy
+  englishDescription: Seven pilots carved their initials in the wood. There is still
+    room.
+  description: "Sete pilotos gravaram suas iniciais na madeira. Ainda h\xE1 espa\xE7o."
   icon: {fileID: -636863551, guid: a0cb3ef583058be40b65bd45a8824bfe, type: 3}
   maximumRank: 1
   soulCost: 100
   unlockCost: 0
   soulCostGrowth: 1.75
-  soulCostsByRank: []
+  soulCostsByRank: 
   requiresFlash: 1
   requiredResourceId: ether
   requiredResourceAmount: 3
   resourceStartsAtRank: 1
   resourceCostGrowth: 1.4
-  resourceCostsByRank: []
+  resourceCostsByRank: 
+  laterResourceId: 
+  laterResourceStartsAtRank: 5
+  laterResourceAmount: 0
   unlockedWeapon: {fileID: 11400000, guid: 7c960417c9751834e8a60d3c43e18306, type: 2}
+  unlockedWeaponResourcePath: 
   effectType: 7
   effectPerRank: 0
   secondaryEffectPerRank: 0
+  effectPrefab: {fileID: 0}
+  orbitalEffect: {fileID: 0}
   effectStartsAtRank: 1
   visibleAtStart: 1
   requireAllRevealPrerequisites: 1
   requireAllPrerequisites: 1
-  prerequisites: []
   revealPrerequisites: []
-  editorPosition: {x: 408, y: -164}
+  prerequisites: []
+  exclusiveWith: []
+  editorPosition: {x: 224, y: -196}

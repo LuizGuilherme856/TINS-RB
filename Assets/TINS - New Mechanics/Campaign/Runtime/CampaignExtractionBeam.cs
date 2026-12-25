@@ -111,7 +111,7 @@ namespace TINS.Campaign
             groundLight.intensity = intensity * 1.4f * contact;
         }
 
-        internal IEnumerator Lift(Health passenger, Transform companion = null, bool emergency = false)
+        internal IEnumerator Lift(Health passenger, Transform companion = null, bool emergency = false, Health partner = null)
         {
             lifting = true;
             CampaignAudio.Extract();
@@ -129,6 +129,20 @@ namespace TINS.Campaign
             Transform shadow = actor.Find("Player Shadow & walk fx");
             if (shadow != null) shadow.gameObject.SetActive(false);
 
+            Vector3 partnerStart = default;
+            if (partner)
+            {
+                partnerStart = partner.transform.position;
+                partner.GetComponent<PlayerMovement>().StopImmediately();
+                partner.GetComponent<Rigidbody2D>().simulated = false;
+                var ground = partner.transform.Find("Player Shadow & walk fx");
+                if (ground) ground.gameObject.SetActive(false);
+                foreach (var trail in partner.GetComponentsInChildren<TrailRenderer>()) { trail.emitting = false; trail.Clear(); }
+                if (!partner.TryGetComponent<UnityEngine.Rendering.SortingGroup>(out var pairGroup))
+                    pairGroup = partner.gameObject.AddComponent<UnityEngine.Rendering.SortingGroup>();
+                pairGroup.sortingLayerName = "AbovePlayer";
+                pairGroup.sortingOrder = column.sortingOrder - 1;
+            }
             Vector3 start = actor.position;
             Vector3 companionStart = companion ? companion.position : Vector3.zero;
             Vector3 center = new Vector3(transform.position.x, transform.position.y, start.z);
@@ -159,7 +173,10 @@ namespace TINS.Campaign
                 float t = Mathf.Clamp01(elapsed / duration);
                 float gather = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0f, .32f, t));
                 float ascent = Mathf.InverseLerp(.12f, 1f, t);
-                actor.position = Vector3.Lerp(start, center, gather) + Vector3.up * (ascent * ascent * liftHeight);
+                Vector3 rise = Vector3.up * (ascent * ascent * liftHeight);
+                Vector3 spacing = partner ? Vector3.right * .75f : Vector3.zero;
+                actor.position = Vector3.Lerp(start, center - spacing, gather) + rise;
+                if (partner) partner.transform.position = Vector3.Lerp(partnerStart, center + spacing, gather) + rise;
                 if (companion)
                     companion.position = Vector3.Lerp(companionStart, actor.position + Vector3.right * .8f, gather);
                 SetBeam(Mathf.Lerp(.5f, 1f, gather), Mathf.Lerp(1f, .82f, ascent));

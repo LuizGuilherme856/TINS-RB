@@ -56,14 +56,14 @@ namespace TINS.Campaign
             Metric(image).Bind(image, false);
         }
 
-        internal static void Icon(Image image, Sprite sprite, Color tint)
+        internal static void Icon(Image image, Sprite sprite, Color tint, int pixelScale = 1)
         {
             image.sprite = sprite;
             image.overrideSprite = null;
             image.color = tint;
             image.type = Image.Type.Simple;
             image.preserveAspect = true;
-            Metric(image).Bind(image, true);
+            Metric(image).Bind(image, true, pixelScale);
         }
 
         private static UIPixelMetric Metric(Image image) => image.TryGetComponent<UIPixelMetric>(out var m)

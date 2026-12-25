@@ -79,6 +79,8 @@ namespace TINS.Campaign
         private SpriteRenderer[] scenerySprites;
         private ShadowCaster2D[] mapCasters;
         private VelariaLighting cityLighting;
+        private VelariaActorShadows iceShadows;
+        private Vector4 iceShadowMap;
         private bool originalTowerShadows;
 
         private CampaignPlanet configuredPlanet;
@@ -132,6 +134,10 @@ namespace TINS.Campaign
                     sceneFloor = ice.Floor;
                     sceneScenery = ice.transform;
                     Location = ice.Location;
+                    var origin = lightReveal.transform.position;
+                    const float width = 64f;
+                    iceShadowMap = new Vector4(origin.x - width / 2, origin.y - width / 2, 1f / width, 1f / width);
+                    iceShadows = new VelariaActorShadows(gameObject.scene, darknessMaterial, iceShadowMap, 1024);
                     foreach (var group in legacyScenery)
                         if (group) group.gameObject.SetActive(false);
                     HideLegacyTerrain();
@@ -253,7 +259,17 @@ namespace TINS.Campaign
         {
             ResolveReferences();
             FitToCamera();
-            ClampPlayerAtBreu();
+            var mission = CampaignMissionRuntime.Active;
+            if (!AvenueLink.Viewer && (!mission || !mission.Duo || !mission.Boarding))
+            {
+                ClampPlayerAtBreu(player, playerBody, ref boundarySounded);
+                if (mission && mission.Duo)
+                {
+                    var duo = mission.Duo;
+                    ClampPlayerAtBreu(duo.Guest.transform, duo.GuestBody, ref guestBoundarySounded);
+                    duo.KeepInFrame(targetCamera);
+                }
+            }
             UpdateMaterialProperties();
         }
 
@@ -279,9 +295,9 @@ namespace TINS.Campaign
             transform.localScale = new Vector3(targetCamera.orthographicSize * 2f * targetCamera.aspect, targetCamera.orthographicSize * 2f, 1f);
         }
 
-        private bool boundarySounded;
+        private bool boundarySounded, guestBoundarySounded;
 
-        private void ClampPlayerAtBreu()
+        private void ClampPlayerAtBreu(Transform player, Rigidbody2D playerBody, ref bool boundarySounded)
         {
             if (player == null || lightReveal == null) return;
             Vector2 center = lightReveal.transform.position;
@@ -370,6 +386,11 @@ namespace TINS.Campaign
                     cityLighting.Apply(properties, terrain, player, center, radius, width, 1f - PurificationProgress);
                     return;
                 }
+                if (iceShadows != null)
+                {
+                    properties.SetVector("_IceShadowMap", iceShadowMap);
+                    iceShadows.Render(properties, player, center, radius, width);
+                }
                 terrain.SetPropertyBlock(properties);
                 if (scenerySprites == null) return;
                 properties.SetVector(FloorMapParamsId, new Vector4(focus.x, focus.y, 1f, 1f));
@@ -380,6 +401,8 @@ namespace TINS.Campaign
 
         private void ReleaseCityLighting()
         {
+            iceShadows?.Dispose();
+            iceShadows = null;
             if (cityLighting == null) return;
             if (lightReveal && lightReveal.PurificationLight)
                 lightReveal.PurificationLight.shadowsEnabled = originalTowerShadows;

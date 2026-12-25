@@ -1,0 +1,51 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ed65e19dff4b52b46a911c9102a7a5c1, type: 3}
+  m_Name: super-critical
+  m_EditorClassIdentifier: Assembly-CSharp::TINS.Campaign.CampaignSkill
+  id: super-critical
+  displayName: "Supercr\xEDtico"
+  englishName: Super Critical
+  englishDescription: 15% of critical hits become super critical hits.
+  description: "15% dos acertos cr\xEDticos se tornam supercr\xEDticos."
+  icon: {fileID: 21300000, guid: 01f535f48c3ffe74abf0fc185e9f5ded, type: 3}
+  maximumRank: 1
+  soulCost: 450
+  unlockCost: 0
+  soulCostGrowth: 1.5
+  soulCostsByRank: 
+  requiresFlash: 1
+  requiredResourceId: 
+  requiredResourceAmount: 0
+  resourceStartsAtRank: 1
+  resourceCostGrowth: 1.4
+  resourceCostsByRank: 
+  laterResourceId: 
+  laterResourceStartsAtRank: 5
+  laterResourceAmount: 0
+  unlockedWeapon: {fileID: 0}
+  unlockedWeaponResourcePath: 
+  effectType: 26
+  effectPerRank: 0.15
+  secondaryEffectPerRank: 0
+  effectPrefab: {fileID: 0}
+  orbitalEffect: {fileID: 0}
+  effectStartsAtRank: 1
+  visibleAtStart: 0
+  requireAllRevealPrerequisites: 1
+  requireAllPrerequisites: 1
+  revealPrerequisites: []
+  prerequisites:
+  - skill: {fileID: 11400000, guid: af6af6c3ddc65846ae7e618685110828, type: 2}
+    minimumRank: 4
+  exclusiveWith: []
+  editorPosition: {x: 650, y: 194}

@@ -43,45 +43,31 @@ namespace TINS.Campaign
             float dy = Mathf.Abs(delta.y);
             Vector2 start, end, first, second;
 
-            if (from.SkillId == "speed" && (to.SkillId is "crystal-magnet" or "solar-vigor"))
+            if (dy < 40f)
             {
-                // Split at the feather and pass between Dash and Solar Vigor.
-                bool outer = to.SkillId == "crystal-magnet";
-                start = Local(from.DiamondPoint(new Vector2(-1f, outer ? -.2f : -.8f)));
-                end = Local(to.DiamondPoint(Vector2.up));
-                first = start + new Vector2(-dx * .33f, outer ? -39f : -48f);
-                second = end + Vector2.up * (outer ? 45f : 52f);
-            }
-            else if (from.SkillId == "weapon-auto-pistol")
-            {
-                // Approach both weapon branches from above, leaving their sides for Last Shot.
-                start = Local(from.DiamondPoint(side + Vector2.down * .34f));
-                end = Local(to.DiamondPoint(Vector2.up));
-                first = start + side * (dx * .47f);
-                second = end + Vector2.up * ((start.y - end.y) * .68f);
-            }
-            else if (delta.y >= -40f || dy < dx * .35f)
-            {
-                // Side-to-side links must arrive horizontally, clear of both names and state badges.
                 start = Local(from.DiamondPoint(side));
                 end = Local(to.DiamondPoint(-side));
                 Vector2 tangent = side * (Mathf.Abs(end.x - start.x) * .48f);
                 first = start + tangent;
                 second = end - tangent;
             }
+            else if (delta.y > 0)
+            {
+                // Enter upward branches below their captions. Keep parallel branches on separate tracks.
+                start = Local(from.DiamondPoint(dx < 50f ? Vector2.up : side + Vector2.up * .8f));
+                end = Local(to.BelowCaption());
+                Vector2 span = end - start;
+                first = start + new Vector2(span.x * .32f, span.y * .54f);
+                second = end - Vector2.up * span.y * .42f;
+            }
             else
             {
+                bool branch = dx > 100f;
                 start = Local(from.BelowCaption());
                 end = Local(to.DiamondPoint(Vector2.up));
                 Vector2 span = end - start;
-                bool wide = Mathf.Abs(span.x) > Mathf.Abs(span.y);
-                first = start + Vector2.Scale(span, wide ? new Vector2(.52f, .04f) : new Vector2(0f, .44f));
-                second = end - Vector2.up * span.y * (wide ? .98f : .48f);
-                if (from.SkillId == "last-shot" && !wide)
-                    first = start + Vector2.Scale(span, new Vector2(.62f, .30f));
-                // Peel away immediately so this branch doesn't graze the Flash Area icon.
-                if (to.SkillId == "elite-flash-recovery")
-                    first = start + Vector2.Scale(span, new Vector2(.78f, .05f));
+                first = start + new Vector2(span.x * .62f, span.y * (branch ? .08f : .45f));
+                second = end - Vector2.up * span.y * .5f;
             }
 
             float halfWidth = thickness * .5f;

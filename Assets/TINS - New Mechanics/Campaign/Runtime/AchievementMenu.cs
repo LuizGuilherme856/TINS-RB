@@ -53,16 +53,8 @@ namespace TINS.Campaign
             return text;
         }
 
-        internal static Sprite Badge(Goal goal)
-        {
-            if (goal.icon == "heart") return T.heart;
-            if (goal.icon == "claws") return T.heartEmpty;
-            var catalog = Resources.Load<CampaignCatalog>("CampaignCatalog");
-            if (catalog)
-                foreach (var skill in catalog.skills)
-                    if (skill && skill.id == goal.icon && skill.icon) return skill.icon;
-            return T.jewel;
-        }
+        internal static Sprite Badge(Goal goal) =>
+            Resources.Load<Sprite>("AchievementIcons/" + goal.id) ?? T.jewel;
 
         internal static void Open()
         {
@@ -157,7 +149,7 @@ namespace TINS.Campaign
                 descriptions[i].text = Caption(goal.id + ".desc");
                 descriptions[i].color = earned ? T.ink : T.secondary;
                 backgrounds[i].color = earned ? T.forecast : T.space;
-                Icon(icons[i], Badge(goal), earned ? Color.white : T.muted);
+                Icon(icons[i], Badge(goal), earned ? Color.white : new Color(.78f, .76f, .88f), 2);
                 Icon(stamps[i], earned ? T.checkedBox : T.locked, earned ? T.light : T.muted);
                 values[i].text = earned ? Caption("earned") : $"{value} / {goal.target}";
                 values[i].color = earned ? T.light : T.secondary;

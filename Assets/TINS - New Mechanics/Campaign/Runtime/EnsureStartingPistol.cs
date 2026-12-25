@@ -24,7 +24,7 @@ public sealed class EnsureStartingPistol : MonoBehaviour
     {
         // The shared player restores its legacy inventory before the campaign equips it.
         var ship = CampaignBaseController.Active;
-        if (ship != null) Equip(ship.Catalog, ship.Profile);
+        if (ship != null) Equip(ship.Catalog, ship.ShipLoadout(gameObject));
     }
 
     internal readonly struct Choice

@@ -282,8 +282,27 @@ namespace TINS.Campaign
             }
         }
 
+        private bool trial;
+
+        internal static CampaignProfile AvenueTrial(CampaignCatalog catalog, string weapon = null)
+        {
+            var profile = new CampaignProfile { trial = true, introVictoryClaimed = true };
+            profile.MarkJourneyHint("cache-timing");
+            profile.GrantSkillRanks(FlashSkillId, 1);
+            foreach (var skill in catalog.skills)
+            {
+                if (!skill) continue;
+                if (skill.effectType == CampaignSkillEffectType.ExtraDash ||
+                    (weapon != null && skill.effectType == CampaignSkillEffectType.WeaponUnlock))
+                    profile.GrantSkillRanks(skill.id, 1);
+            }
+            if (weapon != null && profile.Rank(weapon) > 0) profile.selectedWeaponSkillId = weapon;
+            return profile;
+        }
+
         public bool Save()
         {
+            if (trial) return true;
             achievements.Sync(this, false);
             if (!SaveTo(SavePath)) return false;
             achievements.NotifySaved();

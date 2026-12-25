@@ -5,8 +5,8 @@ namespace TINS.Campaign
     // Owned only by the live Geada terrain. No changes to prefab drag, pooled enemies or UI canvases.
     internal sealed class KeplerWeather : MonoBehaviour
     {
-        private const float Warning = 2.2f, Gale = 5.5f, Recovery = 2f;
-        private const float PlayerGrip = .78f, EnemyGrip = .24f;
+        private const float Warning = 3.2f, Gale = 7.5f, Recovery = 2f;
+        private const float PlayerGrip = .58f, EnemyGrip = .24f;
         private static readonly int Flow = Shader.PropertyToID("_Flow");
         private static readonly int Focus = Shader.PropertyToID("_Focus");
 
@@ -15,9 +15,13 @@ namespace TINS.Campaign
         private CampaignMissionRuntime mission;
         private Transform player;
         private SpriteRenderer snow;
-        private Material veil;
+        private Material veil, skidMaterial;
         private Vector2 direction;
         private float clock, travel, visibility, gust;
+
+        internal bool WarningActive => Running && clock > 0f && clock < Warning;
+        private ParticleSystem skates;
+        private Vector3 previousPosition;
 
         internal bool Running => isActiveAndEnabled && mission && !mission.IsResolved && mission.FurnaceReady &&
             !CampaignMissionVignette.IsLoading && !CampaignJourneyPopup.IsOpen && Time.timeScale > 0f;
@@ -27,7 +31,29 @@ namespace TINS.Campaign
             mission = owner;
             terrain = ground;
             player = hero;
-            BeginCalm(8f);
+            previousPosition = hero.position;
+            skates = new GameObject("Ice skids").AddComponent<ParticleSystem>();
+            skates.transform.SetParent(ground.transform, false);
+            skates.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
+            var main = skates.main;
+            main.loop = false;
+            main.playOnAwake = false;
+            main.simulationSpace = ParticleSystemSimulationSpace.World;
+            main.startLifetime = .22f;
+            main.startSize = .08f;
+            main.startSpeed = 0;
+            main.startColor = (Color)new Color32(201, 255, 255, 222);
+            main.maxParticles = 25;
+            var shape = skates.shape;
+            shape.enabled = false;
+            var emission = skates.emission;
+            emission.enabled = false;
+            var renderer = skates.GetComponent<ParticleSystemRenderer>();
+            renderer.sortingLayerName = "Player";
+            renderer.sortingOrder = 2;
+            var shaderForIce = Shader.Find("Sprites/Default");
+            if (shaderForIce) renderer.sharedMaterial = skidMaterial = new Material(shaderForIce);
+            BeginCalm(14f);
             var shader = Resources.Load<Shader>("Geada/KeplerSnow");
             if (!shader)
             {
@@ -60,7 +86,7 @@ namespace TINS.Campaign
             if (clock <= 0f) return;
             if (clock >= Warning + Gale + Recovery)
             {
-                BeginCalm(random.Next(13, 20));
+                BeginCalm(random.Next(21, 30));
                 return;
             }
 
@@ -81,8 +107,21 @@ namespace TINS.Campaign
             }
             // A pause may arrive between a physics step and this camera frame.
             if (!Running) return;
+            Vector3 travelDelta = player.position - previousPosition;
+            if (travelDelta.sqrMagnitude > .015f)
+            {
+                if (terrain.IsIce(player.position))
+                {
+                    var p = new ParticleSystem.EmitParams { position = player.position + Vector3.down * .38f,
+                        velocity = -travelDelta.normalized * 1.4f + Vector3.up * .35f };
+                    skates.Emit(p, 1);
+                }
+                previousPosition = player.position;
+            }
             snow.enabled = visibility > 0f;
             if (!snow.enabled) return;
+            Vector3 origin = mission.TowerLight.transform.position;
+            veil.SetVector("_Shelter", new Vector4(origin.x, origin.y, mission.TowerLight.Radius, mission.EnemySpawnBoundary));
             veil.SetVector(Flow, new Vector4(direction.x, direction.y, travel, visibility));
             veil.SetVector(Focus, new Vector4(player.position.x, player.position.y, gust, clock));
         }
@@ -101,7 +140,7 @@ namespace TINS.Campaign
                 var coast = Vector2.ClampMagnitude(body.linearVelocity, hero ? 10f : 6f);
                 drive = drive * grip + coast * (drag * (1f - grip));
             }
-            float drift = hero ? 2.8f : 4.8f;
+            float drift = hero ? 3.6f : 6f;
             if (onIce) drift *= 1.32f;
             return drive + direction * (gust * drift * grip * drag);
         }
@@ -125,6 +164,8 @@ namespace TINS.Campaign
         {
             if (snow) Destroy(snow.gameObject);
             if (veil) Destroy(veil);
+            if (skates) Destroy(skates.gameObject);
+            if (skidMaterial) Destroy(skidMaterial);
         }
     }
 }

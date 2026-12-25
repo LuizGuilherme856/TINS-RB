@@ -13,32 +13,39 @@ MonoBehaviour:
   m_Name: weapon-ww1-veteran
   m_EditorClassIdentifier: Assembly-CSharp::TINS.Campaign.CampaignSkill
   id: weapon-ww1-veteran
-  displayName: "Sol Poente"
-  englishName: "Setting Sun"
-  englishDescription: "The metal still holds the color of the last sunset on Earth."
-  description: "O metal ainda guarda a cor do último entardecer na Terra."
+  displayName: Sol Poente
+  englishName: Setting Sun
+  englishDescription: The metal still holds the color of the last sunset on Earth.
+  description: "O metal ainda guarda a cor do \xFAltimo entardecer na Terra."
   icon: {fileID: -1307682049, guid: a0cb3ef583058be40b65bd45a8824bfe, type: 3}
   maximumRank: 1
   soulCost: 620
   unlockCost: 0
   soulCostGrowth: 1.75
-  soulCostsByRank: []
+  soulCostsByRank: 
   requiresFlash: 0
   requiredResourceId: cristal-frio
   requiredResourceAmount: 5
   resourceStartsAtRank: 1
   resourceCostGrowth: 1.4
-  resourceCostsByRank: []
+  resourceCostsByRank: 
+  laterResourceId: 
+  laterResourceStartsAtRank: 5
+  laterResourceAmount: 0
   unlockedWeapon: {fileID: 11400000, guid: 7bd4f5258c8e5b848a8f1ecf8eecd851, type: 2}
+  unlockedWeaponResourcePath: 
   effectType: 7
   effectPerRank: 0
   secondaryEffectPerRank: 0
+  effectPrefab: {fileID: 0}
+  orbitalEffect: {fileID: 0}
   effectStartsAtRank: 1
   visibleAtStart: 0
   requireAllRevealPrerequisites: 1
   requireAllPrerequisites: 1
+  revealPrerequisites: []
   prerequisites:
   - skill: {fileID: 11400000, guid: d50ad80fb6154ea880d63877c392af81, type: 2}
     minimumRank: 1
-  revealPrerequisites: []
-  editorPosition: {x: 939, y: -339}
+  exclusiveWith: []
+  editorPosition: {x: 701, y: -196}

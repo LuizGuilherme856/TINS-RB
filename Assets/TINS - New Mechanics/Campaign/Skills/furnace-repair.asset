@@ -1,0 +1,53 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ed65e19dff4b52b46a911c9102a7a5c1, type: 3}
+  m_Name: furnace-repair
+  m_EditorClassIdentifier: Assembly-CSharp::TINS.Campaign.CampaignSkill
+  id: furnace-repair
+  displayName: Reparo da Fornalha
+  englishName: Furnace Repair
+  englishDescription: Restore 1 heart every 10, 9 or 8 souls. Partial deliveries
+    count.
+  description: "Recupera 1 cora\xE7\xE3o a cada 10, 9 ou 8 almas entregues. O progresso
+    acumula entre entregas."
+  icon: {fileID: 21300000, guid: b5e6d88bda94bfc4aa436de21d578741, type: 3}
+  maximumRank: 3
+  soulCost: 150
+  unlockCost: 0
+  soulCostGrowth: 1.5
+  soulCostsByRank: 
+  requiresFlash: 1
+  requiredResourceId: 
+  requiredResourceAmount: 0
+  resourceStartsAtRank: 1
+  resourceCostGrowth: 1.4
+  resourceCostsByRank: 
+  laterResourceId: 
+  laterResourceStartsAtRank: 5
+  laterResourceAmount: 0
+  unlockedWeapon: {fileID: 0}
+  unlockedWeaponResourcePath: 
+  effectType: 25
+  effectPerRank: 1
+  secondaryEffectPerRank: 0
+  effectPrefab: {fileID: 0}
+  orbitalEffect: {fileID: 0}
+  effectStartsAtRank: 1
+  visibleAtStart: 0
+  requireAllRevealPrerequisites: 1
+  requireAllPrerequisites: 1
+  revealPrerequisites: []
+  prerequisites:
+  - skill: {fileID: 11400000, guid: 2c01afba9fd0535a88955d41a2ee3cdf, type: 2}
+    minimumRank: 1
+  exclusiveWith: []
+  editorPosition: {x: -221, y: -396}

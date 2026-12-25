@@ -67,12 +67,15 @@ namespace TINS.Campaign
             glint.Draw(progress, root);
         }
 
-        private void Awake()
+        private void Awake() => EnsureVisuals();
+
+        private void EnsureVisuals()
         {
+            if (stateBadge) return;
             if (button != null) button.onClick.AddListener(Click);
             var theme = UIChrome.T;
-            UIChrome.Type(label,19,true);
-            UIChrome.Type(rankLabel,17,true);
+            UIChrome.Type(label,24,true);
+            UIChrome.Type(rankLabel,20,true);
             frame.sprite = theme.skillSlotLarge;
             frame.type = UnityEngine.UI.Image.Type.Simple;
             frame.preserveAspect = true;
@@ -85,7 +88,7 @@ namespace TINS.Campaign
             plate.transform.localRotation = Quaternion.Euler(0,0,45);
             plate.transform.SetAsFirstSibling();
             stateBadge = UIChrome.Layer(art,"Estado",theme.gold);
-            UIChrome.Place(stateBadge.rectTransform,new Vector2(1,1),-5,-5,18,22);
+            UIChrome.Place(stateBadge.rectTransform,new Vector2(1,1),-5,-5,22,24);
             stateBadge.preserveAspect = true;
             // Match the diamond inside the frame and counter-rotate the artwork to keep it upright.
             var mask = UIChrome.Layer(art, "Recorte do ícone", Color.white);
@@ -112,6 +115,7 @@ namespace TINS.Campaign
             if (gameObject.activeSelf != visible) gameObject.SetActive(visible);
             if (!visible || data == null) return;
 
+            EnsureVisuals();
             skill = data;
             skillId = data.id;
             selectHandler = select;
@@ -145,12 +149,14 @@ namespace TINS.Campaign
         {
             var t = UIChrome.T;
             bool maxed = rank >= skill.maximumRank;
-            Color accent = maxed ? t.gold : rank > 0 ? t.light : canPurchase ? t.violet : t.muted;
+            Color accent = maxed ? t.gold : canPurchase ? new Color32(107, 255, 181, 255) : rank > 0 ? t.light : t.muted;
             selectedNode = selected;
-            stateBadge.sprite = maxed ? t.jewel : rank > 0 ? t.lockUnlocked : canPurchase ? t.diamondFull : t.locked;
-            stateBadge.color = canPurchase && rank == 0 ? Color.white : accent;
+            stateBadge.enabled = !maxed;
+            stateBadge.sprite = canPurchase ? null : rank > 0 ? t.lockUnlocked : t.locked;
+            stateBadge.rectTransform.localRotation = Quaternion.Euler(0, 0, canPurchase ? 45f : 0);
+            stateBadge.rectTransform.sizeDelta = canPurchase ? Vector2.one * 14f : new Vector2(18, 22);
+            stateBadge.color = accent;
             if (maxed) rankLabel.text = CampaignText.Get("skill.tree.node.view.max");
-            else if (rank == 0 && canPurchase) rankLabel.color = t.violet;
             if (frame != null) frame.color = accent;
             if (rankLabel != null) rankLabel.color = accent;
             if (icon != null) icon.color = rank > 0 || canPurchase ? Color.white : new Color(.7f, .65f, .76f);
@@ -244,6 +250,7 @@ namespace TINS.Campaign
         public void SetSkillId(string id) => skillId = id;
         public void SetSkill(CampaignSkill data)
         {
+            EnsureVisuals();
             skill = data;
             skillId = data != null ? data.id : string.Empty;
         }

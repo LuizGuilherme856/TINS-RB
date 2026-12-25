@@ -13,32 +13,39 @@ MonoBehaviour:
   m_Name: blade-turret
   m_EditorClassIdentifier: Assembly-CSharp::TINS.Campaign.CampaignSkill
   id: blade-turret
-  displayName: "Torreta de Lâminas"
-  englishName: "Blade Turret"
-  englishDescription: ""
-  description: Usar o Flash instala uma armadilha giratória por 11 s.
+  displayName: "Torreta de L\xE2minas"
+  englishName: Blade Turret
+  englishDescription: 
+  description: "Usar o Flash instala uma armadilha girat\xF3ria por 11 s."
   icon: {fileID: 901113176, guid: 6f4d673c5680ce44292665edbb15fa58, type: 3}
   maximumRank: 1
   soulCost: 245
   unlockCost: 0
   soulCostGrowth: 1.75
-  soulCostsByRank: []
+  soulCostsByRank: 
   requiresFlash: 1
   requiredResourceId: ether
   requiredResourceAmount: 4
   resourceStartsAtRank: 1
   resourceCostGrowth: 1.4
-  resourceCostsByRank: []
+  resourceCostsByRank: 
+  laterResourceId: 
+  laterResourceStartsAtRank: 5
+  laterResourceAmount: 0
+  unlockedWeapon: {fileID: 0}
+  unlockedWeaponResourcePath: 
   effectType: 11
+  effectPerRank: 0
+  secondaryEffectPerRank: 0
   effectPrefab: {fileID: 177165337631226547, guid: f1e953ad009a900489069b6c1e4e839d, type: 3}
   orbitalEffect: {fileID: 0}
   effectStartsAtRank: 1
   visibleAtStart: 0
   requireAllRevealPrerequisites: 1
   requireAllPrerequisites: 1
+  revealPrerequisites: []
   prerequisites:
   - skill: {fileID: 11400000, guid: 2c01afba9fd0535a88955d41a2ee3cdf, type: 2}
     minimumRank: 1
-  revealPrerequisites: []
   exclusiveWith: []
-  editorPosition: {x: -258, y: -376}
+  editorPosition: {x: -475, y: -396}

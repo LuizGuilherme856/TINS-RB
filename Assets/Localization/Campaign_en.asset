@@ -64,8 +64,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 1039728197639
-    m_Localized: Approach the Cosmic Furnace to deliver souls. Your first soul heals
-      it and expands its light. You keep every soul you deliver.
+    m_Localized: Approach the Cosmic Furnace to deliver souls and expand its light.
     m_Metadata:
       m_Items: []
   - m_Id: 1039728197640
@@ -83,8 +82,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 1039728197643
-    m_Localized: Spend your souls at the skill station to unlock Flash. Then return
-      to the map to start your next mission.
+    m_Localized: Spend souls at the skill station to unlock Flash.
     m_Metadata:
       m_Items: []
   - m_Id: 1039728197644
@@ -163,7 +161,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 1039732391950
-    m_Localized: Extended Flash
+    m_Localized: Flash
     m_Metadata:
       m_Items: []
   - m_Id: 1039732391951
@@ -188,8 +186,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 1039732391956
-    m_Localized: Gain 5% of critical chance per level. At level 4, 15% of critical
-      hits become super critical hits.
+    m_Localized: Gain 5% critical chance per level.
     m_Metadata:
       m_Items: []
   - m_Id: 1039732391957
@@ -928,7 +925,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 1039732392138
-    m_Localized: FINAL WAVE
+    m_Localized: "FINAL WAVE \xB7 BOSS"
     m_Metadata:
       m_Items: []
   - m_Id: 1039732392139
@@ -1784,7 +1781,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 296871031554050
-    m_Localized: Defeat 500 enemies in total.
+    m_Localized: Defeat 900 enemies in total.
     m_Metadata:
       m_Items: []
   - m_Id: 296871031554051
@@ -1792,7 +1789,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 296871031554052
-    m_Localized: Defeat 50 enemies in one mission.
+    m_Localized: Defeat 85 enemies in one mission.
     m_Metadata:
       m_Items: []
   - m_Id: 296871031554053
@@ -1808,7 +1805,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 296871031554056
-    m_Localized: Land 3 perfect Flash recharges in one mission.
+    m_Localized: Land 5 perfect Flash recharges in one mission.
     m_Metadata:
       m_Items: []
   - m_Id: 296871031554057
@@ -1824,7 +1821,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 296871031554060
-    m_Localized: Deliver 35 souls to the Furnace in one mission.
+    m_Localized: Deliver 55 souls to the Furnace in one mission.
     m_Metadata:
       m_Items: []
   - m_Id: 296871031554061
@@ -1840,7 +1837,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 296871031554064
-    m_Localized: Open 10 resource caches in total.
+    m_Localized: Open 16 resource caches in total.
     m_Metadata:
       m_Items: []
   - m_Id: 296871031554065
@@ -1889,6 +1886,104 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 296871031554076
     m_Localized: Pet the same cat 5 times in a row until it hisses.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 310304653262848
+    m_Localized: "Local co-op test \u2022 Avenue"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 310304724566016
+    m_Localized: Connect a controller to continue | Esc to exit
+    m_Metadata:
+      m_Items: []
+  - m_Id: 310304724566017
+    m_Localized: Move closer to {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 310304724566018
+    m_Localized: Hold {0} to revive {1}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 310304724566019
+    m_Localized: Both players must enter the beam
+    m_Metadata:
+      m_Items: []
+  - m_Id: 310304724566020
+    m_Localized: HP
+    m_Metadata:
+      m_Items: []
+  - m_Id: 310304724566021
+    m_Localized: Ammo
+    m_Metadata:
+      m_Items: []
+  - m_Id: 310304724566022
+    m_Localized: "Practice \u2022 Progress is not saved"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 344377467682816
+    m_Localized: Press Start on a controller to join as P2
+    m_Metadata:
+      m_Items: []
+  - m_Id: 344377513820160
+    m_Localized: Ready
+    m_Metadata:
+      m_Items: []
+  - m_Id: 344377513820161
+    m_Localized: Preparing
+    m_Metadata:
+      m_Items: []
+  - m_Id: 344377513820162
+    m_Localized: "Start to get ready   \xB7   Hold Select to leave"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 344377513820163
+    m_Localized: "P1 \u2022 Launch at the map or press F2   \xB7   Start to cancel
+      readiness"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 344377513820164
+    m_Localized: Waiting for P2
+    m_Metadata:
+      m_Items: []
+  - m_Id: 344377513820165
+    m_Localized: Waiting for host
+    m_Metadata:
+      m_Items: []
+  - m_Id: 344377513820166
+    m_Localized: Connected
+    m_Metadata:
+      m_Items: []
+  - m_Id: 344377513820167
+    m_Localized: Connection lost
+    m_Metadata:
+      m_Items: []
+  - m_Id: 715257196658688
+    m_Localized: BLIZZARD INCOMING
+    m_Metadata:
+      m_Items: []
+  - m_Id: 715257242796032
+    m_Localized: Return to the holographic map to start the next expedition.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 715257242796033
+    m_Localized: Furnace Repair
+    m_Metadata:
+      m_Items: []
+  - m_Id: 715257242796034
+    m_Localized: Restore 1 heart every 10, 9 or 8 souls by rank. Partial deliveries
+      count.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 715257242796035
+    m_Localized: Super Critical
+    m_Metadata:
+      m_Items: []
+  - m_Id: 715257242796036
+    m_Localized: 15% of critical hits become super critical hits.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 715257242796037
+    m_Localized: Cat rescued
     m_Metadata:
       m_Items: []
   references:

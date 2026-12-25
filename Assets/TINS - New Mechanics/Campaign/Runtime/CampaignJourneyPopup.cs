@@ -12,7 +12,9 @@ namespace TINS.Campaign
     public sealed class CampaignJourneyPopup : MonoBehaviour
     {
         private static CampaignJourneyPopup active;
+        private static float nextMissionLesson;
         private static int closedFrame = -1;
+        internal static bool ShowingHearts => active && active.hintKey == "intro-life";
         public static bool IsOpen => active != null || Time.frameCount == closedFrame ||
             (CampaignMissionRuntime.Active && CampaignMissionRuntime.Active.ChoosingBonus);
 
@@ -54,10 +56,13 @@ namespace TINS.Campaign
         {
             active = null;
             closedFrame = -1;
+            nextMissionLesson = 0f;
         }
 
         public static bool Show(CampaignProfile profile, string key, Action onClosed = null, Transform target = null, bool belowTarget = false, Func<Vector3> targetPoint = null)
         {
+            if (CampaignMissionRuntime.Active && !CampaignMissionRuntime.Active.IsIntroMission &&
+                Time.time < nextMissionLesson) return false;
             if (profile == null || profile.HasJourneyHint(key) || IsOpen || CampaignMissionVignette.IsLoading)
                 return false;
 
@@ -198,17 +203,22 @@ namespace TINS.Campaign
                 return;
             }
 
-            Camera camera = target is RectTransform rect ? rect.GetComponentInParent<Canvas>()?.worldCamera : Camera.main;
-            Vector2 screen = RectTransformUtility.WorldToScreenPoint(camera, targetPoint?.Invoke() ?? (station ? station.HintAnchor : target.position));
+            Canvas targetCanvas = (target as RectTransform)?.GetComponentInParent<Canvas>()?.rootCanvas;
+            Camera camera = targetCanvas ? (targetCanvas.renderMode == RenderMode.ScreenSpaceOverlay ? null : targetCanvas.worldCamera) : Camera.main;
+            Vector3 point = targetPoint?.Invoke() ?? (station ? station.HintAnchor :
+                target is RectTransform box ? box.TransformPoint(box.rect.center) : target.position);
+            Vector2 screen = RectTransformUtility.WorldToScreenPoint(camera, point);
             RectTransform root = (RectTransform)transform;
             var canvas = GetComponent<Canvas>();
             Camera uiCamera = canvas.renderMode == RenderMode.ScreenSpaceOverlay ? null : canvas.worldCamera;
             RectTransformUtility.ScreenPointToLocalPointInRectangle(root, screen, uiCamera, out Vector2 local);
             float dir = belowTarget ? -1f : 1f;
-            float offset = station ? 52f : 66f;
+            bool hearts = hintKey == "intro-life";
+            if (hearts) arrow.sizeDelta = new Vector2(28, 32);
+            float offset = hearts ? 37f : station ? 52f : 66f;
             local.y += dir * offset;
             float fromBottom = local.y - root.rect.yMin;
-            local.y += dir * 6f * Mathf.Sin(Time.unscaledTime * 7f);
+            local.y += dir * (hearts ? 3f : 6f) * Mathf.Sin(Time.unscaledTime * 7f);
             arrow.anchoredPosition = new Vector2(Mathf.Clamp(local.x, root.rect.xMin + 34f, root.rect.xMax - 34f),
                 Mathf.Clamp(local.y, root.rect.yMin + 40f, root.rect.yMax - 40f));
             // Keep low map markers and enemies visible above the message.
@@ -243,6 +253,7 @@ namespace TINS.Campaign
         {
             active = null;
             closedFrame = Time.frameCount;
+            if (CampaignMissionRuntime.Active) nextMissionLesson = Time.time + 2.2f;
             if (player != null)
             {
                 player.OnControllerChange -= RefreshPrompt;

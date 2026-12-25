@@ -14,29 +14,38 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::TINS.Campaign.CampaignSkill
   id: flash-recharge
   displayName: Foco Restaurado
-  englishName: "Restored Focus"
-  englishDescription: ""
+  englishName: Restored Focus
+  englishDescription: 
   description: Reduz o tempo de recarga do Flash.
   icon: {fileID: 1386206378, guid: 852e340944c9cd6468329e12ce36e914, type: 3}
   maximumRank: 3
   soulCost: 150
   unlockCost: 0
   soulCostGrowth: 2
-  soulCostsByRank: []
+  soulCostsByRank: 
   requiresFlash: 1
   requiredResourceId: ether
   requiredResourceAmount: 1
   resourceStartsAtRank: 1
   resourceCostGrowth: 2
-  resourceCostsByRank: []
+  resourceCostsByRank: 
+  laterResourceId: 
+  laterResourceStartsAtRank: 5
+  laterResourceAmount: 0
+  unlockedWeapon: {fileID: 0}
   unlockedWeaponResourcePath: 
   effectType: 4
+  effectPerRank: 0
+  secondaryEffectPerRank: 0
+  effectPrefab: {fileID: 0}
+  orbitalEffect: {fileID: 0}
   effectStartsAtRank: 1
   visibleAtStart: 0
   requireAllRevealPrerequisites: 1
   requireAllPrerequisites: 1
+  revealPrerequisites: []
   prerequisites:
   - skill: {fileID: 11400000, guid: aca852cb40814311881fd5f309f4c620, type: 2}
     minimumRank: 1
-  revealPrerequisites: []
-  editorPosition: {x: -28, y: -785}
+  exclusiveWith: []
+  editorPosition: {x: 460, y: 396}

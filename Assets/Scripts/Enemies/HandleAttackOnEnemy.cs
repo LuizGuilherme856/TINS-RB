@@ -288,17 +288,33 @@ public class HandleAttackOnEnemy : MonoBehaviour
         if (moveParticleSystemToImpact) particleSystemGameObj.transform.position = collisionGameObject.transform.position;
         
         //Calculate projectile knockback on the enemy.
-        Vector2 forceDirection = collisionGameObject.GetComponent<Projectile>().GetVelocityBeforeCollision();
+        Vector2 velocity = collisionGameObject.GetComponent<Projectile>().GetVelocityBeforeCollision();
+        if (velocity.sqrMagnitude < .00001f) velocity = _bulletRigidBody.linearVelocity;
+        Vector2 forceDirection = velocity;
         forceDirection *= _bulletStats.GetKnockBackForce() * _bulletRigidBody.mass * _bulletStats.GetProjectileSize();
         Vector2 finalImpulse = forceDirection * enemyData.pushDamping;
-        finalImpulse = ClampKnockbackAgainstWalls_TechBooh(finalImpulse, _bulletStats.GetProjectileSize());
+        float minimumImpulse = 0f;
+        bool shot = CampaignCombatRules.IsCampaignMission && collisionGameObject.CompareTag("Bullet")
+            && rb && rb.bodyType == RigidbodyType2D.Dynamic;
+        if (shot)
+        {
+            if (enemyHealth.currentHealth <= 0f || !isActiveAndEnabled) return;
+            Vector2 direction = velocity.normalized;
+            float floor = enemyData.bossOrElite || enemyHealth is BossHealth ? 1.5f : 3.8f;
+            float approach = Mathf.Min(0f, Vector2.Dot(rb.linearVelocity, direction));
+            minimumImpulse = (floor - approach) * rb.mass;
+            finalImpulse = direction * Mathf.Max(finalImpulse.magnitude, minimumImpulse);
+        }
+        finalImpulse = ClampKnockbackAgainstWalls_TechBooh(finalImpulse, _bulletStats.GetProjectileSize(), minimumImpulse);
 
         if (finalImpulse.sqrMagnitude <= 0.0001f)
         {
             return;
         }
 
-        rb.AddForce(finalImpulse, ForceMode2D.Impulse);
+        if (shot && TryGetComponent(out EnemyAI motor))
+            motor.ApplyExternalKnockback(finalImpulse, enemyData.bossOrElite ? .045f : .09f);
+        else rb.AddForce(finalImpulse, ForceMode2D.Impulse);
         knockbackWallProtectionTimer_TechBooh = knockbackWallProtectionDuration_TechBooh;
     }
 
@@ -308,7 +324,7 @@ public class HandleAttackOnEnemy : MonoBehaviour
     /// advanced too far in one frame. Cast briefly in the push direction
     /// and reduce or cancel knockback when a solid obstacle is ahead.
     /// </summary>
-    protected Vector2 ClampKnockbackAgainstWalls_TechBooh(Vector2 targetImpulse, float projectileSize)
+    protected Vector2 ClampKnockbackAgainstWalls_TechBooh(Vector2 targetImpulse, float projectileSize, float minimumImpulse = 0f)
     {
         if (enemyCollider == null || targetImpulse.sqrMagnitude <= 0.0001f)
         {
@@ -363,6 +379,9 @@ public class HandleAttackOnEnemy : MonoBehaviour
         }
 
         targetImpulse = ApplyEnemyKnockbackAttenuation_TechBooh(targetImpulse, enemyHitsInPath);
+        // A crowd may damp the extra kick, but only solid geometry can cut the minimum.
+        if (targetImpulse.sqrMagnitude < minimumImpulse * minimumImpulse)
+            targetImpulse = knockbackDirection * minimumImpulse;
 
         if (closestHitDistance == float.MaxValue)
         {

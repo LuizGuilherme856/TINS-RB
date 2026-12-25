@@ -41,7 +41,6 @@ namespace TINS.Campaign
         private Action resetSkills;
         private CampaignSkillTreeNodeView selected;
         private string status;
-        private TMP_Text furnaceTip;
         private Coroutine walletFlash;
         private bool showDeficit;
         private float lastPurchaseTime = float.NegativeInfinity;
@@ -55,22 +54,6 @@ namespace TINS.Campaign
         {
             catalog = campaignCatalog;
             profile = campaignProfile;
-            if (resetButton && !furnaceTip)
-            {
-                furnaceTip = new GameObject("Furnace tip", typeof(RectTransform), typeof(TextMeshProUGUI))
-                    .GetComponent<TextMeshProUGUI>();
-                var rect = furnaceTip.rectTransform;
-                rect.SetParent(resetButton.transform.parent, false);
-                rect.anchorMin = Vector2.zero;
-                rect.anchorMax = Vector2.right;
-                rect.offsetMin = new Vector2(500f, 22f);
-                rect.offsetMax = new Vector2(-342f, 66f);
-                UIChrome.Type(furnaceTip, 18, true, UIChrome.T.light);
-                furnaceTip.alignment = TextAlignmentOptions.Center;
-                furnaceTip.raycastTarget = false;
-            }
-            if (furnaceTip)
-                furnaceTip.text = CampaignText.Get("skill.tree.view.souls.delivered.furnace.heart");
             CampaignResourceTooltip.Attach(walletLabel, campaignCatalog);
             CampaignResourceTooltip.Attach(detailCost, campaignCatalog);
             tryPurchase = purchase;
@@ -214,8 +197,8 @@ namespace TINS.Campaign
                 // Reserve room for the first reveal so the Flash stays still during the purchase.
                 if (!node.gameObject.activeSelf && (profile.HasFlash || !flashBranches.Exists(edge => edge.Destination == node))) continue;
                 Vector2 center = ((RectTransform)node.transform).anchoredPosition;
-                min = Vector2.Min(min, center - new Vector2(95f, 103f));
-                max = Vector2.Max(max, center + new Vector2(95f, 75f));
+                min = Vector2.Min(min, center - new Vector2(115f, 133f));
+                max = Vector2.Max(max, center + new Vector2(115f, 88f));
             }
             if (float.IsPositiveInfinity(min.x)) treeScrollRect.CenterGraph();
             else treeScrollRect.CenterGraph(Rect.MinMaxRect(min.x, min.y, max.x, max.y));
@@ -247,14 +230,14 @@ namespace TINS.Campaign
             if (detailsLabel != null)
             {
                 detailsLabel.text = string.Empty;
-                UIChrome.Type(detailsLabel, UIChrome.T.copySize * 1.85f, true, UIChrome.T.secondary);
+                UIChrome.Type(detailsLabel, UIChrome.T.copySize * 2f, true, UIChrome.T.ink);
                 if (skill != null)
                 {
                     string effect = FormatEffectProgress(skill, rank);
                     string rankText = skill.id == CampaignProfile.FlashSkillId && rank > 0
                         ? CampaignText.Format("skill.tree.view.level.active", rank) : CampaignText.Format("skill.tree.view.level.caps", rank, skill.maximumRank);
                     string heading = weapon ? (rank == 0 ? CampaignText.Get("skill.tree.view.equipped.on.purchase") : CampaignText.Get("skill.tree.view.available.in.the.armory")) : rankText;
-                    detailsLabel.text = $"<color=#C4ABFF>{heading}</color>\n\n{skill.Description}";
+                    detailsLabel.text = $"<color=#D7C5FF>{heading}</color>" + (weapon ? "" : "\n\n" + skill.Description);
                     if (!string.IsNullOrEmpty(effect)) detailsLabel.text += "\n\n" + effect;
                 }
             }
@@ -328,7 +311,7 @@ namespace TINS.Campaign
             if (skill.effectType == CampaignSkillEffectType.GunCritical)
             {
                 string text = CampaignText.Format("skill.tree.view.current.chance", skill.EffectAtRank(rank).x);
-                if (rank >= skill.maximumRank) return text + CampaignText.Format("skill.tree.view.of.critical.hits.are.super.critical", skill.secondaryEffectPerRank * 100f);
+                if (rank >= skill.maximumRank) return text;
                 return text + CampaignText.Format("skill.tree.view.next.level.critical.chance", skill.EffectAtRank(rank + 1).x);
             }
 
@@ -354,6 +337,8 @@ namespace TINS.Campaign
         {
             switch (skill.effectType)
             {
+                case CampaignSkillEffectType.FurnaceRepair:
+                    return primary > 0 ? CampaignCatalog.ResourceIcon("almas") + (11 - Mathf.RoundToInt(primary)) + " / ♥" : "—";
                 case CampaignSkillEffectType.GunDamage: return CampaignText.Format("skill.tree.view.damage", primary * 100f);
                 case CampaignSkillEffectType.FlashRepulsion: return CampaignText.Format("skill.tree.view.units.s.radius", primary, secondary);
                 case CampaignSkillEffectType.FlashConePush: return CampaignText.Format("skill.tree.view.units.s.max.push", primary);
@@ -465,18 +450,18 @@ namespace TINS.Campaign
             confirmation = overlay.gameObject;
             overlay.raycastTarget = true;
             var panel = UIChrome.Layer(overlay.transform, "Aviso", Color.white);
-            UIChrome.Place(panel.rectTransform, UIChrome.Center, 0, 0, 580, 265);
+            UIChrome.Place(panel.rectTransform, UIChrome.Center, 0, 0, 690, 318);
             UIChrome.Panel(panel);
             var title = new GameObject("Pergunta", typeof(RectTransform), typeof(TextMeshProUGUI)).GetComponent<TextMeshProUGUI>();
             title.transform.SetParent(panel.transform, false);
-            UIChrome.Place(title.rectTransform, UIChrome.Center, 0, 69, 534, 82);
+            UIChrome.Place(title.rectTransform, UIChrome.Center, 0, 86, 642, 95);
             title.text = question;
             title.alignment = TextAlignmentOptions.Center;
             UIChrome.Type(title, 31, true, UIChrome.T.gold);
             var detail = Instantiate(title, panel.transform);
-            UIChrome.Place(detail.rectTransform, UIChrome.Center, 0, 0, 540, 62);
+            UIChrome.Place(detail.rectTransform, UIChrome.Center, 0, 0, 638, 82);
             detail.text = CampaignText.Format("skill.tree.refund.details", souls, CampaignProfile.RefundFeePercent);
-            UIChrome.Type(detail, 22);
+            UIChrome.Type(detail, 28, true, UIChrome.T.ink);
             Button Choice(string label, float x, bool primary, UnityAction action)
             {
                 var image = UIChrome.Layer(panel.transform, label, Color.white);

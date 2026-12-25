@@ -161,6 +161,8 @@ public class PlayerMovement : MonoBehaviour
 
     private void OnCollisionEnter2D(Collision2D collision)
     {
+        // Preserve the steering assist without playing a damage cue for wall contact.
+        if (TINS.Campaign.CampaignCombatRules.IsCampaignMission) return;
         if (lastInput == Vector2.zero || Time.fixedTime - lastMoveTime > Time.fixedDeltaTime ||
             Time.time < nextImpactTime ||
             obstacleFilter.IsFilteringLayerMask(collision.collider.gameObject))

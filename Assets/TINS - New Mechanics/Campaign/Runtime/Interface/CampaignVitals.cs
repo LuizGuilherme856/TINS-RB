@@ -7,7 +7,6 @@ namespace TINS.Campaign
     // Show resources and the next tree heal without a second health gauge.
     internal sealed class CampaignVitals : MonoBehaviour
     {
-        private BlueCrystalInventory inventory;
         private CampaignResourceCaches caches;
         private string resource;
         private TMP_Text wallet;
@@ -15,7 +14,7 @@ namespace TINS.Campaign
         private bool resolved;
         private int souls = -1, collected = -1;
 
-        internal static void Create(TMP_Text title, TMP_Text objective, BlueCrystalInventory bag,
+        internal static void Create(TMP_Text title, TMP_Text objective,
             CampaignResourceCaches loot, string material)
         {
             if (!title) return;
@@ -38,7 +37,6 @@ namespace TINS.Campaign
             wallet.rectTransform.SetParent(parent, false);
             var v = wallet.gameObject.AddComponent<CampaignVitals>();
             v.wallet = wallet;
-            v.inventory = bag;
             v.caches = loot;
             v.resource = material;
             Place(v.wallet.rectTransform,Vector2.one,-173,-78,310,98);
@@ -50,10 +48,10 @@ namespace TINS.Campaign
 
         private void LateUpdate()
         {
-            int amount = inventory ? inventory.Count : 0;
             int count = caches?.Collected ?? 0;
             var mission = CampaignMissionRuntime.Active;
             if (!mission) return;
+            int amount = mission.CarriedSouls;
             int total = mission.SoulsCollected;
             if (amount == souls && count == collected && delivered == mission.SoulsDelivered &&
                 earned == total && resolved == mission.IsResolved) return;
@@ -65,7 +63,7 @@ namespace TINS.Campaign
             collected = count;
             wallet.text = (count > 0 ? CampaignCatalog.ResourceIcon(resource) + count + "    " : "") +
                 CampaignCatalog.ResourceIcon("almas") + CampaignText.Format("hud.souls", earned, amount, delivered) +
-                (resolved ? "" : "\n" + CampaignText.Format("hud.heal", mission.SoulsPerHeal - mission.UntilNextHeal, mission.SoulsPerHeal));
+                (resolved || mission.SoulsPerHeal <= 0 ? "" : "\n" + CampaignText.Format("hud.heal", mission.SoulsPerHeal - mission.UntilNextHeal, mission.SoulsPerHeal));
         }
     }
 }

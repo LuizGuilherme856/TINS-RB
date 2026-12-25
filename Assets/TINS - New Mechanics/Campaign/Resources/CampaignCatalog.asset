@@ -12,12 +12,20 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f42c3b969dc480142bc12bfebc444ea2, type: 3}
   m_Name: CampaignCatalog
   m_EditorClassIdentifier: Assembly-CSharp::TINS.Campaign.CampaignCatalog
+  bossCamera:
+    zoom: 1.85
+    slowMotion: 0.2
+    panSeconds: 0.32
+    easeInSeconds: 0.28
+    holdSeconds: 0.38
+    returnSeconds: 0.34
   inputActions: {fileID: -944628639613478452, guid: 2e95dad26516e3144a72118c231e8888, type: 3}
   inputIcons: {fileID: 11400000, guid: 62004a63895aac64995e253a56ba8f22, type: 2}
   planets:
   - id: velaria
-    displayName: "Dumont 14b"
-    description: "Fácil  ·  Cidade abandonada e poucos invasores. Aprenda a proteger a Fornalha Cósmica."
+    displayName: Dumont 14b
+    description: "F\xE1cil  \xB7  Cidade abandonada e poucos invasores. Aprenda a
+      proteger a Fornalha C\xF3smica."
     missionsToPurify: 4
     prerequisitePlanetIds: []
     initialLightRadius: 4
@@ -33,7 +41,8 @@ MonoBehaviour:
     rewardResourceId: ether
     rewardResourceName: "\xC9ter"
     rewardPerMission: 5
-    victorySouls: 110
+    victorySouls: 220
+    defeatSoulReference: 110
     mapX: 0.125
     mapY: 0.515
     resourceCacheSprite: {fileID: 21300000, guid: c23d3f709fc7b664b8dc166502e48d15, type: 3}
@@ -41,7 +50,8 @@ MonoBehaviour:
     resourcePerCache: 1
   - id: nivora
     displayName: Kepler 33b
-    description: "Difícil  ·  Geleiras e hordas densas. Use o Flash para abrir caminho."
+    description: "Dif\xEDcil  \xB7  Geleiras e hordas densas. Use o Flash para abrir
+      caminho."
     missionsToPurify: 5
     prerequisitePlanetIds:
     - velaria
@@ -58,7 +68,8 @@ MonoBehaviour:
     rewardResourceId: cristal-frio
     rewardResourceName: Cristal Frio
     rewardPerMission: 4
-    victorySouls: 170
+    victorySouls: 400
+    defeatSoulReference: 170
     mapX: 0.295
     mapY: 0.49
     resourceCacheSprite: {fileID: 21300000, guid: 744b9deaecf0c0f46acf314c7cd06360, type: 3}
@@ -66,7 +77,7 @@ MonoBehaviour:
     resourcePerCache: 1
   - id: asterim
     displayName: Lutz 45
-    description: "Muito difícil  ·  Cânions estreitos e ondas mais resistentes."
+    description: "Muito dif\xEDcil  \xB7  C\xE2nions estreitos e ondas mais resistentes."
     missionsToPurify: 5
     prerequisitePlanetIds:
     - nivora
@@ -84,14 +95,16 @@ MonoBehaviour:
     rewardResourceName: Poeira Estelar
     rewardPerMission: 2
     victorySouls: 255
+    defeatSoulReference: 0
     mapX: 0.445
-    mapY: 0.30
+    mapY: 0.3
     resourceCacheSprite: {fileID: 21300000, guid: e6143833913f8ac4eaaf1128bafa6c48, type: 3}
     resourceCacheCount: 3
     resourcePerCache: 1
   - id: dorsalia
-    displayName: "Planck 21"
-    description: "Muito difícil  ·  Planícies infestadas e pressão constante na Fornalha Cósmica."
+    displayName: Planck 21
+    description: "Muito dif\xEDcil  \xB7  Plan\xEDcies infestadas e press\xE3o constante
+      na Fornalha C\xF3smica."
     missionsToPurify: 5
     prerequisitePlanetIds:
     - marevia
@@ -109,6 +122,7 @@ MonoBehaviour:
     rewardResourceName: Fragmento Umbral
     rewardPerMission: 3
     victorySouls: 275
+    defeatSoulReference: 0
     mapX: 0.865
     mapY: 0.545
     resourceCacheSprite: {fileID: 21300000, guid: 1102a23837e48d645812338d3eb2b5ef, type: 3}
@@ -116,7 +130,8 @@ MonoBehaviour:
     resourcePerCache: 1
   - id: varkora
     displayName: Lattes 47
-    description: "Extrema  ·  A maior área para purificar. Prepare-se para um cerco prolongado."
+    description: "Extrema  \xB7  A maior \xE1rea para purificar. Prepare-se para
+      um cerco prolongado."
     missionsToPurify: 5
     prerequisitePlanetIds:
     - asterim
@@ -135,14 +150,15 @@ MonoBehaviour:
     rewardResourceName: "N\xFAcleo Rubro"
     rewardPerMission: 1
     victorySouls: 320
+    defeatSoulReference: 0
     mapX: 0.675
     mapY: 0.235
     resourceCacheSprite: {fileID: 21300000, guid: 52cf2927e6c97b344a4a1691a21ea27b, type: 3}
     resourceCacheCount: 3
     resourcePerCache: 1
   - id: marevia
-    displayName: "Kartsch 94a"
-    description: "Muito difícil  ·  Vale aberto, pouca luz e inimigos resistentes."
+    displayName: Kartsch 94a
+    description: "Muito dif\xEDcil  \xB7  Vale aberto, pouca luz e inimigos resistentes."
     missionsToPurify: 5
     prerequisitePlanetIds:
     - nivora
@@ -160,27 +176,28 @@ MonoBehaviour:
     rewardResourceName: Granalita
     rewardPerMission: 6
     victorySouls: 210
+    defeatSoulReference: 0
     mapX: 0.612
     mapY: 0.77
     resourceCacheSprite: {fileID: 21300000, guid: 6421fc0287f44df4684019ab3d460fbf, type: 3}
     resourceCacheCount: 3
     resourcePerCache: 1
-  cacheOutlineMaterial: {fileID: 2100000, guid: d38abf14f60316d4d8f3547008d5846f, type: 2}
   depletedCacheSprite: {fileID: 21300000, guid: 6b870fd4f8740034892fdf03436f7156, type: 3}
-  buttonMixer: {fileID: -3783893103257190392, guid: 7e984f512e89b60468e829489e8883e3, type: 2}
+  cacheOutlineMaterial: {fileID: 2100000, guid: d38abf14f60316d4d8f3547008d5846f, type: 2}
+  buttonHover: {fileID: 8300000, guid: e78c1ae59ee344369eddb9e979ee32d6, type: 3}
+  buttonClick: {fileID: 8300000, guid: 16881a927e03497f87151a6454ae9b18, type: 3}
+  buttonBack: {fileID: 8300000, guid: 595de30afc3144b2b6e910b1f3294852, type: 3}
   buttonError: {fileID: 8300000, guid: 9e65ac937e004d2cb03081d0280f525d, type: 3}
+  popupSound: {fileID: 8300000, guid: 7b3d06adce3f427da8f369028e19c863, type: 3}
+  equipSound: {fileID: 8300000, guid: d022fc270f0a48779033434333a9743f, type: 3}
+  skillPurchase: {fileID: 8300000, guid: 278c163afeb512645a66102d1fb8adf8, type: 3}
+  buttonMixer: {fileID: -3783893103257190392, guid: 7e984f512e89b60468e829489e8883e3, type: 2}
   missionStartSound: {fileID: 8300000, guid: 39431d2a3f194ea5af10292960e693c0, type: 3}
   flightSound: {fileID: 8300000, guid: 7d2b45a32e7f4d618f12d6a2ca8e6ff6, type: 3}
   towerHealSound: {fileID: 8300000, guid: 4b04fd86a54d4ec39c2a9f627fed973f, type: 3}
   towerExplosionSound: {fileID: 8300000, guid: 7ad636150f225105a30359c7c33a2f31, type: 3}
   defeatSound: {fileID: 8300000, guid: b4f2bff546f3421aa91bf49ff0080e28, type: 3}
-  buttonHover: {fileID: 8300000, guid: e78c1ae59ee344369eddb9e979ee32d6, type: 3}
-  buttonBack: {fileID: 8300000, guid: 595de30afc3144b2b6e910b1f3294852, type: 3}
-  buttonClick: {fileID: 8300000, guid: 16881a927e03497f87151a6454ae9b18, type: 3}
-  popupSound: {fileID: 8300000, guid: 7b3d06adce3f427da8f369028e19c863, type: 3}
-  equipSound: {fileID: 8300000, guid: d022fc270f0a48779033434333a9743f, type: 3}
   extractionSound: {fileID: 8300000, guid: bcff4edfb3444ce294fe8aad36415418, type: 3}
-  skillPurchase: {fileID: 8300000, guid: 278c163afeb512645a66102d1fb8adf8, type: 3}
   missionMixer: {fileID: -3165942800488051908, guid: 7e984f512e89b60468e829489e8883e3, type: 2}
   skills:
   - {fileID: 11400000, guid: 0cb72b933761460395d2a6b0071057ea, type: 2}
@@ -212,3 +229,5 @@ MonoBehaviour:
   - {fileID: 11400000, guid: d50ad80fb6154ea880d63877c392af81, type: 2}
   - {fileID: 11400000, guid: 0167ae4082d640058c78c490897b2375, type: 2}
   - {fileID: 11400000, guid: aca852cb40814311881fd5f309f4c620, type: 2}
+  - {fileID: 11400000, guid: 3c09528508271264fb400094e502493a, type: 2}
+  - {fileID: 11400000, guid: 391f8d9706009a44ea9c06307c806dec, type: 2}

@@ -16,6 +16,7 @@ namespace TINS.Campaign
 
         [Min(.01f), InspectorName("Aproximação (s)"), Tooltip("Segundos reais para chegar ao primeiro boss ou passar de um boss ao próximo.")]
         public float panSeconds = .32f;
+        [Min(0f)] public float easeInSeconds = .28f;
 
         [Min(0f), InspectorName("Foco por boss (s)"), Tooltip("Segundos reais que a câmera permanece em cada boss após a aproximação.")]
         public float holdSeconds = .38f;
@@ -103,7 +104,7 @@ namespace TINS.Campaign
             elapsed += Time.unscaledDeltaTime;
             bool advance = returning
                 ? ready.Count > 0
-                : !Active(subject) || elapsed >= settings.panSeconds + settings.holdSeconds;
+                : !Active(subject) || elapsed >= settings.panSeconds + settings.easeInSeconds + settings.holdSeconds;
             if (advance) NextShot();
 
             if (returning && elapsed >= settings.returnSeconds)
@@ -114,8 +115,8 @@ namespace TINS.Campaign
 
             Vector3 target = returning ? followPosition : subject.bounds.center;
             target.z = followPosition.z;
-            float duration = returning ? settings.returnSeconds : settings.panSeconds;
-            float t = Mathf.SmoothStep(0f, 1f, elapsed / duration);
+            float duration = returning ? settings.returnSeconds : settings.panSeconds + settings.easeInSeconds;
+            float t = Mathf.SmoothStep(0f, 1f, Mathf.Pow(Mathf.Clamp01(elapsed / duration), returning ? 1f : 1.45f));
             shotPosition = Vector3.Lerp(fromPosition, target, t);
             shotSize = Mathf.Lerp(fromSize, returning ? followSize : followSize / settings.zoom, t);
             ApplyShot();
@@ -129,10 +130,10 @@ namespace TINS.Campaign
             if (!Active(sprite) || !sprite.sprite || sprite.color.a <= 0f ||
                 (camera.cullingMask & (1 << sprite.gameObject.layer)) == 0) return false;
             Vector3 center = sprite.bounds.center;
-            if (darkness && light && Vector2.Distance(center, light.transform.position) >= darkness.BreuRadius) return false;
+            if (darkness && light && Vector2.Distance(center, light.transform.position) > Mathf.Lerp(light.Radius, darkness.BreuRadius, .28f)) return false;
             Vector3 point = camera.WorldToViewportPoint(center);
             return point.z >= camera.nearClipPlane && point.z <= camera.farClipPlane &&
-                point.x >= .03f && point.x <= .97f && point.y >= .03f && point.y <= .97f;
+                point.x >= .09f && point.x <= .91f && point.y >= .12f && point.y <= .88f;
         }
 
         private void NextShot()

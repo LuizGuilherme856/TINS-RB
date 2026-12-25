@@ -13,35 +13,41 @@ MonoBehaviour:
   m_Name: flash-capacity
   m_EditorClassIdentifier: Assembly-CSharp::TINS.Campaign.CampaignSkill
   id: flash-capacity
-  displayName: Célula de Luz
-  englishName: "Light Cell"
-  englishDescription: ""
-  description: Aumenta o número de cargas do Flash.
+  displayName: "C\xE9lula de Luz"
+  englishName: Light Cell
+  englishDescription: 
+  description: "Aumenta o n\xFAmero de cargas do Flash."
   icon: {fileID: -1089351995, guid: 852e340944c9cd6468329e12ce36e914, type: 3}
   maximumRank: 6
   soulCost: 70
   unlockCost: 0
   soulCostGrowth: 2
-  soulCostsByRank: []
+  soulCostsByRank: 
   requiresFlash: 1
   requiredResourceId: ether
   requiredResourceAmount: 1
   resourceStartsAtRank: 1
   resourceCostGrowth: 2
-  resourceCostsByRank: []
+  resourceCostsByRank: 
   laterResourceId: cristal-frio
   laterResourceStartsAtRank: 5
   laterResourceAmount: 3
+  unlockedWeapon: {fileID: 0}
   unlockedWeaponResourcePath: 
   effectType: 3
+  effectPerRank: 0
+  secondaryEffectPerRank: 0
+  effectPrefab: {fileID: 0}
+  orbitalEffect: {fileID: 0}
   effectStartsAtRank: 1
   visibleAtStart: 0
   requireAllRevealPrerequisites: 1
   requireAllPrerequisites: 1
-  prerequisites:
-  - skill: {fileID: 11400000, guid: 0cb72b933761460395d2a6b0071057ea, type: 2}
-    minimumRank: 1
   revealPrerequisites:
   - skill: {fileID: 11400000, guid: 0cb72b933761460395d2a6b0071057ea, type: 2}
     minimumRank: 1
-  editorPosition: {x: -32, y: -178}
+  prerequisites:
+  - skill: {fileID: 11400000, guid: 0cb72b933761460395d2a6b0071057ea, type: 2}
+    minimumRank: 1
+  exclusiveWith: []
+  editorPosition: {x: 0, y: 196}

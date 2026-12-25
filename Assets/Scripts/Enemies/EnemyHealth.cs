@@ -537,6 +537,9 @@ public class EnemyHealth : MonoBehaviour
     {
         if (!CampaignCombatRules.IsCampaignMission || campaignHealthScaleApplied) return;
         float multiplier = CampaignCombatRules.EnemyHealthMultiplier;
+        if (CampaignMissionRuntime.Active?.Planet?.id == "nivora" && enemyData && !enemyData.bossOrElite &&
+            !campaignElite && this is not BossHealth && TryGetComponent(out Rigidbody2D body) && body.mass >= 5f)
+            multiplier *= .80f;
         currentHealth = Mathf.Max(1f, currentHealth * multiplier);
         maxHealth = Mathf.Max(currentHealth, maxHealth * multiplier);
         campaignHealthScaleApplied = true;

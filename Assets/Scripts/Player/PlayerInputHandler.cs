@@ -53,6 +53,63 @@ public class PlayerInputHandler : MonoBehaviour
     [field: SerializeField] public InputPromptDeviceType CurrentPromptDevice { get; private set; }
 
     private InputAction flashAction;
+    internal bool UsesSeatInput { get; private set; }
+    private bool seatFiring;
+    private float seatAngle;
+    internal void SyncSeatAngle(float angle) => seatAngle = angle;
+
+    internal void SetSeatDevice(InputPromptDeviceType device)
+    {
+        if (CurrentPromptDevice == device) return;
+        CurrentPromptDevice = device;
+        isUsingController = device != InputPromptDeviceType.KeyboardMouse;
+        OnControllerChange?.Invoke();
+    }
+
+    internal void UseSeatInput(bool controller)
+    {
+        UsesSeatInput = true;
+        if (flashAction != null) flashAction.performed -= ReadFlashInput;
+        var original = GetComponent<PlayerInput>();
+        if (original) original.enabled = false;
+        isUsingController = controller;
+        movementInput = Vector2.zero;
+    }
+
+    internal void ReleaseSeatInput()
+    {
+        movementInput = Vector2.zero;
+        IsInteractHeld = false;
+        UsesSeatInput = false;
+        var original = GetComponent<PlayerInput>();
+        if (original) original.enabled = true;
+        OnEnable();
+    }
+
+    internal void ApplySeatInput(AvenueCommands frame)
+    {
+        bool live = canMove && health.IsAlive() && Time.timeScale > 0f &&
+            !CampaignJourneyPopup.IsOpen && !CampaignControlMenu.Blocking;
+        movementInput = live ? frame.Move : Vector2.zero;
+        IsInteractHeld = live && frame.Hold(AvenueButtons.Interact);
+        if (live && frame.Aim != Vector2.zero) seatAngle = Mathf.Atan2(frame.Aim.y, frame.Aim.x) * Mathf.Rad2Deg;
+        if (live && frame.Tap(AvenueButtons.Fire))
+        {
+            seatFiring = true;
+            OnShootButtonDown?.Invoke();
+        }
+        if (seatFiring && (!live || !frame.Hold(AvenueButtons.Fire)))
+        {
+            seatFiring = false;
+            OnShootButtonUp?.Invoke();
+        }
+        if (!live) return;
+        if (frame.Tap(AvenueButtons.Flash)) GetComponent<BeamMeleeAttack>()?.FireBeam();
+        if (frame.Tap(AvenueButtons.Reload)) OnReload?.Invoke();
+        if (frame.Tap(AvenueButtons.Dash) && CampaignMissionRuntime.Active?.SkillEffect(CampaignSkillEffectType.ExtraDash).x > 0f)
+            OnDash?.Invoke();
+        if (frame.Tap(AvenueButtons.Interact)) OnInteract?.Invoke();
+    }
     public event Action DashPerformed;
     public void NotifyDashPerformed() => DashPerformed?.Invoke();
     // Keep melee disabled for the player and clones, including legacy input overrides.
@@ -84,6 +141,7 @@ public class PlayerInputHandler : MonoBehaviour
 
     private void OnEnable()
     {
+        if (UsesSeatInput) return;
         ApplyConsoleOnlyInputMode();
         if (playerInput) CampaignControls.ApplySaved(playerInput.actions);
         SetInputPromptDevice_TechBooh(CampaignControls.DeviceType);
@@ -114,7 +172,7 @@ public class PlayerInputHandler : MonoBehaviour
             changeGunDelayTimer -= Time.deltaTime;
         }
 
-        if (CampaignControlMenu.Blocking) return;
+        if (UsesSeatInput || CampaignControlMenu.Blocking) return;
         if (CurrentPromptDevice != CampaignControls.DeviceType)
             SetInputPromptDevice_TechBooh(CampaignControls.DeviceType);
         if (isOnMenu) return;
@@ -220,6 +278,7 @@ public class PlayerInputHandler : MonoBehaviour
 
     public float GetAimAngle()
     {
+        if (UsesSeatInput) return seatAngle;
         if(playerClone == false)
         {
             if (canMove == false) return 0;

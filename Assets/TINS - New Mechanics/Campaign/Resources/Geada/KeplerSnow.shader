@@ -23,6 +23,7 @@ Shader "TINS/Campaign/Kepler Snow"
 
             CBUFFER_START(UnityPerMaterial)
             float4 _Flow;
+            float4 _Shelter;
             float4 _Focus;
             CBUFFER_END
 
@@ -80,7 +81,9 @@ Shader "TINS/Campaign/Kepler Snow"
                 float nearSnow = flake((uv - float2(travel, _Focus.w * .36)) * 16.0, 30.0, 2.0 + 12.0 * wind, .92);
                 float snow = max(farSnow * .76, nearSnow) * lerp(.54, 1.0, outer);
                 float3 haze = lerp(float3(.38,.56,.78), float3(.74,.86,.97), layers);
-                return half4(lerp(haze, float3(.93,.98,1), snow), _Flow.w * saturate(fog + snow));
+                float d = distance(world, _Shelter.xy);
+                half light = d < _Shelter.z ? 1.0h : d < lerp(_Shelter.z, _Shelter.w, .5) ? .36h : d < _Shelter.w - .4 ? .12h : 0.0h;
+                return half4(lerp(haze, float3(.93,.98,1), snow), _Flow.w * light * saturate(fog + snow));
             }
             ENDHLSL
         }

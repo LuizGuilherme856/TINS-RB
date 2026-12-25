@@ -18,7 +18,7 @@ namespace TINS.Campaign
         private bool lastSnow;
         private int pixel;
         private Vector2 origin;
-        private bool canDrag;
+        private bool canDrag, adjustingSlider;
         private RectTransform effects;
 
         private void LateUpdate()
@@ -59,11 +59,13 @@ namespace TINS.Campaign
             var control = hit ? hit.GetComponentInParent<Selectable>() : null;
             if (mouse.leftButton.wasPressedThisFrame)
             {
+                adjustingSlider = control is Slider;
                 canDrag = hit && hit.GetComponentInParent<IDragHandler>() != null;
                 origin = pos;
                 if (control && control.IsInteractable()) Click(pos);
             }
-            if (mouse.leftButton.isPressed && canDrag && (origin-pos).sqrMagnitude > 16f) Set(T.moveAll,7,7);
+            if (mouse.leftButton.isPressed && adjustingSlider) Set(T.handUp,3,0);
+            else if (mouse.leftButton.isPressed && canDrag && (origin-pos).sqrMagnitude > 16f) Set(T.moveAll,7,7);
             else if (control && !control.IsInteractable()) Set(T.pointerUnavailable,0,0);
             else if (control && mouse.leftButton.isPressed) Set(T.grab,4,3);
             else if (control) Set(T.handUp,3,0);

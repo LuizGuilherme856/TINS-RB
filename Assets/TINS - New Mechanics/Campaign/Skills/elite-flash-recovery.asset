@@ -13,32 +13,39 @@ MonoBehaviour:
   m_Name: elite-flash-recovery
   m_EditorClassIdentifier: Assembly-CSharp::TINS.Campaign.CampaignSkill
   id: elite-flash-recovery
-  displayName: "Recuperação por Abate"
-  englishName: "Flash Recovery"
-  englishDescription: ""
+  displayName: "Recupera\xE7\xE3o por Abate"
+  englishName: Flash Recovery
+  englishDescription: 
   description: Recupera cargas de Flash ao derrotar elites ou chefes.
   icon: {fileID: -1987937445, guid: 9605c09272d0f6343b7f9cd60331c4c0, type: 3}
   maximumRank: 1
   soulCost: 195
   unlockCost: 0
   soulCostGrowth: 1.75
-  soulCostsByRank: []
+  soulCostsByRank: 
   requiresFlash: 1
   requiredResourceId: ether
   requiredResourceAmount: 3
   resourceStartsAtRank: 1
   resourceCostGrowth: 1.4
-  resourceCostsByRank: []
+  resourceCostsByRank: 
+  laterResourceId: 
+  laterResourceStartsAtRank: 5
+  laterResourceAmount: 0
+  unlockedWeapon: {fileID: 0}
+  unlockedWeaponResourcePath: 
   effectType: 16
+  effectPerRank: 0
+  secondaryEffectPerRank: 0
   effectPrefab: {fileID: 0}
   orbitalEffect: {fileID: 0}
   effectStartsAtRank: 1
   visibleAtStart: 0
   requireAllRevealPrerequisites: 1
   requireAllPrerequisites: 1
+  revealPrerequisites: []
   prerequisites:
   - skill: {fileID: 11400000, guid: 37e9bc2fba8143978f42b22d073aed9f, type: 2}
     minimumRank: 2
-  revealPrerequisites: []
   exclusiveWith: []
-  editorPosition: {x: -214, y: -602}
+  editorPosition: {x: -225, y: 396}

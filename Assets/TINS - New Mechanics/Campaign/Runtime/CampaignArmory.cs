@@ -52,7 +52,12 @@ namespace TINS.Campaign
         internal string Reload(CampaignWeaponStats b) => Compare(reload,b.reload," s",true);
         internal string Dps(CampaignWeaponStats b) => Compare(dps,b.dps);
         internal string Card(CampaignWeaponStats b) =>
-            CampaignText.Format("armory.damage.rate.mag.reload.base.dps", Type, Damage(b), Rate(b), Capacity(b), Reload(b), Dps(b));
+            Type + "\n" + Stat("armory.damage", Damage(b)) + "\n" + Stat("armory.base.dps", Dps(b)) +
+            "\n" + Stat("armory.shots.s", Rate(b)) + "\n" + Stat("armory.mag", Capacity(b)) +
+            "\n" + Stat("armory.reload", Reload(b));
+
+        private static string Stat(string key, string value) =>
+            $"<color=#D7C5FF>{CampaignText.Get(key)}</color>   {value}";
     }
 
     internal sealed class CampaignArmory : MonoBehaviour

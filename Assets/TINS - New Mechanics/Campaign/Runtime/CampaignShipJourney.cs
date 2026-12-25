@@ -72,14 +72,10 @@ namespace TINS.Campaign
             else if (!profile.HasJourneyHint(BoardAfterPurchase) && (HasPendingPurchaseHint || profile.HasJourneyHint("flash-purchased")))
             {
                 Highlight(board);
-                CampaignJourneyPopup.Show(profile, "nav-board", target: board ? board.transform : null);
+                CampaignJourneyPopup.Show(profile, "flash-next", target: board ? board.transform : null);
             }
         }
 
-        public void SuggestUpgrades()
-        {
-            CampaignJourneyPopup.Show(profile, "velaria-upgrades", target: skillStation != null ? skillStation.transform : null);
-        }
 
         public void VisitBoard()
         {

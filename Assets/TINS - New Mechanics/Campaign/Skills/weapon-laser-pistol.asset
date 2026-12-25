@@ -13,32 +13,39 @@ MonoBehaviour:
   m_Name: weapon-laser-pistol
   m_EditorClassIdentifier: Assembly-CSharp::TINS.Campaign.CampaignSkill
   id: weapon-laser-pistol
-  displayName: "Luar"
-  englishName: "Moonlight"
-  englishDescription: "Two moons in the silver. Only one remains in the sky."
-  description: "Na prata, duas luas. No céu, só resta uma."
+  displayName: Luar
+  englishName: Moonlight
+  englishDescription: Two moons in the silver. Only one remains in the sky.
+  description: "Na prata, duas luas. No c\xE9u, s\xF3 resta uma."
   icon: {fileID: 7730883, guid: a0cb3ef583058be40b65bd45a8824bfe, type: 3}
   maximumRank: 1
   soulCost: 390
   unlockCost: 0
   soulCostGrowth: 1.75
-  soulCostsByRank: []
+  soulCostsByRank: 
   requiresFlash: 0
   requiredResourceId: cristal-frio
   requiredResourceAmount: 5
   resourceStartsAtRank: 1
   resourceCostGrowth: 1.4
-  resourceCostsByRank: []
+  resourceCostsByRank: 
+  laterResourceId: 
+  laterResourceStartsAtRank: 5
+  laterResourceAmount: 0
   unlockedWeapon: {fileID: 11400000, guid: 0e8b157bbaed8c7449ddf037e0ec4fdd, type: 2}
+  unlockedWeaponResourcePath: 
   effectType: 7
   effectPerRank: 0
   secondaryEffectPerRank: 0
+  effectPrefab: {fileID: 0}
+  orbitalEffect: {fileID: 0}
   effectStartsAtRank: 1
   visibleAtStart: 0
   requireAllRevealPrerequisites: 1
   requireAllPrerequisites: 1
+  revealPrerequisites: []
   prerequisites:
   - skill: {fileID: 11400000, guid: d50ad80fb6154ea880d63877c392af81, type: 2}
     minimumRank: 1
-  revealPrerequisites: []
-  editorPosition: {x: 908, y: -95}
+  exclusiveWith: []
+  editorPosition: {x: 665, y: 0}

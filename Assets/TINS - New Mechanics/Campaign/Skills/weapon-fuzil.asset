@@ -13,32 +13,39 @@ MonoBehaviour:
   m_Name: weapon-fuzil
   m_EditorClassIdentifier: Assembly-CSharp::TINS.Campaign.CampaignSkill
   id: weapon-fuzil
-  displayName: "Tríade"
-  englishName: "Triad"
-  englishDescription: "The three blue lights answer a signal from the void."
-  description: "As três luzes azuis respondem a um sinal vindo do vazio."
+  displayName: "Tr\xEDade"
+  englishName: Triad
+  englishDescription: The three blue lights answer a signal from the void.
+  description: "As tr\xEAs luzes azuis respondem a um sinal vindo do vazio."
   icon: {fileID: 152160132, guid: a0cb3ef583058be40b65bd45a8824bfe, type: 3}
   maximumRank: 1
   soulCost: 480
   unlockCost: 0
   soulCostGrowth: 1.75
-  soulCostsByRank: []
+  soulCostsByRank: 
   requiresFlash: 0
   requiredResourceId: cristal-frio
   requiredResourceAmount: 3
   resourceStartsAtRank: 1
   resourceCostGrowth: 1.4
-  resourceCostsByRank: []
+  resourceCostsByRank: 
+  laterResourceId: 
+  laterResourceStartsAtRank: 5
+  laterResourceAmount: 0
   unlockedWeapon: {fileID: 11400000, guid: e5fc7c5547556174aa216e0b77ae7366, type: 2}
+  unlockedWeaponResourcePath: 
   effectType: 7
   effectPerRank: 0
   secondaryEffectPerRank: 0
+  effectPrefab: {fileID: 0}
+  orbitalEffect: {fileID: 0}
   effectStartsAtRank: 1
   visibleAtStart: 0
   requireAllRevealPrerequisites: 1
   requireAllPrerequisites: 1
+  revealPrerequisites: []
   prerequisites:
   - skill: {fileID: 11400000, guid: c1af6b475e3e4a45be724daec83ae9ac, type: 2}
     minimumRank: 1
-  revealPrerequisites: []
-  editorPosition: {x: 687, y: -322}
+  exclusiveWith: []
+  editorPosition: {x: 466, y: -196}

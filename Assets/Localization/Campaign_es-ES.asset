@@ -91,8 +91,8 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 1039728197639
-    m_Localized: "Ac\xE9rcate al Horno C\xF3smico para entregar almas. La primera
-      lo repara y ampl\xEDa su luz. Conservas todas las almas entregadas."
+    m_Localized: "Ac\xE9rcate al Horno C\xF3smico para entregar almas y ampliar su
+      luz."
     m_Metadata:
       m_Items: []
   - m_Id: 1039728197640
@@ -110,8 +110,8 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 1039728197643
-    m_Localized: "Usa tus almas en la estaci\xF3n de habilidades para desbloquear
-      el destello. Luego vuelve al mapa para iniciar la pr\xF3xima misi\xF3n."
+    m_Localized: "Usa almas en la estaci\xF3n de habilidades para desbloquear el
+      Destello."
     m_Metadata:
       m_Items: []
   - m_Id: 1039728197644
@@ -191,7 +191,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 1039732391950
-    m_Localized: Destello prolongado
+    m_Localized: Destello
     m_Metadata:
       m_Items: []
   - m_Id: 1039732391951
@@ -216,8 +216,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 1039732391956
-    m_Localized: "Cada nivel a\xF1ade un 5 % de probabilidad de cr\xEDtico. En el
-      nivel 4, el 15 % de los cr\xEDticos se vuelven supercr\xEDticos."
+    m_Localized: "+5 % de probabilidad de cr\xEDtico por nivel."
     m_Metadata:
       m_Items: []
   - m_Id: 1039732391957
@@ -958,7 +957,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 1039732392138
-    m_Localized: "\xDALTIMA OLEADA"
+    m_Localized: "OLEADA FINAL \xB7 JEFE"
     m_Metadata:
       m_Items: []
   - m_Id: 1039732392139
@@ -1782,7 +1781,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 296871031554050
-    m_Localized: Derrota a 500 enemigos en total.
+    m_Localized: Derrota a 900 enemigos en total.
     m_Metadata:
       m_Items: []
   - m_Id: 296871031554051
@@ -1790,7 +1789,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 296871031554052
-    m_Localized: "Derrota a 50 enemigos en una misi\xF3n."
+    m_Localized: "Derrota a 85 enemigos en una misi\xF3n."
     m_Metadata:
       m_Items: []
   - m_Id: 296871031554053
@@ -1806,7 +1805,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 296871031554056
-    m_Localized: "Haz 3 recargas perfectas del destello en una misi\xF3n."
+    m_Localized: "Haz 5 recargas perfectas del destello en una misi\xF3n."
     m_Metadata:
       m_Items: []
   - m_Id: 296871031554057
@@ -1822,7 +1821,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 296871031554060
-    m_Localized: "Entrega 35 almas al horno en una misi\xF3n."
+    m_Localized: "Entrega 55 almas al horno en una misi\xF3n."
     m_Metadata:
       m_Items: []
   - m_Id: 296871031554061
@@ -1838,7 +1837,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 296871031554064
-    m_Localized: "Abre 10 dep\xF3sitos de recursos en total."
+    m_Localized: "Abre 16 dep\xF3sitos de recursos en total."
     m_Metadata:
       m_Items: []
   - m_Id: 296871031554065
@@ -1887,6 +1886,103 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 296871031554076
     m_Localized: Acaricia al mismo gato 5 veces seguidas hasta que bufe.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 310304653262848
+    m_Localized: "Prueba cooperativa local \u2022 Avenida"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 310304724566016
+    m_Localized: Conecta un mando para continuar | Esc para salir
+    m_Metadata:
+      m_Items: []
+  - m_Id: 310304724566017
+    m_Localized: "Ac\xE9rcate a {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 310304724566018
+    m_Localized: "Mant\xE9n {0} para reanimar a {1}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 310304724566019
+    m_Localized: Ambos deben entrar en el haz
+    m_Metadata:
+      m_Items: []
+  - m_Id: 310304724566020
+    m_Localized: Vida
+    m_Metadata:
+      m_Items: []
+  - m_Id: 310304724566021
+    m_Localized: "Munici\xF3n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 310304724566022
+    m_Localized: "Pr\xE1ctica \u2022 El progreso no se guarda"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 344377467682816
+    m_Localized: Pulsa Start en el mando para unirte como P2
+    m_Metadata:
+      m_Items: []
+  - m_Id: 344377513820160
+    m_Localized: Listo
+    m_Metadata:
+      m_Items: []
+  - m_Id: 344377513820161
+    m_Localized: Preparando
+    m_Metadata:
+      m_Items: []
+  - m_Id: 344377513820162
+    m_Localized: "Start para estar listo \xB7 Mant\xE9n Select para salir"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 344377513820163
+    m_Localized: "P1 \xB7 Sal desde la mesa o con F2 \xB7 Start para cancelar"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 344377513820164
+    m_Localized: Esperando a P2
+    m_Metadata:
+      m_Items: []
+  - m_Id: 344377513820165
+    m_Localized: "Esperando al anfitri\xF3n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 344377513820166
+    m_Localized: Conectado
+    m_Metadata:
+      m_Items: []
+  - m_Id: 344377513820167
+    m_Localized: "Conexi\xF3n perdida"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 715257196658688
+    m_Localized: SE ACERCA UNA VENTISCA
+    m_Metadata:
+      m_Items: []
+  - m_Id: 715257242796032
+    m_Localized: "Vuelve al mapa hologr\xE1fico para iniciar la siguiente expedici\xF3n."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 715257242796033
+    m_Localized: "Reparaci\xF3n del horno"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 715257242796034
+    m_Localized: "Recupera 1 coraz\xF3n cada 10, 9 u 8 almas seg\xFAn el nivel. Las
+      entregas se acumulan."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 715257242796035
+    m_Localized: "Supercr\xEDtico"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 715257242796036
+    m_Localized: "El 15 % de los cr\xEDticos se vuelven supercr\xEDticos."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 715257242796037
+    m_Localized: Gato rescatado
     m_Metadata:
       m_Items: []
   references:

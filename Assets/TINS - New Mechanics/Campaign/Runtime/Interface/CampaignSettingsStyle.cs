@@ -43,25 +43,32 @@ namespace TINS.Campaign
                         SolidFill(img, T.light);
                         break;
                     case "Bg" when img.transform.parent.name == "Handle":
-                        Icon(img,T.sliderDiamondHandle,Color.white);
+                        Icon(img,T.sliderDiamondHandle,Color.white, 3);
+                        Place(img.rectTransform, Center, 0, 0, 54, 54);
                         break;
                     case "Toggle":
                         Slice(img,T.inset,Color.white);
                         var outline = Layer(img.transform,"Opção",Color.white);
                         outline.transform.SetAsFirstSibling();
-                        Place(outline.rectTransform,Center,0,0,24,24);
+                        Place(outline.rectTransform,Center,0,0,42,42);
                         Icon(outline,T.checkboxOutline,T.violet);
                         break;
                     case "Checkmark":
-                        Place(img.rectTransform,Center,0,0,24,24);
-                        Icon(img,T.checkedBox,Color.white);
+                        Place(img.rectTransform,Center,0,0,42,42);
+                        Icon(img,T.checkedBox,Color.white, 2);
                         break;
                     case "ValueBg":
                         Slice(img,T.inset,Color.white);
                         img.rectTransform.SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical,86);
                         break;
-                    case "Arrow Left": Icon(img,T.selectorPreviousHighlighted,T.violet); break;
-                    case "Arrow Right": Icon(img,T.selectorNextHighlighted,T.violet); break;
+                    case "Arrow Left":
+                    case "Arrow Right":
+                        Icon(img, img.name == "Arrow Left" ? T.selectorPreviousHighlighted : T.selectorNextHighlighted, T.violet, 3);
+                        img.rectTransform.localRotation = Quaternion.identity;
+                        img.rectTransform.anchoredPosition = new Vector2(img.name == "Arrow Left" ? 26 : -26, 0);
+                        img.rectTransform.SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal, 46);
+                        img.rectTransform.SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical, 46);
+                        break;
                     case "Selected": Slice(img,T.inset,new Color(.86f,.75f,1f,.8f)); break;
                     case "Line": case "Line_1": img.enabled = false; break;
                     case "Icon": case "Icon button Selected": case "Icon button selected":
@@ -72,8 +79,15 @@ namespace TINS.Campaign
             }
             // A held slider emits multiple value changes per frame. Only rate-limit its sound.
             foreach (var slider in root.GetComponentsInChildren<Slider>(true))
+                {
+                if (slider.handleRect)
+                {
+                    slider.handleRect.pivot = Center;
+                    slider.handleRect.anchoredPosition = Vector2.zero;
+                }
                 if (slider.TryGetComponent<MoreMountains.Feedbacks.MMF_Player>(out var feedback))
                     feedback.CooldownDuration = Mathf.Max(feedback.CooldownDuration, .16f);
+            }
             foreach (var b in root.GetComponentsInChildren<Button>(true))
             {
                 bool bindings = b.name == "key bindings button_1";

@@ -69,7 +69,11 @@ namespace TINS.Campaign
         private CampaignDefenseUpgrades defenses;
         internal int FurnaceRank { get; private set; }
         public float SuperCriticalChance { get; private set; }
+        internal AvenueCoop Duo { get; private set; }
+        internal int CarriedSouls => (soulInventory ? soulInventory.Count : 0) + (Duo ? Duo.GuestInventory.Count : 0);
         public BlueCrystalInventory CrystalCollector => resolved ? null : soulInventory;
+        internal BlueCrystalInventory CollectorAt(Vector2 point) =>
+            resolved ? null : Duo ? Duo.NearestCollector(point) : soulInventory;
         public Vector2 SkillEffect(CampaignSkillEffectType effect) =>
             skillEffects.TryGetValue(effect, out Vector2 value) ? value : Vector2.zero;
         public void DeployDashDecoy(Vector3 position)
@@ -120,6 +124,11 @@ namespace TINS.Campaign
         internal bool Boarding { get; private set; }
         private int initialWave;
         private int soulsCollected;
+        private int soulsBeforeDefense = -1;
+        internal void BeginFinalDefense()
+        {
+            if (IsRepeatDefense && soulsBeforeDefense < 0) soulsBeforeDefense = soulsCollected;
+        }
         private float defenseTime;
         private int lastInventoryCount;
         private bool resolved;
@@ -148,7 +157,7 @@ namespace TINS.Campaign
             ? settings.SpeedFactorForLightGrowth(EnemyPressureRadius - planet.initialLightRadius)
             : 1f;
         internal float ProjectedPurificationRadius => !resolved && deposit != null
-            ? deposit.ProjectedRadius(soulInventory?.Count ?? 0)
+            ? deposit.ProjectedRadius(CarriedSouls)
             : EnemyPressureRadius;
         internal bool AwaitingExtraction => extractionBeam != null && !Boarding;
         internal Vector2 OffsetToExtraction => extractionBeam != null
@@ -156,6 +165,14 @@ namespace TINS.Campaign
         public int Wave => Mathf.Max(1, 1 + Mathf.FloorToInt(EnemyPressureRadius / 3f));
         public CampaignPlanet Planet => planet;
         public int SoulsCollected => soulsCollected;
+        internal void SyncViewer(int collected, int delivered, int life, float radius)
+        {
+            soulsCollected = collected;
+            if (deposit) deposit.SyncDelivered(delivered);
+            tower.currentLife = life;
+            lightReveal.Radius = radius;
+        }
+        internal int CoreLife => tower.currentLife;
         public bool IsResolved => resolved;
         internal int EnemiesDefeated { get; private set; }
         internal CampaignCityRoutes CityRoutes { get; private set; }
@@ -176,6 +193,7 @@ namespace TINS.Campaign
         internal void RegisterPerfectRecharge(BeamMeleeUsesManager source)
         {
             if (resolved || profile == null || source != playerCharges) return;
+            if (flashHud) flashHud.Perfect();
             profile.achievements.PerfectRecharge(++perfectRecharges);
             if (profile.achievements.HasNew) profile.Save();
         }
@@ -194,7 +212,17 @@ namespace TINS.Campaign
         }
         public CampaignProfile Profile => profile;
         public bool IsIntroMission { get; private set; }
-        internal int SoulsPerHeal => IsIntroMission ? 1 : soulsPerTowerHeal;
+        internal int SoulsPerHeal
+        {
+            get
+            {
+                int rank = Mathf.RoundToInt(SkillEffect(CampaignSkillEffectType.FurnaceRepair).x);
+                return rank > 0 ? Mathf.Max(1, soulsPerTowerHeal + 1 - rank) : 0;
+            }
+        }
+        internal void ResumeAfterUpgrade() => deposit?.ResumeAfterUpgrade();
+        internal Transform HeartsTarget => towerHealthHud ? towerHealthHud.HintTarget : null;
+        internal bool IsRepeatDefense => !IsIntroMission && profile != null && profile.IsPurified(planet);
         internal int UntilNextHeal => deposit ? deposit.UntilNextHeal : 0;
         internal float ExtractionBoundary { get; private set; }
         public int SoulsDelivered => deposit != null ? deposit.SoulsDelivered : 0;
@@ -230,7 +258,7 @@ namespace TINS.Campaign
         private void Start()
         {
             if (catalog == null) catalog = Resources.Load<CampaignCatalog>("CampaignCatalog");
-            profile = CampaignProfile.Load();
+            bool trial = AvenueCoop.ConsumeLaunch(gameObject.scene.name);
             string planetId = CampaignTravel.ConsumeMission();
             // Direct Play in the editor also uses the planet that belongs to the open scene.
             bool isVelaria = CampaignTravel.IsVelariaScene(gameObject.scene.name);
@@ -243,6 +271,13 @@ namespace TINS.Campaign
                 CampaignCombatRules.SetMissionActive(false);
                 enabled = false;
                 return;
+            }
+            PixelVoidMusic.StopLegacyTrack(this, catalog);
+            profile = trial ? CampaignProfile.AvenueTrial(catalog, ShipCrew.HostWeapon) : CampaignProfile.Load();
+            if (trial)
+            {
+                Duo = gameObject.AddComponent<AvenueCoop>();
+                Duo.Initialize(this, playerHealth, missionLabel);
             }
             bool profileChanged = profile.EnsurePurchaseLedger(catalog.skills);
             if (isVelaria && profile.lastVelariaScene != gameObject.scene.name)
@@ -303,6 +338,7 @@ namespace TINS.Campaign
             {
                 lastInventoryCount = soulInventory.Count;
                 soulInventory.OnCountChanged += TrackCollectedSouls;
+                if (Duo) Duo.GuestInventory.OnCountChanged += TrackCollectedSouls;
             }
             if (statsDefinition == null) statsDefinition = AssetFinder.GetGlobalStats();
             if (runes == null) runes = AssetFinder.GetRuneInventory();
@@ -319,20 +355,21 @@ namespace TINS.Campaign
             if (playerInput != null) playerInput.OnInteract += InteractWithNearbyObject;
             arrival = tower.GetComponentInChildren<FurnaceArrival>();
             ApplyCampaignSkills();
+            if (Duo) ApplyActorSkills(Duo.Guest, Duo.Guest.GetComponent<BeamMeleeUsesManager>());
             if (!IsIntroMission && planet.id is "velaria" or "nivora")
                 bonuses = new CampaignMissionBonus(catalog, profile.HasFlash, playerInput, ApplyMissionBonus);
             if (deposit)
                 deposit.GetComponent<TowerRadiusStageAnimation>()?.BeginMission(deposit,
                     IsIntroMission ? CampaignMissionTutorial.SoulGoal : 0,
                     SkillEffect(CampaignSkillEffectType.FlashRepulsion).x > 0f);
+            if (Duo) Duo.BindFlash(flashHud);
             flashHud?.Bind(profile.HasFlash ? playerCharges : null);
             tower.maxLife = Mathf.Max(1, towerBaseMaxLife + Mathf.RoundToInt(SkillEffect(CampaignSkillEffectType.TowerHealth).x));
-            // The first delivery visibly restores the missing heart in the tutorial.
-            tower.currentLife = IsIntroMission ? Mathf.Max(1, tower.maxLife - 1) : tower.maxLife;
+            tower.currentLife = tower.maxLife;
             towerHealthHud?.Bind(tower);
             playerHealth.GetComponent<EnsureStartingPistol>()?.Equip(catalog, profile);
             playerHealth.ResetHealth();
-            CampaignVitals.Create(missionLabel, objectiveLabel, soulInventory, resourceCaches, planet.rewardResourceId);
+            CampaignVitals.Create(missionLabel, objectiveLabel, resourceCaches, planet.rewardResourceId);
             if (spawner == null) spawner = FindFirstObjectByType<EnemySpawnManager>();
             float growth = IsIntroMission ? planet.lightGrowthPerSoul :
                 planet.lightGrowthPerSoul * (1f + SkillEffect(CampaignSkillEffectType.LightGrowth).x);
@@ -354,6 +391,16 @@ namespace TINS.Campaign
                 death.AddListener(OnDefenseCoreDestroyed);
             }
             EnemyHealth[] existingEnemies = FindObjectsByType<EnemyHealth>(FindObjectsSortMode.None);
+            if (AvenueLink.Viewer && Duo)
+            {
+                // This process only presents snapshots. Spawns, damage, rewards and the clock belong to P1.
+                foreach (var enemy in existingEnemies) if (enemy) enemy.gameObject.SetActive(false);
+                Duo.Land(catalog, profile);
+                arrival?.Restore(1, false);
+                Time.timeScale = 0f;
+                enabled = false;
+                return;
+            }
             foreach (EnemyHealth enemy in existingEnemies)
                 if (enemy != null)
                 {
@@ -391,9 +438,10 @@ namespace TINS.Campaign
                     Vector2 entry = (Vector2)lightReveal.transform.position + Vector2.ClampMagnitude(offset, planet.initialLightRadius * .7f);
                     CampaignMissionTutorial.PlacePlayerAtLanding(hero, new Vector3(entry.x, entry.y, hero.position.z));
                 }
-                CampaignFlashPractice.Begin(this, profile, playerCharges, spawner);
-                teachDash = SkillEffect(CampaignSkillEffectType.ExtraDash).x > 0f && !profile.HasJourneyHint("dash-use");
-                teachRecharge = profile.HasFlash && !profile.HasJourneyHint(CampaignJourneyPopup.RechargeHint);
+                if (Duo) Duo.Land(catalog, profile);
+                else CampaignFlashPractice.Begin(this, profile, playerCharges, spawner);
+                teachDash = !Duo && SkillEffect(CampaignSkillEffectType.ExtraDash).x > 0f && !profile.HasJourneyHint("dash-use");
+                teachRecharge = !Duo && profile.HasFlash && !profile.HasJourneyHint(CampaignJourneyPopup.RechargeHint);
                 if (coat != null)
                     rescueCat = new CampaignCatRescue(this, missionLabel, cacheTiming, coat);
                 Camera.main?.GetComponentInParent<CameraController>()?.SnapToPlayerFollow();
@@ -427,7 +475,7 @@ namespace TINS.Campaign
             UIChrome.Place(label.rectTransform, UIChrome.Center, 0, -19, 550, 65);
             label.alignment = TextAlignmentOptions.Center;
             label.text = planet.displayName.ToUpperInvariant();
-            if (darkness && !string.IsNullOrEmpty(darkness.Location))
+            if (planet.id != "nivora" && darkness && !string.IsNullOrEmpty(darkness.Location))
             {
                 UIChrome.Place(label.rectTransform, UIChrome.Center, 0, -36, 550, 100);
                 label.text += "\n<size=56%>" + darkness.Location.ToUpperInvariant() + "</size>";
@@ -490,7 +538,7 @@ namespace TINS.Campaign
                 OnDefenseCoreDestroyed();
                 return;
             }
-            if (playerHealth != null && playerHealth.GetCurrentHealth() <= 0f)
+            if (playerHealth != null && !playerHealth.IsAlive() && (!Duo || !Duo.Guest.IsAlive()))
             {
                 Finish(false, CampaignText.Get("mission.runtime.you.were.defeated"));
                 return;
@@ -522,7 +570,8 @@ namespace TINS.Campaign
                 if (ChoosingBonus) return;
             }
             if (resourceCaches != null && darkness != null)
-                resourceCaches.Update(playerHealth.transform.position, darkness.BreuRadius, nearCat);
+                resourceCaches.Update(Duo && !playerHealth.IsAlive() ? Vector2.positiveInfinity : playerHealth.transform.position,
+                    darkness.BreuRadius, nearCat, Duo && Duo.Guest.IsAlive() ? Duo.GuestBody.position : null);
         }
 
         private void LateUpdate()
@@ -543,6 +592,12 @@ namespace TINS.Campaign
             objectiveLabel.text = CampaignText.Format("mission.runtime.deliver.souls.to.the.cosmic.furnace", displayedDeliveries, CampaignMissionTutorial.SoulGoal);
         }
 
+        internal void InteractAsGuest(Vector2 position)
+        {
+            if (Duo && !resolved && darkness && Time.timeScale > 0f && !CampaignJourneyPopup.IsOpen)
+                resourceCaches?.Interact(position, darkness.BreuRadius, true);
+        }
+
         private void InteractWithNearbyObject()
         {
             if (resolved || Time.timeScale <= 0f || CampaignMissionVignette.IsLoading || CampaignJourneyPopup.IsOpen) return;
@@ -553,6 +608,7 @@ namespace TINS.Campaign
 
         private void TrackCollectedSouls(int currentCount)
         {
+            if (Duo) currentCount = CarriedSouls;
             if (currentCount > lastInventoryCount)
             {
                 soulsCollected += currentCount - lastInventoryCount;
@@ -583,6 +639,7 @@ namespace TINS.Campaign
         {
             if (resolved) return;
             resolved = true;
+            if (Duo) Duo.Resolve(success);
             bonuses?.Close();
             TrackAchievements();
             if (success && !IsIntroMission && !furnaceHit)
@@ -613,6 +670,10 @@ namespace TINS.Campaign
             UnbindMissionEvents();
 
             int returnedSouls = IsIntroMission ? soulsCollected : planet.ExpeditionSouls(soulsCollected, success);
+            // On repeat defenses the final assault pays on top of the normal minimum.
+            // Split at the start of the fight so picked-up souls are never counted twice.
+            if (success && soulsBeforeDefense >= 0)
+                returnedSouls = planet.ExpeditionSouls(soulsBeforeDefense, true) + Mathf.Max(0, soulsCollected - soulsBeforeDefense);
             profile.firstExpeditionSettled = true;
             int returnedMaterials = resourceCaches?.Collected ?? 0;
             profile.AddResource(planet.rewardResourceId, returnedMaterials);
@@ -620,7 +681,7 @@ namespace TINS.Campaign
                 ? profile.SettleFirstNivoraDefeat(catalog.skills, ref returnedSouls)
                 : null;
             profile.souls = Mathf.Max(0, profile.souls + returnedSouls);
-            if (!success && availableUpgrade == null)
+            if (!Duo && !success && availableUpgrade == null)
                 availableUpgrade = profile.AffordableUpgrade(catalog.skills);
             bool introReward = false;
             if (success)
@@ -632,7 +693,8 @@ namespace TINS.Campaign
                 victory = new CampaignExpeditionResult(planet.displayName,
                     returnedSouls + (introReward ? CampaignProfile.IntroVictoryBonus : 0),
                     returnedMaterials + planet.rewardPerMission, planet.rewardResourceId, soulsCollected, returnedMaterials,
-                    profile.MissionsOn(planet.id), planet.missionsToPurify, EnemiesDefeated);
+                    profile.MissionsOn(planet.id), planet.missionsToPurify, EnemiesDefeated,
+                    rescueCat?.Befriended == true ? rescueCat.Coat : null);
             }
             profile.Save();
 
@@ -660,7 +722,7 @@ namespace TINS.Campaign
                 return;
             }
 
-            if (missionLabel != null) missionLabel.text = success ? CampaignText.Get("mission.runtime.mission.complete") : CampaignText.Get("mission.runtime.mission.ended");
+            if (missionLabel != null) missionLabel.text = success ? string.Empty : CampaignText.Get("mission.runtime.mission.ended");
             if (objectiveLabel != null)
                 objectiveLabel.text = introReward
                     ? CampaignText.Format("mission.runtime.collected.bonus", CampaignCatalog.Amount("almas", returnedSouls), CampaignProfile.IntroVictoryBonus, CampaignCatalog.ResourceIcon("almas"), returnedSouls + CampaignProfile.IntroVictoryBonus)
@@ -674,14 +736,41 @@ namespace TINS.Campaign
             if (success)
             {
                 playerHealth.SetInvulnerableTime(float.PositiveInfinity);
+                StartCoroutine(VictoryBanner());
                 yield return PlayPurificationBurst(spawner);
                 if (newlyPurified) CampaignAudio.Play(CampaignSound.Purified, .34f);
                 yield return WaitForExtraction();
             }
             else if (resultReturnDelay > 0f)
                 yield return new WaitForSecondsRealtime(resultReturnDelay);
-            CampaignTravel.ReturnResult = victory;
+            CampaignTravel.ReturnResult = Duo ? null : victory;
             CampaignMissionVignette.LoadScene(CampaignTravel.BaseScene);
+        }
+
+        private IEnumerator VictoryBanner()
+        {
+            if (!missionLabel || !missionLabel.canvas) yield break;
+            var banner = UIChrome.Layer(missionLabel.canvas.rootCanvas.transform, "Mission complete", new Color(.05f,.035f,.11f,.9f));
+            UIChrome.Place(banner.rectTransform, UIChrome.Center, 0, 126, 660, 72);
+            banner.raycastTarget = false;
+            var label = new GameObject("Result", typeof(RectTransform), typeof(TextMeshProUGUI)).GetComponent<TextMeshProUGUI>();
+            label.transform.SetParent(banner.transform, false);
+            UIChrome.Stretch(label.rectTransform, 6);
+            UIChrome.Type(label, 43, true, UIChrome.T.light);
+            label.alignment = TextAlignmentOptions.Center;
+            label.enableAutoSizing = true;
+            label.fontSizeMin = 22;
+            label.fontSizeMax = 43;
+            label.raycastTarget = false;
+            label.text = CampaignText.Get("mission.runtime.mission.complete");
+            var group = banner.gameObject.AddComponent<CanvasGroup>();
+            for (float time = 0; time < 2.1f; time += Time.unscaledDeltaTime)
+            {
+                group.alpha = Mathf.Clamp01(Mathf.Min(time / .12f, (2.1f - time) / .3f));
+                banner.transform.localScale = Vector3.one * Mathf.Lerp(.85f, 1, Mathf.SmoothStep(0, 1, time / .22f));
+                yield return null;
+            }
+            Destroy(banner.gameObject);
         }
 
         private IEnumerator WaitForExtraction()
@@ -694,7 +783,8 @@ namespace TINS.Campaign
             if (objectiveLabel != null) objectiveLabel.text = CampaignText.Get("mission.runtime.purification.complete.step.into.the.beam");
 
             float nextBeacon = 0f;
-            while (!extractionBeam.IsReady || OffsetToExtraction.sqrMagnitude > extractionRadius * extractionRadius || Time.timeScale <= 0f || CampaignJourneyPopup.IsOpen ||
+            while (!extractionBeam.IsReady || (Duo && !Duo.AtBeacon(point, extractionRadius)) ||
+                OffsetToExtraction.sqrMagnitude > extractionRadius * extractionRadius || Time.timeScale <= 0f || CampaignJourneyPopup.IsOpen ||
                 (playerInput != null && !playerInput.MovementInputEnabled))
             {
                 if (extractionBeam.IsReady && Time.timeScale > 0f && !CampaignJourneyPopup.IsOpen &&
@@ -714,7 +804,8 @@ namespace TINS.Campaign
             playerInput?.SetPauseInputBlocked(true);
             if (flashHud != null) flashHud.gameObject.SetActive(false);
             if (objectiveLabel != null) objectiveLabel.text = string.Empty;
-            yield return extractionBeam.Lift(playerHealth, rescueCat?.Board());
+            if (Duo) Duo.Board();
+            yield return extractionBeam.Lift(playerHealth, rescueCat?.Board(), partner: Duo ? Duo.Guest : null);
             if (rescueCat?.Befriended == true)
             {
                 profile.RescueCat(planet.id);
@@ -751,7 +842,7 @@ namespace TINS.Campaign
             else if (destination == PauseExit.Base)
             {
                 // A completed mission was already settled when extraction started.
-                CampaignTravel.ReturnResult = victory;
+                CampaignTravel.ReturnResult = Duo ? null : victory;
                 CampaignMissionVignette.LoadScene(CampaignTravel.BaseScene);
             }
             else CampaignMissionVignette.LoadScene(CampaignMainMenu.TitleScene);
@@ -759,6 +850,7 @@ namespace TINS.Campaign
 
         private void RestartScene()
         {
+            if (Duo) Duo.QueueRetry();
             CampaignTravel.QueueMission(planet.id);
             CampaignMissionVignette.LoadScene(gameObject.scene.name);
         }
@@ -779,7 +871,7 @@ namespace TINS.Campaign
                 if (playerHealth)
                 {
                     extractionBeam = CampaignExtractionBeam.Create(playerHealth.transform.position, extractionRadius);
-                    yield return extractionBeam.Lift(playerHealth, emergency: true);
+                    yield return extractionBeam.Lift(playerHealth, emergency: true, partner: Duo ? Duo.Guest : null);
                 }
                 RestoreDefeatTimeScale();
                 if (retry) RestartScene();
@@ -790,7 +882,7 @@ namespace TINS.Campaign
         private void LeaveDefeatScreen(CampaignSkill upgrade)
         {
             RestoreDefeatTimeScale();
-            string tip = upgrade
+            string tip = Duo ? CampaignText.Get("avenue.coop.trial") : upgrade
                 ? CampaignText.Format("defeat.upgrade.tip", upgrade.DisplayName)
                 : CampaignText.Get("mission.runtime.you.keep.the.souls.you.delivered");
             CampaignMissionVignette.LoadScene(CampaignTravel.BaseScene, tip);
@@ -945,6 +1037,7 @@ namespace TINS.Campaign
             if (profile.achievements.HasNew) profile.Save();
             var total = SkillEffect(type) + new Vector2(bonus, 0f);
             skillEffects[type] = total;
+            if (Duo) Duo.UpdateBonus(type, total.x);
             // Other effects are read live on each shot, pickup or Flash hit.
             if (type == CampaignSkillEffectType.MovementSpeed)
                 playerHealth.GetComponent<PlayerMovement>()?.SetCampaignSpeedMultiplier(1f + total.x);
@@ -966,8 +1059,8 @@ namespace TINS.Campaign
                     Vector2 effect = skill.EffectAtRank(rank);
                     if (rank <= 0 || effect == Vector2.zero) continue;
                     skillEffects[skill.effectType] = SkillEffect(skill.effectType) + effect;
-                    if (skill.effectType == CampaignSkillEffectType.GunCritical && rank >= skill.maximumRank)
-                        SuperCriticalChance = Mathf.Max(SuperCriticalChance, Mathf.Clamp01(skill.secondaryEffectPerRank));
+                    if (skill.effectType == CampaignSkillEffectType.SuperCritical)
+                        SuperCriticalChance = Mathf.Max(SuperCriticalChance, Mathf.Clamp01(effect.x));
                     if (skill.effectType == CampaignSkillEffectType.MonkeyDecoy ||
                         skill.effectType == CampaignSkillEffectType.BladeTurret)
                     {
@@ -977,8 +1070,15 @@ namespace TINS.Campaign
                 }
             }
 
+            ApplyActorSkills(playerHealth, playerCharges);
+            GlobalStats stats = statsDefinition?.ForCurrentRun;
+            if (stats != null) stats.AddToPlayerInitialHealth += Mathf.RoundToInt(SkillEffect(CampaignSkillEffectType.PlayerHealth).x);
+        }
+
+        private void ApplyActorSkills(Health actor, BeamMeleeUsesManager playerCharges)
+        {
             Vector2 flashAreaEffect = SkillEffect(CampaignSkillEffectType.FlashArea);
-            BeamMeleeAttack flash = playerHealth.GetComponent<BeamMeleeAttack>();
+            BeamMeleeAttack flash = actor.GetComponent<BeamMeleeAttack>();
             flash?.SetCampaignDurationMultiplier(1f + SkillEffect(CampaignSkillEffectType.FlashDuration).x);
             flash?.SetCampaignArea(flashAreaEffect.x, flashAreaEffect.y);
 
@@ -994,13 +1094,10 @@ namespace TINS.Campaign
                 }
             }
 
-            playerHealth.GetComponent<PlayerMovement>()?.SetCampaignSpeedMultiplier(1f + SkillEffect(CampaignSkillEffectType.MovementSpeed).x);
+            actor.GetComponent<PlayerMovement>()?.SetCampaignSpeedMultiplier(1f + SkillEffect(CampaignSkillEffectType.MovementSpeed).x);
             if (SkillEffect(CampaignSkillEffectType.ExtraDash).x > 0f)
-                foreach (MeleeManager action in playerHealth.GetComponentsInChildren<MeleeManager>())
+                foreach (MeleeManager action in actor.GetComponentsInChildren<MeleeManager>())
                     action.RefillCampaignDash();
-
-            GlobalStats stats = statsDefinition?.ForCurrentRun;
-            if (stats != null) stats.AddToPlayerInitialHealth += Mathf.RoundToInt(SkillEffect(CampaignSkillEffectType.PlayerHealth).x);
         }
 
         private string ResourceRewardText(int amount, string prefix = "") => amount > 0
@@ -1011,6 +1108,7 @@ namespace TINS.Campaign
         {
             if (playerInput != null) playerInput.OnInteract -= InteractWithNearbyObject;
             if (soulInventory != null) soulInventory.OnCountChanged -= TrackCollectedSouls;
+            if (Duo && Duo.GuestInventory) Duo.GuestInventory.OnCountChanged -= TrackCollectedSouls;
             if (tower != null)
             {
                 tower.Damaged -= OnDefenseCoreDamaged;

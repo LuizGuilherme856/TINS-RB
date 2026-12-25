@@ -73,11 +73,15 @@ public class CameraController : MonoBehaviour
         return mousePos;
     }
 
+    private Vector3 duoCameraOffset;
+
     public void SnapToPlayerFollow()
     {
         if (!autoUpdatePos) return;
         isUsingController = playerInput.isUsingController;
         mousePos = isUsingController ? Vector3.zero : CaptureMousePos();
+        if (TINS.Campaign.CampaignMissionRuntime.Active?.Duo)
+            duoCameraOffset = myCamera.transform.position - transform.position;
         // Match the first follow tick, including the camera's offset inside the rig.
         Vector3 rigDelta = UpdateTargetPos() - transform.position;
         SnapToWorldPoint(myCamera.transform.position + rigDelta);
@@ -111,7 +115,8 @@ public class CameraController : MonoBehaviour
     private Vector3 UpdateTargetPos()
     {        
         Vector3 mouseOffset = mousePos * cameraDist *gameData.cameraFollowMouseIntensity;
-        Vector3 targetPos = playerTransform.position + mouseOffset;
+        var duo = TINS.Campaign.CampaignMissionRuntime.Active?.Duo;
+        Vector3 targetPos = duo ? duo.Focus - duoCameraOffset : playerTransform.position + mouseOffset;
         targetPos += shakeOffset;
         targetPos.z = zStart;
         return targetPos;

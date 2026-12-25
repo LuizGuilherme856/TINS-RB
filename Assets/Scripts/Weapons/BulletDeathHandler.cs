@@ -84,6 +84,22 @@ public class BulletDeathHandler : MonoBehaviour
         }
     }
 
+    private static int cabinWalls;
+
+    private void FixedUpdate()
+    {
+        if (!TINS.Campaign.CampaignBaseController.Active || !usePool_fromPlayer || !rb) return;
+        // Collisions with cliffs are disabled for ammunition in missions. Respect the ship outline here.
+        Vector2 step = rb.linearVelocity * Time.fixedDeltaTime;
+        if (step.sqrMagnitude < .000001f) return;
+        if (cabinWalls == 0) cabinWalls = LayerMask.GetMask("cliff Obstacle");
+        var wall = Physics2D.Raycast(rb.position, step.normalized, step.magnitude + .03f, cabinWalls);
+        if (!wall || wall.collider.isTrigger) return;
+        rb.position = wall.point;
+        transform.position = wall.point;
+        BulletKilledByCollision();
+    }
+
     private void Update()
     {
         timer += Time.deltaTime;

@@ -28,17 +28,18 @@ public sealed class TowerCrystalDeposit : MonoBehaviour
     private Vector3 baseScale;
     private FurnaceVisual furnace;
     private readonly HashSet<EnemyHealth> repelled = new();
-    private float DeliveryRadius => CampaignCombatRules.IsCampaignMission ? interactionRadius * 1.15f : interactionRadius;
+    private float DeliveryRadius => CampaignCombatRules.IsCampaignMission ? interactionRadius * 1.65f : interactionRadius;
     public int UntilNextHeal => Mathf.Max(0, soulsPerTowerHeal - soulsTowardHeal);
 
     public bool IsDepositing => depositSequenceRunning;
     public int SoulsDelivered { get; private set; }
+    internal void SyncDelivered(int count) => SoulsDelivered = count;
     private bool CanTransfer => !CampaignJourneyPopup.IsOpen && Time.timeScale > 0f;
 
     public void Configure(float radiusPerSoul, int soulsPerHeal)
     {
         radiusPerCrystal = Mathf.Max(0.01f, radiusPerSoul);
-        soulsPerTowerHeal = Mathf.Max(1, soulsPerHeal);
+        soulsPerTowerHeal = Mathf.Max(0, soulsPerHeal);
     }
 
     public float ProjectedRadius(int carriedSouls) => depositSequenceRunning
@@ -69,7 +70,14 @@ public sealed class TowerCrystalDeposit : MonoBehaviour
             if (furnace) furnace.SetRepulsion(mission.FurnaceRank);
             if (mission.IsResolved || CampaignJourneyPopup.IsOpen) return;
         }
-        if (nearbyPlayer == null || !nearbyPlayer.isActiveAndEnabled || nearbyPlayer.GetIsClone())
+        if (mission && mission.Duo)
+        {
+            // Serialize the two batches so the radius, healing and wave events advance once per soul.
+            if (depositSequenceRunning) return;
+            nearbyInventory = mission.Duo.NextDelivery(transform.position, DeliveryRadius);
+            nearbyPlayer = nearbyInventory ? nearbyInventory.GetComponent<PlayerInputHandler>() : null;
+        }
+        else if (nearbyPlayer == null || !nearbyPlayer.isActiveAndEnabled || nearbyPlayer.GetIsClone())
             FindNearbyPlayer();
 
         if (!depositSequenceRunning && nearbyPlayer != null && nearbyInventory != null &&
@@ -183,12 +191,28 @@ public sealed class TowerCrystalDeposit : MonoBehaviour
             PushEnemiesAway(0f, 1);
     }
 
-    private void PushEnemiesAway(float radius, int deliveredCrystals)
+    internal void SignalUpgrade()
+    {
+        if (furnace) furnace.SignalUpgrade();
+    }
+
+    internal void ResumeAfterUpgrade()
+    {
+        if (!isActiveAndEnabled || CampaignMissionRuntime.Active?.IsResolved != false) return;
+        PushEnemiesAway(0f, 1, true);
+        CampaignAudio.Play(CampaignSound.Repulsion, .42f);
+    }
+
+    private void PushEnemiesAway(float radius, int deliveredCrystals, bool resume = false)
     {
         bool campaign = CampaignCombatRules.IsCampaignMission;
         Vector2 upgrade = CampaignMissionRuntime.Active?.SkillEffect(CampaignSkillEffectType.FlashRepulsion) ?? Vector2.zero;
         float speed = (campaign ? upgrade.x : knockbackImpulsePerCrystal) * deliveredCrystals;
-        if (campaign) radius = upgrade.y;
+        if (campaign)
+        {
+            radius = resume ? Mathf.Max(5.5f, upgrade.y + 1.25f) : upgrade.y;
+            speed = resume ? 13f + upgrade.x : speed > 0f ? 5f + speed * 1.55f : 0f;
+        }
         if (radius <= 0f || speed <= 0f) return;
         Vector2 center = purificationReveal != null ? purificationReveal.transform.position : transform.position;
         Collider2D[] colliders = Physics2D.OverlapCircleAll(center, radius);
@@ -201,9 +225,9 @@ public sealed class TowerCrystalDeposit : MonoBehaviour
                 if (enemy == null || !repelled.Add(enemy)) continue;
                 Vector2 direction = (Vector2)enemy.transform.position - center;
                 if (direction.sqrMagnitude < 0.0001f) direction = Vector2.up;
-                float force = speed * (1f - Mathf.Clamp01(direction.magnitude / radius));
+                float force = speed * Mathf.Lerp(1f, .68f, direction.magnitude / radius);
                 if (force <= 0f) continue;
-                enemy.ApplyCampaignKnockback(direction, force, knockbackMovementLockDuration);
+                enemy.ApplyCampaignKnockback(direction, force, resume ? .38f : knockbackMovementLockDuration);
             }
             return;
         }

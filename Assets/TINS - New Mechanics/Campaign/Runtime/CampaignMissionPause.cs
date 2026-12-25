@@ -16,10 +16,27 @@ namespace TINS.Campaign
         private GameObject previousSelection;
         private int toggledFrame = -1;
 
+        private System.Action leaveShipSettings;
+
+        internal static void ShowShipSettings(TMP_Text style, System.Action onClose)
+        {
+            var menu = Create(null, null, style);
+            if (!menu.audioPage)
+            {
+                Destroy(menu.gameObject);
+                onClose();
+                CampaignControlMenu.Open();
+                return;
+            }
+            menu.leaveShipSettings = onClose;
+            menu.gameObject.SetActive(true);
+            menu.ShowSettings(true);
+        }
+
         internal static CampaignMissionPause Create(CampaignMissionRuntime mission, PlayerInputHandler player, TMP_Text style)
         {
             var screen = new GameObject("Pausa da expedição", typeof(Canvas), typeof(CanvasScaler), typeof(GraphicRaycaster), typeof(Image));
-            screen.transform.SetParent(mission.transform, false);
+            if (mission) screen.transform.SetParent(mission.transform, false);
             var menu = screen.AddComponent<CampaignMissionPause>();
             menu.player = player;
             var canvas = screen.GetComponent<Canvas>();
@@ -118,8 +135,9 @@ namespace TINS.Campaign
                 var fill = UIChrome.Layer(track.transform, "Fill", Color.white);
                 UIChrome.Slice(fill, UIChrome.T.sliderFill, Color.white);
                 var handle = UIChrome.Layer(track.transform, "Handle", Color.white);
-                UIChrome.Icon(handle, UIChrome.T.sliderDiamondHandle, Color.white);
-                handle.rectTransform.sizeDelta = new Vector2(32, 16);
+                UIChrome.Icon(handle, UIChrome.T.sliderDiamondHandle, Color.white, 3);
+                handle.rectTransform.sizeDelta = new Vector2(38, 22);
+                handle.rectTransform.anchoredPosition = Vector2.zero;
                 var slider = area.gameObject.AddComponent<Slider>();
                 slider.targetGraphic = handle;
                 slider.handleRect = handle.rectTransform;
@@ -167,6 +185,13 @@ namespace TINS.Campaign
 
         private void ShowSettings(bool open)
         {
+            if (!open && leaveShipSettings != null)
+            {
+                gameObject.SetActive(false);
+                leaveShipSettings();
+                Destroy(gameObject);
+                return;
+            }
             actions.gameObject.SetActive(!open);
             audioPage.gameObject.SetActive(open);
             EventSystem.current?.SetSelectedGameObject(open ? firstVolume.gameObject : openSettings.gameObject);

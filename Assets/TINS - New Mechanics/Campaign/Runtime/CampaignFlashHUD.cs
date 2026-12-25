@@ -17,6 +17,8 @@ namespace TINS.Campaign
         private float unit;
         private Vector2Int screen;
         private float canvasScale;
+        private float perfectAt = -10f;
+        internal void Perfect() => perfectAt = Time.time;
         private const float ReadyPulseDuration = .24f;
 
         private readonly List<UnityEngine.UI.RawImage> slots = new();
@@ -41,7 +43,7 @@ namespace TINS.Campaign
             root.pivot = new Vector2(0.5f, 0f);
             parent = (RectTransform)root.parent;
             canvas = GetComponentInParent<Canvas>();
-            visibility = gameObject.AddComponent<CanvasGroup>();
+            if (!TryGetComponent(out visibility)) visibility = gameObject.AddComponent<CanvasGroup>();
             visibility.blocksRaycasts = false;
             visibility.interactable = false;
             visibility.alpha = 0f;
@@ -195,8 +197,9 @@ namespace TINS.Campaign
                     slot.uvRect = new Rect(0,0,1,1);
                     slot.rectTransform.sizeDelta = new Vector2(SlotWidth,SlotHeight);
                     float pulse = 1f - Mathf.Clamp01((Time.time - readyTimes[i]) / ReadyPulseDuration);
-                    scale = 1f + .25f * pulse;
-                    slot.color = Color.Lerp(UIChrome.T.light, Color.white, pulse);
+                    float perfect = Mathf.Clamp01(1f - (Time.time - perfectAt) / .42f);
+                    scale = 1f + .25f * pulse + .45f * perfect;
+                    slot.color = Color.Lerp(Color.Lerp(UIChrome.T.light, Color.white, pulse), UIChrome.T.gold, perfect);
                 }
                 else
                 {

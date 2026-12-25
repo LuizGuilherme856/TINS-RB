@@ -129,6 +129,21 @@ namespace GraveyardShift.Gameplay
             greatColor = new Color32(175, 244, 220, 255);
         }
 
+        public void ShowCacheStep(int step, int count)
+        {
+            if (promptLabel) promptLabel.text = $"{manualPrompt}    {step}/{count}";
+        }
+
+        private System.Collections.IEnumerator RewardPulse()
+        {
+            for (float t = 0f; t < .32f; t += Time.unscaledDeltaTime)
+            {
+                manualReward.transform.localScale = Vector3.one * (1f + .38f * Mathf.Sin(Mathf.PI * t / .32f));
+                yield return null;
+            }
+            manualReward.transform.localScale = Vector3.one;
+        }
+
         public void ShowManualResult(string message, int quantity)
         {
             if (manualPrompt == null) return;
@@ -136,6 +151,9 @@ namespace GraveyardShift.Gameplay
             {
                 resultLabel.text = string.Empty;
                 manualReward.text = message;
+                manualReward.fontSize = 46;
+                manualReward.enableAutoSizing = false;
+                StartCoroutine(RewardPulse());
             }
             else if (resultLabel != null) resultLabel.text = message;
             if (promptLabel != null)

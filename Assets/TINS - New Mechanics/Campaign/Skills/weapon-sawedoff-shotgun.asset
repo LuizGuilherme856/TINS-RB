@@ -13,32 +13,40 @@ MonoBehaviour:
   m_Name: weapon-sawedoff-shotgun
   m_EditorClassIdentifier: Assembly-CSharp::TINS.Campaign.CampaignSkill
   id: weapon-sawedoff-shotgun
-  displayName: "Âmbar"
-  englishName: "Amber"
-  englishDescription: "A drop of Ether lies trapped beneath the gold. Sometimes it moves."
-  description: "Uma gota de Éter ficou presa sob o ouro. Às vezes, ela se mexe."
+  displayName: "\xC2mbar"
+  englishName: Amber
+  englishDescription: A drop of Ether lies trapped beneath the gold. Sometimes it
+    moves.
+  description: "Uma gota de \xC9ter ficou presa sob o ouro. \xC0s vezes, ela se mexe."
   icon: {fileID: 1480852610, guid: a0cb3ef583058be40b65bd45a8824bfe, type: 3}
   maximumRank: 1
   soulCost: 100
   unlockCost: 0
   soulCostGrowth: 1.75
-  soulCostsByRank: []
+  soulCostsByRank: 
   requiresFlash: 0
   requiredResourceId: ether
   requiredResourceAmount: 15
   resourceStartsAtRank: 1
   resourceCostGrowth: 1.4
-  resourceCostsByRank: []
+  resourceCostsByRank: 
+  laterResourceId: 
+  laterResourceStartsAtRank: 5
+  laterResourceAmount: 0
   unlockedWeapon: {fileID: 11400000, guid: b7b9fe51ccd40d94ba78ea19c3cc82d2, type: 2}
+  unlockedWeaponResourcePath: 
   effectType: 7
   effectPerRank: 0
   secondaryEffectPerRank: 0
+  effectPrefab: {fileID: 0}
+  orbitalEffect: {fileID: 0}
   effectStartsAtRank: 1
   visibleAtStart: 0
   requireAllRevealPrerequisites: 1
   requireAllPrerequisites: 1
+  revealPrerequisites: []
   prerequisites:
   - skill: {fileID: 11400000, guid: b77ead77667940fa98ec29b03a362edc, type: 2}
     minimumRank: 1
-  revealPrerequisites: []
-  editorPosition: {x: 223, y: -593}
+  exclusiveWith: []
+  editorPosition: {x: 190, y: -595}

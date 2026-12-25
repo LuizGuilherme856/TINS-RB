@@ -15,10 +15,8 @@ MonoBehaviour:
   id: gun-critical
   displayName: Mira Precisa
   englishName: Steady Aim
-  englishDescription: Gain 5% of critical chance per level. At level 4, 15% of critical
-    hits become super critical hits.
-  description: "Aumenta a chance de cr\xEDtico da arma em 5% por n\xEDvel. No n\xEDvel
-    4, 15% dos cr\xEDticos viram supercr\xEDticos."
+  englishDescription: Gain 5% critical chance per level.
+  description: "Aumenta a chance de cr\xEDtico em 5% por n\xEDvel."
   icon: {fileID: -152751850, guid: f0c51b53733166e4aa0f01a1a9c8aa57, type: 3}
   maximumRank: 4
   soulCost: 180
@@ -38,7 +36,7 @@ MonoBehaviour:
   unlockedWeaponResourcePath: 
   effectType: 19
   effectPerRank: 5
-  secondaryEffectPerRank: 0.15
+  secondaryEffectPerRank: 0
   effectPrefab: {fileID: 0}
   orbitalEffect: {fileID: 0}
   effectStartsAtRank: 1
@@ -50,4 +48,4 @@ MonoBehaviour:
   - skill: {fileID: 11400000, guid: 23c7b371de634898a149b02d33938a75, type: 2}
     minimumRank: 1
   exclusiveWith: []
-  editorPosition: {x: 688, y: 16}
+  editorPosition: {x: 400, y: 194}
