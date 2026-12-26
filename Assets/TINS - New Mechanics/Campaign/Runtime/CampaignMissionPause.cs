@@ -77,13 +77,14 @@ namespace TINS.Campaign
             if (settings && settings.audioMixer)
             {
                 menu.audioPage = Page(CampaignText.Get("mission.pause.settings"));
-                menu.firstVolume = AddVolume(CampaignText.Get("mission.pause.music"), 78, settings.MUSIC_VOLUME_NAME,
+                menu.firstVolume = AddVolume(CampaignText.Get("mission.pause.music"), 113, settings.MUSIC_VOLUME_NAME,
                     settings.musicVolume, value => settings.musicVolume = value);
-                AddVolume(CampaignText.Get("mission.pause.effects"), 10, settings.SFX_VOLUME_NAME,
+                AddVolume(CampaignText.Get("mission.pause.effects"), 59, settings.SFX_VOLUME_NAME,
                     settings.sfxVolume, value => settings.sfxVolume = value);
-                AddVolume("Interface", -58, settings.UI_VOLUME_NAME,
+                AddVolume("Interface", 5, settings.UI_VOLUME_NAME,
                     settings.uiVolume, value => settings.uiVolume = value);
-                AddButton(menu.audioPage, CampaignText.Get("controls.title"), -123, CampaignControlMenu.Open);
+                AddButton(menu.audioPage, CampaignText.Get("controls.title"), -55, CampaignControlMenu.Open);
+                AddButton(menu.audioPage, CampaignText.Get("access.title"), -120, CampaignAccess.Open);
                 AddButton(menu.audioPage, CampaignText.Get("mission.pause.back"), -188, () => menu.ShowSettings(false), true);
                 LinkRows(menu.audioPage);
                 menu.audioPage.gameObject.SetActive(false);
@@ -200,7 +201,7 @@ namespace TINS.Campaign
         internal void Toggle()
         {
             if (CampaignMissionVignette.IsLoading || CampaignInterface.Switching ||
-                CampaignControlMenu.Blocking || AchievementMenu.Blocking || toggledFrame == Time.frameCount) return;
+                CampaignPanel.Blocking || CampaignControlMenu.Blocking || AchievementMenu.Blocking || toggledFrame == Time.frameCount) return;
             toggledFrame = Time.frameCount;
             if (gameObject.activeSelf)
             {
@@ -231,7 +232,7 @@ namespace TINS.Campaign
 
         private void Update()
         {
-            if (CampaignControlMenu.Blocking || AchievementMenu.Blocking) return;
+            if (CampaignPanel.Blocking || CampaignControlMenu.Blocking || AchievementMenu.Blocking) return;
             var pad = UnityEngine.InputSystem.Gamepad.current;
             if (EventSystem.current && !EventSystem.current.currentSelectedGameObject && pad != null &&
                 (pad.leftStick.ReadValue().sqrMagnitude > .25f || pad.dpad.ReadValue() != Vector2.zero))

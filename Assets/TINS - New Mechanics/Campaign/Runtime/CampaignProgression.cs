@@ -13,6 +13,8 @@ namespace TINS.Campaign
         public int missionsCompleted;
         public string catCoat;
         public bool rescued;
+        public string catName;
+        public int personality;
     }
     [Serializable] public sealed class CampaignResourceAmount { public string resourceId; public int amount; }
     [Serializable] public sealed class CampaignSkillRank { public string skillId; public int rank; }
@@ -26,11 +28,11 @@ namespace TINS.Campaign
     }
 
     [Serializable]
-    public sealed class CampaignProfile
+    public sealed partial class CampaignProfile
     {
         [SerializeField] internal CampaignAchievements achievements = new();
         public const string FlashSkillId = "flash-duration";
-        private const int CurrentVersion = 4;
+        private const int CurrentVersion = 5;
         public const int IntroVictoryBonus = 7;
         public int version = CurrentVersion;
         [SerializeField] private bool introVictoryClaimed;
@@ -74,10 +76,11 @@ namespace TINS.Campaign
             return available;
         }
 
-        // Assign once on the conquest mission. A failed or missed rescue can be retried.
+        // Kepler introduces cat rescue on the third expedition. A failed or missed rescue can be retried.
         internal string PrepareCat(CampaignPlanet planet, ref bool changed)
         {
-            if (MissionsOn(planet.id) < Mathf.Max(0, planet.missionsToPurify - 1)) return null;
+            int rescueIndex = planet.id == "nivora" ? 2 : Mathf.Max(0, planet.missionsToPurify - 1);
+            if (MissionsOn(planet.id) < rescueIndex) return null;
             var progress = FindPlanet(planet.id, true);
             if (progress.rescued) return null;
             if (string.IsNullOrEmpty(progress.catCoat) || StoryCoat(progress.catCoat))
@@ -90,7 +93,12 @@ namespace TINS.Campaign
             return progress.catCoat;
         }
 
-        internal void RescueCat(string planetId) => FindPlanet(planetId, true).rescued = true;
+        internal void RescueCat(string planetId)
+        {
+            var cat=FindPlanet(planetId,true);
+            cat.rescued=true;
+            NameCat(cat);
+        }
 
         public bool inheritedFlash;
         public string lastVisitedPlanetId;
@@ -142,6 +150,11 @@ namespace TINS.Campaign
                 string playtest = UnityEditor.SessionState.GetString(PlaytestPathKey, "");
                 if (!string.IsNullOrEmpty(playtest)) return playtest;
 #endif
+#if TINS_AUTOMATED && DEVELOPMENT_BUILD && UNITY_STANDALONE_WIN && !UNITY_EDITOR
+                if(JourneyVerification.Enabled)return JourneyVerification.PathForSave;
+#endif
+                if (CampaignEdition.Demo)
+                    return Path.Combine(Application.persistentDataPath, "tins-demo.json");
                 string path = Path.Combine(Application.persistentDataPath, "tins-campaign.json");
 #if UNITY_EDITOR_WIN || UNITY_STANDALONE_WIN
                 MigrateWindowsSave(path);
@@ -200,6 +213,7 @@ namespace TINS.Campaign
             var profile = LoadFrom(SavePath);
             profile.achievements ??= new CampaignAchievements();
             profile.achievements.Sync(profile, true);
+            if(!profile.saveLocked)SteamProgress.Submit(profile.achievements);
             return profile;
         }
 
@@ -210,7 +224,7 @@ namespace TINS.Campaign
                 CampaignProfile profile = ReadProfile(path);
                 if (profile != null) return profile;
                 profile = ReadProfile(path + ".bak");
-                if (profile == null) return new CampaignProfile();
+                if (profile == null) return new CampaignProfile { saveLocked=File.Exists(path) || File.Exists(path+".bak") };
                 profile.recoveredFromBackup = true;
                 return profile;
             }
@@ -224,7 +238,12 @@ namespace TINS.Campaign
                 // Initialize the version to an invalid value so a document without it cannot mask the backup.
                 var loaded = new CampaignProfile { version = 0 };
                 JsonUtility.FromJsonOverwrite(File.ReadAllText(path), loaded);
-                if (loaded.version < 1 || loaded.version > CurrentVersion)
+                if (loaded.version > CurrentVersion)
+                {
+                    // A newer executable wrote this file. Never downgrade it via an older backup.
+                    return new CampaignProfile {saveLocked=true};
+                }
+                if (loaded.version < 1)
                     throw new InvalidDataException("Versão do perfil de campanha inválida ou incompatível.");
                 // Older profiles always travelled to the original city.
                 if (loaded.lastVisitedPlanetId == "velaria" && string.IsNullOrEmpty(loaded.lastVelariaScene))
@@ -271,6 +290,11 @@ namespace TINS.Campaign
                     var coats = loaded.UnassignedCoats();
                     entry.catCoat = coats.Count > 0 ? coats[0] : "Original";
                 }
+                loaded.logbook??=new CampaignJournal();
+                loaded.logbook.Restore();
+                loaded.achievements??=new CampaignAchievements();
+                foreach(var item in loaded.planetProgress)
+                    if(item!=null && item.rescued)loaded.NameCat(item);
                 loaded.version = CurrentVersion;
                 return loaded;
             }
@@ -306,6 +330,7 @@ namespace TINS.Campaign
             achievements.Sync(this, false);
             if (!SaveTo(SavePath)) return false;
             achievements.NotifySaved();
+            SteamProgress.Submit(achievements);
             return true;
         }
 
@@ -332,6 +357,7 @@ namespace TINS.Campaign
 
         internal bool SaveTo(string path)
         {
+            if (saveLocked) return false;
             lock (SaveLock)
             {
                 string temporary = path + "." + Guid.NewGuid().ToString("N") + ".tmp";
@@ -359,6 +385,7 @@ namespace TINS.Campaign
                     else
                         File.Move(temporary, path);
 #endif
+                    if (!File.Exists(path + ".bak")) File.Copy(path,path+".bak",false);
                     recoveredFromBackup = false;
                     return true;
                 }
@@ -388,7 +415,7 @@ namespace TINS.Campaign
         {
             if (catalog == null || catalog.planets == null || index < 0 || index >= catalog.planets.Length) return false;
             CampaignPlanet planet = catalog.planets[index];
-            if (planet == null || !planet.AvailableInDemo) return false;
+            if (planet == null || !planet.AvailableInEdition) return false;
             if (MissionsOn(planet.id) > 0 || planet.prerequisitePlanetIds == null) return true;
             foreach (string requiredId in planet.prerequisitePlanetIds)
                 if (!IsPurified(catalog.GetPlanet(requiredId))) return false;
@@ -520,9 +547,10 @@ namespace TINS.Campaign
 
         public bool IsSkillVisible(CampaignSkill skill)
         {
-            // Keep old purchases in the ledger so resetting still returns their cost.
-            if (skill == null || skill.effectType is CampaignSkillEffectType.MonkeyDecoy or
-                CampaignSkillEffectType.BladeTurret or CampaignSkillEffectType.GuardianBlades)
+            // Keep the retired decoy refundable. The full campaign restores both defensive branches.
+            if (skill == null || skill.effectType == CampaignSkillEffectType.MonkeyDecoy ||
+                (CampaignEdition.Demo && (skill.id.StartsWith("mastery-",StringComparison.Ordinal) ||
+                skill.effectType is CampaignSkillEffectType.BladeTurret or CampaignSkillEffectType.GuardianBlades)))
                 return false;
             if (Rank(skill.id) > 0) return true;
             if (skill.requiresFlash && !HasFlash) return false;
@@ -815,14 +843,17 @@ namespace TINS.Campaign
         public static bool IsMissionScene(string scene) => scene == MissionScene || IsVelariaScene(scene);
         internal static CampaignExpeditionResult ReturnResult { get; set; }
         private static string pendingPlanet;
+        internal static FlightMode Requested { get; private set; }
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         private static void ResetTravel()
         {
             pendingPlanet = null;
+            Requested=FlightMode.Campaign;
             ReturnResult = null;
         }
         public static string PendingPlanet => pendingPlanet;
-        public static void QueueMission(string planetId) => pendingPlanet = planetId;
-        public static string ConsumeMission() { string id = pendingPlanet; pendingPlanet = null; return id; }
+        public static void QueueMission(string planetId) => QueueMission(planetId,FlightMode.Campaign);
+        internal static void QueueMission(string id,FlightMode mode) { pendingPlanet=id; Requested=mode; }
+        public static string ConsumeMission() { string id = pendingPlanet; pendingPlanet = null; Requested=FlightMode.Campaign; return id; }
     }
 }

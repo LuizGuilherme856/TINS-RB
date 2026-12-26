@@ -92,6 +92,16 @@ public sealed class BlueCrystalPickup : MonoBehaviour
         return crystalSprite;
     }
 
+    internal bool Loose => isActiveAndEnabled && !isCarried && !isAbsorbing && !isOrbiting;
+
+    internal int Steal()
+    {
+        if (!Loose) return 0;
+        gameObject.SetActive(false);
+        Destroy(gameObject);
+        return value;
+    }
+
     internal void CollectOnVictory(BlueCrystalInventory inventory)
     {
         if (!isCarried && isActiveAndEnabled)

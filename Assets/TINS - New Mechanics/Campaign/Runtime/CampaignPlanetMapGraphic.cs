@@ -64,9 +64,28 @@ namespace TINS.Campaign
             SetVerticesDirty();
         }
 
-        internal void ShowSun(bool lit)
+        private Button finale;
+        internal Button SunButton => finale;
+
+        internal void ShowSun(bool lit,bool ready,System.Action travel)
         {
             sunLit = lit;
+            if(sun && ready && !finale)
+            {
+                var hit=UIChrome.Layer(sun,"Sun destination",new Color(0,0,0,0));
+                UIChrome.Stretch(hit.rectTransform);
+                hit.raycastTarget=true;
+                finale=hit.gameObject.AddComponent<Button>();
+                finale.targetGraphic=hit;
+                var palette=finale.colors;
+                palette.normalColor=Color.clear;
+                palette.highlightedColor=palette.selectedColor=new Color(1,.78f,.2f,.24f);
+                finale.colors=palette;
+                hit.color=Color.white;
+                finale.onClick.AddListener(()=>travel());
+                CampaignButtonFeedback.Attach(finale);
+            }
+            if(finale)finale.gameObject.SetActive(ready);
             if (sun != null && sun.TryGetComponent(out Image art)) art.enabled = !lit;
             if (!lit && sun && !nodoa) CreateNodoa();
             if (nodoa)
@@ -77,7 +96,8 @@ namespace TINS.Campaign
             if (sunStatus != null)
             {
                 sunStatus.text = lit ? CampaignText.Get("planet.map.graphic.sun.restored") : CampaignText.Get("planet.map.graphic.extinguished.sun");
-                sunStatus.color = lit ? new Color32(255, 212, 115, 255) : blocked;
+                if(ready)sunStatus.text=CampaignText.Get("final.launch");
+                sunStatus.color = lit || ready ? new Color32(255, 212, 115, 255) : blocked;
                 if (sun)
                 {
                     float height = sun.rect.height * (nodoa && !lit ? NodoaScale : 1f);
@@ -242,7 +262,7 @@ namespace TINS.Campaign
             }
 
             Vector2 meter = ProgressPosition(marker);
-            if (marker.Goal <= 0 || !CampaignPlanet.IsDemoDestination(marker.PlanetId)) return;
+            if (marker.Goal <= 0 || !CampaignEdition.Includes(marker.PlanetId)) return;
             int segments = Mathf.Min(marker.Goal, 10);
             int filled = Mathf.FloorToInt((float)marker.Completed / marker.Goal * segments);
             float pitch = Mathf.Min(11f, 66f / segments);

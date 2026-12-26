@@ -71,10 +71,12 @@ namespace TINS.Campaign
 
         // The final purification wave reveals the entire floor. Keep the rendered
         // viewport inside its actual sprite bounds, including aim offsets and shakes.
-        internal void ConfineView(Camera view)
+        internal void ConfineView(Camera view) => ConfineView(view, Floor, ppu);
+
+        internal static void ConfineView(Camera view, SpriteRenderer floor, float density)
         {
-            Bounds bounds = Floor.bounds;
-            float inset = 1f / ppu;
+            Bounds bounds = floor.bounds;
+            float inset = 1f / density;
             float width = bounds.extents.x - inset;
             float height = bounds.extents.y - inset;
             float halfHeight = Mathf.Min(view.orthographicSize, Mathf.Min(height, width / view.aspect));

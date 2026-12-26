@@ -9,12 +9,13 @@ namespace TINS.Campaign
 {
     internal sealed class CampaignExpeditionResult
     {
-        internal readonly string planet, materialId, rescuedCoat;
+        internal readonly string planetId, planet, materialId, rescuedCoat;
         internal readonly int souls, resources, collectedSouls, cacheMaterials, completed, goal, kills;
 
-        internal CampaignExpeditionResult(string planet, int souls, int resources, string materialId, int collectedSouls, int cacheMaterials, int completed, int goal, int kills, string rescuedCoat = null)
+        internal CampaignExpeditionResult(CampaignPlanet planet, int souls, int resources, string materialId, int collectedSouls, int cacheMaterials, int completed, int goal, int kills, string rescuedCoat = null)
         {
-            this.planet = planet;
+            planetId = planet.id;
+            this.planet = planet.displayName;
             this.souls = souls;
             this.resources = resources;
             this.materialId = materialId;
@@ -29,7 +30,10 @@ namespace TINS.Campaign
 
     public sealed class CampaignExpeditionResultScreen : MonoBehaviour
     {
-        private TMP_FontAsset font;
+        private TMP_FontAsset titleFont, detailFont;
+        private Image globe;
+        private CampaignPlanetRotation rotation;
+        private static readonly Color32 Gold = new(255, 208, 100, 255);
         private bool fastForward;
         private bool tallyComplete;
 
@@ -42,11 +46,13 @@ namespace TINS.Campaign
             canvas.sortingOrder = 31000;
             var scaler = root.GetComponent<CanvasScaler>();
             scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
-            scaler.referenceResolution = new Vector2(960f, 540f);
+            scaler.referenceResolution = new Vector2(1600f, 900f);
             scaler.screenMatchMode = CanvasScaler.ScreenMatchMode.Expand;
-            root.GetComponent<Image>().color = new Color32(13, 10, 23, 226);
+            root.GetComponent<Image>().color = new Color32(7, 6, 17, 255);
             var screen = root.AddComponent<CampaignExpeditionResultScreen>();
-            screen.font = style != null ? style.font : TMP_Settings.defaultFontAsset;
+            var fallback = style != null ? style.font : TMP_Settings.defaultFontAsset;
+            screen.titleFont = CampaignText.Face(Resources.Load<TMP_FontAsset>("Telemetry/ChakraPetch-Bold") ?? fallback);
+            screen.detailFont = CampaignText.Face(Resources.Load<TMP_FontAsset>("Telemetry/IBMPlexMono-Medium") ?? fallback);
             screen.Build(result, onClose);
             CampaignAudio.Request(CampaignCue.Popup);
         }
@@ -55,40 +61,54 @@ namespace TINS.Campaign
         {
             bool hasMaterial = result.resources > 0;
             bool hasCat = !string.IsNullOrEmpty(result.rescuedCoat);
-            float halfHeight = (hasMaterial ? 213f : 172f) + (hasCat ? 32f : 0f);
-            var panel = Box("Resumo", transform, Vector2.zero, new Vector2(642f, halfHeight * 2f), new Color32(39, 28, 48, 255));
-            UIChrome.Panel(panel.GetComponent<Image>());
-            var divider = Box("Faixa",panel,new Vector2(0,halfHeight - 144f),new Vector2(412,8),Color.white);
-            UIChrome.Rule(divider.GetComponent<Image>());
-            Label(panel, CampaignText.Get("expedition.result.screen.expedition.complete"), halfHeight - 37f, 31f).color = new Color32(145, 243, 229, 255);
-            Label(panel, result.planet, halfHeight - 79f, 26f).color = UIChrome.T.gold;
-            Label(panel, CampaignText.Format("expedition.result.screen.purification.enemies.slain", result.completed, result.goal, result.kills), halfHeight - 117f, 19f);
-            var souls = Label(panel, "", halfHeight - 180f, 34f);
-            souls.color = new Color32(145, 243, 229, 255);
-            var soulDetail = Label(panel, "", halfHeight - 214f, 18f);
-            var materials = Label(panel, "", halfHeight - 260f, 31f);
-            var materialDetail = Label(panel, "", halfHeight - 292f, 18f);
-            materials.gameObject.SetActive(hasMaterial);
-            materialDetail.gameObject.SetActive(hasMaterial);
+            var frame = new GameObject("Resumo", typeof(RectTransform), typeof(CampaignTelemetryFrame))
+                .GetComponent<CampaignTelemetryFrame>();
+            var panel = frame.rectTransform;
+            panel.SetParent(transform, false);
+            UIChrome.Place(panel, UIChrome.Center, 0, 0, 1600, 900);
+            frame.Bind(result);
+            Label(panel, CampaignText.Get("mission.runtime.mission.complete"), -295, 370, 800, 90, 76,
+                TextAlignmentOptions.Left, italic: true);
+            Label(panel, CampaignText.Format(result.kills == 1 ? "expedition.telemetry.kill" : "expedition.telemetry.kills", result.kills), 519, 370, 380, 76, 48,
+                TextAlignmentOptions.Right, italic: true);
+
+            rotation = new CampaignPlanetRotation(result.planetId, CampaignPlanetRotation.StageFor(result.completed, result.goal));
+            globe = UIChrome.Layer(panel, result.planet, Color.white);
+            UIChrome.Place(globe.rectTransform, UIChrome.Center, -490, 125, 282, 282);
+            globe.sprite = rotation.Frame(0);
+            globe.enabled = globe.sprite != null;
+            Label(panel, result.planet, -490, -79, 485, 68, 57, italic: true).color = Gold;
+            Label(panel, CampaignText.Format("planet.navigation.purification", result.completed, result.goal),
+                -490, -135, 460, 48, 38);
+
+            var souls = Reward(panel, hasMaterial ? 181 : 44, "almas", result.souls,
+                "collection", result.collectedSouls, "bonus");
+            var materials = hasMaterial ? Reward(panel, -64, result.materialId, result.resources,
+                "caches", result.cacheMaterials, "victory") : null;
             if (hasCat)
             {
                 var sheet = Resources.LoadAll<Sprite>(result.rescuedCoat == "Original" ? "RescueCat" : "CatCoats/" + result.rescuedCoat);
-                var row = Label(panel, CampaignText.Get("expedition.cat"), -halfHeight + 116f, 23f);
-                row.color = UIChrome.T.gold;
-                row.rectTransform.anchoredPosition += Vector2.right * 29;
                 if (sheet.Length > 0)
                 {
-                    var portrait = UIChrome.Layer(panel, "Rescue", Color.white);
+                    var portrait = UIChrome.Layer(panel, "Resgate", Color.white);
                     portrait.sprite = sheet[0];
                     portrait.preserveAspect = true;
-                    UIChrome.Place(portrait.rectTransform, UIChrome.Center, -row.preferredWidth / 2f - 16f, -halfHeight + 144f, 96, 96);
+                    UIChrome.Place(portrait.rectTransform, UIChrome.Center, -557, -265, 245, 245);
                 }
+                var heart = UIChrome.Layer(panel, "Coração", Color.white);
+                heart.sprite = UIChrome.T.heart;
+                heart.preserveAspect = true;
+                UIChrome.Place(heart.rectTransform, UIChrome.Center, -457, -332, 43, 43);
+                Label(panel, CampaignText.Get("expedition.cat"), -139, -331, 535, 70, 49, TextAlignmentOptions.Left).color = Gold;
             }
-            var buttonRect = Box(CampaignText.Get("expedition.result.screen.continue"), panel, new Vector2(0f, -halfHeight + 44f), new Vector2(212f, 46f),
-                new Color32(109, 72, 110, 255));
-            var button = buttonRect.gameObject.AddComponent<Button>();
-            button.targetGraphic = buttonRect.GetComponent<Image>();
-            var caption = Label(buttonRect, CampaignText.Get("expedition.result.screen.show.total"), 0f, 22f);
+
+            var face = UIChrome.Layer(panel, "Continuar", Color.white);
+            face.raycastTarget = true;
+            UIChrome.Place(face.rectTransform, UIChrome.Center, hasCat ? 440 : 0, -332, 480, 96);
+            var button = face.gameObject.AddComponent<Button>();
+            button.targetGraphic = face;
+            var caption = Label(face.rectTransform, CampaignText.Get("expedition.result.screen.show.total"),
+                0, 2, 434, 78, 51);
             button.onClick.AddListener(() =>
             {
                 if (!tallyComplete) { fastForward = true; return; }
@@ -98,7 +118,8 @@ namespace TINS.Campaign
                 onClose();
             });
             CampaignButtonFeedback.Attach(button);
-            UIChrome.Action(button,true);
+            UIChrome.Action(button, true);
+            Style(caption, titleFont, 51, Color.white);
             EventSystem.current?.SetSelectedGameObject(button.gameObject);
             StartCoroutine(Present());
 
@@ -114,13 +135,9 @@ namespace TINS.Campaign
                 }
                 group.alpha = 1f;
                 panel.anchoredPosition = Vector2.zero;
-                soulDetail.text = CampaignText.Format("expedition.result.screen.collected.incl.deliveries.bonus", result.collectedSouls, result.souls - result.collectedSouls);
                 yield return CountRow("almas", result.souls, souls);
                 if (hasMaterial)
-                {
-                    materialDetail.text = CampaignText.Format("expedition.result.screen.caches.victory", result.cacheMaterials, result.resources - result.cacheMaterials);
                     yield return CountRow(result.materialId, result.resources, materials);
-                }
                 tallyComplete = true;
                 caption.text = CampaignText.Get("expedition.result.screen.continue");
             }
@@ -128,7 +145,7 @@ namespace TINS.Campaign
 
         private IEnumerator CountRow(string id, int total, TMP_Text label)
         {
-            string icon = CampaignCatalog.ResourceIcon(id);
+            string name = ResourceName(id, total);
             float duration = Mathf.Clamp(.8f + total * .018f, 1.05f, 2.2f);
             int previous = -1;
             float nextTick = 0f;
@@ -140,7 +157,7 @@ namespace TINS.Campaign
                 int value = Mathf.FloorToInt(total * Mathf.SmoothStep(0f, 1f, progress));
                 if (value != previous)
                 {
-                    label.text = $"{icon}+{value:N0}";
+                    label.text = $"+{value:N0} {name}";
                     if (value > 0 && elapsed >= nextTick)
                     {
                         CampaignAudio.Play(tick, .18f, pitch: Mathf.Lerp(1f, 1.36f, progress));
@@ -150,42 +167,87 @@ namespace TINS.Campaign
                 }
                 yield return null;
             }
-            label.text = $"{icon}+{total:N0}";
+            label.text = $"+{total:N0} {name}";
             CampaignAudio.Stop(tick);
             if (total > 0 && (!fastForward || soulsRow))
                 CampaignAudio.Play(soulsRow ? CampaignSound.SoulsTotal : CampaignSound.MaterialsTotal, .28f);
             for (float t = 0; t < .27f && !fastForward; t += Time.unscaledDeltaTime)
             {
-                label.rectTransform.localScale = Vector3.one * (1f + .12f * Mathf.Sin(t / .27f * Mathf.PI));
+                label.rectTransform.localScale = Vector3.one * (1f + .045f * Mathf.Sin(t / .27f * Mathf.PI));
                 yield return null;
             }
             label.rectTransform.localScale = Vector3.one;
         }
 
-        private TMP_Text Label(RectTransform parent, string value, float y, float size)
+        private static string ResourceName(string id, int amount) =>
+            CampaignText.Get(id switch
+            {
+                "almas" when amount == 1 => "expedition.telemetry.soul",
+                "cristal-frio" when amount != 1 => "expedition.telemetry.crystals",
+                "fragmento-umbral" when amount != 1 => "expedition.telemetry.shards",
+                "nucleo-rubro" when amount != 1 => "expedition.telemetry.cores",
+                _ => "resource." + id
+            });
+
+        private TMP_Text Reward(RectTransform panel, float y, string id, int total, string source, int collected, string bonus)
+        {
+            var atlas = Resources.Load<TMP_SpriteAsset>(id == "almas"
+                ? "Sprite Assets/Campaign Soul UI" : "Sprite Assets/Campaign Resource Icons");
+            int index = atlas != null ? atlas.GetSpriteIndexFromName(id) : -1;
+            if (index >= 0)
+            {
+                var glyph = atlas.spriteCharacterTable[index].glyph.glyphRect;
+                var texture = atlas.spriteSheet;
+                var icon = new GameObject(id, typeof(RectTransform), typeof(RawImage)).GetComponent<RawImage>();
+                icon.transform.SetParent(panel, false);
+                icon.raycastTarget = false;
+                icon.texture = texture;
+                icon.uvRect = new Rect((float)glyph.x / texture.width, (float)glyph.y / texture.height,
+                    (float)glyph.width / texture.width, (float)glyph.height / texture.height);
+                UIChrome.Place(icon.rectTransform, UIChrome.Center, -88, y, 156, 156);
+            }
+            Label(panel, CampaignText.Get("expedition.telemetry." + source) + $" +{collected:N0}",
+                216, y - 43, 300, 53, 34, mono: true);
+            Label(panel, CampaignText.Get("expedition.telemetry." + bonus) + $" +{total - collected:N0}",
+                567, y - 43, 316, 53, 34, mono: true);
+            return Label(panel, "+0 " + ResourceName(id, total), 395, y + 31, 640, 93, 70, TextAlignmentOptions.Left);
+        }
+
+        private TMP_Text Label(RectTransform parent, string value, float x, float y, float width, float height,
+            float size, TextAlignmentOptions alignment = TextAlignmentOptions.Center, bool italic = false, bool mono = false)
         {
             var label = new GameObject("Texto", typeof(RectTransform), typeof(TextMeshProUGUI)).GetComponent<TextMeshProUGUI>();
-            var rect = label.rectTransform;
-            rect.SetParent(parent, false);
-            rect.sizeDelta = new Vector2(parent.sizeDelta.x - 20f, size * 1.4f);
-            rect.anchoredPosition = new Vector2(0f, y);
-            label.font = CampaignText.Face(font);
-            UIChrome.Type(label, size * 1.12f, true);
-            label.alignment = TextAlignmentOptions.Center;
+            label.rectTransform.SetParent(parent, false);
+            UIChrome.Place(label.rectTransform, UIChrome.Center, x, y, width, height);
+            Style(label, mono ? detailFont : titleFont, size, mono ? Color.white : CampaignTelemetryFrame.Mint);
+            if (italic) label.fontStyle = FontStyles.Italic;
+            label.alignment = alignment;
             label.raycastTarget = false;
             label.text = value;
             return label;
         }
 
-        private static RectTransform Box(string name, Transform parent, Vector2 position, Vector2 size, Color color)
+        private static void Style(TMP_Text label, TMP_FontAsset font, float size, Color color)
         {
-            var image = new GameObject(name, typeof(RectTransform), typeof(Image)).GetComponent<Image>();
-            image.color = color;
-            var rect = image.rectTransform;
-            rect.SetParent(parent, false);
-            rect.sizeDelta = size;
-            rect.anchoredPosition = position;
-            return rect;
+            label.font = font;
+            label.fontSharedMaterial = font.material;
+            label.fontStyle = FontStyles.Normal;
+            label.color = color;
+            label.textWrappingMode = TextWrappingModes.NoWrap;
+            label.enableAutoSizing = true;
+            label.fontSize = label.fontSizeMax = size;
+            label.fontSizeMin = 14;
         }
+
+        private void Update()
+        {
+            if (globe != null && globe.enabled)
+            {
+                int frame = Mathf.FloorToInt(Time.unscaledTime / CampaignPlanetRotation.SecondsPerFrame);
+                globe.sprite = rotation.Frame(frame % CampaignPlanetRotation.FrameCount);
+            }
+        }
+
+        private void OnDestroy() => rotation?.Release();
     }
 }

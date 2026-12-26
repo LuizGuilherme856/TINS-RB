@@ -20,6 +20,7 @@ namespace TINS.Campaign
         private float resumeScale;
         private const float RescueDistance = 2.6f, RescueSeconds = 1.25f;
         internal Health Guest => guest.Health;
+        internal bool WaitingForHost => link == null || !link.Connected || link.Paused;
         internal Rigidbody2D GuestBody => guest.Body;
         internal BlueCrystalInventory GuestInventory => guest.Bag;
         internal Vector3 Focus => (host.Body.transform.position + guest.Body.transform.position) * .5f;

@@ -25,6 +25,7 @@ namespace TINS.Campaign
         private Vector2 Player => mission.SpawnPlayer.position;
         private Vector2 Core => mission.TowerLight.transform.position;
         private bool InReach => Vector2.Distance(Player, cat.Position) <= Reach;
+        internal Vector2 Position => cat.Position;
         internal string Coat { get; }
         internal bool Befriended { get; private set; }
 
@@ -153,6 +154,9 @@ namespace TINS.Campaign
             return true;
         }
 
+#if TINS_AUTOMATED
+        internal void VerifyPet()=>OnResult(new SkillCheckBar.SkillCheckResult{hitTarget=true,accuracy=1});
+#endif
         private void OnResult(SkillCheckBar.SkillCheckResult result)
         {
             if (!checking) return;

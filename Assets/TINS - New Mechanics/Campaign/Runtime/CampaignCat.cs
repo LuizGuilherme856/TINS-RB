@@ -116,7 +116,8 @@ namespace TINS.Campaign
             public CampaignCat cat;
             public int previous = -1;
             public int destination;
-            public float rest, lookAtPlayer;
+            public float rest, lookAtPlayer, shyDelay;
+            public int trait, nest;
             public bool greeted;
             public int pets;
             public Reaction reaction;
@@ -140,7 +141,7 @@ namespace TINS.Campaign
             new(3.6f, 0f), new(-3.6f, 0f), new(-6.4f, -.45f), new(6.4f, -.45f),
             new(-3.6f, 2.65f), new(3.6f, 2.65f),
             new(-5.8f, -2.55f), new(-1.6f, -2.15f), new(1.6f, -2.15f), new(5.8f, -2.55f),
-            new(0f, -.25f), new(-3.7f, -2.9f), new(3.7f, -2.9f)
+            new(0f, -.25f), new(-3.7f, -2.9f), new(3.7f, -2.9f), new(4.78f, 0f)
         };
 
         internal CampaignShipCats(CampaignProfile profile, Transform player, TMP_Text hud, Vector2 home)
@@ -153,9 +154,12 @@ namespace TINS.Campaign
                 if (progress == null || !progress.rescued) continue;
                 int slot = residents.Count;
                 if (slot >= Stops.Length) break;
-                var cat = new CampaignCat(home + Stops[slot], hud, CampaignText.Get("cat.pet.cat"), progress.catCoat);
+                profile.NameCat(progress);
+                int bed=slot==1 ? 13 : slot;
+                var cat = new CampaignCat(home + Stops[bed], hud, CampaignText.Get("cat.pet.cat")+" · "+progress.catName, progress.catCoat);
                 cat.Animate(CampaignCat.Pose.Sleep);
-                residents.Add(new Resident { cat = cat, destination = slot, rest = 2f + slot * .85f });
+                residents.Add(new Resident { cat=cat, destination=bed, nest=bed, trait=progress.personality,
+                    rest=slot<=1 ? 5.5f : 2f + slot*.85f });
             }
         }
 
@@ -215,7 +219,10 @@ namespace TINS.Campaign
                     Vector2 start = a.cat.Position, end = b.cat.Position;
                     float length = Vector2.Distance(start, end);
                     if (length < 3.8f || length > 7.5f || TooClose(player.position, start, end) || (Partner && TooClose(Partner.position, start, end))) continue;
-                    if (!ClearPath(a, end, b) || Random.Range(0, ++pairs) != 0) continue;
+                    if (!ClearPath(a,end,b)) continue;
+                    int weight=a.trait==4 || b.trait==4 ? 4:1;
+                    pairs+=weight;
+                    if (Random.Range(0,pairs)>=weight) continue;
                     first = a;
                     second = b;
                 }
@@ -293,7 +300,10 @@ namespace TINS.Campaign
                 if (i == mover.destination || i == mover.previous) continue;
                 Vector2 step = Stops[i] - Stops[mover.destination];
                 if (step.sqrMagnitude > 49f || Mathf.Abs(step.y) < 1f || !ClearPath(mover, home + Stops[i])) continue;
-                if (Random.Range(0, ++candidates) == 0) choice = i;
+                if (mover.trait==6 && i==mover.nest) { choice=i; break; }
+                int weight=mover.trait==5 && (i==4 || i==5 || i==2 || i==3) ? 6:1;
+                candidates+=weight;
+                if (Random.Range(0,candidates)<weight) choice=i;
             }
             if (choice < 0)
             {
@@ -378,6 +388,24 @@ namespace TINS.Campaign
                 return;
             }
 
+            if (resident.trait==3 && !cat.Happy && delta.magnitude<1.9f && Time.time>resident.shyDelay)
+            {
+                resident.shyDelay=Time.time+12;
+                if(TryChooseRetreat(resident)){resident.reaction=Reaction.Retreating;return;}
+            }
+            if (resident.trait==1 && !close && !cat.Happy && delta.magnitude>1.8f)
+            {
+                Vector2 target=Closest(cat.Position)-home-delta.normalized*1.4f;
+                target.x=Mathf.Clamp(target.x,-6.35f,6.35f);
+                target.y=Mathf.Clamp(target.y,-2.7f,.25f);
+                target+=home;
+                if ((cat.Position-target).sqrMagnitude>.12f && ClearPath(resident,target))
+                {
+                    cat.Move(target,2.5f);
+                    cat.Animate(CampaignCat.Pose.Walk);
+                    return;
+                }
+            }
             if (delta.magnitude > 3f) resident.greeted = false;
             if (!resident.greeted && delta.magnitude < 2.2f)
             {
@@ -409,7 +437,7 @@ namespace TINS.Campaign
             resident.cat.Animate(run ? CampaignCat.Pose.Run : CampaignCat.Pose.Walk);
             if (resident.cat.Position != goal) return;
             resident.reaction = Reaction.Normal;
-            resident.rest = Random.Range(4.5f, 8f);
+            resident.rest = resident.trait==2 ? Random.Range(16f,26f) : Random.Range(4.5f,8f);
         }
 
         internal void TryPet(Transform visitor = null)

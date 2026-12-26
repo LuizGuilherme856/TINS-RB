@@ -106,6 +106,11 @@ public class MoveTowardsPlayer : MonoBehaviour
 
         if (CampaignCombatRules.IsCampaignMission)
             walkSpeed *= CampaignCombatRules.EnemySpeedMultiplier * (isEnemy ? rb2d.mass : 1f);
+        if (isEnemy && enemyHealth && enemyHealth.Variant && enemyHealth.Variant.enabled)
+        {
+            direction = enemyHealth.Variant.Steer(direction);
+            walkSpeed *= enemyHealth.Variant.Speed;
+        }
 
         if(currentStatusEffect == StatusEffect.Concussion)
         {

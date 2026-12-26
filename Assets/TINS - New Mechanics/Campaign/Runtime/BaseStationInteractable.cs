@@ -2,7 +2,7 @@ using UnityEngine;
 
 namespace TINS.Campaign
 {
-    public enum BaseStationType { MissionBoard, SkillTree, WeaponRack }
+    public enum BaseStationType { MissionBoard, SkillTree, WeaponRack, Lab, Archive, Shelter }
 
     [RequireComponent(typeof(CircleCollider2D))]
     public sealed class BaseStationInteractable : MonoBehaviour
@@ -132,12 +132,22 @@ namespace TINS.Campaign
             anchor.localPosition = promptCenter - anchor.localRotation * offset;
         }
 
+        internal void Setup(CampaignBaseController owner, BaseStationType kind, SpriteRenderer art)
+        {
+            stationType=kind;
+            baseController=owner;
+            outlinedSprite=art;
+            interactionRadius=1.55f;
+            GetComponent<CircleCollider2D>().isTrigger=true;
+        }
+
         public void Open()
         {
             if (baseController == null) return;
             if (stationType == BaseStationType.MissionBoard) baseController.ShowMissionBoard();
             else if (stationType == BaseStationType.WeaponRack) baseController.ShowWeaponRack();
-            else baseController.ShowSkillTree();
+            else if(stationType==BaseStationType.SkillTree)baseController.ShowSkillTree();
+            else baseController.Visit(stationType);
         }
 
         private void OnDisable()

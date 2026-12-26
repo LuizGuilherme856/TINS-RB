@@ -133,7 +133,7 @@ public class CameraController : MonoBehaviour
     {
         shaking = true;
         shakeVector = direction;
-        shakeMag = magnitude;
+        shakeMag = magnitude * TINS.Campaign.CampaignAccess.Shake;
         shakeTimeEnd = Time.time + length;
     }
 

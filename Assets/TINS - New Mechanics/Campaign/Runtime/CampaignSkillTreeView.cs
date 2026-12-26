@@ -75,9 +75,36 @@ namespace TINS.Campaign
             BindButton(centerTreeButton, CenterTree);
             status = string.Empty;
             if (treeScrollRect == null) treeScrollRect = GetComponentInChildren<CampaignSkillTreeScroll>(true);
+            BindSpecializations();
             PrepareFlashBranches();
             Refresh();
             CenterTree();
+        }
+
+        // Also works in scenes authored before the five specialization nodes existed.
+        private void BindSpecializations()
+        {
+            if (!treeScrollRect || connections.Length==0 || !connections[0])return;
+            foreach(var skill in catalog.skills)
+            {
+                if (!skill || !skill.id.StartsWith("mastery-",StringComparison.Ordinal) ||
+                    Array.Exists(nodes,n=>n && n.SkillId==skill.id))continue;
+                var from=Array.Find(nodes,n=>n && n.SkillId==skill.prerequisites[0].skill.id);
+                if (!from)continue;
+                var node=Instantiate(from,from.transform.parent);
+                node.name=skill.id;
+                node.SetSkill(skill);
+                ((RectTransform)node.transform).anchoredPosition=skill.editorPosition;
+                treeScrollRect.Include(skill.editorPosition);
+                Array.Resize(ref nodes,nodes.Length+1);
+                nodes[nodes.Length-1]=node;
+                var line=Instantiate(connections[0],connections[0].transform.parent);
+                line.name=from.SkillId+" to "+skill.id;
+                line.transform.SetAsFirstSibling();
+                line.Configure(from,node);
+                Array.Resize(ref connections,connections.Length+1);
+                connections[connections.Length-1]=line;
+            }
         }
 
         private void PrepareFlashBranches()
@@ -320,7 +347,7 @@ namespace TINS.Campaign
             {
                 var chances = new List<string>();
                 foreach (var planet in catalog.planets)
-                    if (planet != null && planet.AvailableInDemo)
+                    if (planet != null && planet.AvailableInEdition)
                         chances.Add($"{planet.displayName}   {planet.SoulChance(current.x) * 100f:0.#}%");
                 return string.Join("\n", chances);
             }
@@ -337,8 +364,14 @@ namespace TINS.Campaign
         {
             switch (skill.effectType)
             {
+                case CampaignSkillEffectType.ChainFlash:
+                case CampaignSkillEffectType.RailShot:
+                case CampaignSkillEffectType.SoulBurst:
+                case CampaignSkillEffectType.SolarWake:
+                case CampaignSkillEffectType.Sanctuary:
+                    return primary>0 ? "1 / 1" : "0 / 1";
                 case CampaignSkillEffectType.FurnaceRepair:
-                    return primary > 0 ? CampaignCatalog.ResourceIcon("almas") + (11 - Mathf.RoundToInt(primary)) + " / ♥" : "—";
+                    return primary > 0 ? CampaignText.Format("skill.tree.repair-cost", CampaignCatalog.ResourceIcon("almas") + (11 - Mathf.RoundToInt(primary))) : "—";
                 case CampaignSkillEffectType.GunDamage: return CampaignText.Format("skill.tree.view.damage", primary * 100f);
                 case CampaignSkillEffectType.FlashRepulsion: return CampaignText.Format("skill.tree.view.units.s.radius", primary, secondary);
                 case CampaignSkillEffectType.FlashConePush: return CampaignText.Format("skill.tree.view.units.s.max.push", primary);

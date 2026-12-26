@@ -36,6 +36,13 @@ namespace TINS.Campaign
             UpdatePanSpace();
         }
 
+        internal void Include(Vector2 p)
+        {
+            Vector2 padding=new Vector2(140,160);
+            graphBounds=Rect.MinMaxRect(Mathf.Min(graphBounds.xMin,p.x-padding.x), Mathf.Min(graphBounds.yMin,p.y-padding.y),
+                Mathf.Max(graphBounds.xMax,p.x+padding.x),Mathf.Max(graphBounds.yMax,p.y+padding.y));
+        }
+
         public void CenterGraph() => CenterGraph(graphBounds);
 
         public void CenterGraph(Rect visibleBounds)

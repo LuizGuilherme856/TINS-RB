@@ -26,8 +26,10 @@ namespace TINS.Campaign
         internal bool Running => isActiveAndEnabled && mission && !mission.IsResolved && mission.FurnaceReady &&
             !CampaignMissionVignette.IsLoading && !CampaignJourneyPopup.IsOpen && Time.timeScale > 0f;
 
-        internal void Initialize(CampaignMissionRuntime owner, KeplerTerrain ground, Transform hero)
+        private int stage;
+        internal void Initialize(CampaignMissionRuntime owner, KeplerTerrain ground, Transform hero, int victories = 1)
         {
+            stage = victories;
             mission = owner;
             terrain = ground;
             player = hero;
@@ -53,7 +55,7 @@ namespace TINS.Campaign
             renderer.sortingOrder = 2;
             var shaderForIce = Shader.Find("Sprites/Default");
             if (shaderForIce) renderer.sharedMaterial = skidMaterial = new Material(shaderForIce);
-            BeginCalm(14f);
+            BeginCalm(stage == 3 ? 6f : 14f);
             var shader = Resources.Load<Shader>("Geada/KeplerSnow");
             if (!shader)
             {
@@ -81,12 +83,12 @@ namespace TINS.Campaign
 
         private void FixedUpdate()
         {
-            if (!Running) return;
+            if (!Running || stage == 0) return;
             clock += Time.fixedDeltaTime;
             if (clock <= 0f) return;
             if (clock >= Warning + Gale + Recovery)
             {
-                BeginCalm(random.Next(21, 30));
+                BeginCalm(stage == 3 ? random.Next(8, 13) : random.Next(21, 30));
                 return;
             }
 

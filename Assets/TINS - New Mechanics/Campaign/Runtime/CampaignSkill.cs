@@ -31,7 +31,9 @@ namespace TINS.Campaign
         FlashConePush,
         GunDamage,
         FurnaceRepair,
-        SuperCritical
+        SuperCritical,
+        ChainFlash, RailShot, SoulBurst, SolarWake, Sanctuary,
+        Ricochet, Supernova, Overdrive
     }
 
     [Serializable]

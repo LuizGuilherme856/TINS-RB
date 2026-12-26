@@ -7,7 +7,7 @@ using UnityEngine.UI;
 
 namespace TINS.Campaign
 {
-    public sealed class CampaignBaseController : MonoBehaviour
+    public sealed partial class CampaignBaseController : MonoBehaviour
     {
         public static CampaignBaseController Active { get; private set; }
         public event Action<int> SoulsChanged;
@@ -106,6 +106,9 @@ namespace TINS.Campaign
             CampaignSoundscape.Bind(playerInput);
             if (campaignSkillTree == null && skillPanel != null)
                 campaignSkillTree = skillPanel.GetComponent<CampaignSkillTreeView>();
+            var boardAnchor=System.Array.Find(FindObjectsByType<BaseStationInteractable>(FindObjectsSortMode.None),
+                s=>s.StationType==BaseStationType.MissionBoard);
+            if(boardAnchor)ShipFittings.Install(this,boardAnchor.transform.position);
             stations = FindObjectsByType<BaseStationInteractable>(FindObjectsSortMode.None);
             shipJourney = new CampaignShipJourney(this, stations, playerInput, statusLabel, controlGlyphs);
             if (playerInput && profile.planetProgress.Exists(p => p != null && p.rescued))
@@ -146,6 +149,7 @@ namespace TINS.Campaign
             Refresh();
             if (mainMenu != null)
                 mainMenu.Bind(ClosePanels, () => OpenFromMenu(ShowMissionBoard));
+            StartHomecoming(boardAnchor);
             if (CampaignTravel.ReturnResult != null)
             {
                 var result = CampaignTravel.ReturnResult;
@@ -157,7 +161,8 @@ namespace TINS.Campaign
                 {
                     playerInput?.SetPauseInputBlocked(false);
                     HidePanels();
-                    if (profile.IsPurified(catalog.GetPlanet("velaria")) && profile.IsPurified(catalog.GetPlanet("nivora")))
+                    Broadcast(result);
+                    if (!CampaignPanel.Blocking && profile.IsPurified(catalog.GetPlanet("velaria")) && profile.IsPurified(catalog.GetPlanet("nivora")))
                         CampaignJourneyPopup.Show(profile, "choose-route");
 
                 });
@@ -271,6 +276,8 @@ namespace TINS.Campaign
 
         private void Update()
         {
+            GreetOrange();
+            if(reunion){pauseRequested=false;return;}
             if (mainMenu && (mainMenu.ShipSettingsActive || mainMenu.ClosedSettingsFrame == Time.frameCount))
             {
                 pauseRequested = false;
@@ -280,8 +287,10 @@ namespace TINS.Campaign
             pauseRequested = false;
             crew?.Tick(currentPanel == Panel.None && !launchingMission && !CampaignInterface.Switching &&
                 !CampaignMissionVignette.IsLoading && !CampaignJourneyPopup.IsOpen &&
-                !CampaignControlMenu.Blocking && !AchievementMenu.Blocking, ref pause);
-            if (CampaignControlMenu.Blocking || AchievementMenu.Blocking) return;
+                !CampaignPanel.Blocking && !CampaignControlMenu.Blocking && !AchievementMenu.Blocking, ref pause);
+            if (profile!=null && !launchingMission && !CampaignMissionVignette.IsLoading)
+                profile.logbook.aboard+=Time.unscaledDeltaTime;
+            if (CampaignPanel.Blocking || CampaignControlMenu.Blocking || AchievementMenu.Blocking) return;
             shipCats?.Tick(currentPanel == Panel.None && !launchingMission && !CampaignInterface.Switching &&
                 !CampaignMissionVignette.IsLoading && !CampaignJourneyPopup.IsOpen, nearbyStation != null);
             if (launchingMission || CampaignInterface.Switching || CampaignMissionVignette.IsLoading || CampaignJourneyPopup.IsOpen || currentPanel == Panel.Results) return;
@@ -389,6 +398,9 @@ namespace TINS.Campaign
                         {
                             BaseStationType.MissionBoard => CampaignText.Get("base.controller.mission.station"),
                             BaseStationType.WeaponRack => CampaignText.Get("base.controller.armory"),
+                            BaseStationType.Archive => CampaignText.Get("ship.archive"),
+                            BaseStationType.Lab => CampaignText.Get("ship.lab"),
+                            BaseStationType.Shelter => CampaignText.Get("ship.shelter"),
                             _ => CampaignText.Get("base.controller.skills")
                         });
             }
@@ -397,7 +409,8 @@ namespace TINS.Campaign
 
         private void InteractWithNearestStation()
         {
-            if (!isActiveAndEnabled || launchingMission || CampaignJourneyPopup.IsOpen) return;
+            if (!isActiveAndEnabled || launchingMission || CampaignPanel.Blocking || CampaignJourneyPopup.IsOpen) return;
+            if (PetOrange() || reunion) return;
             UpdateNearbyStation();
             if (currentPanel != Panel.None || CampaignInterface.Switching || CampaignMissionVignette.IsLoading) return;
             if (!nearbyStation)
@@ -411,7 +424,7 @@ namespace TINS.Campaign
             CampaignInterface.SwitchPanel(() =>
             {
                 if (station) station.Open();
-                if (currentPanel == Panel.None && !launchingMission) SetPlayerPaused(false);
+                if (currentPanel == Panel.None && !launchingMission && !CampaignPanel.Blocking) SetPlayerPaused(false);
             });
         }
 
@@ -577,15 +590,26 @@ namespace TINS.Campaign
                 return;
             }
 
+            if (!SaveBeforeFlight()) return;
             launchingMission = true;
             CampaignAudio.Request(CampaignCue.MissionStart);
             SetPlayerPaused(true);
             playerInput?.SetPauseInputBlocked(true);
             EventSystem.current?.SetSelectedGameObject(null);
-            CampaignTravel.QueueMission(planet.id);
+            CampaignTravel.QueueMission(planet.id,requestedMode);
             int stage = CampaignPlanetRotation.StageFor(profile.MissionsOn(planet.id), planet.missionsToPurify);
             TMP_FontAsset font = statusLabel != null ? statusLabel.font : null;
             CampaignMissionVignette.LoadMission(flightAssets, planet.id, destination, stage, font, OnMissionLoadFailed);
+        }
+
+        private bool SaveBeforeFlight()
+        {
+            // Persist time aboard and ship purchases before a fresh mission reads the profile.
+            if (profile.Save()) return true;
+            CampaignAudio.Request(CampaignCue.Error);
+            statusMessage = CampaignText.Get("save.error");
+            Refresh();
+            return false;
         }
 
         private void OnMissionLoadFailed()
@@ -658,9 +682,16 @@ namespace TINS.Campaign
             Refresh();
         }
 
+        private int lastSoulBalance = -1;
+
         private void Refresh()
         {
             if (profile == null || catalog == null) return;
+            if (lastSoulBalance != profile.souls)
+            {
+                lastSoulBalance = profile.souls;
+                SoulsChanged?.Invoke(lastSoulBalance);
+            }
             bool hideBaseHud = currentPanel != Panel.None;
             string souls = CampaignCatalog.SoulBalance(profile.souls);
             string resources = CampaignCatalog.MaterialBalances(profile);

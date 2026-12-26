@@ -234,10 +234,17 @@ namespace TINS.Campaign
 
         private void ResetBindings()
         {
-            if (pending != null || Time.unscaledTime < finishAt) return;
-            foreach (var row in rows) Assign(row, row.original);
-            if (CampaignText.CanSavePreference) PlayerPrefs.Save();
-            Refresh();
+            if (pending != null || Time.unscaledTime < finishAt || CampaignPanel.Blocking) return;
+            var dialog=CampaignPanel.Open(Text("reset"),width:760,height:430);
+            dialog.Label(CampaignText.Get("access.reset"),31,24,104);
+            dialog.Choice(CampaignText.Get("main.menu.cancel"),-61,dialog.Close,primary:true);
+            dialog.Choice(Text("reset"),-126,()=>
+            {
+                foreach (var row in rows) Assign(row, row.original);
+                if (CampaignText.CanSavePreference) PlayerPrefs.Save();
+                dialog.Close();
+                Refresh();
+            });
         }
 
         private void EndCapture()
@@ -256,6 +263,7 @@ namespace TINS.Campaign
 
         private void Update()
         {
+            if (CampaignPanel.Blocking) return;
             if (CampaignControls.Revision != revision) Refresh();
             var pad = Gamepad.current;
             bool escape = Keyboard.current?.escapeKey.wasPressedThisFrame == true;

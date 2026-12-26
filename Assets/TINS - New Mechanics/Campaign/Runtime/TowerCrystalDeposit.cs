@@ -137,6 +137,7 @@ public sealed class TowerCrystalDeposit : MonoBehaviour
 
             if (CampaignMissionRuntime.Active?.IsResolved == true) break;
             SoulsDelivered++;
+            CampaignMissionRuntime.Active?.OnSoulArrival(SoulsDelivered);
             HealTowerWithSoul();
             int deliveredCount = delivered + 1;
             TowerAudioFeedbacks.Instance?.PlayCrystalDeposit(deliveredCount);

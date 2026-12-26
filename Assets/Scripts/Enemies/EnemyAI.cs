@@ -147,6 +147,11 @@ public class EnemyAI : MonoBehaviour
             }
             desiredDirection = CampaignCityRoutes.Direction(myRigidbody.position, target);
             walkSpeed = GetWalkSpeed() * CampaignCombatRules.EnemySpeedMultiplier * towerLightSpeedMultiplier;
+            if (enemyHealth && enemyHealth.Variant && enemyHealth.Variant.enabled)
+            {
+                desiredDirection = enemyHealth.Variant.Steer(desiredDirection);
+                walkSpeed *= enemyHealth.Variant.Speed;
+            }
             if (currentStatusEffect == StatusEffect.Concussion) walkSpeed *= 0.2f;
             float mass = myRigidbody.mass;
             Vector2 drive = desiredDirection * walkSpeed * Time.fixedDeltaTime * mass;

@@ -7,8 +7,7 @@ namespace TINS.Campaign
     [Serializable]
     public sealed class CampaignPlanet
     {
-        public static bool IsDemoDestination(string planetId) => planetId == "velaria" || planetId == "nivora";
-        public bool AvailableInDemo => IsDemoDestination(id);
+        public bool AvailableInEdition => CampaignEdition.Includes(id);
         public string id;
         public string displayName;
         [TextArea] public string description;

@@ -17,9 +17,13 @@ namespace TINS.Campaign
         {
             internal readonly CampaignSkill skill;
             internal readonly float amount;
+            internal readonly Effect type;
+            internal readonly string text;
 
-            internal Offer(CampaignSkill skill, float amount)
+            internal Offer(CampaignSkill skill, float amount, Effect? effect=null, string key=null)
             {
+                type = effect ?? skill.effectType;
+                text = key;
                 this.skill = skill;
                 this.amount = amount;
             }
@@ -46,10 +50,19 @@ namespace TINS.Campaign
             Add(Effect.DoubleTap, .35f);
             Add(Effect.MovementSpeed, .20f);
             Add(Effect.CrystalMagnet, 2f);
+            Extra(Effect.Ricochet,1,Effect.DoubleTap,"ricochet");
+            Extra(Effect.Overdrive,.4f,Effect.GunDamage,"overdrive");
             if (hasFlash)
             {
                 Add(Effect.FlashDuration, .50f);
                 Add(Effect.FlashConePush, 8f);
+                Extra(Effect.Supernova,1,Effect.FlashArea,"supernova");
+            }
+
+            void Extra(Effect effect, float amount, Effect image, string key)
+            {
+                var icon = Array.Find(catalog.skills,s=>s && s.effectType==image);
+                if(icon)pool.Add(new Offer(icon,amount,effect,"bonus."+key));
             }
 
             void Add(Effect effect, float amount)
@@ -111,6 +124,9 @@ namespace TINS.Campaign
             CampaignAudio.Request(CampaignCue.Popup);
         }
 
+#if TINS_AUTOMATED
+        internal void VerifyPick()=>Pick(0);
+#endif
         private void Pick(int index)
         {
             if (!overlay || Time.unscaledTime < readyAt) return;
@@ -118,7 +134,7 @@ namespace TINS.Campaign
             pool.RemoveAt(index);
             count++;
             nextChoiceAt = Time.time + 1.5f;
-            apply(offer.skill.effectType, offer.amount);
+            apply(offer.type, offer.amount);
             Close();
             CampaignMissionRuntime.Active?.ResumeAfterUpgrade();
         }
@@ -163,7 +179,7 @@ namespace TINS.Campaign
             {
                 int index = i;
                 Offer offer = pool[i];
-                var card = Layer(root, offer.skill.id, T.surface);
+                var card = Layer(root, offer.text ?? offer.skill.id, T.surface);
                 Place(card.rectTransform, Center, (i - 1) * 354, -99, 330, 306);
                 cards[i] = card.rectTransform;
                 cards[i].localScale = Vector3.one * .6f;
@@ -183,8 +199,8 @@ namespace TINS.Campaign
                 Place(icon.rectTransform, Center, 0, 75, 82, 82);
                 icon.sprite = offer.skill.icon;
                 icon.preserveAspect = true;
-                Label(card.transform, "Name", offer.skill.DisplayName, 3, 298, 56, 26, T.ink);
-                Label(card.transform, "Bonus", CampaignSkillTreeView.FormatEffectValue(offer.skill, offer.amount, 0),
+                Label(card.transform, "Name", offer.text==null ? offer.skill.DisplayName : CampaignText.Get(offer.text), 3, 298, 56, 26, T.ink);
+                Label(card.transform, "Bonus", offer.text==null ? CampaignSkillTreeView.FormatEffectValue(offer.skill, offer.amount, 0) : CampaignText.Get(offer.text+".info"),
                     -52, 288, 62, 23, T.light);
                 shortcuts[i] = Label(card.transform, "Key", "", -111, 220, 42, 21, T.gold);
                 shortcuts[i].spriteAsset = CampaignControls.Icons;

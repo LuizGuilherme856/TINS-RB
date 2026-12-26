@@ -106,6 +106,9 @@ namespace TINS.Campaign
             text.fontStyle = FontStyles.Normal;
             text.characterSpacing = 0;
             text.color = color ?? T.ink;
+            if (Application.isPlaying && CampaignAccess.Larger && size < 35f) size *= 1.18f;
+            if (Application.isPlaying && CampaignAccess.Contrast && text.color.grayscale > .42f)
+                text.color = Color.Lerp(text.color, new Color(1,1,1,text.color.a), .65f);
             text.enableAutoSizing = true;
             text.fontSizeMax = size;
             text.fontSizeMin = Mathf.Min(size, Mathf.Max(12f,size * .72f));

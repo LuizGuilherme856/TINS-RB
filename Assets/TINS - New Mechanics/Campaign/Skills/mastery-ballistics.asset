@@ -1,0 +1,53 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ed65e19dff4b52b46a911c9102a7a5c1, type: 3}
+  m_Name: mastery-ballistics
+  m_EditorClassIdentifier: Assembly-CSharp::TINS.Campaign.CampaignSkill
+  id: mastery-ballistics
+  displayName: mastery-ballistics
+  englishName: 
+  englishDescription: 
+  description: 
+  icon: {fileID: -1250704754, guid: 9ed87a1e0ff8e8b49a52692b3fc16558, type: 3}
+  maximumRank: 1
+  soulCost: 450
+  unlockCost: 0
+  soulCostGrowth: 1.75
+  soulCostsByRank: 
+  requiresFlash: 0
+  requiredResourceId: poeira-solar
+  requiredResourceAmount: 2
+  resourceStartsAtRank: 1
+  resourceCostGrowth: 1.4
+  resourceCostsByRank: 
+  laterResourceId: 
+  laterResourceStartsAtRank: 5
+  laterResourceAmount: 0
+  unlockedWeapon: {fileID: 0}
+  unlockedWeaponResourcePath: 
+  effectType: 28
+  effectPerRank: 1
+  secondaryEffectPerRank: 0
+  effectPrefab: {fileID: 0}
+  orbitalEffect: {fileID: 0}
+  effectStartsAtRank: 1
+  visibleAtStart: 0
+  requireAllRevealPrerequisites: 1
+  requireAllPrerequisites: 1
+  revealPrerequisites:
+  - skill: {fileID: 11400000, guid: 391f8d9706009a44ea9c06307c806dec, type: 2}
+    minimumRank: 1
+  prerequisites:
+  - skill: {fileID: 11400000, guid: 391f8d9706009a44ea9c06307c806dec, type: 2}
+    minimumRank: 1
+  exclusiveWith: []
+  editorPosition: {x: 892, y: 245}

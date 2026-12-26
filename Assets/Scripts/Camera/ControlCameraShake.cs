@@ -32,7 +32,8 @@ public class ControlCameraShake : MonoBehaviour
     /// <param name="magnitude"></param>
     public void TriggerCameraShake(float angle, float magnitude)
     {
-        magnitude *= cameraShakeMultyplier_Chumbado;
+        magnitude *= cameraShakeMultyplier_Chumbado * TINS.Campaign.CampaignAccess.Shake;
+        if (Mathf.Approximately(magnitude, 0f)) return;
 
         angle *= Mathf.Deg2Rad;
 

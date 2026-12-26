@@ -38,7 +38,7 @@ public sealed class BeamMeleeAttack : MonoBehaviour
         public float lightIntensity;
         public float lightInnerRadius;
         public readonly HashSet<EnemyHealth> repelledEnemies = new();
-        public bool playedGrunt;
+        public bool playedGrunt, supernova;
     }
 
     private void Awake()
@@ -222,7 +222,7 @@ public sealed class BeamMeleeAttack : MonoBehaviour
         {
             beam.coneLight.pointLightOuterRadius = beam.reach;
             beam.coneLight.pointLightInnerRadius = beam.lightInnerRadius * rangeFraction;
-            beam.coneLight.intensity = beam.lightIntensity * fade * Mathf.Lerp(1.25f, 1f, travel);
+            beam.coneLight.intensity = beam.lightIntensity * fade * Mathf.Lerp(1.25f, 1f, travel) * TINS.Campaign.CampaignAccess.Flash;
             Transform lightTransform = beam.coneLight.transform;
             // URP 2D point-light arcs are authored along local +Y; the beam sprite
             // uses local +X, so compensate by 90 degrees to keep them aligned.
@@ -244,6 +244,7 @@ public sealed class BeamMeleeAttack : MonoBehaviour
         filter.SetLayerMask(Physics2D.DefaultRaycastLayers);
         Physics2D.OverlapCircle(origin, range, filter, coneOverlaps);
         float halfAngle = beam.coneAngle * 0.5f;
+        CampaignMissionRuntime.Active?.Task?.Flash(origin,direction,range,halfAngle);
         float peakPush = CampaignMissionRuntime.Active?.SkillEffect(CampaignSkillEffectType.FlashConePush).x ?? 0f;
         foreach (Collider2D hit in coneOverlaps)
         {
@@ -256,6 +257,13 @@ public sealed class BeamMeleeAttack : MonoBehaviour
             bool colliderInCone = closestOffset.sqrMagnitude <= range * range && Vector2.Angle(direction, closestOffset) <= halfAngle;
             // Flash concussion is guaranteed on a cone hit, including against status-immune enemies.
             if (!centerInCone && !colliderInCone) continue;
+            var mission=CampaignMissionRuntime.Active;
+            if(!beam.supernova && mission && mission.Has(CampaignSkillEffectType.Supernova))
+            {
+                beam.supernova=true;
+                mission.Pulse(enemy.transform.position,2.8f,new Color(1f,.6f,.24f),.4f,.45f);
+                if(enemy.currentHealth<=0)continue;
+            }
             bool wasStunned = enemy.IsCampaignFlashStunned;
             enemy.ApplyCampaignFlashStun(FlashData.Shared.stunDuration * campaignDurationMultiplier);
             if (!wasStunned && enemy.IsCampaignFlashStunned)

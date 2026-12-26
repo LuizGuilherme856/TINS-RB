@@ -141,7 +141,9 @@ namespace TINS.Campaign
                 if (!profile.IntroVictoryClaimed && destination != null) mapViewport?.Focus(destination.PlanetArt.rectTransform);
                 else mapViewport?.FitOverview();
             }
-            Select(destination != null ? destination.Button : closeButton);
+            if (routeChart && routeChart.SunButton && routeChart.SunButton.gameObject.activeInHierarchy)
+                Select(routeChart.SunButton);
+            else Select(destination != null ? destination.Button : closeButton);
             routeReveal = StartCoroutine(RevealNewRoutes());
 
         }
@@ -245,7 +247,7 @@ namespace TINS.Campaign
                 CampaignPlanet planet = catalog.planets[i];
                 if (planet == null) continue;
                 bool isPurified = profile.IsPurified(planet);
-                if (planet.AvailableInDemo)
+                if (planet.AvailableInEdition)
                 {
                     playableCount++;
                     if (isPurified) purifiedCount++;
@@ -267,15 +269,16 @@ namespace TINS.Campaign
 
             if (campaignProgress != null)
                 campaignProgress.text = CampaignText.Format("planet.navigation.planets.purified", purifiedCount, playableCount);
-            // The demo completes after Kepler. Restoring the sun still requires the full campaign.
             bool allPurified = Array.TrueForAll(catalog.planets, p => p != null && profile.IsPurified(p));
             if (mapHint != null)
                 mapHint.text = !profile.IntroVictoryClaimed && firstAvailable != null ? CampaignText.Format("planet.navigation.first.light", firstAvailable.displayName)
-                    : purifiedCount == playableCount ? CampaignText.Get("planet.navigation.demo.complete.thank.you.for.playing")
+                    : CampaignEdition.Demo && purifiedCount == playableCount ? CampaignText.Get("planet.navigation.demo.complete.thank.you.for.playing")
                     : availableCount > 1 ? CampaignText.Format("planet.navigation.routes.open.choose.a.mission", availableCount)
                     : firstAvailable != null ? CampaignText.Format("planet.navigation.route.open.to", firstAvailable.displayName)
                     : CampaignText.Get("planet.navigation.no.routes.available");
-            routeChart?.ShowSun(allPurified);
+            bool solar=allPurified && !CampaignEdition.Demo && !profile.logbook.sunFreed;
+            if(mapHint && allPurified)mapHint.text=CampaignText.Get(solar?"final.ready":"planet.map.graphic.sun.restored");
+            routeChart?.ShowSun(profile.logbook.sunFreed,solar,()=>CampaignBaseController.Active?.LaunchSun());
         }
 
         private Color DestinationColor(CampaignDestinationState state)
@@ -287,7 +290,7 @@ namespace TINS.Campaign
             if (index < 0 || selectedIndex >= 0) return;
 
             CampaignPlanet planet = catalog.planets[index];
-            if (!planet.AvailableInDemo)
+            if (!planet.AvailableInEdition)
             {
                 CampaignAudio.Request(CampaignCue.Error);
                 if (mapHint) mapHint.text = CampaignText.Format("planet.navigation.is.not.available.in.the.demo", planet.displayName);
@@ -335,6 +338,13 @@ namespace TINS.Campaign
             planetName.text = planet.displayName;
             bool intro = !profile.IntroVictoryClaimed && planet.id == "velaria";
             description.text = intro ? CampaignText.Get("planet.intro.description") : CampaignText.Find("planet." + planet.id + ".description") ?? planet.description;
+            if (!intro)
+            {
+                var objective = ExpeditionTask.For(planet.id,profile.MissionsOn(planet.id));
+                description.text = "<color=#87E3D5>" + ExpeditionTask.Description(objective) + "</color>\n" + description.text;
+                description.enableAutoSizing = true;
+                description.fontSizeMin = 15;
+            }
             int minimum = intro ? CampaignProfile.IntroVictoryBonus + CampaignMissionTutorial.SoulGoal : planet.victorySouls;
             rewards.text = CampaignCatalog.Amount("almas", minimum) + "     " +
                 (intro ? "" : CampaignCatalog.Amount(planet.rewardResourceId, planet.rewardPerMission));

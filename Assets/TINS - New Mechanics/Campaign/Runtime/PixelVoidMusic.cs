@@ -35,7 +35,7 @@ namespace TINS.Campaign
         // Both load the same autoplay sources, but only the host starts the new stems.
         internal static void StopLegacyTrack(CampaignMissionRuntime runtime, CampaignCatalog catalog)
         {
-            if (!catalog || !catalog.missionMixer || runtime.Planet.id is not ("velaria" or "nivora")) return;
+            if (!catalog || !catalog.missionMixer || !CampaignEdition.Includes(runtime.Planet.id)) return;
             var groups = catalog.missionMixer.audioMixer.FindMatchingGroups("Music");
             if (groups.Length == 0) return;
             foreach (var source in FindObjectsByType<AudioSource>(FindObjectsSortMode.None))
@@ -51,8 +51,8 @@ namespace TINS.Campaign
         {
             string soundtrack = runtime.Planet.id switch
             {
-                "velaria" => "PixelVoid",
-                "nivora" => "VoidCircuit",
+                "velaria" or "asterim" or "dorsalia" => "PixelVoid",
+                "nivora" or "marevia" or "varkora" or "sun" => "VoidCircuit",
                 _ => null
             };
             if (soundtrack == null) return null;
@@ -151,7 +151,9 @@ namespace TINS.Campaign
                 return;
             }
 
-            bool paused = Time.timeScale <= 0f || CampaignJourneyPopup.IsOpen;
+            bool paused = AvenueLink.SeparateAudio && mission.Duo
+                ? mission.Duo.WaitingForHost
+                : Time.timeScale <= 0f || CampaignJourneyPopup.IsOpen;
             if (!finished && !paused && !loading)
             {
                 if (Time.unscaledTime >= nextScan)

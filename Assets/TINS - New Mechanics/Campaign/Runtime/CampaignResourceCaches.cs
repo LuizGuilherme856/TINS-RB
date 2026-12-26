@@ -32,6 +32,15 @@ namespace TINS.Campaign
 
         public int Collected { get; private set; }
         internal int Opened { get; private set; }
+        internal int Count => allCaches.Count;
+        internal Vector2? Closest(Vector2 point)
+        {
+            Vector2? result=null;
+            foreach (var item in remaining)
+                if (item && (!result.HasValue || ((Vector2)item.transform.position-point).sqrMagnitude < (result.Value-point).sqrMagnitude))
+                    result=item.transform.position;
+            return result;
+        }
         public bool Busy => activeCache != null || hideResultAt > 0f;
 
         public CampaignResourceCaches(Transform parent, Vector2 center, CampaignPlanet planet, Sprite depletedSprite,
@@ -279,6 +288,14 @@ namespace TINS.Campaign
                 (position - playerPosition).sqrMagnitude <= interactionRadius * interactionRadius;
         }
 
+#if TINS_AUTOMATED
+        internal void VerifyLoot()
+        {
+            if(remaining.Count==0 || Opened>=2)return;
+            activeCache=remaining[0];stage=stageCount=1;
+            ResolveTiming(new SkillCheckBar.SkillCheckResult{hitTarget=true,accuracy=1});
+        }
+#endif
         private void ResolveTiming(SkillCheckBar.SkillCheckResult result)
         {
             if (!activeCache) return; // The rescue can also own the shared timing bar.

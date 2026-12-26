@@ -93,7 +93,7 @@ namespace TINS.Campaign
             if (caption != null) caption.fontSize = Mathf.Clamp(15f / zoom, captionSize, 27f);
             if (statusLabel != null)
             {
-                bool hiddenRoute = !CampaignPlanet.IsDemoDestination(planetId);
+                bool hiddenRoute = !CampaignEdition.Includes(planetId);
                 statusLabel.enabled = hiddenRoute || zoom >= .7f;
                 if (hiddenRoute) statusLabel.fontSizeMax = Mathf.Clamp(13f / zoom, 16f, 22f);
             }
@@ -108,8 +108,8 @@ namespace TINS.Campaign
             planetArt.color = state == CampaignDestinationState.Locked ? new Color32(203, 206, 227, 255) : Color.white;
             if (statusLabel == null) return;
 
-            statusLabel.color = CampaignPlanet.IsDemoDestination(planetId) ? tint : UIChrome.T.secondary;
-            statusLabel.text = !CampaignPlanet.IsDemoDestination(planetId)
+            statusLabel.color = CampaignEdition.Includes(planetId) ? tint : UIChrome.T.secondary;
+            statusLabel.text = !CampaignEdition.Includes(planetId)
                 ? CampaignText.Get("planet.marker.not.in.demo") : state switch
             {
                 CampaignDestinationState.Locked => CampaignText.Get("planet.marker.locked"),

@@ -12,18 +12,18 @@ public sealed class EnemySpawnManager : MonoBehaviour
     [SerializeField] private GameObject enemyPrefab;
     [SerializeField] private GameObject elitePrefab;
     [SerializeField] private Transform[] spawnPoints;
-    [SerializeField] protected List<Transform> validSpawnPoints = new List<Transform>();
+    [SerializeField] private List<Transform> validSpawnPoints = new List<Transform>();
     [SerializeField] private Transform spawnPoint;
     [Min(1)] [SerializeField] private int maxInactive = 20;
 
     [Header("Adaptive wave balancing")]
-    [SerializeField, Range(0f, 100f)] protected float elitePercentege;
-    [SerializeField, Min(0f)] protected float mulMaxEnemies = 1f;
-    [SerializeField, Min(0.01f)] protected float divSpawnInterval = 15f;
-    [SerializeField, Min(0.1f)] protected float spawnInterval = 3f;
+    [SerializeField, Range(0f, 100f)] private float elitePercentege;
+    [SerializeField, Min(0f)] private float mulMaxEnemies = 1f;
+    [SerializeField, Min(0.01f)] private float divSpawnInterval = 15f;
+    [SerializeField, Min(0.1f)] private float spawnInterval = 3f;
     [FormerlySerializedAs("maxActiveEnemies")]
-    [SerializeField, Min(1)] protected int maxEnemies = 5;
-    [SerializeField, Min(1)] protected int limitOfActiveEnemies = 15;
+    [SerializeField, Min(1)] private int maxEnemies = 5;
+    [SerializeField, Min(1)] private int limitOfActiveEnemies = 15;
 
     [Header("Light radius")]
     public Transform centerLocation;
@@ -552,7 +552,7 @@ public sealed class EnemySpawnManager : MonoBehaviour
         return offset.y >= 0f ? Vector2Int.up : Vector2Int.down;
     }
 
-    protected Transform GetRandomValidSpawnSpot(Vector2Int direction = default)
+    private Transform GetRandomValidSpawnSpot(Vector2Int direction = default)
     {
         validSpawnPoints.Clear();
         Transform nearest = null;
@@ -635,7 +635,7 @@ public sealed class EnemySpawnManager : MonoBehaviour
     }
 
     /// <summary>A valid spawn point is beyond the active light boundary plus margin.</summary>
-    protected bool IsValid(Transform targetToCheck)
+    private bool IsValid(Transform targetToCheck)
     {
         if (targetToCheck == null)
             return false;

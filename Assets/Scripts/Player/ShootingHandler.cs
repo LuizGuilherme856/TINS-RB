@@ -50,8 +50,8 @@ public class ShootingHandler : MonoBehaviour
     {
         if(controlCameraShake == null)
         {
-            Debug.LogWarning("ShootingHandler: ControlCameraShake não estava setado, buscando na cena...");
             controlCameraShake = Object.FindFirstObjectByType<ControlCameraShake>();
+            if (!controlCameraShake) Debug.LogWarning("ShootingHandler: ControlCameraShake missing from the scene.",this);
         }
 
         if (globalStats == null) globalStats = AssetFinder.GetGlobalStats();

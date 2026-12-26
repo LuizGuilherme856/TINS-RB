@@ -78,6 +78,8 @@ public sealed class EnsureStartingPistol : MonoBehaviour
             gunInventory.GetGuns().Add(choice.Gun);
             if (choice.Id == profile.SelectedWeaponSkillId) selected = choice.Gun;
         }
+        if(CampaignMissionRuntime.Active?.Mode==FlightMode.Weapon)
+            gunInventory.BeginCampaignLoadout(selected);
         gunInventory.EnsureStartingGunEquipped(selected);
     }
 }

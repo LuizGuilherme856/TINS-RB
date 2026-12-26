@@ -1,0 +1,48 @@
+using UnityEditor;
+using UnityEngine;
+using System.IO;
+using System.Linq;
+using System.Reflection;
+using TINS.Campaign;
+if(!Application.isBatchMode || EditorApplication.isPlayingOrWillChangePlaymode)return "Batch edit mode only";
+var c=Resources.Load<CampaignCatalog>("CampaignCatalog");
+const BindingFlags flags=BindingFlags.Static|BindingFlags.NonPublic|BindingFlags.Instance;
+string dir=Path.GetFullPath("Library/CampaignWork/Profile-"+System.Guid.NewGuid().ToString("N"));
+Directory.CreateDirectory(dir);
+string path=Path.Combine(dir,"test.json");
+var type=typeof(CampaignProfile);
+CampaignProfile Read()=> (CampaignProfile)type.GetMethod("LoadFrom",flags).Invoke(null,new object[]{path});
+bool Save(CampaignProfile p)=>(bool)type.GetMethod("SaveTo",flags).Invoke(p,new object[]{path});
+void Check(bool ok,string scenario){if(!ok)throw new System.Exception(scenario);}
+var a=new CampaignProfile {souls=11};
+Check(Save(a),"first write");
+Check(File.Exists(path+".bak"),"initial backup");
+a.souls=32;
+Check(Save(a) && Read().souls==32,"second write");
+File.WriteAllText(path+".interrupted.tmp","{}");
+Check(Read().souls==32,"torn temp must not replace primary");
+File.WriteAllText(path,"{");
+a=Read();
+Check(a.souls==11 && Save(a) && Read().souls==11,"recover backup");
+File.WriteAllText(path,"{\"version\":1000}");
+Check(!Save(Read()) && File.ReadAllText(path).Contains("1000"),"preserve file from future client");
+File.WriteAllText(path,"{\"version\":1,\"souls\":23,\"planetProgress\":[{\"planetId\":\"velaria\",\"missionsCompleted\":1,\"rescued\":true,\"catCoat\":\"Ginger\"}]}");
+a=Read();
+var pet=a.planetProgress[0];
+Check(a.souls==23 && a.IntroVictoryClaimed && pet.rescued && pet.catCoat!="Ginger" && pet.catCoat!="OrangeTabby" && pet.catName!=null && pet.personality>0,"migrate legacy cat");
+Check(!a.IsUnlocked(c,c.IndexOf("varkora")),"early Lattes");
+foreach(var id in new[]{"velaria","nivora","asterim","marevia","dorsalia","varkora"}){
+    var world=c.GetPlanet(id);
+    Check(a.IsUnlocked(c,c.IndexOf(id)),"route "+id);
+    if(id=="dorsalia")Check(!a.IsUnlocked(c,c.IndexOf("varkora")),"two prerequisites");
+    for(int i=0;i<world.missionsToPurify;i++)a.CompleteMission(world);
+    a.AddResource(world.rewardResourceId,100000);
+}
+a.souls=1000000;
+for(int pass=0;pass<24;pass++) foreach(var skill in c.skills) if(skill && a.Rank(skill.id)<skill.maximumRank) a.TryBuy(skill);
+Check(Save(a),"skill write");
+a=Read();
+var missing=c.skills.Where(s=>s && a.Rank(s.id)==0).Select(s=>s.id).ToArray();
+string result=JsonUtility.ToJson(a);
+File.WriteAllText(Path.Combine(dir,"fixture.json"),result);
+return new{dir,skills=c.skills.Length,missing,spent=1000000-a.souls,session=SessionState.GetString(CampaignProfile.PlaytestPathKey,""),journal=result.Contains("logbook"),pet=pet.catName};

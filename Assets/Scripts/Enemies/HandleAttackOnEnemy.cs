@@ -11,6 +11,7 @@ public class HandleAttackOnEnemy : MonoBehaviour
     [SerializeField] MMF_Player hitFeedback;
     [SerializeField] private AudioClip deathSound;
     private MMF_Sound hitSound;
+    private bool preparedEarlySound;
     private static int soundFrame, hitsThisFrame, deathsThisFrame;
 
     // Limit simultaneous bursts from area hits and the final purification.
@@ -47,6 +48,7 @@ public class HandleAttackOnEnemy : MonoBehaviour
             if (audible) PlayDetachedSound(hitSound.Sfx, hitSound.MinVolume);
             return;
         }
+        if (hitSound != null && hitSound.Owner == null) hitFeedback.Initialization();
         if (audible) { hitFeedback.PlayFeedbacks(); return; }
 
         // Keep the flash, particles and other feedbacks even when the audio budget is full.
@@ -65,7 +67,15 @@ public class HandleAttackOnEnemy : MonoBehaviour
     private void PlayDetachedSound(AudioClip sound, float volume)
     {
         if (!hitSound.Active || !sound) return;
-        if (hitSound.Owner == null) hitFeedback.Initialization();
+        // A purification can kill an invader in its spawn frame, before MMF_Player.Start.
+        // PreInitialization already set the owner at this point, but the sound is not ready.
+        if (!preparedEarlySound && (hitSound.Owner == null || !hitFeedback.didStart))
+        {
+            int index = hitFeedback.FeedbacksList.IndexOf(hitSound);
+            if (index < 0) return;
+            hitSound.Initialization(hitFeedback, index);
+            preparedEarlySound = true;
+        }
         var clip = hitSound.Sfx;
         var method = hitSound.PlayMethod;
         float min = hitSound.MinVolume, max = hitSound.MaxVolume;
@@ -148,6 +158,8 @@ public class HandleAttackOnEnemy : MonoBehaviour
             //Ignore instant-kill damage on enemies immune to it.
             if (_damage.critical == CriticalDamage.instaKill && enemyData.immuneToInstaKill) return;
             
+            if (!IsImmuneToTheDamage(_damageType) || enemyHealth.IsCampaignFlashStunned)
+                CampaignMissionRuntime.Active?.Deflect(enemyHealth,_momemtum,_damage.damage);
             AttackEnemy(collisionGameObject, _momemtum, _bulletStats, _damageType, _damage);
 
         }

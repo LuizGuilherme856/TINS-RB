@@ -58,7 +58,7 @@ namespace TINS.Campaign
             if (elapsed >= .28f || PurificationProgress > 0f) return 0f;
             float dip = Mathf.Clamp01(1f - elapsed / .12f);
             float echo = Mathf.Clamp01(1f - Mathf.Abs(elapsed - .19f) / .09f);
-            return .55f * dip + .26f * echo;
+            return (.55f * dip + .26f * echo) * CampaignAccess.Flash;
         }
 
         private Vector4 purificationWave;
@@ -66,7 +66,7 @@ namespace TINS.Campaign
 
         public void SetPurificationWave(float radius, float width, float strength)
         {
-            purificationWave = new Vector4(radius, width, strength, 0f);
+            purificationWave = new Vector4(radius, width, strength * CampaignAccess.Flash, 0f);
         }
 
         private SpriteRenderer overlay;
@@ -125,15 +125,27 @@ namespace TINS.Campaign
             flashTrail = null;
             ReleaseCityLighting();
             configuredPlanet = planet;
-            if (planet?.id == "nivora" && !sceneFloor && lightReveal)
+            if (!sceneFloor && lightReveal)
             {
-                var ice = KeplerTerrain.Create(victories, lightReveal.transform, darknessMaterial);
-                if (ice)
+                if (planet?.id == "nivora")
                 {
-                    iceTerrain = ice;
-                    sceneFloor = ice.Floor;
-                    sceneScenery = ice.transform;
-                    Location = ice.Location;
+                    iceTerrain = KeplerTerrain.Create(victories, lightReveal.transform, darknessMaterial);
+                    if (iceTerrain)
+                    {
+                        sceneFloor = iceTerrain.Floor;
+                        sceneScenery = iceTerrain.transform;
+                        Location = iceTerrain.Location;
+                    }
+                }
+                else if (FrontierTerrain.Supports(planet?.id))
+                {
+                    frontier = FrontierTerrain.Create(planet, lightReveal.transform, victories, darknessMaterial);
+                    sceneFloor = frontier.Floor;
+                    sceneScenery = frontier.transform;
+                    Location = frontier.Location;
+                }
+                if (sceneFloor)
+                {
                     var origin = lightReveal.transform.position;
                     const float width = 64f;
                     iceShadowMap = new Vector4(origin.x - width / 2, origin.y - width / 2, 1f / width, 1f / width);
@@ -286,11 +298,13 @@ namespace TINS.Campaign
         }
 
         private KeplerTerrain iceTerrain;
+        private FrontierTerrain frontier;
 
         private void FitToCamera()
         {
             if (targetCamera == null || !targetCamera.orthographic) return;
             if (iceTerrain) iceTerrain.ConfineView(targetCamera);
+            else if (frontier) KeplerTerrain.ConfineView(targetCamera, sceneFloor, sceneFloor.sprite.pixelsPerUnit);
             transform.SetPositionAndRotation(targetCamera.transform.position + targetCamera.transform.forward * (targetCamera.nearClipPlane + 0.02f), targetCamera.transform.rotation);
             transform.localScale = new Vector3(targetCamera.orthographicSize * 2f * targetCamera.aspect, targetCamera.orthographicSize * 2f, 1f);
         }

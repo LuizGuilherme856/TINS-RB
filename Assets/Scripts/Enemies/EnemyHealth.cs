@@ -64,6 +64,7 @@ public class EnemyHealth : MonoBehaviour
     public bool IsCampaignRepelled => Time.time < campaignRepulsionUntil;
     private bool campaignHealthScaleApplied;
     private bool campaignElite;
+    internal PlanetFoe Variant { get; set; }
     internal bool IsCampaignElite => campaignElite || (enemyData && enemyData.bossOrElite);
     public void SetCampaignElite(bool value) => campaignElite = value;
     public bool IsCampaignFlashStunned => campaignFlashStunned && campaignFlashStunTimer > 0f;
@@ -354,6 +355,7 @@ public class EnemyHealth : MonoBehaviour
 
         // Aux.Print("Health damage", showDebug);
 
+        if (CampaignCombatRules.IsCampaignMission) amount = PlanetFoe.Mitigate(this,amount);
         currentHealth -= DamageDuringFlash(amount, amplifyFlashDamage);
         if (currentHealth <= 0) //Dead.
         {
@@ -531,6 +533,7 @@ public class EnemyHealth : MonoBehaviour
         currentHealth = maxHealth = enemyData.health * waveMultiplier;
         campaignHealthScaleApplied = false;
         ApplyCampaignHealthScale();
+        CampaignMissionRuntime.Active?.SpawnVariant(this);
     }
 
     public void ApplyCampaignHealthScale()
@@ -556,7 +559,7 @@ public class EnemyHealth : MonoBehaviour
         if (!campaignFlashStunned)
         {
             campaignFlashStunned = true;
-            if (TryGetComponent(out Rigidbody2D body))
+            if (TryGetComponent(out Rigidbody2D body) && body.bodyType != RigidbodyType2D.Static)
             {
                 body.linearVelocity = Vector2.zero;
                 body.angularVelocity = 0f;
@@ -593,7 +596,9 @@ public class EnemyHealth : MonoBehaviour
             if(enemyData.giveXp) pointManager?.AddXp(enemyData.xp);
             if(enemyData.giveBloodPoints) pointManager?.AddKillPoint(lastDamageType, lastDamageWasMelee);
             hasGivenDeathPoints = true;
-            CampaignMissionRuntime.Active?.RegisterKill();
+            CampaignMissionRuntime.Active?.FlashOnKill(this);
+            CampaignMissionRuntime.Active?.RegisterKill(this);
+            if (Variant) Variant.Died();
             handleAttackOnEnemy?.PlayDeathSound();
             if (campaignElite || enemyData.bossOrElite)
                 CampaignMissionRuntime.Active?.OnEliteDefeated();

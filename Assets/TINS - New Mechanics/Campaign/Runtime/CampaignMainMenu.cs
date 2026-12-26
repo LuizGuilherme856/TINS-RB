@@ -30,7 +30,8 @@ namespace TINS.Campaign
         internal const string SettingsScene = "Settings Menu";
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        private static void ResetTitleFocus() => focusSettingsOnReturn = false;
+        private static void ResetTitleFocus() { focusSettingsOnReturn=false; EndingCredits=false; }
+        internal static bool EndingCredits;
 
         private System.Collections.IEnumerator Start()
         {
@@ -83,6 +84,7 @@ namespace TINS.Campaign
             var firstButton = focusSettingsOnReturn ? titleSettingsButton : explore;
             focusSettingsOnReturn = false;
             EventSystem.current?.SetSelectedGameObject(firstButton.gameObject);
+            if(EndingCredits){EndingCredits=false;ShowCredits(true);}
         }
 
         private void LocaleChanged(UnityEngine.Localization.Locale locale)
@@ -221,6 +223,15 @@ namespace TINS.Campaign
         private void LoadMenuScene(string scene)
         {
             if (loadingScene || CampaignInterface.Switching || CampaignMissionVignette.IsLoading) return;
+            if (scene == CampaignTravel.BaseScene && CampaignProfile.HasSavedProfile && CampaignProfile.Load().saveLocked)
+            {
+                if (CampaignPanel.Blocking) return;
+                overlay.interactable = false;
+                var warning = CampaignPanel.Open(CampaignText.Get("save.locked"), () => overlay.interactable = true, false, 810, 430);
+                warning.Label(CampaignText.Get("save.unavailable"), 12, 23, 168);
+                warning.Choice(CampaignText.Get("options.back"), -137, warning.Close, primary: true);
+                return;
+            }
             loadingScene = true;
             overlay.interactable = false;
             focusSettingsOnReturn = scene == SettingsScene;
@@ -312,7 +323,7 @@ namespace TINS.Campaign
 
         private void Update()
         {
-            if (ShipSettingsActive || CampaignControlMenu.Blocking || AchievementMenu.Blocking) return;
+            if (ShipSettingsActive || CampaignPanel.Blocking || CampaignControlMenu.Blocking || AchievementMenu.Blocking) return;
             var events = EventSystem.current;
             var pad = UnityEngine.InputSystem.Gamepad.current;
             var keyboard = UnityEngine.InputSystem.Keyboard.current;

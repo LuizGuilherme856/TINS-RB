@@ -197,6 +197,7 @@ public class GunManager : MonoBehaviour
             float angle = playerInput.GetAimAngle();
             aim.ApplyAngle(angle);
             shootingHandler.InstantiateShot(firePoint.position, angle, Ammo.Rounds);
+            if(infiniteReserveAmmo)CampaignMissionRuntime.Active?.RegisterShot();
 
             //Consume ammunition only when this weapon manager is not using infinite ammo.
             if (!infiniteAmmo)
@@ -215,7 +216,7 @@ public class GunManager : MonoBehaviour
                 }
             }
 
-            currentFireRateTimer = gunData.fireRate;
+            currentFireRateTimer = gunData.fireRate * (infiniteReserveAmmo ? CampaignMissionRuntime.Active?.FireInterval ?? 1f : 1f);
 
             //Reload automatically when the magazine is empty.
             if (!infiniteAmmo && Ammo.Rounds < 1 && (Ammo.Reserve > 0 || infiniteReserveAmmo))
@@ -242,7 +243,7 @@ public class GunManager : MonoBehaviour
         if (isShootButtonHeldDown && currentFireRateTimer <= 0 && FiresWhileHeld && !CampaignReloading)
         {
             TriggerShooting();
-            currentFireRateTimer = gunData.fireRate;
+            currentFireRateTimer = gunData.fireRate * (infiniteReserveAmmo ? CampaignMissionRuntime.Active?.FireInterval ?? 1f : 1f);
         }
         currentFireRateTimer -= Time.deltaTime;
     }

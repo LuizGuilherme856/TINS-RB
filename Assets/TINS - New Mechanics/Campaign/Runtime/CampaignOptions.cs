@@ -8,10 +8,12 @@ namespace TINS.Campaign
 {
     internal sealed class CampaignOptions : MonoBehaviour
     {
-        // A session switch. Never fill the save with artificial currency.
-        internal static bool InfiniteResources { get; private set; }
-        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        private static void ResetCheat() => InfiniteResources = false;
+        // Developer-only and disabled by default, including on development builds.
+#if UNITY_EDITOR && TINS_SANDBOX
+        internal static bool InfiniteResources => true;
+#else
+        internal static bool InfiniteResources => false;
+#endif
 
         private Button language;
         private TMP_Text heading, languageText, resources, settings, controls, back;
@@ -28,7 +30,7 @@ namespace TINS.Campaign
             Place(rule.rectTransform, Center, 0, 133, 306, 8);
             Rule(rule);
             view.language = view.Row("Language", 96, view.ChangeLanguage, out view.languageText);
-            view.Row("Infinite Resources", 34, view.ToggleResources, out view.resources);
+            view.Row("Accessibility", 34, CampaignAccess.Open, out view.resources);
             view.Row("Controls", -28, CampaignControlMenu.Open, out view.controls);
             view.Row("Game Settings", -90, openSettings, out view.settings);
             view.Row("Back", -152, close, out view.back, true);
@@ -77,18 +79,11 @@ namespace TINS.Campaign
             CampaignText.ChangeLanguage();
         }
 
-        private void ToggleResources()
-        {
-            InfiniteResources = !InfiniteResources;
-            Refresh();
-        }
-
         private void Refresh()
         {
             heading.text = CampaignText.Get("options.title");
             languageText.text = CampaignText.Get("options.language");
-            resources.text = CampaignText.Get("options.infinite.resources") + "  ·  " +
-                (InfiniteResources ? CampaignText.Get("options.on") : CampaignText.Get("options.off"));
+            resources.text = CampaignText.Get("access.title");
 
             controls.text = CampaignText.Get("controls.title");
             Type(controls, 24, true);
@@ -96,7 +91,7 @@ namespace TINS.Campaign
             back.text = CampaignText.Get("options.back");
             Type(heading, heading.fontSizeMax, true, heading.color);
             Type(languageText, 24, true);
-            Type(resources, 24, true, InfiniteResources ? T.light : T.ink);
+            Type(resources, 24, true, T.ink);
             Type(settings, 24, true);
             Type(back, 24, true);
         }

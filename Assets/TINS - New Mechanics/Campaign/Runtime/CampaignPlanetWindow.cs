@@ -10,12 +10,23 @@ namespace TINS.Campaign
         private CampaignPlanetRotation rotation;
         private float elapsed;
         private int displayedFrame;
+        private EarthWindow earth;
 
         private void Awake() => planetRenderer = GetComponent<SpriteRenderer>();
 
         public void Show(CampaignCatalog catalog, CampaignProfile profile)
         {
             rotation?.Release();
+            rotation=null;
+            earth?.Release();
+            earth=null;
+            if (profile.logbook.sunFreed && !CampaignEdition.Demo)
+            {
+                earth = new EarthWindow();
+                planetRenderer.sprite = earth.Globe;
+                planetRenderer.enabled = true;
+                return;
+            }
             CampaignPlanet planet = catalog.GetPlanet(profile.lastVisitedPlanetId);
             if (planet == null && string.IsNullOrEmpty(profile.lastVisitedPlanetId))
             {
@@ -38,6 +49,11 @@ namespace TINS.Campaign
         private void Update()
         {
             if (!planetRenderer.enabled) return;
+            if (earth!=null)
+            {
+                earth.Tick(Time.unscaledTime);
+                return;
+            }
             elapsed = Mathf.Repeat(elapsed + Time.unscaledDeltaTime, Duration);
             int frame = Mathf.Min(CampaignPlanetRotation.FrameCount - 1,
                 Mathf.FloorToInt(elapsed / CampaignPlanetRotation.SecondsPerFrame));
@@ -46,6 +62,10 @@ namespace TINS.Campaign
             displayedFrame = frame;
         }
 
-        private void OnDestroy() => rotation?.Release();
+        private void OnDestroy()
+        {
+            rotation?.Release();
+            earth?.Release();
+        }
     }
 }

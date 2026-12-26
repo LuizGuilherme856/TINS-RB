@@ -1,0 +1,138 @@
+using System.Collections;
+using System.Collections.Generic;
+using UnityEngine;
+using E = TINS.Campaign.CampaignSkillEffectType;
+
+namespace TINS.Campaign
+{
+    public sealed partial class CampaignMissionRuntime
+    {
+        private float pulseAt, healAt;
+        private static readonly Color Cold = new(.25f, .94f, 1f);
+        private static readonly Color Warm = new(1f, .61f, .21f);
+        internal bool Has(E effect) => SkillEffect(effect).x > 0f;
+        internal float FireInterval => 1f / (1f + Mathf.Max(0, SkillEffect(E.Overdrive).x));
+
+        internal void FlashOnKill(EnemyHealth source)
+        {
+            if (resolved || !source.IsCampaignFlashStunned || !Has(E.ChainFlash)) return;
+            Pulse(source.transform.position, 3.3f, Cold, 0, 1f);
+        }
+
+        internal void OnSoulArrival(int total)
+        {
+            if (resolved || !Has(E.SoulBurst) || !tower) return;
+            if (total % 4 == 0) Pulse(tower.transform.position, 4.3f, Cold, .3f, 0);
+            if (total % 10 == 0 && playerHealth && playerHealth.IsAlive()) playerHealth.ReplenishHealth(1);
+        }
+
+        private void ProtectCore()
+        {
+            if (!tower || tower.currentLife <= 0 || Time.timeScale <= 0) return;
+            if (pulseAt == 0) { pulseAt = Time.time + 9; healAt = Time.time + 30; }
+            if (Time.time >= pulseAt)
+            {
+                pulseAt = Time.time + 9;
+                Pulse(DefenseCore.position, 5.2f, Cold, .16f, .9f);
+            }
+            if (Time.time >= healAt)
+            {
+                healAt = Time.time + 30;
+                if (tower.currentLife < tower.maxLife)
+                {
+                    tower.currentLife++;
+                    CampaignAudio.TowerHealed();
+                }
+            }
+        }
+
+        internal void Pulse(Vector2 point, float reach, Color tint, float fraction, float stun)
+        {
+            if (!Signals || resolved) return;
+            StartCoroutine(Ring(point, reach, tint));
+            foreach (var enemy in FindObjectsByType<EnemyHealth>(FindObjectsSortMode.None))
+            {
+                if (!enemy || enemy.currentHealth <= 0 || ((Vector2)enemy.transform.position - point).sqrMagnitude > reach * reach) continue;
+                if (stun > 0) enemy.ApplyCampaignFlashStun(stun);
+                if (fraction > 0) enemy.ApplyHealthDamage(enemy.maxHealth * fraction * (enemy.IsCampaignElite ? .25f : 1), false);
+            }
+        }
+
+        private IEnumerator Ring(Vector2 point, float reach, Color tint)
+        {
+            var ring = Signals.Draw(WorldSignal.Mark.Ripple, tint, 1, point);
+            for (float t = 0; ring && t < 1; t += Time.deltaTime * 3f)
+            {
+                ring.transform.localScale = Vector3.one * (2 * reach * (1 - (1 - t) * (1 - t)));
+                tint.a = .75f * (1 - t);
+                ring.color = tint;
+                yield return null;
+            }
+            if (ring) Destroy(ring.gameObject);
+        }
+
+        internal void Deflect(EnemyHealth source, Vector2 momentum, float damage)
+        {
+            bool pierce = Has(E.RailShot), bounce = Has(E.Ricochet);
+            if (resolved || !source || !(pierce || bounce) || damage <= 0 || !Signals) return;
+            Vector2 p = source.transform.position;
+            Vector2 direction = momentum.normalized;
+            float best = 36;
+            EnemyHealth chosen = null;
+            foreach (var enemy in FindObjectsByType<EnemyHealth>(FindObjectsSortMode.None))
+            {
+                if (!enemy || enemy == source || enemy.currentHealth <= 0) continue;
+                Vector2 d = (Vector2)enemy.transform.position - p;
+                float distance = d.sqrMagnitude;
+                if (distance >= best || distance < .00001f) continue;
+                if (!bounce && Vector2.Dot(direction, d.normalized) < .94f) continue;
+                if (Physics2D.Linecast(p, enemy.transform.position, LayerMask.GetMask("Obstacle"))) continue;
+                best = distance;
+                chosen = enemy;
+            }
+            if (!chosen) return;
+            Vector2 q = chosen.transform.position;
+            var trace = Signals.Draw(WorldSignal.Mark.Blade, pierce ? Cold : Warm, 1, (q + p) * .5f);
+            trace.transform.localScale = new Vector3(Mathf.Sqrt(best), .14f, 1);
+            trace.transform.rotation = Quaternion.Euler(0, 0, Mathf.Atan2(q.y - p.y, q.x - p.x) * Mathf.Rad2Deg);
+            Destroy(trace.gameObject, .13f);
+            chosen.ApplyHealthDamage(damage * (pierce && Vector2.Dot(direction, (q - p).normalized) > .94f ? .85f : .55f), false);
+        }
+
+        private IEnumerator DashTrail()
+        {
+            playerHealth.SetInvulnerableTime(.32f);
+            var gun = playerHealth.GetComponentInChildren<GunManager>();
+            if (gun && gun.gunData)
+            {
+                int capacity = gun.gunData.GetMaxAmmoOnClip(true);
+                gun.Ammo.SetRounds(Mathf.Min(capacity, gun.Ammo.Rounds + Mathf.Max(1, Mathf.CeilToInt(capacity * .3f))));
+            }
+            var points = new List<Vector2>();
+            var hurt = new HashSet<EnemyHealth>();
+            float until = Time.time + 1.45f;
+            while (Time.time < until && !resolved && playerHealth)
+            {
+                if (until - Time.time > 1.09f)
+                {
+                    Vector2 p = playerHealth.transform.position;
+                    points.Add(p);
+                    var fire = Signals.Draw(WorldSignal.Mark.Star, Warm, 1.08f, p);
+                    Destroy(fire.gameObject, until - Time.time);
+                }
+                foreach (var enemy in FindObjectsByType<EnemyHealth>(FindObjectsSortMode.None))
+                {
+                    if (!enemy || enemy.currentHealth <= 0 || hurt.Contains(enemy)) continue;
+                    foreach (var p in points)
+                    {
+                        if (((Vector2)enemy.transform.position - p).sqrMagnitude > 1.44f) continue;
+                        hurt.Add(enemy);
+                        enemy.ApplyHealthDamage(enemy.maxHealth * (enemy.IsCampaignElite ? .11f : .55f), false);
+                        break;
+                    }
+                }
+                yield return new WaitForSeconds(.06f);
+            }
+        }
+    }
+}

@@ -84,3 +84,9 @@ crashlytics-build.properties
 
 # Microsoft Word lock files
 ~$*.docx
+
+# Local Steamworks sample ID and per-build Windows Addressables cache
+/steam_appid.txt
+/Assets/Settings/AddressableAssetsData/Windows.meta
+/Assets/Settings/AddressableAssetsData/Windows/addressables_content_state.bin
+/Assets/Settings/AddressableAssetsData/Windows/addressables_content_state.bin.meta

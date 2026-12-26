@@ -26,7 +26,7 @@ namespace TINS.Campaign
                 if (source.clip && source.clip.name == "baixo" && (source.playOnAwake || source.isPlaying)) legacy++;
             int scores = Object.FindObjectsByType<PixelVoidMusic>(FindObjectsSortMode.None).Length;
             Debug.Log($"[Avenue] legacy={legacy} scores={scores} listener={AudioListener.volume:F2}");
-            return legacy == 0 && scores == (AvenueLink.Viewer ? 0 : 1) && AudioListener.volume == 0;
+            return legacy == 0 && scores == (AvenueLink.Viewer && !AvenueLink.SeparateAudio ? 0 : 1) && AudioListener.volume == 0;
         }
 
         private static void CaptureWorld()

@@ -122,7 +122,8 @@ namespace TINS.Campaign
             }
             else if (spawner != null && !string.IsNullOrEmpty(spawner.ActiveBossName))
             {
-                string bossName = CampaignText.EnemyName(spawner.ActiveBossName);
+                string bossName = mission && mission.Task?.Kind==Contract.Confrontation
+                    ? PlanetFoe.Guardian(mission.Planet.id) : CampaignText.EnemyName(spawner.ActiveBossName);
                 if (previousBossName != bossName)
                 {
                     previousBossName = bossName;
