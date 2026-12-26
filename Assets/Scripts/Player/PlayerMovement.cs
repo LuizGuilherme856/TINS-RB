@@ -31,6 +31,22 @@ public class PlayerMovement : MonoBehaviour
     private Vector2 lastInput;
     private Vector2 lastWalkDirection;
     private float campaignSpeedMultiplier = 1f;
+    private float resistanceMassFactor = 1f;
+    private bool restoreAutoMass;
+
+    // Enemy bodies can move the avatar through contact alone. Counterweight the
+    // walking force by the same factor so the skill never slows movement.
+    internal void SetImpactResistance(float incomingFraction)
+    {
+        if (!rb) return;
+        float next = 1f / Mathf.Clamp(incomingFraction, .2f, 1f);
+        if (Mathf.Approximately(next, resistanceMassFactor)) return;
+        if (resistanceMassFactor == 1f) restoreAutoMass = rb.useAutoMass;
+        rb.useAutoMass = false;
+        rb.mass *= next / resistanceMassFactor;
+        resistanceMassFactor = next;
+        if (next == 1f && restoreAutoMass) rb.useAutoMass = true;
+    }
     private float lastMoveTime;
     private float nextImpactTime;
     private float impactTintEndTime;
@@ -67,7 +83,7 @@ public class PlayerMovement : MonoBehaviour
         }
         if (input != Vector2.zero || sliding || (weather && weather.Windy))
         {
-            var force = walkDirection * (playerData.walkSpeed * globalStats.ForCurrentRun.playerWalkSpeedMultiplier * campaignSpeedMultiplier);
+            var force = walkDirection * (playerData.walkSpeed * globalStats.ForCurrentRun.playerWalkSpeedMultiplier * campaignSpeedMultiplier * resistanceMassFactor);
             if (weather && (sliding || weather.Windy)) force = weather.WalkForce(rb, force, sliding);
             rb.AddForce(force);
         }

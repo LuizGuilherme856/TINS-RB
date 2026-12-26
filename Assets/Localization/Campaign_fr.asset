@@ -97,7 +97,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 1039728197640
-    m_Localized: "Les c\u0153urs en haut indiquent la sant\xE9 de la Fournaise cosmique."
+    m_Localized: La barre au-dessus du four indique sa vie.
     m_Metadata:
       m_Items: []
   - m_Id: 1039728197641
@@ -129,9 +129,8 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 1039728197646
-    m_Localized: "D\xE8s la prochaine mission, livrez 10 \xE2mes \xE0 la Fournaise
-      cosmique pour lui rendre un c\u0153ur. \xC0 bord, vous pourrez les d\xE9penser
-      en am\xE9liorations."
+    m_Localized: "D\xE9bloquez la r\xE9paration du four avec les \xE2mes livr\xE9es.
+      Vous pourrez aussi les d\xE9penser \xE0 bord."
     m_Metadata:
       m_Items: []
   - m_Id: 1039732391936
@@ -257,11 +256,11 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 1039732391965
-    m_Localized: Vigueur solaire
+    m_Localized: "Pied s\xFBr"
     m_Metadata:
       m_Items: []
   - m_Id: 1039732391966
-    m_Localized: "+1 point de sant\xE9 initiale et maximale par niveau."
+    m_Localized: "R\xE9duit le recul subi de {0:0.#}% par niveau."
     m_Metadata:
       m_Items: []
   - m_Id: 1039732391967
@@ -985,13 +984,12 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 1039732392144
-    m_Localized: "Approchez de la Fournaise cosmique pour livrer les \xE2mes, la
-      soigner et \xE9tendre sa lumi\xE8re."
+    m_Localized: "Livrez des \xE2mes au four pour \xE9tendre sa lumi\xE8re."
     m_Metadata:
       m_Items: []
   - m_Id: 1039732392145
-    m_Localized: "La Fournaise cosmique r\xE9cup\xE8re un c\u0153ur toutes les 10
-      \xE2mes livr\xE9es."
+    m_Localized: "Avec la r\xE9paration, 10, 9 ou 8 \xE2mes rendent 1 PV au four
+      selon le niveau."
     m_Metadata:
       m_Items: []
   - m_Id: 1039732392146
@@ -1165,7 +1163,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 1039732392188
-    m_Localized: "Temps de recharge de base \u2212{0:0.#}% par niveau."
+    m_Localized: "R\xE9duit la recharge de base du Flash de {0:0.#}% par niveau."
     m_Metadata:
       m_Items: []
   - m_Id: 1039732392190
@@ -1174,7 +1172,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 1039732392191
-    m_Localized: Vie max. de la Fournaise cosmique +{0:0.#} par niveau.
+    m_Localized: +{0:0.#} PV max du four.
     m_Metadata:
       m_Items: []
   - m_Id: 1039732392192
@@ -2118,8 +2116,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 1146304975683588
-    m_Localized: "Chaque lot de 4 \xE2mes livr\xE9es d\xE9clenche une explosion.
-      Toutes les 10 \xE2mes, r\xE9cup\xE9rez un c\u0153ur."
+    m_Localized: "Toutes les 4 \xE2mes livr\xE9es, le four \xE9met une onde de choc."
     m_Metadata:
       m_Items: []
   - m_Id: 1146304975683589
@@ -2539,6 +2536,40 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 1162583904174080
     m_Localized: '{0} pour 1 PV'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1379494881476608
+    m_Localized: Chats collecteurs
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1379495376404480
+    m_Localized: "Au refuge, choisissez des chats. Chacun vous rapporte une \xE2me
+      proche \xE0 la fois."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1379495762280448
+    m_Localized: Livraison rapide
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1379496143962112
+    m_Localized: "Livraison des \xE2mes au four acc\xE9l\xE9r\xE9e de {0:0.#}% par
+      niveau."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1379496525643776
+    m_Localized: Cliquez sur le nom pour le modifier
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1379496525643777
+    m_Localized: Partir en mission
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1379496525643778
+    m_Localized: Requiert Chats collecteurs
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1379496525643779
+    m_Localized: "Plan\xE8te purifi\xE9e \xB7 Nouvelle entr\xE9e du journal"
     m_Metadata:
       m_Items: []
   references:

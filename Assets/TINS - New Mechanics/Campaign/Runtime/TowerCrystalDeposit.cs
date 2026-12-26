@@ -123,6 +123,7 @@ public sealed class TowerCrystalDeposit : MonoBehaviour
         BlueCrystalInventory inventory = nearbyInventory;
         Vector3 targetPosition = purificationReveal != null ? purificationReveal.transform.position : transform.position;
         int deliverySize = inventory.Count;
+        float speed = 1f + Mathf.Max(0f, CampaignMissionRuntime.Active?.SkillEffect(CampaignSkillEffectType.DeliverySpeed).x ?? 0f);
         float startingRadius = purificationReveal != null ? purificationReveal.Radius : 0f;
         depositTargetRadius = purificationReveal != null ? RadiusAfterSouls(startingRadius, deliverySize) : startingRadius;
         // Only the souls carried on arrival count toward crossing an elite band in one delivery.
@@ -130,7 +131,7 @@ public sealed class TowerCrystalDeposit : MonoBehaviour
         {
             if (CampaignMissionRuntime.Active?.IsResolved == true || !CanTransfer ||
                 (CampaignMissionRuntime.Active?.IsIntroMission == true && !IsPlayerCloseEnough())) break;
-            float duration = crystalTravelDuration / (1f + delivered * accelerationPerDeliveredCrystal);
+            float duration = crystalTravelDuration / (speed * (1f + delivered * accelerationPerDeliveredCrystal));
             duration = Mathf.Max(0.04f, duration * .8f);
             if (!inventory.TryAbsorbOneAt(targetPosition, duration, out IEnumerator transfer)) break;
             yield return transfer;
@@ -145,7 +146,7 @@ public sealed class TowerCrystalDeposit : MonoBehaviour
             {
                 float oldRadius = purificationReveal.Radius;
                 float newRadius = RadiusAfterSouls(startingRadius, deliveredCount);
-                yield return AnimateExpansion(oldRadius, newRadius);
+                yield return AnimateExpansion(oldRadius, newRadius, pulseDuration / speed);
                 if (CampaignCombatRules.IsCampaignMission)
                 {
                     if (furnace) furnace.Activate();
@@ -170,13 +171,13 @@ public sealed class TowerCrystalDeposit : MonoBehaviour
         }
     }
 
-    private IEnumerator AnimateExpansion(float from, float to)
+    private IEnumerator AnimateExpansion(float from, float to, float duration)
     {
         float elapsed = 0f;
-        while (elapsed < pulseDuration)
+        while (elapsed < duration)
         {
             elapsed += Time.deltaTime;
-            float t = Mathf.Clamp01(elapsed / Mathf.Max(0.01f, pulseDuration));
+            float t = Mathf.Clamp01(elapsed / Mathf.Max(0.01f, duration));
             purificationReveal.Radius = Mathf.Lerp(from, to, t);
             if (!furnace)
                 transform.localScale = baseScale * (1f + Mathf.Sin(t * Mathf.PI) * pulseAmplitude);

@@ -8,6 +8,9 @@ namespace TINS.Campaign
     public sealed class CampaignDefenseUpgrades : MonoBehaviour
     {
         private readonly List<GameObject> guardianBlades = new();
+        private FurnaceArrival arrival;
+        private float orbitRadius, angle;
+        private bool landed;
         private TowerController tower;
         private GameObject decoyPrefab;
         private GameObject turretPrefab;
@@ -57,6 +60,8 @@ namespace TINS.Campaign
             MeleeData weapon = definition != null ? definition.meleeDataToOrbit : null;
             if (tower == null || weapon == null || weapon.meleeGameObject == null || count <= 0) return;
 
+            arrival = tower.GetComponentInChildren<FurnaceArrival>(true);
+            orbitRadius = radius;
             tower.Damaged -= LoseBlade;
             tower.Damaged += LoseBlade;
             for (int i = 0; i < count; i++)
@@ -68,16 +73,38 @@ namespace TINS.Campaign
                     holder.orbitalUpgrade_ActiveEffect = definition;
                 if (blade.TryGetComponent(out MeleeStats stats))
                     stats.weaponData = weapon;
-                if (blade.TryGetComponent(out MMAutoRotate orbit))
+                // The legacy auto-orbit tries to recover its radius from projectile velocity.
+                // Here the anchor falls, then stays still. Use one shared polar phase for every blade.
+                if (blade.TryGetComponent(out MMAutoRotate orbit)) orbit.enabled = false;
+                if (blade.TryGetComponent(out Rigidbody2D body))
                 {
-                    orbit.OrbitCenterTransform = tower.transform;
-                    orbit.OrbitRadius = radius;
-                    orbit.OrbitRotationSpeed = 145f;
-                    orbit.OrbitCorrectionSpeed = definition.OrbitCorrectionSpeed;
-                    orbit.Orbit(true);
+                    body.bodyType = RigidbodyType2D.Kinematic;
+                    body.simulated = false;
                 }
+                blade.SetActive(false);
                 guardianBlades.Add(blade);
             }
+        }
+
+        private void LateUpdate()
+        {
+            if (!tower || guardianBlades.Count == 0 || CampaignMissionVignette.IsLoading ||
+                (arrival && arrival.WaitingForDrop) || Time.timeScale <= 0) return;
+            bool falling = arrival && arrival.State == FurnaceArrival.Phase.Falling;
+            Vector3 center = tower.transform.position + (arrival ? arrival.DropOffset : Vector3.zero);
+            if (!falling) angle = Mathf.Repeat(angle + 145f * Time.deltaTime, 360f);
+            for (int i = 0; i < guardianBlades.Count; ++i)
+            {
+                var blade = guardianBlades[i];
+                if (!blade) continue;
+                float degrees = angle + i * (360f / guardianBlades.Count);
+                Quaternion rotation = Quaternion.Euler(0, 0, degrees);
+                blade.transform.SetPositionAndRotation(center + rotation * Vector3.right * orbitRadius, rotation);
+                if (!blade.activeSelf) blade.SetActive(true);
+                if (!falling && !landed && blade.TryGetComponent(out Rigidbody2D body))
+                    body.simulated = true;
+            }
+            landed = !falling;
         }
 
         private void LoseBlade()

@@ -5,7 +5,7 @@ namespace TINS.Campaign
     // Owned only by the live Geada terrain. No changes to prefab drag, pooled enemies or UI canvases.
     internal sealed class KeplerWeather : MonoBehaviour
     {
-        private const float Warning = 3.2f, Gale = 7.5f, Recovery = 2f;
+        private const float Warning = 5f, Gale = 7.5f, Recovery = 2f;
         private const float PlayerGrip = .58f, EnemyGrip = .24f;
         private static readonly int Flow = Shader.PropertyToID("_Flow");
         private static readonly int Focus = Shader.PropertyToID("_Focus");
@@ -19,6 +19,7 @@ namespace TINS.Campaign
         private Vector2 direction;
         private float clock, travel, visibility, gust;
 
+        internal int Countdown => Mathf.Clamp(Mathf.CeilToInt(Warning - clock), 1, 5);
         internal bool WarningActive => Running && clock > 0f && clock < Warning;
         private ParticleSystem skates;
         private Vector3 previousPosition;
@@ -144,7 +145,8 @@ namespace TINS.Campaign
             }
             float drift = hero ? 3.6f : 6f;
             if (onIce) drift *= 1.32f;
-            return drive + direction * (gust * drift * grip * drag);
+            float susceptibility = hero && body.TryGetComponent<Health>(out var avatar) ? avatar.IncomingImpulseScale : 1f;
+            return drive + direction * (gust * drift * grip * drag * susceptibility);
         }
 
         internal Vector2 WalkForce(Rigidbody2D body, Vector2 drive, bool onIce) =>

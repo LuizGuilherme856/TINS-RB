@@ -145,6 +145,7 @@ namespace TINS.Campaign
             label.raycastTarget = false;
             label.textWrappingMode = TextWrappingModes.NoWrap;
             Type(label, size, true, color);
+            Readout(label);
             return label;
         }
 

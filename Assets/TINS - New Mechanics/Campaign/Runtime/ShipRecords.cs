@@ -34,20 +34,72 @@ namespace TINS.Campaign
             if (type == BaseStationType.Shelter)
             {
                 var cats = profile.planetProgress.FindAll(x => x != null && x.rescued);
-                foreach (var item in cats)
+                if (cats.Count > 0)
                 {
-                    pages.Add(() =>
+                    CampaignPlanetProgress selected = null;
+                    header.enabled = false;
+                    var nameBox = UIChrome.Layer(view.Card, "Nome", new Color32(39,30,65,255));
+                    UIChrome.Place(nameBox.rectTransform, UIChrome.Center, 120, 99, 428, 58);
+                    nameBox.raycastTarget = true;
+                    var field = nameBox.gameObject.AddComponent<TMP_InputField>();
+                    var name = view.Label("", 0, 28, 48, UIChrome.T.light, 0, 400);
+                    name.rectTransform.SetParent(nameBox.transform, false);
+                    name.richText = false;
+                    field.targetGraphic = nameBox;
+                    field.textViewport = nameBox.rectTransform;
+                    field.textComponent = (TextMeshProUGUI)name;
+                    field.characterLimit = 18;
+                    field.richText = false;
+                    field.onValidateInput = (_, _, ch) => ch == '<' || ch == '>' || char.IsControl(ch) ? '\0' : ch;
+                    field.onEndEdit.AddListener(value =>
                     {
-                        header.text = item.catName + "   ·   " + cats.Count + " / " + catalog.planets.Length;
-                        var sprites = Resources.LoadAll<Sprite>(item.catCoat == "Original" ? "RescueCat" : "CatCoats/" + item.catCoat);
-                        if (sprites.Length > 0)
+                        if (selected == null) return;
+                        string original = selected.catName;
+                        value = value.Trim();
+                        if (!field.wasCanceled && value.Length > 0 && value != original)
                         {
-                            picture.sprite = sprites[0];
-                            picture.enabled = true;
+                            selected.catName = value;
+                            if (!profile.Save()) selected.catName = original;
                         }
-                        UIChrome.Place(content.rectTransform, UIChrome.Center, 0, -51, 720, 90);
-                        content.text = Get("cat.trait." + item.personality) + "\n" + catalog.GetPlanet(item.planetId)?.displayName;
+                        field.SetTextWithoutNotify(selected.catName);
                     });
+                    view.Label(Get("cat.rename"), 150, 18, 30, UIChrome.T.secondary, 120, 420);
+                    var portrait = UIChrome.Layer(view.Card, "Retrato", new Color32(42,34,68,255));
+                    UIChrome.Place(portrait.rectTransform, UIChrome.Center, -226, 26, 224, 222);
+                    portrait.raycastTarget = false;
+                    portrait.gameObject.AddComponent<UnityEngine.UI.RectMask2D>();
+                    picture.transform.SetParent(portrait.transform, false);
+                    UIChrome.Place(picture.rectTransform, UIChrome.Center, 0, 102, 404, 404);
+                    var number = view.Label("", -113, 22, 44, UIChrome.T.gold, -226, 208);
+                    bool trained = profile.Rank("mastery-cat-courier") > 0;
+                    TMP_Text choice = null;
+                    void RefreshChoice()
+                    {
+                        choice.text = (selected.accompany ? "[X]  " : "[  ]  ") + Get("cat.follow");
+                        choice.color = selected.accompany ? UIChrome.T.light : UIChrome.T.ink;
+                    }
+                    choice = view.Choice("", -73, () =>
+                    {
+                        selected.accompany = !selected.accompany;
+                        if (!profile.Save()) selected.accompany = !selected.accompany;
+                        RefreshChoice();
+                    }, 120, 428);
+                    if (!trained) view.Label(Get("cat.training"), -122, 17, 36, UIChrome.T.gold, 120, 454);
+                    foreach (var item in cats)
+                    {
+                        pages.Add(() =>
+                        {
+                            selected = item;
+                            UIChrome.Place(content.rectTransform, UIChrome.Center, 120, 10, 436, 100);
+                            field.SetTextWithoutNotify(item.catName);
+                            number.text = (cats.IndexOf(item) + 1) + " / " + cats.Count;
+                            var sprites = Resources.LoadAll<Sprite>(item.catCoat == "Original" ? "RescueCat" : "CatCoats/" + item.catCoat);
+                            picture.sprite = sprites.OrderBy(sprite => sprite.name, StringComparer.Ordinal).FirstOrDefault();
+                            picture.enabled = picture.sprite;
+                            content.text = Get("cat.trait." + item.personality) + "\n" + catalog.GetPlanet(item.planetId)?.displayName;
+                            RefreshChoice();
+                        });
+                    }
                 }
             }
             else if (type == BaseStationType.Lab)
@@ -88,8 +140,11 @@ namespace TINS.Campaign
                 pages.Add(() =>
                 {
                     header.text = Get("ship.stats");
-                    content.text = Format("ship.totals", journal.kills, journal.shots, journal.soulsDelivered,
-                        journal.missions.Sum(m => m.wins), journal.missions.Sum(m => m.attempts)) +
+                    content.richText = true;
+                    content.lineSpacing = 14;
+                    string Stat(int n) => "<color=#9BFFDC><b>" + n.ToString("N0") + "</b></color>";
+                    content.text = Format("ship.totals", Stat(journal.kills), Stat(journal.shots), Stat(journal.soulsDelivered),
+                        Stat(journal.missions.Sum(m => m.wins)), Stat(journal.missions.Sum(m => m.attempts))) +
                         "\n\n" + Get("ship.archive") + "   " + CampaignJournal.Clock(journal.aboard) +
                         "   ·   " + Get("ship.missions") + "   " + CampaignJournal.Clock(journal.missions.Sum(m => m.duration));
                 });
@@ -147,7 +202,8 @@ namespace TINS.Campaign
             SetPlayerPaused(true);
             playerInput?.SetPauseInputBlocked(true);
             var view = CampaignPanel.Open(result.planet, ReleaseRecords, true, 752, 410);
-            view.Label(Get("story." + result.planetId), 4, 24, 172);
+            view.Label(Get("ship.newLog"), 76, 21, 36, UIChrome.T.light);
+            view.Label(Get("story." + result.planetId), -9, 24, 124);
             view.Choice(Get("ship.back"), -126, view.Close, primary: true);
             profile.MarkJourneyHint("lore-" + result.planetId);
             profile.Save();

@@ -115,6 +115,37 @@ namespace TINS.Campaign
             text.fontSize = size;
         }
 
+        // Keep the contrast layer behind the glyphs, including bitmap fonts and inline sprites.
+        internal static Image Backplate(TMP_Text label, Image plate = null)
+        {
+            var r = label.rectTransform;
+            if (!plate)
+            {
+                plate = Layer(r.parent, label.name + " · fundo", new Color32(16, 12, 35, 226));
+                plate.raycastTarget = false;
+                plate.transform.SetSiblingIndex(r.GetSiblingIndex());
+            }
+            bool show = !string.IsNullOrWhiteSpace(label.text) && label.isActiveAndEnabled;
+            plate.gameObject.SetActive(show);
+            if (!show) return plate;
+            label.ForceMeshUpdate();
+            var bounds = label.textBounds;
+            var background = plate.rectTransform;
+            background.anchorMin = r.anchorMin;
+            background.anchorMax = r.anchorMin;
+            background.pivot = Center;
+            background.sizeDelta = new Vector2(bounds.size.x + 30, bounds.size.y + 18);
+            background.localPosition = r.localPosition + bounds.center;
+            return plate;
+        }
+
+        internal static void Readout(TMP_Text text)
+        {
+            if (!text || !T.readout) return;
+            text.font = CampaignText.Face(T.readout);
+            text.fontSharedMaterial = text.font.material;
+        }
+
         internal static void Shadow(TMP_Text label)
         {
             if (!label) return;

@@ -31,6 +31,33 @@ namespace TINS.Campaign
         private bool previousCountdown;
         private string bossFormat;
         private string waveFormat;
+        private TMP_Text stormLabel;
+        private Image stormPanel, statusPlate;
+        private int stormSecond;
+
+        private void WarnOfStorm()
+        {
+            int seconds = !mission.IsResolved && mission.Weather && mission.Weather.WarningActive
+                ? mission.Weather.Countdown : 0;
+            if (seconds == stormSecond) return;
+            stormSecond = seconds;
+            if (!stormPanel && seconds > 0)
+            {
+                stormPanel = UIChrome.Layer(status.canvas.rootCanvas.transform, "Nevasca", new Color32(16,12,35,235));
+                stormPanel.raycastTarget = false;
+                UIChrome.Place(stormPanel.rectTransform, new Vector2(.5f,.74f), 0, 0, 522, 58);
+                stormLabel = Instantiate(status, stormPanel.transform);
+                UIChrome.Place(stormLabel.rectTransform, UIChrome.Center, 0, 0, 496, 54);
+                UIChrome.Type(stormLabel, 39, true, UIChrome.T.gold);
+                stormLabel.alignment = TextAlignmentOptions.Center;
+                stormLabel.raycastTarget = false;
+            }
+            if (stormPanel) stormPanel.gameObject.SetActive(seconds > 0);
+            if (seconds <= 0) return;
+            stormLabel.text = CampaignText.Get("mission.storm.warning") + "   " + seconds;
+            if (seconds == 5 || seconds == 2)
+                CampaignAudio.Play(CampaignSound.Blizzard, .37f, pitch: seconds == 5 ? 1f : 1.12f);
+        }
 
         public void Bind(CampaignMissionRuntime runtime, CampaignPlanet planet, EnemySpawnManager spawns)
         {
@@ -149,19 +176,15 @@ namespace TINS.Campaign
                 format = waveFormat;
             }
             bool imminent = spawner != null && spawner.IsBossWaveAnnounced;
-            bool storm = mission.Weather && mission.Weather.WarningActive;
-            if (!mission.IsResolved && storm && !imminent)
-            {
-                format = CampaignText.Get("mission.storm.warning");
-                value = 0;
-            }
+            WarnOfStorm();
             if (value != previousValue || format != previousFormat)
             {
                 previousFormat = format;
                 previousValue = value;
-                status.fontSizeMax = imminent || storm ? 40 : spawner != null && !string.IsNullOrEmpty(spawner.ActiveBossName) ? 34 : 28;
+                status.fontSizeMax = imminent ? 40 : spawner != null && !string.IsNullOrEmpty(spawner.ActiveBossName) ? 34 : 28;
                 status.fontSize = status.fontSizeMax;
                 status.SetText(format, value);
+                statusPlate = UIChrome.Backplate(status, statusPlate);
             }
 
             if (spawner == null) return;

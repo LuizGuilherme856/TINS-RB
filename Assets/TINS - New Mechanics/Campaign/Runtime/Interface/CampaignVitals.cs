@@ -10,6 +10,7 @@ namespace TINS.Campaign
         private CampaignResourceCaches caches;
         private string resource;
         private TMP_Text wallet;
+        private UnityEngine.UI.Image plate;
         private int delivered = -1, earned = -1;
         private bool resolved;
         private int souls = -1, collected = -1;
@@ -19,7 +20,8 @@ namespace TINS.Campaign
         {
             if (!title) return;
             Type(title,29,true,T.light);
-            Type(objective,21,true);
+            Type(objective,23,true);
+            Readout(objective);
             if (objective)
             {
                 // Victory can contain the planet, result and two independent reward lines.
@@ -39,8 +41,9 @@ namespace TINS.Campaign
             v.wallet = wallet;
             v.caches = loot;
             v.resource = material;
-            Place(v.wallet.rectTransform,Vector2.one,-173,-78,310,98);
-            Type(v.wallet,19,true);
+            Place(v.wallet.rectTransform,Vector2.one,-207,-83,358,98);
+            Type(v.wallet,21,true);
+            Readout(v.wallet);
             Shadow(v.wallet);
             v.wallet.raycastTarget = false;
             v.wallet.alignment = TextAlignmentOptions.MidlineRight;
@@ -64,6 +67,7 @@ namespace TINS.Campaign
             wallet.text = (count > 0 ? CampaignCatalog.ResourceIcon(resource) + count + "    " : "") +
                 CampaignCatalog.ResourceIcon("almas") + CampaignText.Format("hud.souls", earned, amount, delivered) +
                 (resolved || mission.SoulsPerHeal <= 0 ? "" : "\n" + CampaignText.Format("hud.heal", mission.SoulsPerHeal - mission.UntilNextHeal, mission.SoulsPerHeal));
+            plate = Backplate(wallet, plate);
         }
     }
 }

@@ -197,8 +197,8 @@ namespace TINS.Campaign
                     slot.uvRect = new Rect(0,0,1,1);
                     slot.rectTransform.sizeDelta = new Vector2(SlotWidth,SlotHeight);
                     float pulse = 1f - Mathf.Clamp01((Time.time - readyTimes[i]) / ReadyPulseDuration);
-                    float perfect = Mathf.Clamp01(1f - (Time.time - perfectAt) / .42f);
-                    scale = 1f + .25f * pulse + .45f * perfect;
+                    float perfect = Mathf.Clamp01(1f - (Time.time - perfectAt) / .68f);
+                    scale = 1f + .25f * pulse + .62f * perfect;
                     slot.color = Color.Lerp(Color.Lerp(UIChrome.T.light, Color.white, pulse), UIChrome.T.gold, perfect);
                 }
                 else

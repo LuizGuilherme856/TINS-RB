@@ -337,6 +337,7 @@ namespace TINS.Campaign
             detailImage.sprite = icePreview ? icePreview : marker.DetailImage;
             planetName.text = planet.displayName;
             bool intro = !profile.IntroVictoryClaimed && planet.id == "velaria";
+            description.richText = true;
             description.text = intro ? CampaignText.Get("planet.intro.description") : CampaignText.Find("planet." + planet.id + ".description") ?? planet.description;
             if (!intro)
             {

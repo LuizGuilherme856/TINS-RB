@@ -144,6 +144,12 @@ public class BulletDeathHandler : MonoBehaviour
                 effect.transform.SetParent(null);
                 effect.transform.position = transform.position;
                 effect.SetActive(true);
+                if (TINS.Campaign.CampaignBaseController.Active && effect.TryGetComponent<Animator>(out var animator) &&
+                    animator.runtimeAnimatorController && animator.isActiveAndEnabled)
+                {
+                    animator.Play(0, 0, 0);
+                    animator.Update(0);
+                }
             }
         }
         RePool();

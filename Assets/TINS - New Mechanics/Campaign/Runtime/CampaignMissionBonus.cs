@@ -121,7 +121,8 @@ namespace TINS.Campaign
             player.SetCanMove(false);
             player.SetPauseInputBlocked(true);
             Time.timeScale = 0f;
-            CampaignAudio.Request(CampaignCue.Popup);
+            CampaignAudio.Play(CampaignSound.Repulsion, .26f, pitch: .82f);
+            CampaignAudio.Play(CampaignSound.UpgradeReady, .58f, pitch: 1.12f, replacesClick: true);
         }
 
 #if TINS_AUTOMATED
@@ -182,7 +183,6 @@ namespace TINS.Campaign
                 var card = Layer(root, offer.text ?? offer.skill.id, T.surface);
                 Place(card.rectTransform, Center, (i - 1) * 354, -99, 330, 306);
                 cards[i] = card.rectTransform;
-                cards[i].localScale = Vector3.one * .6f;
                 var rim = Panel(card);
                 card.raycastTarget = true;
                 var button = buttons[i] = card.gameObject.AddComponent<Button>();
@@ -195,6 +195,7 @@ namespace TINS.Campaign
                 button.colors = colors;
                 button.onClick.AddListener(() => Pick(index));
                 CampaignButtonFeedback.Attach(button);
+                cards[i].localScale = Vector3.one * .6f;
                 var icon = Layer(card.transform, "Icon", Color.white);
                 Place(icon.rectTransform, Center, 0, 75, 82, 82);
                 icon.sprite = offer.skill.icon;

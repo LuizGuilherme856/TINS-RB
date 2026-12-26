@@ -56,8 +56,8 @@ namespace TINS.Campaign
             menu.resume = AddButton(menu.actions, CampaignText.Get("mission.pause.resume"), 123, menu.Toggle, true);
             menu.openSettings = AddButton(menu.actions, CampaignText.Get("mission.pause.settings"), 61,
                 () => menu.ShowSettings(true));
-            AddButton(menu.actions, AchievementMenu.Caption("title"), -1, AchievementMenu.Open);
-            AddButton(menu.actions, CampaignText.Get("mission.pause.restart.mission"), -63, () => mission.ExitPause(CampaignMissionRuntime.PauseExit.Restart));
+            AddButton(menu.actions, CampaignText.Get("mission.pause.restart.mission"), -1, () => mission.ExitPause(CampaignMissionRuntime.PauseExit.Restart));
+            AddButton(menu.actions, AchievementMenu.Caption("title"), -59, AchievementMenu.Open);
             string baseCaption = CampaignText.Get("mission.pause.go.to.base");
             menu.goToBase = AddButton(menu.actions, baseCaption, -125, () =>
             {

@@ -205,7 +205,7 @@ namespace TINS.Campaign
                         break;
                     }
                 }
-                else if ((hero - target).sqrMagnitude < 4.41f) mission.HurtExplorer();
+                else if ((hero - target).sqrMagnitude < 4.41f) mission.RepelExplorer(target);
                 next = time + (phase == 3 ? 7 : 6);
             }
             return false;

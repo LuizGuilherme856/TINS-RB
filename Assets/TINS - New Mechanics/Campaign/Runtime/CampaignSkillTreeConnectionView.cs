@@ -63,7 +63,8 @@ namespace TINS.Campaign
             else
             {
                 bool branch = dx > 100f;
-                start = Local(from.BelowCaption());
+                bool rootBranch = from.SkillId == CampaignProfile.FlashSkillId && branch;
+                start = Local(rootBranch ? from.DiamondPoint(side + Vector2.down * .7f) : from.BelowCaption());
                 end = Local(to.DiamondPoint(Vector2.up));
                 Vector2 span = end - start;
                 first = start + new Vector2(span.x * .62f, span.y * (branch ? .08f : .45f));

@@ -14,6 +14,7 @@ namespace TINS.Campaign
         public string catCoat;
         public bool rescued;
         public string catName;
+        public bool accompany;
         public int personality;
     }
     [Serializable] public sealed class CampaignResourceAmount { public string resourceId; public int amount; }

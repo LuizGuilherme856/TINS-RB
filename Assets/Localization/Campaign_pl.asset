@@ -97,8 +97,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 1039728197640
-    m_Localized: "Serca u g\xF3ry pokazuj\u0105 wytrzyma\u0142o\u015B\u0107 Kosmicznego
-      Pieca."
+    m_Localized: "Pasek nad piecem pokazuje jego \u017Cycie."
     m_Metadata:
       m_Items: []
   - m_Id: 1039728197641
@@ -128,8 +127,8 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 1039728197646
-    m_Localized: "Od nast\u0119pnej misji ka\u017Cde 10 oddanych dusz przywraca Kosmicznemu
-      Piecowi jedno serce. Na statku nadal mo\u017Cesz wyda\u0107 te dusze na ulepszenia."
+    m_Localized: "Odblokuj napraw\u0119 pieca duszami. Nadal mo\u017Cesz je wyda\u0107
+      na statku."
     m_Metadata:
       m_Items: []
   - m_Id: 1039732391936
@@ -257,11 +256,11 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 1039732391965
-    m_Localized: "S\u0142oneczna si\u0142a"
+    m_Localized: "Stabilno\u015B\u0107"
     m_Metadata:
       m_Items: []
   - m_Id: 1039732391966
-    m_Localized: "Pocz\u0105tkowe i maksymalne zdrowie ro\u015Bnie o 1 na poziom."
+    m_Localized: Zmniejsza odrzut o {0:0.#}% na poziom.
     m_Metadata:
       m_Items: []
   - m_Id: 1039732391967
@@ -988,12 +987,12 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 1039732392144
-    m_Localized: "Podejd\u017A do Kosmicznego Pieca, aby odda\u0107 dusze, uleczy\u0107
-      go i zwi\u0119kszy\u0107 zasi\u0119g \u015Bwiat\u0142a."
+    m_Localized: "Dostarczaj dusze do pieca, aby rozszerzy\u0107 \u015Bwiat\u0142o."
     m_Metadata:
       m_Items: []
   - m_Id: 1039732392145
-    m_Localized: Co 10 dostarczonych dusz Kosmiczny Piec odzyskuje jedno serce.
+    m_Localized: "Zale\u017Cnie od poziomu naprawy 10, 9 lub 8 dusz przywraca piecowi
+      1 P\u017B."
     m_Metadata:
       m_Items: []
   - m_Id: 1039732392146
@@ -1167,7 +1166,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 1039732392188
-    m_Localized: "Podstawowy czas \u0142adowania \u2212{0:0.#}% co poziom."
+    m_Localized: "Skraca czas \u0142adowania b\u0142ysku o {0:0.#}% na poziom."
     m_Metadata:
       m_Items: []
   - m_Id: 1039732392190
@@ -1176,7 +1175,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 1039732392191
-    m_Localized: Maks. zdrowie Kosmicznego Pieca +{0:0.#} co poziom.
+    m_Localized: "+{0:0.#} maks. P\u017B pieca."
     m_Metadata:
       m_Items: []
   - m_Id: 1039732392192
@@ -2119,8 +2118,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 1146304975683588
-    m_Localized: "Co 4 oddane dusze wywo\u0142uj\u0105 wybuch. Co 10 odzyskujesz
-      serce."
+    m_Localized: "Co 4 dusze piec wyzwala fal\u0119 uderzeniow\u0105."
     m_Metadata:
       m_Items: []
   - m_Id: 1146304975683589
@@ -2538,6 +2536,38 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 1162583904174080
     m_Localized: "{0} za 1 P\u017B"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1379494881476608
+    m_Localized: Koty zbieracze
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1379495376404480
+    m_Localized: "Wybierz koty w schronisku. Ka\u017Cdy przynosi ci po jednej duszy."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1379495762280448
+    m_Localized: Szybka dostawa
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1379496143962112
+    m_Localized: "Dusze docieraj\u0105 do pieca o {0:0.#}% szybciej na poziom."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1379496525643776
+    m_Localized: "Kliknij imi\u0119, by je zmieni\u0107"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1379496525643777
+    m_Localized: "Zabierz na misj\u0119"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1379496525643778
+    m_Localized: "Wymaga Kot\xF3w zbieraczy"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1379496525643779
+    m_Localized: "Planeta oczyszczona \xB7 Nowy wpis w dzienniku"
     m_Metadata:
       m_Items: []
   references:

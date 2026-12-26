@@ -21,7 +21,7 @@ namespace TINS.Campaign
         [SerializeField] private MMF_Player revealFeedback;
 
         private UnityEngine.UI.Image stateBadge;
-        private bool selectedNode;
+        private bool selectedNode, locked;
 
         public string SkillId => skill != null ? skill.id : skillId;
         public CampaignSkill SkillAsset => skill;
@@ -123,12 +123,17 @@ namespace TINS.Campaign
             hoverHandler = hover;
             int rank = profile.Rank(skillId);
             IsPurchased = rank > 0;
+            locked = !profile.MeetsSkillRequirements(skill);
             if (label != null) label.text = skill.DisplayName;
             if (rankLabel != null) rankLabel.text = rank + "/" + skill.maximumRank;
             if (icon != null)
             {
                 // Keep both ends of the horizontal arsenal artwork inside the diamond.
-                icon.rectTransform.localScale = Vector3.one * (skill.effectType == CampaignSkillEffectType.WeaponUnlock ? .8f : 1f);
+                bool cat = skill.effectType == CampaignSkillEffectType.CatCourier;
+                icon.rectTransform.localScale = Vector3.one * (cat ? 1.6f : skill.effectType == CampaignSkillEffectType.WeaponUnlock ? .8f : 1f);
+                // The cat is seated in the bottom third of its animation cell.
+                icon.rectTransform.anchoredPosition = cat ? (Vector2)(icon.rectTransform.localRotation * Vector3.up) *
+                    (icon.rectTransform.rect.height * .42f) : Vector2.zero;
                 icon.sprite = skill.icon;
                 icon.enabled = skill.icon != null;
             }
@@ -149,16 +154,16 @@ namespace TINS.Campaign
         {
             var t = UIChrome.T;
             bool maxed = rank >= skill.maximumRank;
-            Color accent = maxed ? t.gold : canPurchase ? new Color32(107, 255, 181, 255) : rank > 0 ? t.light : t.muted;
+            Color owned = new Color32(107, 255, 181, 255);
+            Color accent = canPurchase && !maxed ? t.gold : rank > 0 ? owned : t.muted;
             selectedNode = selected;
-            stateBadge.enabled = !maxed;
-            stateBadge.sprite = canPurchase ? null : rank > 0 ? t.lockUnlocked : t.locked;
-            stateBadge.rectTransform.localRotation = Quaternion.Euler(0, 0, canPurchase ? 45f : 0);
-            stateBadge.rectTransform.sizeDelta = canPurchase ? Vector2.one * 14f : new Vector2(18, 22);
-            stateBadge.color = accent;
-            if (maxed) rankLabel.text = CampaignText.Get("skill.tree.node.view.max");
+            stateBadge.enabled = locked && rank == 0;
+            stateBadge.sprite = t.locked;
+            stateBadge.color = t.muted;
+            stateBadge.rectTransform.sizeDelta = new Vector2(18, 22);
+            if (maxed && rankLabel) rankLabel.text = string.Empty;
             if (frame != null) frame.color = accent;
-            if (rankLabel != null) rankLabel.color = accent;
+            if (rankLabel != null) rankLabel.color = rank > 0 ? owned : accent;
             if (icon != null) icon.color = rank > 0 || canPurchase ? Color.white : new Color(.7f, .65f, .76f);
             if (selectionRing != null)
             {

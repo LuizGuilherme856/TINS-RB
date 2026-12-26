@@ -11,7 +11,7 @@ namespace TINS.Campaign
         FlashCapacity,
         FlashRecharge,
         MovementSpeed,
-        PlayerHealth,
+        ImpactResistance, // serialized value 6, keeps existing Solar Vigor purchases
         WeaponUnlock,
         LastShot,
         ExplosiveReload,
@@ -33,7 +33,7 @@ namespace TINS.Campaign
         FurnaceRepair,
         SuperCritical,
         ChainFlash, RailShot, SoulBurst, SolarWake, Sanctuary,
-        Ricochet, Supernova, Overdrive
+        Ricochet, Supernova, Overdrive, CatCourier, DeliverySpeed
     }
 
     [Serializable]
@@ -126,7 +126,7 @@ namespace TINS.Campaign
                 return effectType switch
                 {
                     CampaignSkillEffectType.FlashDuration or CampaignSkillEffectType.FlashRecharge or
-                        CampaignSkillEffectType.GunDamage => CampaignText.Format(key, bonus.x * 100f),
+                        CampaignSkillEffectType.GunDamage or CampaignSkillEffectType.DeliverySpeed or CampaignSkillEffectType.ImpactResistance => CampaignText.Format(key, bonus.x * 100f),
                     CampaignSkillEffectType.FlashArea => CampaignText.Format(key, bonus.x, bonus.y * 100f),
                     CampaignSkillEffectType.FlashCapacity or CampaignSkillEffectType.EliteFlashRecovery or
                         CampaignSkillEffectType.BladeTurret or CampaignSkillEffectType.TowerHealth =>

@@ -173,6 +173,7 @@ namespace TINS.Campaign
             Befriended = true;
             lastStep = Player;
             cat.Celebrate();
+            CampaignAudio.Play(CampaignSound.MaterialsTotal, .42f, pitch: 1.22f);
             CampaignAudio.Meow(.35f);
         }
 

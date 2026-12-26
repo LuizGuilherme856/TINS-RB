@@ -31,6 +31,18 @@ public class Aim : MonoBehaviour
         transform.rotation = Quaternion.Euler(0, 0, right ? angle : 180f + angle);
     }
 
+    internal float ShipShotAngle(Vector3 muzzle, float original)
+    {
+        if (playerInput.UsesSeatInput || playerInput.isUsingController) return original;
+        var camera = Camera.main;
+        if (!camera) return original;
+        Vector3 cursor = Input.mousePosition;
+        cursor.z = camera.WorldToScreenPoint(muzzle).z;
+        Vector2 delta = camera.ScreenToWorldPoint(cursor) - muzzle;
+        Vector2 forward = Quaternion.Euler(0, 0, original) * Vector3.right;
+        return Vector2.Dot(delta, forward) > .1f ? Mathf.Atan2(delta.y, delta.x) * Mathf.Rad2Deg : original;
+    }
+
     public bool GetIsAimingRight()
     {
         var angle = playerInput.GetAimAngle();

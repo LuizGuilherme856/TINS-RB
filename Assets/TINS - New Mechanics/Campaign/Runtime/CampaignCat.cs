@@ -14,6 +14,7 @@ namespace TINS.Campaign
         private readonly SpriteRenderer body;
         private readonly TMP_Text hud;
         private readonly string action;
+        internal CampaignPlanetProgress Resident { get; set; }
         private Image prompt;
         private SpriteRenderer[] hearts;
         private float affection, elapsed;
@@ -46,7 +47,7 @@ namespace TINS.Campaign
 
         internal void Prompt(bool show)
         {
-            if (show && hud && !prompt) prompt = CampaignPrompt.Station(hud, action);
+            if (show && hud && !prompt) prompt = CampaignPrompt.Station(hud, Resident == null ? action : action + " · " + Resident.catName);
             if (!show && prompt)
             {
                 Object.Destroy(prompt.gameObject);
@@ -156,7 +157,7 @@ namespace TINS.Campaign
                 if (slot >= Stops.Length) break;
                 profile.NameCat(progress);
                 int bed=slot==1 ? 13 : slot;
-                var cat = new CampaignCat(home + Stops[bed], hud, CampaignText.Get("cat.pet.cat")+" · "+progress.catName, progress.catCoat);
+                var cat = new CampaignCat(home + Stops[bed], hud, CampaignText.Get("cat.pet.cat"), progress.catCoat) { Resident = progress };
                 cat.Animate(CampaignCat.Pose.Sleep);
                 residents.Add(new Resident { cat=cat, destination=bed, nest=bed, trait=progress.personality,
                     rest=slot<=1 ? 5.5f : 2f + slot*.85f });

@@ -10,6 +10,8 @@ namespace TINS.Campaign
         private EnemyHealth health;
         private Rigidbody2D body;
         private SpriteRenderer bodyArt, crest, field, warning;
+        private readonly SpriteRenderer[] charges = new SpriteRenderer[5];
+        private SpriteRenderer mantle;
         private readonly SpriteRenderer[] shots = new SpriteRenderer[5];
         private int volley, cycle, stolen;
         private bool revealed, masked, originalHidden;
@@ -59,8 +61,8 @@ namespace TINS.Campaign
             var shape = type switch
             {
                 Foe.Runner => WorldSignal.Mark.Arrow,
-                Foe.Thief or Foe.Leech => WorldSignal.Mark.Drop,
-                Foe.Sentry => WorldSignal.Mark.Ripple,
+                Foe.Thief or Foe.Leech => WorldSignal.Mark.Fangs,
+                Foe.Sentry => WorldSignal.Mark.Shield,
                 Foe.Bomber or Foe.Shard => WorldSignal.Mark.Target,
                 Foe.Stalker or Foe.Prowler or Foe.Mimic => WorldSignal.Mark.Eye,
                 Foe.Champion => WorldSignal.Mark.Star,
@@ -75,8 +77,15 @@ namespace TINS.Campaign
                 _ => new Color(1, .34f, .76f)
             };
             if (Elite || type == Foe.Champion) tint = new Color(1, .8f, .21f);
-            crest = run.Signals.Draw(shape, tint, type == Foe.Champion ? 1.08f : .52f, transform.position);
+            crest = run.Signals.Draw(shape, tint, type == Foe.Champion ? 1.08f : .82f, transform.position);
             crest.enabled = false;
+            if (type == Foe.Sentry || type == Foe.Bomber)
+            {
+                // A shield and a spiked fuse remain distinct even when the crowd overlaps the badges.
+                mantle = run.Signals.Draw(type == Foe.Sentry ? WorldSignal.Mark.Guard : WorldSignal.Mark.Star,
+                    tint, type == Foe.Sentry ? 1.85f : 1.62f, transform.position, -20000);
+                mantle.enabled = false;
+            }
         }
 
         internal void Died()
@@ -125,6 +134,12 @@ namespace TINS.Campaign
             speed = Elite && lit ? 1.23f : 1;
             crest.transform.position = p + Vector2.up * (Kind == Foe.Champion ? 2.1f : 1.27f);
             crest.enabled = visible;
+            if (mantle)
+            {
+                mantle.enabled = visible && !health.IsCampaignFlashStunned;
+                mantle.transform.position = p;
+                mantle.transform.rotation = Quaternion.Euler(0, 0, Time.time * 50);
+            }
             if (health.IsCampaignFlashStunned)
             {
                 revealUntil = Time.time + 2f;
@@ -138,13 +153,21 @@ namespace TINS.Campaign
             if (Time.time < strike)
             {
                 speed = .04f;
+                float progress = Mathf.Clamp01(1 - (strike - Time.time) / (warning ? .75f : 1.45f));
+                crest.transform.localScale = Vector3.one * (.85f + progress * .43f);
+                if (warning) warning.transform.position = p + aim * (1 + progress * 1.6f);
+                for (int i = 0; i < volley; i++)
+                {
+                    charges[i].transform.localScale = Vector3.one * (progress * 2.8f);
+                    charges[i].color = new Color(1, .08f, .05f, .15f + progress * .37f);
+                }
                 return;
             }
             if (strike > 0) Impact(p);
             switch (Kind)
             {
                 case Foe.Sentry:
-                    Field(p, 6.4f, new Color(.26f, .86f, 1, .48f), visible);
+                    Field(p, 6.4f, new Color(.08f, .68f, 1, .73f), visible, WorldSignal.Mark.Guard);
                     break;
                 case Foe.Stalker:
                     Conceal(!lit && dist > 2.25f && Time.time > revealUntil);
@@ -282,7 +305,8 @@ namespace TINS.Campaign
                     "dorsalia" => Hero + (i == 0 ? Vector2.zero : Vector2.Lerp(Origin - Hero, Vector2.zero, i / (float)count)),
                     _ => Hero + Vector2.Perpendicular(aim) * along + aim * (i % 2 == 1 ? 1.45f : 0)
                 };
-                shots[volley++] = run.Signals.Draw(WorldSignal.Mark.Warning, new Color(1, .28f, .38f, .9f), 2.8f, q);
+                charges[volley] = run.Signals.Draw(WorldSignal.Mark.Charge, Color.clear, .1f, q, 30999);
+                shots[volley++] = run.Signals.Draw(WorldSignal.Mark.Warning, new Color(1, .18f, .17f), 2.8f, q);
             }
         }
 
@@ -292,7 +316,7 @@ namespace TINS.Campaign
             for (int i = 0; i < volley; i++)
                 if (shots[i] && (Hero - (Vector2)shots[i].transform.position).sqrMagnitude < 1.96f)
                 {
-                    run.HurtExplorer();
+                    run.RepelExplorer(shots[i].transform.position);
                     break;
                 }
             if (Kind == Foe.Champion)
@@ -310,7 +334,12 @@ namespace TINS.Campaign
         private void CancelAttack()
         {
             if (warning) Destroy(warning.gameObject);
-            for (int i = 0; i < volley; i++) if (shots[i]) Destroy(shots[i].gameObject);
+            if (crest) crest.transform.localScale = Vector3.one * (Kind == Foe.Champion ? 1.08f : .82f);
+            for (int i = 0; i < volley; i++)
+            {
+                if (shots[i]) Destroy(shots[i].gameObject);
+                if (charges[i]) Destroy(charges[i].gameObject);
+            }
             volley = 0; strike = 0;
         }
 
@@ -319,6 +348,7 @@ namespace TINS.Campaign
             CancelAttack();
             if (masked) Conceal(false);
             if (crest) Destroy(crest.gameObject);
+            if (mantle) Destroy(mantle.gameObject);
             if (field) Destroy(field.gameObject);
             if (run) run.Sentries.Remove(this);
             crest = field = null;

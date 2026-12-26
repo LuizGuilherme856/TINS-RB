@@ -23,7 +23,6 @@ namespace TINS.Campaign
         {
             if (resolved || !Has(E.SoulBurst) || !tower) return;
             if (total % 4 == 0) Pulse(tower.transform.position, 4.3f, Cold, .3f, 0);
-            if (total % 10 == 0 && playerHealth && playerHealth.IsAlive()) playerHealth.ReplenishHealth(1);
         }
 
         private void ProtectCore()
@@ -56,6 +55,14 @@ namespace TINS.Campaign
                 if (stun > 0) enemy.ApplyCampaignFlashStun(stun);
                 if (fraction > 0) enemy.ApplyHealthDamage(enemy.maxHealth * fraction * (enemy.IsCampaignElite ? .25f : 1), false);
             }
+        }
+
+        internal void FlashBurst(Vector2 point, bool perfect)
+        {
+            if (!Signals || resolved) return;
+            StartCoroutine(Ring(point, perfect ? 1.35f : 2.8f, perfect ? Color.white : Warm));
+            StartCoroutine(Ring(point, perfect ? .92f : 1.85f, new Color(1f, .88f, .28f)));
+            if (!perfect) CampaignAudio.Play(CampaignSound.Repulsion, .4f, pitch: 1.17f);
         }
 
         private IEnumerator Ring(Vector2 point, float reach, Color tint)
@@ -95,7 +102,12 @@ namespace TINS.Campaign
             var trace = Signals.Draw(WorldSignal.Mark.Blade, pierce ? Cold : Warm, 1, (q + p) * .5f);
             trace.transform.localScale = new Vector3(Mathf.Sqrt(best), .14f, 1);
             trace.transform.rotation = Quaternion.Euler(0, 0, Mathf.Atan2(q.y - p.y, q.x - p.x) * Mathf.Rad2Deg);
-            Destroy(trace.gameObject, .13f);
+            Destroy(trace.gameObject, .21f);
+            if (bounce)
+            {
+                StartCoroutine(Ring(q, .72f, Warm));
+                CampaignAudio.Play(CampaignSound.Critical, .18f, .04f, .14f, pitch: 1.26f);
+            }
             chosen.ApplyHealthDamage(damage * (pierce && Vector2.Dot(direction, (q - p).normalized) > .94f ? .85f : .55f), false);
         }
 

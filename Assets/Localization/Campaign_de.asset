@@ -94,7 +94,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 1039728197640
-    m_Localized: Die Herzen oben zeigen die Gesundheit des kosmischen Ofens.
+    m_Localized: "Der Balken \xFCber dem Ofen zeigt seine Lebenspunkte."
     m_Metadata:
       m_Items: []
   - m_Id: 1039728197641
@@ -123,8 +123,8 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 1039728197646
-    m_Localized: "Ab der n\xE4chsten Mission geben 10 Seelen dem kosmischen Ofen
-      ein Herz zur\xFCck. Auf dem Schiff kannst du sie trotzdem f\xFCr Upgrades ausgeben."
+    m_Localized: Schalte die Ofenreparatur durch Seelen frei. Du kannst sie an Bord
+      weiterhin ausgeben.
     m_Metadata:
       m_Items: []
   - m_Id: 1039732391936
@@ -251,11 +251,11 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 1039732391965
-    m_Localized: Sonnenkraft
+    m_Localized: Standfest
     m_Metadata:
       m_Items: []
   - m_Id: 1039732391966
-    m_Localized: Pro Stufe ein Punkt mehr Start- und Maximalgesundheit.
+    m_Localized: "Je Stufe {0:0.#}% weniger R\xFCcksto\xDF durch Gegner."
     m_Metadata:
       m_Items: []
   - m_Id: 1039732391967
@@ -979,12 +979,12 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 1039732392144
-    m_Localized: Geh zum kosmischen Ofen, um Seelen abzugeben, ihn zu heilen und
-      sein Licht zu verbreiten.
+    m_Localized: Bringe Seelen zum Ofen, um das Licht zu erweitern.
     m_Metadata:
       m_Items: []
   - m_Id: 1039732392145
-    m_Localized: Je 10 abgegebene Seelen heilen den kosmischen Ofen um ein Herz.
+    m_Localized: Je nach Reparaturstufe heilen 10, 9 oder 8 Seelen den Ofen um 1
+      LP.
     m_Metadata:
       m_Items: []
   - m_Id: 1039732392146
@@ -1158,7 +1158,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 1039732392188
-    m_Localized: "Grundladezeit \u2212{0:0.#}% pro Stufe."
+    m_Localized: "Flash l\xE4dt pro Stufe {0:0.#}% k\xFCrzer."
     m_Metadata:
       m_Items: []
   - m_Id: 1039732392190
@@ -1167,7 +1167,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 1039732392191
-    m_Localized: Max. Leben des kosmischen Ofens +{0:0.#} pro Stufe.
+    m_Localized: +{0:0.#} max. Ofen-LP.
     m_Metadata:
       m_Items: []
   - m_Id: 1039732392192
@@ -2102,8 +2102,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 1146304975683588
-    m_Localized: "Je 4 abgegebene Seelen l\xF6sen eine Explosion aus. Je 10 heilen
-      ein Herz."
+    m_Localized: "Alle 4 Seelen l\xF6st der Ofen eine Druckwelle aus."
     m_Metadata:
       m_Items: []
   - m_Id: 1146304975683589
@@ -2518,6 +2517,38 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 1162583904174080
     m_Localized: "{0} f\xFCr 1 LP"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1379494881476608
+    m_Localized: Seelenkatzen
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1379495376404480
+    m_Localized: "W\xE4hle Katzen im Tierheim. Jede bringt dir eine Seele pro Weg."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1379495762280448
+    m_Localized: Eilzustellung
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1379496143962112
+    m_Localized: Seelen erreichen den Ofen je Stufe {0:0.#}% schneller.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1379496525643776
+    m_Localized: "Zum \xC4ndern Namen anklicken"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1379496525643777
+    m_Localized: Auf Mission mitnehmen
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1379496525643778
+    m_Localized: "Ben\xF6tigt Seelenkatzen"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1379496525643779
+    m_Localized: "Planet gereinigt \xB7 Neuer Logbucheintrag"
     m_Metadata:
       m_Items: []
   references:

@@ -96,7 +96,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 1039728197640
-    m_Localized: "Los corazones de arriba muestran la salud del Horno C\xF3smico."
+    m_Localized: La barra sobre el Horno indica su vida.
     m_Metadata:
       m_Items: []
   - m_Id: 1039728197641
@@ -125,9 +125,8 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 1039728197646
-    m_Localized: "Desde la pr\xF3xima misi\xF3n, entrega 10 almas al Horno C\xF3smico
-      para restaurar un coraz\xF3n. Podr\xE1s usarlas para comprar mejoras en la
-      nave."
+    m_Localized: "Desbloquea la reparaci\xF3n del Horno para curarlo con almas. Tambi\xE9n
+      podr\xE1s gastarlas en la nave."
     m_Metadata:
       m_Items: []
   - m_Id: 1039732391936
@@ -254,11 +253,11 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 1039732391965
-    m_Localized: Vigor solar
+    m_Localized: Paso firme
     m_Metadata:
       m_Items: []
   - m_Id: 1039732391966
-    m_Localized: "Cada nivel a\xF1ade un punto de salud inicial y m\xE1xima."
+    m_Localized: Reduce el empuje un {0:0.#}% por nivel.
     m_Metadata:
       m_Items: []
   - m_Id: 1039732391967
@@ -981,12 +980,12 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 1039732392144
-    m_Localized: "Ac\xE9rcate al Horno C\xF3smico para entregar almas, repararlo
-      y ampliar su luz."
+    m_Localized: Entrega almas al Horno para ampliar la luz.
     m_Metadata:
       m_Items: []
   - m_Id: 1039732392145
-    m_Localized: "El Horno C\xF3smico recupera un coraz\xF3n por cada 10 almas entregadas."
+    m_Localized: "Con la mejora de reparaci\xF3n, cada 10, 9 u 8 almas restauran
+      1 PV seg\xFAn el nivel."
     m_Metadata:
       m_Items: []
   - m_Id: 1039732392146
@@ -1160,7 +1159,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 1039732392188
-    m_Localized: "\u2212{0:0.#} % de tiempo de recarga base por nivel."
+    m_Localized: Reduce la recarga base del Flash un {0:0.#}% por nivel.
     m_Metadata:
       m_Items: []
   - m_Id: 1039732392190
@@ -1169,7 +1168,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 1039732392191
-    m_Localized: "+{0:0.#} de salud m\xE1xima del Horno C\xF3smico por nivel."
+    m_Localized: "+{0:0.#} PV m\xE1ximos del Horno."
     m_Metadata:
       m_Items: []
   - m_Id: 1039732392192
@@ -2104,8 +2103,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 1146304975683588
-    m_Localized: "Cada 4 almas entregadas provocan una explosi\xF3n. Cada 10 recuperas
-      un coraz\xF3n."
+    m_Localized: "Cada 4 almas el Horno emite una onda de da\xF1o."
     m_Metadata:
       m_Items: []
   - m_Id: 1146304975683589
@@ -2520,6 +2518,39 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 1162583904174080
     m_Localized: '{0} por 1 PV'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1379494881476608
+    m_Localized: Gatos recolectores
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1379495376404480
+    m_Localized: Elige gatos en el refugio. Cada uno te trae un alma cercana por
+      viaje.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1379495762280448
+    m_Localized: "Entrega r\xE1pida"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1379496143962112
+    m_Localized: "Las almas llegan al Horno un {0:0.#}% m\xE1s r\xE1pido por nivel."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1379496525643776
+    m_Localized: Haz clic en el nombre
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1379496525643777
+    m_Localized: Llevar a misiones
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1379496525643778
+    m_Localized: Requiere Gatos recolectores
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1379496525643779
+    m_Localized: "Planeta purificado \xB7 Nueva entrada en el diario"
     m_Metadata:
       m_Items: []
   references:

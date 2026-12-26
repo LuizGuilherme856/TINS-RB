@@ -29,7 +29,7 @@ namespace TINS.Campaign
         public Color forecast = new Color32(48, 30, 70, 255);
 
         [Header("Tipografia em pixels da interface")]
-        public TMP_FontAsset display, heading, body, fallback;
+        public TMP_FontAsset display, heading, body, fallback, readout;
         [Min(1)] public float titleSize = 18, buttonSize = 13, copySize = 11, captionSize = 10;
 
         [Header("Painéis e ornamentos • Pixel UI & HUD")]

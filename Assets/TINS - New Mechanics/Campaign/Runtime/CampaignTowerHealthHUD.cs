@@ -1,135 +1,61 @@
-using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.UI;
 
 namespace TINS.Campaign
 {
     public sealed class CampaignTowerHealthHUD : MonoBehaviour
     {
-        [SerializeField] private UnityEngine.UI.Image[] healthSlots;
-        private TMPro.TMP_Text treeLabel;
-        private float lastUnit;
-
-        private readonly List<UnityEngine.UI.Image> slots = new();
-        internal Transform HintTarget => visibleSlots > 0 ? slots[visibleSlots / 2].transform : transform;
-        private readonly List<float> lostAt = new();
-        private readonly List<float> healedAt = new();
+        [SerializeField] private Image[] healthSlots;
         private TowerController tower;
-        private int visibleSlots;
-        private int previousLife;
-
-        private void Awake()
-        {
-            foreach (UnityEngine.UI.Image slot in healthSlots) AddSlot(slot);
-            treeLabel = new GameObject("Vida da Fornalha Cósmica", typeof(RectTransform), typeof(TMPro.TextMeshProUGUI))
-                .GetComponent<TMPro.TMP_Text>();
-            treeLabel.rectTransform.SetParent(transform, false);
-            treeLabel.text = CampaignText.Get("tower.health.hud.cosmic.furnace");
-            treeLabel.raycastTarget = false;
-            treeLabel.alignment = TMPro.TextAlignmentOptions.Center;
-            UIChrome.Type(treeLabel, 21, true, UIChrome.T.gold);
-            UIChrome.Shadow(treeLabel);
-        }
+        private FurnaceArrival arrival;
+        private Image rail, fill;
+        private Camera sceneCamera;
+        private int previous;
+        private Color flash;
+        private float changedAt;
+        internal Transform HintTarget => rail ? rail.transform : transform;
 
         public void Bind(TowerController source)
         {
             tower = source;
-            if (tower == null)
+            foreach (var image in healthSlots) if (image) image.enabled = false;
+            if (!tower) return;
+            previous = tower.currentLife;
+            arrival = tower.GetComponentInChildren<FurnaceArrival>(true);
+            sceneCamera = Camera.main;
+            if (!rail)
             {
-                gameObject.SetActive(false);
-                return;
+                rail = UIChrome.Layer(transform, "Vida da Fornalha", new Color32(22,13,38,245));
+                UIChrome.Place(rail.rectTransform, UIChrome.Center, 0, 0, 94, 12);
+                rail.raycastTarget = false;
+                fill = UIChrome.Layer(rail.transform, "PV", UIChrome.T.light);
+                UIChrome.Place(fill.rectTransform, new Vector2(0, .5f), 2, 0, 90, 8);
+                fill.rectTransform.pivot = new Vector2(0, .5f);
+                fill.raycastTarget = false;
             }
-            Resize(tower.maxLife);
-            previousLife = Mathf.Clamp(tower.currentLife, 0, visibleSlots);
-            Draw(previousLife, Time.time);
+            LateUpdate();
         }
 
         private void LateUpdate()
         {
-            if (tower == null) return;
-            treeLabel.enabled = !CampaignJourneyPopup.ShowingHearts;
-
-            int capacity = Mathf.Max(0, tower.maxLife);
-            bool capacityChanged = visibleSlots != capacity;
-            if (capacityChanged) Resize(capacity);
-            int life = Mathf.Clamp(tower.currentLife, 0, visibleSlots);
-            float now = Time.time;
-            if (!capacityChanged)
+            if (!rail) return;
+            if (!sceneCamera) sceneCamera = Camera.main;
+            bool show = tower && sceneCamera && tower.currentLife > 0 && (!arrival || arrival.Ready);
+            rail.gameObject.SetActive(show);
+            if (!show) return;
+            Vector3 point = sceneCamera.WorldToScreenPoint(tower.transform.position + Vector3.up * 2.15f);
+            RectTransformUtility.ScreenPointToWorldPointInRectangle((RectTransform)transform, point, null, out var position);
+            rail.transform.position = position;
+            float fraction = Mathf.Clamp01((float)tower.currentLife / Mathf.Max(1, tower.maxLife));
+            fill.rectTransform.sizeDelta = new Vector2(90 * fraction, 8);
+            if (tower.currentLife != previous)
             {
-                for (int i = life; i < previousLife; i++) lostAt[i] = now;
-                for (int i = previousLife; i < life; i++) healedAt[i] = now;
+                flash = tower.currentLife < previous ? new Color(1,.35f,.35f) : Color.white;
+                previous = tower.currentLife;
+                changedAt = Time.time;
             }
-
-            previousLife = life;
-            Draw(life, now);
-        }
-
-        private void AddSlot(UnityEngine.UI.Image slot)
-        {
-            slots.Add(slot);
-            lostAt.Add(float.NegativeInfinity);
-            healedAt.Add(float.NegativeInfinity);
-            slot.sprite = UIChrome.T.heart;
-            slot.type = UnityEngine.UI.Image.Type.Simple;
-            slot.preserveAspect = true;
-            slot.color = Color.white;
-            slot.raycastTarget = false;
-        }
-
-        private void Resize(int maximum)
-        {
-            while (slots.Count < maximum)
-            {
-                int index = slots.Count;
-                UnityEngine.UI.Image template = healthSlots[healthSlots.Length - 1];
-                UnityEngine.UI.Image slot = Instantiate(template, template.transform.parent, false);
-                slot.name = $"HP {index + 1:00}";
-                AddSlot(slot);
-            }
-
-            visibleSlots = Mathf.Max(0, maximum);
-            lastUnit = 0f;
-            for (int i = 0; i < slots.Count; i++)
-            {
-                slots[i].gameObject.SetActive(i < visibleSlots);
-                lostAt[i] = float.NegativeInfinity;
-            }
-        }
-
-        private void LayoutHearts()
-        {
-            // Keep each sprite pixel on an integer screen scale, including after resizing.
-            var root = (RectTransform)transform;
-            float scale = UIPixelMetric.Unit(root) / UIChrome.T.Pixel;
-            float unit = scale * Mathf.Max(1, Mathf.RoundToInt(Mathf.Min(Screen.height, Screen.width * .5625f) / 270f));
-            if (Mathf.Approximately(lastUnit, unit)) return;
-            lastUnit = unit;
-            var size = UIChrome.T.heart.rect.size * unit;
-            float stride = size.x + unit;
-            for (int i = 0; i < visibleSlots; i++)
-            {
-                var r = slots[i].rectTransform;
-                r.pivot = r.anchorMin = r.anchorMax = Vector2.up;
-                r.sizeDelta = size;
-                r.anchoredPosition = new Vector2(stride * i, -8f);
-            }
-            float middle = (visibleSlots * stride - unit) * .5f;
-            UIChrome.Place(treeLabel.rectTransform, Vector2.up, middle, -size.y - 30f, 230, 32);
-        }
-
-        private void Draw(int life, float now)
-        {
-            LayoutHearts();
-            var theme = UIChrome.T;
-            for (int i = 0; i < visibleSlots; i++)
-            {
-                bool alive = i < life;
-                var sequence = alive ? theme.healFrames : theme.damageFrames;
-                float elapsed = now - (alive ? healedAt[i] : lostAt[i]);
-                Sprite sprite = sequence is { Length: > 0 } && theme.frameDuration > 0 && elapsed >= 0 && elapsed < sequence.Length * theme.frameDuration
-                    ? sequence[Mathf.Min(sequence.Length - 1, Mathf.FloorToInt(elapsed / theme.frameDuration))]
-                    : alive ? theme.heart : theme.heartEmpty;
-                if (slots[i].sprite != sprite) slots[i].sprite = sprite;
-            }
+            Color normal = fraction <= .34f ? new Color(1,.32f,.38f) : UIChrome.T.light;
+            fill.color = Color.Lerp(flash, normal, (Time.time - changedAt) * 3);
         }
     }
 }

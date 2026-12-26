@@ -310,7 +310,10 @@ public sealed class EnemySpawnManager : MonoBehaviour
             UpdateAdaptiveWaveSettings();
             bool recovering = Time.time < waveRecoveryEndsAt;
             yield return new WaitForSeconds(Mathf.Max(0.1f, spawnInterval) * (recovering ? 2f : 1f));
-            if (campaignSettings != null && CurrentPressureRadius >= campaignGoalRadius && CanFinishCampaign) yield break;
+            // Siege continues after the light is full and the last milestone has been cleared.
+            // The mission stops this routine when its countdown ends.
+            if (campaignSettings != null && CurrentPressureRadius >= campaignGoalRadius && CanFinishCampaign &&
+                CampaignMissionRuntime.Active?.Task?.Kind != Contract.Siege) yield break;
             if (Time.time >= waveRecoveryEndsAt && nextWaveMilestone < waveMilestones.Count &&
                 CurrentPressureRadius >= WaveMilestoneRadius(nextWaveMilestone))
             {

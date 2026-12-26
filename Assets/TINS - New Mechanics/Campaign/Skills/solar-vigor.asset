@@ -13,10 +13,10 @@ MonoBehaviour:
   m_Name: solar-vigor
   m_EditorClassIdentifier: Assembly-CSharp::TINS.Campaign.CampaignSkill
   id: solar-vigor
-  displayName: Vigor Solar
-  englishName: Solar Vigor
-  englishDescription: Gain one point of starting and maximum health per level.
-  description: "Aumenta sua vida m\xE1xima e inicial em 1 ponto por n\xEDvel."
+  displayName: "P\xE9s Firmes"
+  englishName: Steady Footing
+  englishDescription: Reduces knockback by {0:0.#}% per level.
+  description: "Reduz os empurr\xF5es em {0:0.#}% por n\xEDvel."
   icon: {fileID: -1894353090, guid: 9605c09272d0f6343b7f9cd60331c4c0, type: 3}
   maximumRank: 5
   soulCost: 115
@@ -35,7 +35,7 @@ MonoBehaviour:
   unlockedWeapon: {fileID: 0}
   unlockedWeaponResourcePath: 
   effectType: 6
-  effectPerRank: 1
+  effectPerRank: 0.1
   secondaryEffectPerRank: 0
   effectPrefab: {fileID: 0}
   orbitalEffect: {fileID: 0}

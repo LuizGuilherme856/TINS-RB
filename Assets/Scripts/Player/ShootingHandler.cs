@@ -82,7 +82,8 @@ public class ShootingHandler : MonoBehaviour
         MuzzlePosition = firePoint;
         muzzleBlocked = checkIfEnemiesAreTooClose.TryGetContact(playerTransform.position, firePoint, out projectileOrigin);
 
-        this.aimAngle = aimAngle;
+        this.aimAngle = CampaignBaseController.Active && !playerClone
+            ? aim.ShipShotAngle(projectileOrigin, aimAngle) : aimAngle;
         multipleBulletsAngleOffset = 0;
 
         bool useRotationFeedback = true;
@@ -219,7 +220,15 @@ public class ShootingHandler : MonoBehaviour
             speedRandomness =  UnityEngine.Random.Range(-gunData.speedRandomness, gunData.speedRandomness);
         }
 
-        if (aim.GetIsAimingRight())
+        if (CampaignBaseController.Active && !playerClone)
+        {
+            // Use one world-space heading for both sides of the ship and for the entire volley.
+            bool right = aimAngle > -90f && aimAngle <= 90f;
+            newProjectile.SetDirection(right ? 1 : -1);
+            newRotation = new Vector3(0, 0, (right ? aimAngle : 180f - aimAngle) + gunImprecision);
+            newProjectile.transform.localScale = new Vector3((right ? 1 : -1) * Mathf.Abs(originalLocalScale.x), originalLocalScale.y, 1);
+        }
+        else if (aim.GetIsAimingRight())
         {
             newProjectile.SetDirection(1);
 
@@ -272,6 +281,8 @@ public class ShootingHandler : MonoBehaviour
         if (muzzleBlocked && newProjectile.TryGetComponent<Collider2D>(out var hitbox))
             position -= newProjectile.transform.TransformVector(hitbox.offset);
         newProjectile.transform.position = position;
+        if (CampaignBaseController.Active && newProjectile.TryGetComponent<Rigidbody2D>(out var shotBody))
+            shotBody.position = position;
         newProjectile.SetprojectileSpeed(gunData.bulletSpeed*speedMultiplier + speedRandomness);
         newProjectile.RefreshVelocity();
     }

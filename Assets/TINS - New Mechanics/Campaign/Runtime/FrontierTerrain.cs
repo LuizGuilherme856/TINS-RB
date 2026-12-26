@@ -291,7 +291,7 @@ namespace TINS.Campaign
                 front.transform.localScale = new Vector3(6, 90, 1);
                 front.transform.localRotation = Quaternion.Euler(0, 0, angle * Mathf.Rad2Deg);
                 front.color = new Color(.95f, .7f, .31f, .42f);
-                if (Mathf.Abs(Vector2.Dot(player.position - center, axis) - x) < 3) player.AddForce(axis * player.mass * 28f);
+                if (Mathf.Abs(Vector2.Dot(player.position - center, axis) - x) < 3) player.AddForce(axis * player.mass * 28f * hero.IncomingImpulseScale);
                 foreach (var body in invaders)
                     if (body && body.simulated && Mathf.Abs(Vector2.Dot(body.position - center, axis) - x) < 3)
                         body.AddForce(axis * body.mass * 46f);
@@ -315,7 +315,7 @@ namespace TINS.Campaign
             danger.enabled = false;
             if (zone == Biome.Sand)
             {
-                if ((player.position - strike).sqrMagnitude < 1.75f * 1.75f) hero.SetDamage(1);
+                if ((player.position - strike).sqrMagnitude < 1.75f * 1.75f) mission.RepelExplorer(strike);
             }
             // A living invader left inside the fracture when it closes recaptures light.
             else if (light < mission.Planet.missionTargetRadius)

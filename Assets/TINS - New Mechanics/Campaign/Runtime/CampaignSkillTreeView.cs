@@ -364,6 +364,7 @@ namespace TINS.Campaign
         {
             switch (skill.effectType)
             {
+                case CampaignSkillEffectType.CatCourier:
                 case CampaignSkillEffectType.ChainFlash:
                 case CampaignSkillEffectType.RailShot:
                 case CampaignSkillEffectType.SoulBurst:
@@ -380,7 +381,8 @@ namespace TINS.Campaign
                 case CampaignSkillEffectType.FlashCapacity: return CampaignText.Format("skill.tree.charges", primary);
                 case CampaignSkillEffectType.FlashRecharge: return CampaignText.Format("skill.tree.view.recharge.time", primary * 100f);
                 case CampaignSkillEffectType.MovementSpeed: return CampaignText.Format("skill.tree.view.speed", primary * 100f);
-                case CampaignSkillEffectType.PlayerHealth: return CampaignText.Format("skill.tree.view.health", primary);
+                case CampaignSkillEffectType.DeliverySpeed:
+                case CampaignSkillEffectType.ImpactResistance: return $"{primary * 100f:0}%";
                 case CampaignSkillEffectType.TowerHealth: return CampaignText.Format("skill.tree.view.max.furnace.health", primary);
                 case CampaignSkillEffectType.ExtraDash: return CampaignText.Format("skill.tree.view.dash.charge", primary);
                 case CampaignSkillEffectType.CrystalMagnet: return CampaignText.Format("skill.tree.view.range", primary);

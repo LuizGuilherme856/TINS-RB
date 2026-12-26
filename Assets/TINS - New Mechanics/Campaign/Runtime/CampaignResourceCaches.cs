@@ -10,6 +10,7 @@ namespace TINS.Campaign
         private const float PixelsPerUnit = 16f;
         private const float ResultDuration = 1.25f;
         private readonly List<SpriteRenderer> remaining = new();
+        private readonly Dictionary<SpriteRenderer, SpriteRenderer> beacons = new();
         private readonly List<SpriteRenderer> allCaches = new();
         private readonly Vector2 center;
         private readonly Sprite depletedSprite;
@@ -124,6 +125,21 @@ namespace TINS.Campaign
             {
                 SortOnGround(cache);
                 if (highlightMaterial) cache.sharedMaterial = highlightMaterial;
+                if (planet.id == "nivora")
+                {
+                    // Kepler's decorative ice is painted into the map. Mark only working deposits.
+                    var beacon = new GameObject("Depósito · Kepler").AddComponent<SpriteRenderer>();
+                    beacon.transform.SetParent(cache.transform, false);
+                    beacon.transform.position = new Vector3(cache.bounds.center.x, cache.bounds.max.y + .45f, 0);
+                    beacon.sprite = UIChrome.T.arrowFrames[0];
+                    beacon.transform.rotation = Quaternion.Euler(0, 0, -90);
+                    beacon.transform.localScale = Vector3.one * (.62f / Mathf.Max(.01f, beacon.bounds.size.y));
+                    beacon.sortingLayerName = "AbovePlayer";
+                    beacon.sortingOrder = 5;
+                    beacon.color = new Color(1, .78f, .24f);
+                    beacon.enabled = false;
+                    beacons.Add(cache, beacon);
+                }
                 remaining.Add(cache);
                 allCaches.Add(cache);
                 Highlight(cache, false);
@@ -160,6 +176,13 @@ namespace TINS.Campaign
         private bool guestTiming;
         public void Update(Vector2 playerPosition, float breuRadius, bool suppressPrompt, Vector2? guest = null)
         {
+            foreach (var pair in beacons)
+            {
+                if (!pair.Key || !pair.Value) continue;
+                Vector2 p = pair.Key.transform.position;
+                pair.Value.enabled = remaining.Contains(pair.Key) && (p - center).sqrMagnitude < breuRadius * breuRadius &&
+                    ((p - playerPosition).sqrMagnitude < 49 || guest.HasValue && (guest.Value - p).sqrMagnitude < 49);
+            }
             var previous = nearbyCache;
             nearbyCache = null;
             float reachableRadiusSquared = breuRadius * breuRadius;
@@ -309,6 +332,7 @@ namespace TINS.Campaign
             }
             if (result.hitTarget && remaining.Remove(activeCache))
             {
+                if (beacons.TryGetValue(activeCache, out var beacon)) beacon.enabled = false;
                 Opened++;
                 Collected += resourcePerCache;
                 skillCheck.ShowManualResult($"{CampaignCatalog.ResourceIcon(resourceId)}+{resourcePerCache}", resourcePerCache);

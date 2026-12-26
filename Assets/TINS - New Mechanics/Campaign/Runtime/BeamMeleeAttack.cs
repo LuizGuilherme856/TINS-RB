@@ -261,6 +261,7 @@ public sealed class BeamMeleeAttack : MonoBehaviour
             if(!beam.supernova && mission && mission.Has(CampaignSkillEffectType.Supernova))
             {
                 beam.supernova=true;
+                mission.FlashBurst(enemy.transform.position, false);
                 mission.Pulse(enemy.transform.position,2.8f,new Color(1f,.6f,.24f),.4f,.45f);
                 if(enemy.currentHealth<=0)continue;
             }

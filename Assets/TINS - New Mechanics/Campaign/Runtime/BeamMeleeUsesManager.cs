@@ -131,7 +131,12 @@ public sealed class BeamMeleeUsesManager : MonoBehaviour
         skillCheckFailedThisCharge = false;
         UpdateHeadAnimation();
         OnUsesChanged?.Invoke(UsesRemaining, MaxUses);
-        if (needed && perfect) CampaignAudio.Play(CampaignSound.FlashPerfect, .37f);
+        if (needed && perfect)
+        {
+            CampaignAudio.Play(CampaignSound.FlashPerfect, .42f, pitch: 1.12f);
+            CampaignAudio.Play(CampaignSound.SoulsTotal, .36f, pitch: 1.24f);
+            CampaignMissionRuntime.Active?.FlashBurst(transform.position, true);
+        }
         else if (needed) TowerAudioFeedbacks.Instance?.PlayBeamRecharge();
     }
 

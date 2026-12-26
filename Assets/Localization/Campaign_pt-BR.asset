@@ -69,7 +69,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 1039728197640
-    m_Localized: "Os cora\xE7\xF5es no topo da tela mostram a vida da Fornalha C\xF3smica."
+    m_Localized: A barra sobre a Fornalha mostra a vida dela.
     m_Metadata:
       m_Items: []
   - m_Id: 1039728197641
@@ -99,9 +99,8 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 1039728197646
-    m_Localized: "A partir da pr\xF3xima miss\xE3o, cada 10 almas entregues recuperam
-      um cora\xE7\xE3o da Fornalha C\xF3smica. Na nave, voc\xEA ainda pode usar essas
-      almas para comprar melhorias."
+    m_Localized: "Desbloqueie o reparo da Fornalha para recuperar vida ao entregar
+      almas. Voc\xEA ainda pode gast\xE1-las na nave."
     m_Metadata:
       m_Items: []
   - m_Id: 1039732391936
@@ -228,11 +227,11 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 1039732391965
-    m_Localized: Vigor Solar
+    m_Localized: "P\xE9s Firmes"
     m_Metadata:
       m_Items: []
   - m_Id: 1039732391966
-    m_Localized: "Aumenta sua vida m\xE1xima e inicial em 1 ponto por n\xEDvel."
+    m_Localized: "Reduz os empurr\xF5es em {0:0.#}% por n\xEDvel."
     m_Metadata:
       m_Items: []
   - m_Id: 1039732391967
@@ -954,12 +953,12 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 1039732392144
-    m_Localized: "Aproxime-se da Fornalha C\xF3smica para entregar as almas, cur\xE1-la
-      e expandir a luz."
+    m_Localized: "Entregue almas \xE0 Fornalha para expandir a luz."
     m_Metadata:
       m_Items: []
   - m_Id: 1039732392145
-    m_Localized: "A cada 10 almas entregues, a Fornalha C\xF3smica recupera um cora\xE7\xE3o."
+    m_Localized: "Com Reparo da Fornalha, cada 10, 9 ou 8 almas entregues restauram
+      1 PV, conforme o n\xEDvel."
     m_Metadata:
       m_Items: []
   - m_Id: 1039732392146
@@ -1138,7 +1137,7 @@ MonoBehaviour:
       m_Items:
       - rid: 1316632538644812
   - m_Id: 1039732392188
-    m_Localized: "\u2212{0:0.#}% do tempo base de recarga por n\xEDvel."
+    m_Localized: "Reduz o tempo base de recarga do Flash em {0:0.#}% por n\xEDvel."
     m_Metadata:
       m_Items: []
   - m_Id: 1039732392189
@@ -1153,7 +1152,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 1039732392191
-    m_Localized: "+{0:0.#} de vida m\xE1xima da Fornalha C\xF3smica por n\xEDvel."
+    m_Localized: "+{0:0.#} de vida m\xE1xima da Fornalha."
     m_Metadata:
       m_Items: []
   - m_Id: 1039732392192
@@ -2107,8 +2106,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 1146304975683588
-    m_Localized: "A cada 4 almas entregues, a fornalha explode em luz. A cada 10,
-      voc\xEA recupera um cora\xE7\xE3o."
+    m_Localized: A cada 4 almas entregues, a Fornalha dispara uma onda de dano.
     m_Metadata:
       m_Items: []
   - m_Id: 1146304975683589
@@ -2527,6 +2525,40 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 1162583904174080
     m_Localized: '{0} por 1 PV'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1379494881476608
+    m_Localized: Gatos Coletores
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1379495376404480
+    m_Localized: "Escolha os gatos resgatados no abrigo. Cada um traz para voc\xEA
+      uma alma pr\xF3xima por vez."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1379495762280448
+    m_Localized: "Entrega R\xE1pida"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1379496143962112
+    m_Localized: "Aumenta a velocidade de entrega de almas \xE0 Fornalha em {0:0.#}%
+      por n\xEDvel."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1379496525643776
+    m_Localized: Clique no nome para editar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1379496525643777
+    m_Localized: "Levar nas miss\xF5es"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1379496525643778
+    m_Localized: Requer Gatos Coletores
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1379496525643779
+    m_Localized: "Planeta purificado \xB7 Novo registro no di\xE1rio da nave"
     m_Metadata:
       m_Items: []
   references:

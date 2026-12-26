@@ -8,6 +8,18 @@ public class Health : MonoBehaviour
     private float currentHealth;
     private float campaignMaxHealthBonus;
 
+    // Only the two expedition avatars opt in. Enemies and legacy modes still use hit points.
+    internal bool IsExpeditionAvatar { get; private set; }
+    internal float IncomingImpulseScale { get; private set; } = 1f;
+
+    internal void SetExpeditionProtection(bool active, float resistance = 0)
+    {
+        IsExpeditionAvatar = active;
+        IncomingImpulseScale = active ? 1f - Mathf.Clamp(resistance, 0f, .8f) : 1f;
+        if (active) damagePerSecond = 0;
+        if (TryGetComponent<PlayerMovement>(out var movement)) movement.SetImpactResistance(IncomingImpulseScale);
+    }
+
     [SerializeField] private bool isTutorial = false;
 
     public bool showDebug, invulnerable = false, invulnerable_dash = false, invulnerableRune = false, invulnerableShield;//Separate invulnerability sources prevent interference with Nezha's protection.
@@ -75,6 +87,7 @@ public class Health : MonoBehaviour
     // ordinary player hits should enter through HandleAttackOnPlayer for consistent feedbacks.
     public virtual void SetDamage(float amount, bool forceDamage = false)
     {
+        if (IsExpeditionAvatar) return;
         if (forceDamage == false)
         {
             if (invulnerable || invulnerable_dash || invulnerableRune || invulnerableShield) return;
@@ -113,11 +126,13 @@ public class Health : MonoBehaviour
 
     public void Kill()
     {
+        if (IsExpeditionAvatar) return;
         OnZeroHealth?.Invoke();
     }
 
     public void InstaKill()
     {
+        if (IsExpeditionAvatar) return;
         SetCurrentHealth(0);
         OnHealthChange?.Invoke();
         OnZeroHealth?.Invoke();
@@ -130,12 +145,13 @@ public class Health : MonoBehaviour
 
     public void SetContinuousDamage(float damagePerSecond)
     {
+        if (IsExpeditionAvatar) return;
         this.damagePerSecond = damagePerSecond;
     }
 
     public bool IsAlive()
     {
-        return GetCurrentHealth() > 0;
+        return IsExpeditionAvatar || GetCurrentHealth() > 0;
     }
 
     public void ResetHealth() //Call only when starting a run.
@@ -152,6 +168,7 @@ public class Health : MonoBehaviour
 
     public void SetCurrentHealth(float health)
     {
+        if (IsExpeditionAvatar && health <= 0f) return;
         currentHealth = health;
     }
 

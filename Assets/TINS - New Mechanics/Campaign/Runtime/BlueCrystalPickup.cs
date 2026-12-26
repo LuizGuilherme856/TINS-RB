@@ -92,7 +92,22 @@ public sealed class BlueCrystalPickup : MonoBehaviour
         return crystalSprite;
     }
 
-    internal bool Loose => isActiveAndEnabled && !isCarried && !isAbsorbing && !isOrbiting;
+    private Transform courier;
+    internal bool Fetch(Transform cat)
+    {
+        if (!Loose || !cat) return false;
+        courier = cat;
+        pickupCollider.enabled = false;
+        body.simulated = false;
+        return true;
+    }
+
+    internal void Deliver(BlueCrystalInventory destination, Transform cat)
+    {
+        if (courier == cat && cat && destination) destination.Collect(this, value);
+    }
+
+    internal bool Loose => !courier && isActiveAndEnabled && !isCarried && !isAbsorbing && !isOrbiting;
 
     internal int Steal()
     {
@@ -114,7 +129,7 @@ public sealed class BlueCrystalPickup : MonoBehaviour
 
     private void OnTriggerEnter2D(Collider2D other)
     {
-        if (isCarried) return;
+        if (!Loose) return;
 
         var inventory = other.GetComponentInParent<BlueCrystalInventory>();
         if (inventory == null) return;
@@ -125,6 +140,7 @@ public sealed class BlueCrystalPickup : MonoBehaviour
     public void SetAsCarried(BlueCrystalInventory inventory, int index)
     {
         bool joiningOrbit = inventory != carrier || !isCarried || isOrbiting || isAbsorbing;
+        courier = null;
         carrier = inventory;
         followIndex = index;
         isCarried = true;
@@ -193,6 +209,12 @@ public sealed class BlueCrystalPickup : MonoBehaviour
 
     private void LateUpdate()
     {
+        if (courier)
+        {
+            transform.position = courier.position + Vector3.up * .87f;
+            if (spriteRenderer) spriteRenderer.sortingOrder = SpriteLayerByYValue.OrderAt(courier.position.y) + 1;
+            return;
+        }
         if (!isCarried)
         {
             if (spriteRenderer) spriteRenderer.sortingOrder = SpriteLayerByYValue.OrderAt(transform.position.y);

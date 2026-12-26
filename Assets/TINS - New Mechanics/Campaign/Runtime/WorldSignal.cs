@@ -5,8 +5,8 @@ namespace TINS.Campaign
     // Temporary pixel art, shared for the lifetime of the mission. See Docs/Arte-pendente.md.
     internal sealed class WorldSignal : MonoBehaviour
     {
-        internal enum Mark { Core, Target, Warning, Star, Arrow, Blade, Ripple, Tooth, Drop, Eye, Mist }
-        private readonly Sprite[] atlas = new Sprite[11];
+        internal enum Mark { Core, Target, Warning, Star, Arrow, Blade, Ripple, Tooth, Fangs, Eye, Mist, Shield, Guard, Charge }
+        private readonly Sprite[] atlas = new Sprite[(int)Mark.Charge + 1];
         internal SpriteRenderer Draw(Mark mark, Color color, float width, Vector2 point, int order = 31000)
         {
             var go = new GameObject(mark.ToString());
@@ -41,13 +41,18 @@ namespace TINS.Campaign
                         Mark.Mist => r <= 256,
                         Mark.Core => u * 2 + v <= 14 || u + v is >= 14 and <= 16 || (v <= 1 && u > 8),
                         Mark.Target => (r is > 130 and < 191 && u > 2 && v > 2) || (u < 2 && v > 7) || (v < 2 && u > 7),
-                        Mark.Warning => r is > 192 and <= 256 || (u < 2 && y >= 0 && y < 9) || (u < 2 && y is < -2 and > -7),
+                        Mark.Shield => y <= 12 - u / 3 && y >= u - 14 && u < 12 &&
+                            (y >= 9 - u / 3 || y <= u - 11 || u >= 9 || (u <= 2 && v < 6) || (v <= 1 && u < 6)),
+                        Mark.Guard => r is >= 197 and <= 256 && (u > 2 && v > 2) ||
+                            (r is >= 104 and < 196 && (u <= 1 || v <= 1)),
+                        Mark.Charge => r < 256,
+                        Mark.Warning => r is > 192 and <= 256 || (Mathf.Abs(u-v) < 2 && u < 8 && v < 8),
                         Mark.Star => u + v <= 7 || (u <= 2 && v <= 15 - u * 3) || (v <= 2 && u <= 15 - v * 3),
                         Mark.Arrow => x + v * 2 <= 14 && x >= -9 + v,
                         Mark.Blade => u + v <= 15 && (x + 6 >= y && y + 6 >= x),
                         Mark.Ripple => r is >= 190 and <= 256,
                         Mark.Tooth => v <= 8 && y + 9 >= u || (y <= 4 && u >= 10 && u <= 15 && u >= v),
-                        Mark.Drop => (x * x + (y + 5) * (y + 5) <= 82 || (y + u * 2 <= 15 && y >= -2)) && (u > 3 || v > 4),
+                        Mark.Fangs => (u <= 13 && y >= 6 && y <= 10) || (y < 6 && y >= -12 && Mathf.Abs(u - 8) * 4 <= y + 13),
                         _ => (u + 2 * v is >= 12 and <= 16) || r <= 13
                     };
                     if (on) pixels[j * n + i] = new Color32(255, 255, 255, (byte)(mark == Mark.Mist ? Mathf.Clamp(512 - 2 * r, 0, 255) : 255));

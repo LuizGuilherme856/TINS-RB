@@ -104,6 +104,7 @@ namespace TINS.Campaign
         [SerializeField] private RuneInventory runes;
         private CampaignResourceCaches resourceCaches;
         private CampaignCatRescue rescueCat;
+        private CatCouriers couriers;
         private GraveyardShift.Gameplay.SkillCheckBar cacheTiming;
         private PlayerInputHandler playerInput;
         private CampaignExpeditionResult victory;
@@ -195,7 +196,7 @@ namespace TINS.Campaign
         internal readonly List<PlanetFoe> Sentries = new();
         internal void SpawnVariant(EnemyHealth unit)
         {
-            if (IsIntroMission || Duo || !Signals || !planet.enemySettings || resolved || splitting) return;
+            if (IsIntroMission || planet.id == "velaria" || Duo || !Signals || !planet.enemySettings || resolved || splitting) return;
             int serial=++enemySequence;
             if (!unit.IsCampaignElite && serial % 3 != 0) return;
             SetVariant(unit,PlanetFoe.Resident(planet.id, (serial/3)%2==0));
@@ -212,7 +213,14 @@ namespace TINS.Campaign
         }
 
         internal void Infest() { if (tower && !resolved) tower.TryTakeDamageFromEnemy(1); }
-        internal void HurtExplorer() { if(playerHealth && !resolved && playerHealth.IsAlive())playerHealth.SetDamage(1); }
+        internal void RepelExplorer(Vector2 origin)
+        {
+            if (resolved || !playerHealth || playerHealth.invulnerable_dash ||
+                !playerHealth.TryGetComponent(out Rigidbody2D body)) return;
+            var away = body.position - origin;
+            if (away.sqrMagnitude < .001f) away = body.position - (Vector2)DefenseCore.position;
+            body.AddForce(away.normalized * (5f * body.mass * playerHealth.IncomingImpulseScale), ForceMode2D.Impulse);
+        }
         internal void SpawnSplit(Vector2 point) => StartCoroutine(SplitAfterDeath(point));
         private IEnumerator SplitAfterDeath(Vector2 point)
         {
@@ -548,6 +556,8 @@ namespace TINS.Campaign
                 else CampaignFlashPractice.Begin(this, profile, playerCharges, spawner);
                 teachDash = !Duo && SkillEffect(CampaignSkillEffectType.ExtraDash).x > 0f && !profile.HasJourneyHint("dash-use");
                 teachRecharge = !Duo && profile.HasFlash && !profile.HasJourneyHint(CampaignJourneyPopup.RechargeHint);
+                if (soulInventory && Has(CampaignSkillEffectType.CatCourier))
+                    couriers = new CatCouriers(profile, soulInventory);
                 if (coat != null)
                     rescueCat = new CampaignCatRescue(this, missionLabel, cacheTiming, coat);
                 if (!Duo) Task = new ExpeditionTask(this, objective, resourceCaches, rescueCat, spawner, missionLabel);
@@ -638,16 +648,12 @@ namespace TINS.Campaign
             }
             bool nearCat = rescueCat?.Tick(resourceCaches?.Busy == true) == true;
             if (resolved) return;
+            couriers?.Tick();
             TrackAchievements();
             defenseTime += Time.deltaTime;
             if (tower != null && tower.currentLife <= 0)
             {
                 OnDefenseCoreDestroyed();
-                return;
-            }
-            if (playerHealth != null && !playerHealth.IsAlive() && (!Duo || !Duo.Guest.IsAlive()))
-            {
-                Finish(false, CampaignText.Get("mission.runtime.you.were.defeated"));
                 return;
             }
             if (IsIntroMission) RefreshIntroObjective();
@@ -915,13 +921,19 @@ namespace TINS.Campaign
             var pointer = missionLabel != null && missionLabel.canvas != null && extractionArrow != null
                 ? CampaignExtractionPointer.Create(missionLabel.canvas, extractionArrow, extractionBeam) : null;
             playerInput?.SetCanMove(true);
-            if (objectiveLabel != null) objectiveLabel.text = CampaignText.Get("mission.runtime.purification.complete.step.into.the.beam");
+            UnityEngine.UI.Image extractionTip = null;
+            if (objectiveLabel)
+            {
+                objectiveLabel.text = CampaignText.Get("mission.runtime.purification.complete.step.into.the.beam");
+                extractionTip = UIChrome.Backplate(objectiveLabel);
+            }
 
             float nextBeacon = 0f;
             while (!extractionBeam.IsReady || (Duo && !Duo.AtBeacon(point, extractionRadius)) ||
                 OffsetToExtraction.sqrMagnitude > extractionRadius * extractionRadius || Time.timeScale <= 0f || CampaignJourneyPopup.IsOpen ||
                 (playerInput != null && !playerInput.MovementInputEnabled))
             {
+                couriers?.Gather();
                 if (extractionBeam.IsReady && Time.timeScale > 0f && !CampaignJourneyPopup.IsOpen &&
                     Time.time >= nextBeacon && OffsetToExtraction.sqrMagnitude > extractionRadius * extractionRadius)
                 {
@@ -934,11 +946,13 @@ namespace TINS.Campaign
             CampaignAudio.Stop(CampaignSound.Beacon);
 
             if (pointer != null) Destroy(pointer.gameObject);
+            if (extractionTip) Destroy(extractionTip.gameObject);
             Boarding = true;
             playerInput?.SetCanMove(false);
             playerInput?.SetPauseInputBlocked(true);
             if (flashHud != null) flashHud.gameObject.SetActive(false);
             if (objectiveLabel != null) objectiveLabel.text = string.Empty;
+            couriers?.Board();
             if (Duo) Duo.Board();
             yield return extractionBeam.Lift(playerHealth, Task?.Sun?.Passenger ?? rescueCat?.Board(), partner: Duo ? Duo.Guest : null);
             if (rescueCat?.Befriended == true)
@@ -1006,6 +1020,7 @@ namespace TINS.Campaign
                 if (playerHealth)
                 {
                     extractionBeam = CampaignExtractionBeam.Create(playerHealth.transform.position, extractionRadius);
+                    couriers?.Board();
                     yield return extractionBeam.Lift(playerHealth, emergency: true, partner: Duo ? Duo.Guest : null);
                 }
                 RestoreDefeatTimeScale();
@@ -1207,14 +1222,13 @@ namespace TINS.Campaign
             }
 
             ApplyActorSkills(playerHealth, playerCharges);
-            GlobalStats stats = statsDefinition?.ForCurrentRun;
-            if (stats != null) stats.AddToPlayerInitialHealth += Mathf.RoundToInt(SkillEffect(CampaignSkillEffectType.PlayerHealth).x);
         }
 
         private bool CanFlash => profile.HasFlash || planet?.id=="sun";
 
         private void ApplyActorSkills(Health actor, BeamMeleeUsesManager playerCharges)
         {
+            actor.SetExpeditionProtection(true, SkillEffect(CampaignSkillEffectType.ImpactResistance).x);
             Vector2 flashAreaEffect = SkillEffect(CampaignSkillEffectType.FlashArea);
             BeamMeleeAttack flash = actor.GetComponent<BeamMeleeAttack>();
             flash?.SetCampaignDurationMultiplier(1f + SkillEffect(CampaignSkillEffectType.FlashDuration).x);
@@ -1256,6 +1270,8 @@ namespace TINS.Campaign
 
         private void OnDestroy()
         {
+            if (playerHealth) playerHealth.SetExpeditionProtection(false);
+            if (Duo && Duo.Guest) Duo.Guest.SetExpeditionProtection(false);
             if (expeditionEnemies != null) Destroy(expeditionEnemies);
             if (defeatFade != null) Destroy(defeatFade);
             RestoreDefeatTimeScale();

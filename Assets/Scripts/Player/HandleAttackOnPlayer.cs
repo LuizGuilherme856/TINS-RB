@@ -74,7 +74,7 @@ public class HandleAttackOnPlayer : MonoBehaviour
     }
     public void DamagePlayer(float damage, bool forceDamage = false)
     {
-        if (damage == 0) return; //  Do not play feedbacks for zero damage.
+        if (damage == 0 || health.IsExpeditionAvatar) return; // No personal damage in expeditions.
 
         if (forceDamage == false)
         {
@@ -118,11 +118,15 @@ public class HandleAttackOnPlayer : MonoBehaviour
         if (health.GetCurrentHealth() > 0)
         {
 
-            health.SetDamage(damage);
-            damageFeedback.PlayFeedbacks();
+            if (!health.IsExpeditionAvatar)
+            {
+                health.SetDamage(damage);
+                damageFeedback.PlayFeedbacks();
+            }
             if (continuous == false)
             {
-                knockBackDirection = forceDirection;
+                // Velocity overrides bypass mass. Physical impulses below already account for it.
+                knockBackDirection = forceDirection * health.IncomingImpulseScale;
                 timer = knockBackTime;
             }
             else

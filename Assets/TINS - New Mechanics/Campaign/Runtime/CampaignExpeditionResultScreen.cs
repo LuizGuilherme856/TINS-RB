@@ -65,25 +65,26 @@ namespace TINS.Campaign
                 .GetComponent<CampaignTelemetryFrame>();
             var panel = frame.rectTransform;
             panel.SetParent(transform, false);
-            UIChrome.Place(panel, UIChrome.Center, 0, 0, 1600, 900);
+            UIChrome.Place(panel, UIChrome.Center, 0, 0, 1600, 1188);
+            panel.localScale = Vector3.one * .66f;
             frame.Bind(result);
-            Label(panel, CampaignText.Get("mission.runtime.mission.complete"), -295, 370, 800, 90, 76,
+            Label(panel, CampaignText.Get("mission.runtime.mission.complete"), -295, 514, 800, 90, 76,
                 TextAlignmentOptions.Left, italic: true);
-            Label(panel, CampaignText.Format(result.kills == 1 ? "expedition.telemetry.kill" : "expedition.telemetry.kills", result.kills), 519, 370, 380, 76, 48,
+            Label(panel, CampaignText.Format(result.kills == 1 ? "expedition.telemetry.kill" : "expedition.telemetry.kills", result.kills), 519, 514, 380, 76, 48,
                 TextAlignmentOptions.Right, italic: true);
 
             rotation = new CampaignPlanetRotation(result.planetId, CampaignPlanetRotation.StageFor(result.completed, result.goal));
             globe = UIChrome.Layer(panel, result.planet, Color.white);
-            UIChrome.Place(globe.rectTransform, UIChrome.Center, -490, 125, 282, 282);
+            UIChrome.Place(globe.rectTransform, UIChrome.Center, -490, 184, 380, 380);
             globe.sprite = rotation.Frame(0);
             globe.enabled = globe.sprite != null;
-            Label(panel, result.planet, -490, -79, 485, 68, 57, italic: true).color = Gold;
+            Label(panel, result.planet, -490, -117, 485, 68, 57, italic: true).color = Gold;
             Label(panel, CampaignText.Format("planet.navigation.purification", result.completed, result.goal),
-                -490, -135, 460, 48, 38);
+                -490, -198, 460, 48, 38);
 
-            var souls = Reward(panel, hasMaterial ? 181 : 44, "almas", result.souls,
+            var souls = Reward(panel, hasMaterial ? 244 : 44, "almas", result.souls,
                 "collection", result.collectedSouls, "bonus");
-            var materials = hasMaterial ? Reward(panel, -64, result.materialId, result.resources,
+            var materials = hasMaterial ? Reward(panel, -136, result.materialId, result.resources,
                 "caches", result.cacheMaterials, "victory") : null;
             if (hasCat)
             {
@@ -93,18 +94,18 @@ namespace TINS.Campaign
                     var portrait = UIChrome.Layer(panel, "Resgate", Color.white);
                     portrait.sprite = sheet[0];
                     portrait.preserveAspect = true;
-                    UIChrome.Place(portrait.rectTransform, UIChrome.Center, -557, -265, 245, 245);
+                    UIChrome.Place(portrait.rectTransform, UIChrome.Center, -557, -409, 245, 245);
                 }
                 var heart = UIChrome.Layer(panel, "Coração", Color.white);
                 heart.sprite = UIChrome.T.heart;
                 heart.preserveAspect = true;
-                UIChrome.Place(heart.rectTransform, UIChrome.Center, -457, -332, 43, 43);
-                Label(panel, CampaignText.Get("expedition.cat"), -139, -331, 535, 70, 49, TextAlignmentOptions.Left).color = Gold;
+                UIChrome.Place(heart.rectTransform, UIChrome.Center, -457, -476, 43, 43);
+                Label(panel, CampaignText.Get("expedition.cat"), -139, -475, 535, 70, 49, TextAlignmentOptions.Left).color = Gold;
             }
 
             var face = UIChrome.Layer(panel, "Continuar", Color.white);
             face.raycastTarget = true;
-            UIChrome.Place(face.rectTransform, UIChrome.Center, hasCat ? 440 : 0, -332, 480, 96);
+            UIChrome.Place(face.rectTransform, UIChrome.Center, hasCat ? 440 : 0, -476, 480, 96);
             var button = face.gameObject.AddComponent<Button>();
             button.targetGraphic = face;
             var caption = Label(face.rectTransform, CampaignText.Get("expedition.result.screen.show.total"),

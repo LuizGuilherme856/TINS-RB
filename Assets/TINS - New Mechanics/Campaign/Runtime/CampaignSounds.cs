@@ -11,7 +11,7 @@ namespace TINS.Campaign
         ProphetStrike, ColossusStrike, Prophet, Colossus, Purified, MissionVictory, Beacon,
         Dash, Turret, Blade, Boundary, ShipStep1, ShipStep2, ShipStep3, ShipStep4,
         SoilStep1, SoilStep2, SoilStep3, SoilStep4, FurnaceHit,
-        CatHiss, CatMeow, CatMeow2, CatMeow3, CatMeow4, CatPurr,
+        CatHiss, CatMeow, CatMeow2, CatMeow3, CatMeow4, CatPurr, Blizzard,
         // UI sounds use the same mixer as the existing campaign buttons.
         Branches, Route, SoulsTick, SoulsTotal, MaterialsTick, MaterialsTotal,
         Expeditions, Rack, Console, Pause, Resume, ReturnTitle, Reset, Refund, RefundAll

@@ -124,6 +124,7 @@ namespace TINS.Campaign
         private void Update()
         {
             if (Time.frameCount == opened || active != this) return;
+            if (EventSystem.current?.currentSelectedGameObject?.GetComponent<TMP_InputField>() is { isFocused: true }) return;
             if (CampaignControls.Back) { Close(); return; }
             var selected = EventSystem.current?.currentSelectedGameObject;
             if (CampaignControls.UsingPad && (!selected || !selected.transform.IsChildOf(card))) Focus();

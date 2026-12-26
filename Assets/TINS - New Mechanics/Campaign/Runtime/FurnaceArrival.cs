@@ -10,6 +10,9 @@ namespace TINS.Campaign
         public enum Phase { Falling, Impact, Anchoring, PoweringUp, Opening, Ignition, Active }
         public Phase State { get; private set; } = Phase.Active;
         public bool Ready => State == Phase.Active;
+        internal bool WaitingForDrop => waiting && !Ready;
+        internal Vector3 DropOffset => State == Phase.Falling && mechanism
+            ? mechanism.transform.position - transform.position : Vector3.zero;
         public event Action OnFurnaceArrivalStarted;
         public event Action OnFurnaceImpact;
         public event Action OnFurnaceAnchored;

@@ -68,7 +68,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 1039728197640
-    m_Localized: "The hearts at the top show the Cosmic Furnace\u2019s health."
+    m_Localized: The bar above the Furnace shows its health.
     m_Metadata:
       m_Items: []
   - m_Id: 1039728197641
@@ -96,9 +96,8 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 1039728197646
-    m_Localized: Starting next mission, deliver 10 souls to the Cosmic Furnace to
-      restore one heart. You can still spend those souls on upgrades back on the
-      ship.
+    m_Localized: Unlock Furnace Repair to restore health by delivering souls. You
+      can still spend them on the ship.
     m_Metadata:
       m_Items: []
   - m_Id: 1039732391936
@@ -224,11 +223,11 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 1039732391965
-    m_Localized: Solar Vigor
+    m_Localized: Steady Footing
     m_Metadata:
       m_Items: []
   - m_Id: 1039732391966
-    m_Localized: Gain one point of starting and maximum health per level.
+    m_Localized: Reduces knockback by {0:0.#}% per level.
     m_Metadata:
       m_Items: []
   - m_Id: 1039732391967
@@ -949,12 +948,12 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 1039732392144
-    m_Localized: Approach the Cosmic Furnace to deliver souls, heal it and expand
-      its light.
+    m_Localized: Bring souls to the Furnace to expand its light.
     m_Metadata:
       m_Items: []
   - m_Id: 1039732392145
-    m_Localized: The Cosmic Furnace recovers one heart for every 10 souls delivered.
+    m_Localized: With Furnace Repair, deliveries restore 1 HP every 10, 9 or 8 souls,
+      depending on rank.
     m_Metadata:
       m_Items: []
   - m_Id: 1039732392146
@@ -1131,7 +1130,7 @@ MonoBehaviour:
       m_Items:
       - rid: 1316632538644811
   - m_Id: 1039732392188
-    m_Localized: "\u2212{0:0.#}% base recharge time per level."
+    m_Localized: Reduces base Flash recharge time by {0:0.#}% per level.
     m_Metadata:
       m_Items: []
   - m_Id: 1039732392189
@@ -1145,7 +1144,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 1039732392191
-    m_Localized: +{0:0.#} maximum Cosmic Furnace health per level.
+    m_Localized: +{0:0.#} maximum Furnace HP.
     m_Metadata:
       m_Items: []
   - m_Id: 1039732392192
@@ -2105,7 +2104,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 1146304975683588
-    m_Localized: Every 4 delivered souls trigger a blast. Every 10 restore a heart.
+    m_Localized: Every 4 delivered souls trigger a blast around the Furnace.
     m_Metadata:
       m_Items: []
   - m_Id: 1146304975683589
@@ -2519,6 +2518,39 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 1162583904174080
     m_Localized: '{0} for 1 HP'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1379494881476608
+    m_Localized: Soul Cats
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1379495376404480
+    m_Localized: Choose rescued cats in the shelter. Each brings you one nearby soul
+      at a time.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1379495762280448
+    m_Localized: Swift Delivery
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1379496143962112
+    m_Localized: Souls travel to the Furnace {0:0.#}% faster per level.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1379496525643776
+    m_Localized: Click the name to edit
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1379496525643777
+    m_Localized: Join missions
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1379496525643778
+    m_Localized: Requires Soul Cats
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1379496525643779
+    m_Localized: "Planet purified \xB7 New entry in the ship log"
     m_Metadata:
       m_Items: []
   references:
