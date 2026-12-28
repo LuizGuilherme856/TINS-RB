@@ -212,6 +212,15 @@ namespace TINS.Campaign
             foreach (var slot in waves) slot.renderer.enabled = false;
         }
 
+        // The defeat cinematic takes over the camera only when the last unit falls.
+        internal void LeaveWreck()
+        {
+            HideForLanding();
+            sounds?.Extinguish();
+            body.sprite = explosionFrames[explosionFrames.Length - 1];
+            body.enabled = true;
+        }
+
         internal IEnumerator Collapse()
         {
             if (collapsed) yield break;

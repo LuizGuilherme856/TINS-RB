@@ -10,6 +10,7 @@ namespace TINS.Campaign
         private float Beat { get; set; }
         private string folder;
         private const float MissionGain = .32f;
+        private float backgroundGain = .32f;
         private readonly List<EnemyHealth> enemies = new(32);
         private readonly List<AudioLowPassFilter> filters = new(5);
         private AudioMixerGroup output;
@@ -28,6 +29,18 @@ namespace TINS.Campaign
             const string key = "MusicVolume";
             if (PlayerPrefs.HasKey(key)) music.output.audioMixer.SetFloat(key, PlayerPrefs.GetFloat(key));
             music.title = music.Channel("Pixel Void");
+            music.title.Play();
+        }
+
+        internal static void PlayShip(Transform owner)
+        {
+            if (!Resources.Load<AudioClip>("QuietlyHopeful/Quietly Hopeful")) return;
+            var music = Create(owner, "QuietlyHopeful");
+            if (!music) return;
+            music.backgroundGain = .20f;
+            const string key = "MusicVolume";
+            if (PlayerPrefs.HasKey(key)) music.output.audioMixer.SetFloat(key, PlayerPrefs.GetFloat(key));
+            music.title = music.Channel("Quietly Hopeful");
             music.title.Play();
         }
 
@@ -90,7 +103,12 @@ namespace TINS.Campaign
             if (!catalog || !catalog.missionMixer) return null;
             var groups = catalog.missionMixer.audioMixer.FindMatchingGroups("Music");
             if (groups.Length == 0) return null;
-            var host = new GameObject(soundtrack == "VoidCircuit" ? "Void Circuit" : "Pixel Void");
+            var host = new GameObject(soundtrack switch
+            {
+                "VoidCircuit" => "Void Circuit",
+                "QuietlyHopeful" => "Quietly Hopeful",
+                _ => "Pixel Void"
+            });
             host.transform.SetParent(owner, false);
             var music = host.AddComponent<PixelVoidMusic>();
             music.output = groups[0];
@@ -147,7 +165,7 @@ namespace TINS.Campaign
             bool loading = CampaignMissionVignette.IsLoading;
             if (title)
             {
-                title.volume = Mathf.MoveTowards(title.volume, loading ? 0f : .32f, dt * (loading ? 1.6f : .6f));
+                title.volume = Mathf.MoveTowards(title.volume, loading ? 0f : backgroundGain, dt * (loading ? 1.6f : .6f));
                 return;
             }
 

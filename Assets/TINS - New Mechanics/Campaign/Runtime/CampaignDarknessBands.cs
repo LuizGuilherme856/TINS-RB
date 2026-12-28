@@ -318,7 +318,7 @@ namespace TINS.Campaign
             Vector2 offset = (Vector2)player.position - center;
             var mission = CampaignMissionRuntime.Active;
             float limit = mission && mission.AwaitingExtraction
-                ? mission.ExtractionBoundary : Mathf.Max(0.1f, BreuRadius - 0.05f);
+                ? mission.ExtractionBoundary : Mathf.Max(0.1f, (mission?.Field?.Reach ?? BreuRadius) - 0.05f);
             if (offset.sqrMagnitude <= limit * limit)
             {
                 if (boundarySounded && offset.sqrMagnitude < (limit - .4f) * (limit - .4f))
@@ -360,6 +360,13 @@ namespace TINS.Campaign
             Vector2 center = lightReveal != null ? (Vector2)lightReveal.transform.position : Vector2.zero;
             var (radius, width) = MissionRadii(lightReveal != null ? lightReveal.Radius : 0f);
             overlay.GetPropertyBlock(properties);
+            var field=CampaignMissionRuntime.Active?.Field;
+            properties.SetInt("_FieldCount",field?.LightCount??0);
+            if(field!=null)
+            {
+                properties.SetVectorArray("_FieldLights",field.Lights);
+                field.Shape(ref radius,ref width);
+            }
             properties.SetVector(CenterId, center);
             properties.SetFloat(LightRadiusId, radius);
             properties.SetFloat(PenumbraWidthId, width);

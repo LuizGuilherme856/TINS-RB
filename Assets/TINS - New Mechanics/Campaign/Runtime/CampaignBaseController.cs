@@ -104,6 +104,7 @@ namespace TINS.Campaign
             if (playerInput == null) playerInput = FindFirstObjectByType<PlayerInputHandler>();
             if (playerMovement == null && playerInput != null) playerMovement = playerInput.GetComponent<PlayerMovement>();
             CampaignSoundscape.Bind(playerInput);
+            PixelVoidMusic.PlayShip(transform);
             if (campaignSkillTree == null && skillPanel != null)
                 campaignSkillTree = skillPanel.GetComponent<CampaignSkillTreeView>();
             var boardAnchor=System.Array.Find(FindObjectsByType<BaseStationInteractable>(FindObjectsSortMode.None),
@@ -127,7 +128,7 @@ namespace TINS.Campaign
             if (missionPanel != null) missionPanel.SetActive(false);
             if (planetNavigation != null)
             {
-                planetNavigation.Configure(catalog, profile, LaunchMission, ClosePanels);
+                planetNavigation.Configure(catalog, profile, LaunchMission, ClosePanels, Fly);
                 planetNavigation.gameObject.SetActive(false);
             }
             if (skillPanel != null) skillPanel.SetActive(false);
@@ -276,6 +277,7 @@ namespace TINS.Campaign
 
         private void Update()
         {
+            if(!launchingMission && !CampaignMissionVignette.IsLoading)profile?.CabinTime(Time.unscaledDeltaTime);
             GreetOrange();
             if(reunion){pauseRequested=false;return;}
             if (mainMenu && (mainMenu.ShipSettingsActive || mainMenu.ClosedSettingsFrame == Time.frameCount))
@@ -398,6 +400,8 @@ namespace TINS.Campaign
                         {
                             BaseStationType.MissionBoard => CampaignText.Get("base.controller.mission.station"),
                             BaseStationType.WeaponRack => CampaignText.Get("base.controller.armory"),
+                            BaseStationType.Cannon => "Artilharia orbital",
+                            BaseStationType.Cabin => CampaignText.Get("voyage.crew"),
                             BaseStationType.Archive => CampaignText.Get("ship.archive"),
                             BaseStationType.Lab => CampaignText.Get("ship.lab"),
                             BaseStationType.Shelter => CampaignText.Get("ship.shelter"),
@@ -428,6 +432,7 @@ namespace TINS.Campaign
             });
         }
 
+        private void OnApplicationQuit(){if(profile!=null && profile.CabinBusy && !launchingMission)profile.Save();}
         private void OnDestroy()
         {
             crew?.Dispose();
@@ -571,6 +576,13 @@ namespace TINS.Campaign
 
         private void LaunchMission(int index)
         {
+            if(requestedMode==FlightMode.Campaign && profile.IntroVictoryClaimed && profile.IsUnlocked(catalog,index))
+            { RouteBoard(index); return; }
+            Fly(index,-1);
+        }
+
+        private void Fly(int index,int node)
+        {
             if (launchingMission || CampaignInterface.Switching || CampaignMissionVignette.IsLoading) return;
             if (catalog == null || profile == null || index < 0 || index >= catalog.planets.Length || !profile.IsUnlocked(catalog, index))
             {
@@ -596,7 +608,7 @@ namespace TINS.Campaign
             SetPlayerPaused(true);
             playerInput?.SetPauseInputBlocked(true);
             EventSystem.current?.SetSelectedGameObject(null);
-            CampaignTravel.QueueMission(planet.id,requestedMode);
+            CampaignTravel.QueueMission(planet.id,requestedMode,node);
             int stage = CampaignPlanetRotation.StageFor(profile.MissionsOn(planet.id), planet.missionsToPurify);
             TMP_FontAsset font = statusLabel != null ? statusLabel.font : null;
             CampaignMissionVignette.LoadMission(flightAssets, planet.id, destination, stage, font, OnMissionLoadFailed);

@@ -3,26 +3,14 @@ using UnityEngine;
 
 namespace TINS.Campaign
 {
-    internal enum Contract { Defense, Siege, Purify, Rescue, Overload, Expedition, Hunt, Confrontation, Survival, Weapon, Sun }
+    internal enum Contract { Defense, Siege, Purify, Rescue, Overload, Expedition, Hunt, Confrontation, Survival, Weapon, Sun, Network, LastLight, Escort }
 
     // All goals run on the simulation clock. Pauses, hints and the choice of a blessing cost no energy.
     internal sealed class ExpeditionTask
     {
         internal const int WeaponGoal = 40;
-        internal static Contract For(string planet, int index) => (planet, index) switch
-        {
-            ("velaria", 2) => Contract.Siege,
-            ("velaria", >= 3) => Contract.Confrontation,
-            (_, >= 4) => Contract.Confrontation,
-            ("nivora", 1) or ("asterim", 2) or ("dorsalia", 1) or ("varkora", 2) => Contract.Overload,
-            ("nivora", 2) => Contract.Rescue,
-            ("nivora", 3) or ("asterim", 3) or ("varkora", 1) => Contract.Siege,
-            ("marevia", 0) or ("asterim", 1) or ("dorsalia", 2) => Contract.Expedition,
-            ("marevia", 1) or ("asterim", 0) or ("dorsalia", 3) or ("varkora", 0) => Contract.Hunt,
-            ("marevia", 2) or ("dorsalia", 0) or ("varkora", 3) => Contract.Purify,
-            ("marevia", 3) => Contract.Overload,
-            _ => Contract.Defense
-        };
+        internal static Contract For(string planet,int index) => planet=="velaria" ? Contract.Defense :
+            index>=4 ? Contract.Confrontation : Contract.Defense;
 
         internal static string Description(Contract kind) => CampaignText.Get("task." + kind.ToString().ToLowerInvariant());
         private readonly CampaignMissionRuntime mission;
@@ -56,7 +44,7 @@ namespace TINS.Campaign
             Kind = kind == Contract.Rescue && cat == null || kind == Contract.Expedition && needed == 0 ? Contract.Defense : kind;
             duration = owner.Planet.id switch { "velaria" => 155, "nivora" => 222, "varkora" => 360, _ => 275 };
             trial = 85;
-            caption = Description(Kind);
+            caption = Kind is Contract.Escort or Contract.LastLight or Contract.Network or Contract.Rescue or Contract.Expedition or Contract.Purify ? SurfaceNode.Goal(Kind) : Description(Kind);
             if (Kind == Contract.Sun) Sun = new SolarFinale(mission, hud);
             if (Kind == Contract.Purify) PlaceCores();
             if (Kind is Contract.Purify or Contract.Expedition or Contract.Rescue or Contract.Hunt)
@@ -110,6 +98,7 @@ namespace TINS.Campaign
         internal void Flash(Vector2 p, Vector2 forward, float radius, float angle)
         {
             Sun?.Reveal(p, forward, radius, angle);
+            mission.Field?.Scan(p,forward,radius,angle);
             if (Kind != Contract.Purify) return;
             for (int i = 0; i < cores.Length; i++)
             {
@@ -134,6 +123,7 @@ namespace TINS.Campaign
 
         private void Break(int index)
         {
+            mission.Field?.Purified(cores[index].transform.position);
             Object.Destroy(cores[index].gameObject);
             cores[index] = null;
             completed++;
@@ -178,6 +168,11 @@ namespace TINS.Campaign
             Vector2? waypoint = null;
             switch (Kind)
             {
+                case Contract.Network:
+                    return mission.Field?.Complete==true && spawner?.CanFinishCampaign!=false;
+                case Contract.Escort:
+                case Contract.LastLight:
+                    return mission.Field?.Complete==true;
                 case Contract.Sun:
                     win = Sun.Tick(full);
                     Failed = Sun.Lost;
@@ -213,14 +208,16 @@ namespace TINS.Campaign
                     Failed = !full && trial <= 0;
                     break;
                 case Contract.Rescue:
-                    win &= cat.Befriended;
+                    win = cat.Befriended && (player-(Vector2)mission.DefenseCore.position).sqrMagnitude<3f;
+                    if(cat.Befriended)waypoint=mission.DefenseCore.position;
                     if (!cat.Befriended) waypoint = cat.Position;
                     value = cat.Befriended ? 1 : 0; goal = 1;
                     break;
                 case Contract.Expedition:
                     goal = needed; value = supplies.Opened;
-                    if (value < goal) waypoint = supplies.Closest(player);
-                    win &= value >= goal;
+                    if(value<goal && mission.Field?.Revealed==true)waypoint=supplies.Closest(player);
+                    if(value>=goal)waypoint=mission.DefenseCore.position;
+                    win=value>=goal && (player-(Vector2)mission.DefenseCore.position).sqrMagnitude<3f;
                     break;
                 case Contract.Hunt:
                     Hunt();
@@ -229,15 +226,20 @@ namespace TINS.Campaign
                     win &= value >= goal;
                     break;
                 case Contract.Purify:
+                    if(time>nextSpawn && spawner && mission.FurnaceReady)
+                    {
+                        nextSpawn=time+10f;
+                        foreach(var nest in cores)if(nest)spawner.SpawnCampaignInvader(nest.transform.position,true);
+                    }
                     foreach (var s in cores)
                     {
                         if (!s) continue;
                         Vector2 p = s.transform.position;
-                        s.enabled = Vector2.Distance(p, mission.DefenseCore.position) < mission.EnemySpawnBoundary;
+                        s.enabled = Vector2.Distance(p,player)<7 || Vector2.Distance(p, mission.DefenseCore.position)<mission.EnemySpawnBoundary;
                         if (!waypoint.HasValue || (p - player).sqrMagnitude < (waypoint.Value - player).sqrMagnitude) waypoint = p;
                     }
                     value = completed; goal = 3;
-                    win &= value >= goal;
+                    win = value >= goal;
                     break;
             }
             if (direction)

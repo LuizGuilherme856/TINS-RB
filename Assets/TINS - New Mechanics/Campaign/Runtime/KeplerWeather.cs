@@ -19,6 +19,7 @@ namespace TINS.Campaign
         private Vector2 direction;
         private float clock, travel, visibility, gust;
 
+        internal bool Started { get; private set; }
         internal int Countdown => Mathf.Clamp(Mathf.CeilToInt(Warning - clock), 1, 5);
         internal bool WarningActive => Running && clock > 0f && clock < Warning;
         private ParticleSystem skates;
@@ -87,6 +88,7 @@ namespace TINS.Campaign
             if (!Running || stage == 0) return;
             clock += Time.fixedDeltaTime;
             if (clock <= 0f) return;
+            if(clock>=Warning)Started=true;
             if (clock >= Warning + Gale + Recovery)
             {
                 BeginCalm(stage == 3 ? random.Next(8, 13) : random.Next(21, 30));

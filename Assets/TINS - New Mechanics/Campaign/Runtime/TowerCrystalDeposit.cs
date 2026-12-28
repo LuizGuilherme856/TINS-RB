@@ -66,7 +66,7 @@ public sealed class TowerCrystalDeposit : MonoBehaviour
         var mission = CampaignMissionRuntime.Active;
         if (mission)
         {
-            if (!mission.FurnaceReady) return;
+            if (!mission.FurnaceReady || mission.Field?.HoldDelivery==true || tower && tower.currentLife<=0) return;
             if (furnace) furnace.SetRepulsion(mission.FurnaceRank);
             if (mission.IsResolved || CampaignJourneyPopup.IsOpen) return;
         }
@@ -126,7 +126,7 @@ public sealed class TowerCrystalDeposit : MonoBehaviour
         float speed = 1f + Mathf.Max(0f, CampaignMissionRuntime.Active?.SkillEffect(CampaignSkillEffectType.DeliverySpeed).x ?? 0f);
         float startingRadius = purificationReveal != null ? purificationReveal.Radius : 0f;
         depositTargetRadius = purificationReveal != null ? RadiusAfterSouls(startingRadius, deliverySize) : startingRadius;
-        // Only the souls carried on arrival count toward crossing an elite band in one delivery.
+        // Count only souls actually credited in this delivery.
         for (int delivered = 0; delivered < deliverySize && inventory != null; delivered++)
         {
             if (CampaignMissionRuntime.Active?.IsResolved == true || !CanTransfer ||
@@ -138,6 +138,8 @@ public sealed class TowerCrystalDeposit : MonoBehaviour
 
             if (CampaignMissionRuntime.Active?.IsResolved == true) break;
             SoulsDelivered++;
+            var goals=CampaignMissionRuntime.Active?.Goals;
+            if(goals!=null)goals.batch=Mathf.Max(goals.batch,SoulsDelivered-before);
             CampaignMissionRuntime.Active?.OnSoulArrival(SoulsDelivered);
             HealTowerWithSoul();
             int deliveredCount = delivered + 1;
@@ -166,6 +168,7 @@ public sealed class TowerCrystalDeposit : MonoBehaviour
         soulsTowardHeal = 0;
         if (tower.currentLife > 0 && tower.currentLife < tower.maxLife)
         {
+            if(tower.currentLife==1 && CampaignMissionRuntime.Active?.Field is { } field)field.Saved=true;
             tower.currentLife++;
             CampaignAudio.TowerHealed();
         }

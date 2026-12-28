@@ -34,6 +34,8 @@ namespace TINS.Campaign
         private CampaignCatalog catalog;
         private CampaignProfile profile;
         private Action<int> launch;
+        private Action<int, int> launchSurface;
+        private SurfaceMissionMap surface;
         private CampaignPlanetMarker selected;
         private int selectedIndex = -1;
         private Vector2 focusPosition;
@@ -64,11 +66,12 @@ namespace TINS.Campaign
         }
 
         public void Configure(CampaignCatalog campaignCatalog, CampaignProfile campaignProfile,
-            Action<int> launchMission, Action close)
+            Action<int> launchMission, Action close, Action<int, int> launchNode = null)
         {
             catalog = campaignCatalog;
             profile = campaignProfile;
             launch = launchMission;
+            launchSurface = launchNode;
             focusPosition = focusedPlanet.rectTransform.anchoredPosition;
             focusSize = focusedPlanet.rectTransform.sizeDelta;
             campaignOrder = new CampaignPlanetMarker[catalog.planets.Length];
@@ -119,6 +122,7 @@ namespace TINS.Campaign
         public bool TryGoBack()
         {
             if (selectedIndex < 0) return false;
+            if (surface && surface.Dismiss()) return true;
             CampaignAudio.Request(CampaignCue.Back);
             CampaignInterface.SwitchPanel(() => ShowOverview());
             return true;
@@ -128,6 +132,7 @@ namespace TINS.Campaign
         {
             StopAllCoroutines();
             ClearRouteEffect();
+            ClearSurface();
             selectedIndex = -1;
             details.SetActive(false);
             overview.SetActive(true);
@@ -217,6 +222,7 @@ namespace TINS.Campaign
             if (routeReveal != null) StopCoroutine(routeReveal);
             routeReveal = null;
             ClearRouteEffect();
+            ClearSurface();
         }
 
         private CampaignPlanetMarker DefaultDestination()
@@ -321,10 +327,33 @@ namespace TINS.Campaign
             CampaignInterface.SwitchPanel(() => OpenDetails(marker, index, planet));
         }
 
+        internal void OpenSurface(int index)
+        {
+            if (index >= 0 && index < campaignOrder.Length && campaignOrder[index] && profile.IsUnlocked(catalog, index))
+            {
+                StopAllCoroutines();
+                routeReveal = null;
+                ClearRouteEffect();
+                OpenDetails(campaignOrder[index], index, catalog.planets[index]);
+            }
+        }
+
+        private void ClearSurface()
+        {
+            if (surface)
+            {
+                surface.gameObject.SetActive(false);
+                Destroy(surface.gameObject);
+                surface = null;
+            }
+            if (detailCard) detailCard.gameObject.SetActive(true);
+        }
+
         private Sprite icePreview;
 
         private void OpenDetails(CampaignPlanetMarker marker, int index, CampaignPlanet planet)
         {
+            ClearSurface();
             selected = marker;
             selectedIndex = index;
             focusedPlanet.sprite = marker.PlanetArt.sprite;
@@ -341,8 +370,7 @@ namespace TINS.Campaign
             description.text = intro ? CampaignText.Get("planet.intro.description") : CampaignText.Find("planet." + planet.id + ".description") ?? planet.description;
             if (!intro)
             {
-                var objective = ExpeditionTask.For(planet.id,profile.MissionsOn(planet.id));
-                description.text = "<color=#87E3D5>" + ExpeditionTask.Description(objective) + "</color>\n" + description.text;
+                description.text = "<color=#87E3D5>" + (planet.id=="velaria"?"Defesa clássica":profile.ClearedOrbit(planet)?"Rotas de superfície":"Bloqueio orbital") + "</color>\n" + description.text;
                 description.enableAutoSizing = true;
                 description.fontSizeMin = 15;
             }
@@ -373,6 +401,7 @@ namespace TINS.Campaign
                 launchLabel.text = marker.State == CampaignDestinationState.Purified
                     ? CampaignText.Get("planet.navigation.start.defense.mission")
                     : CampaignText.Get("planet.navigation.start.mission");
+                if(!intro) launchLabel.text=profile.ClearedOrbit(planet)?"Escolher missão":"Ver bloqueio";
                 launchLabel.enableAutoSizing = true;
                 launchLabel.fontSizeMin = 18f;
             }
@@ -385,11 +414,20 @@ namespace TINS.Campaign
             overview.SetActive(false);
             focus.anchoredPosition = start;
             focus.sizeDelta = startSize;
-            if (detailCard != null) detailCard.alpha = 1f;
+            bool showNodes = launchSurface != null && profile.IntroVictoryClaimed && profile.ClearedOrbit(planet);
+            if (detailCard != null)
+            {
+                detailCard.alpha = 1f;
+                detailCard.gameObject.SetActive(!showNodes);
+            }
             details.SetActive(true);
             ApplyPlanetFrame();
-            StartCoroutine(Zoom(focus, start, startSize));
-            Select(launchButton.interactable ? launchButton : backButton);
+            StartCoroutine(Zoom(focus, start, startSize, showNodes ? () =>
+            {
+                surface = SurfaceMissionMap.Create((RectTransform)details.transform, focus, backButton,
+                    profile, planet, detailImage.sprite, node => launchSurface(index, node));
+            } : null));
+            Select(showNodes ? backButton : launchButton.interactable ? launchButton : backButton);
         }
 
         private void LoadPlanetRotations()
@@ -445,7 +483,7 @@ namespace TINS.Campaign
             foreach (CampaignPlanetRotation rotation in rotations.Values) rotation.Release();
         }
 
-        private IEnumerator Zoom(RectTransform target, Vector2 start, Vector2 startSize)
+        private IEnumerator Zoom(RectTransform target, Vector2 start, Vector2 startSize, Action finished = null)
         {
             for (float elapsed = 0; elapsed < zoomDuration; elapsed += Time.unscaledDeltaTime)
             {
@@ -456,6 +494,7 @@ namespace TINS.Campaign
             }
             target.anchoredPosition = focusPosition;
             target.sizeDelta = focusSize;
+            finished?.Invoke();
         }
 
 

@@ -32,6 +32,8 @@ namespace TINS.Campaign
         private float hideResultAt;
 
         public int Collected { get; private set; }
+        internal void ClaimReserve(){ Collected+=resourcePerCache*2; CampaignAudio.Play(CampaignSound.Deposit,.5f); }
+        internal int Perfect { get; private set; }
         internal int Opened { get; private set; }
         internal int Count => allCaches.Count;
         internal Vector2? Closest(Vector2 point)
@@ -323,6 +325,7 @@ namespace TINS.Campaign
         {
             if (!activeCache) return; // The rescue can also own the shared timing bar.
             CampaignAudio.Stop(CampaignSound.Timing);
+            if (result.hitTarget && result.accuracy>=.9f) Perfect++;
             if (result.hitTarget && stage < stageCount)
             {
                 ++stage;

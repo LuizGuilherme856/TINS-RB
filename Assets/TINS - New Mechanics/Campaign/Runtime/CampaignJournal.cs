@@ -93,7 +93,7 @@ namespace TINS.Campaign
             string previous = JsonUtility.ToJson(this);
             logbook.cycles++;
             logbook.sunFreed = logbook.epilogue = false;
-            foreach (var p in planetProgress) if (p != null) p.missionsCompleted = p.planetId == "velaria" ? 1 : 0;
+            foreach (var p in planetProgress) if (p != null) { p.surfaceNodes=0; p.orbitClear=false; p.missionsCompleted = p.planetId == "velaria" ? 1 : 0; }
             lastVisitedPlanetId = "velaria";
             lastVelariaScene = null;
             if (Save()) return true;

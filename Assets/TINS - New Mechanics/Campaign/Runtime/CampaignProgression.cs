@@ -10,11 +10,14 @@ namespace TINS.Campaign
     public sealed class CampaignPlanetProgress
     {
         public string planetId;
-        public int missionsCompleted;
+        public int missionsCompleted, surfaceNodes;
+        public bool orbitClear;
         public string catCoat;
         public bool rescued;
         public string catName;
-        public bool accompany;
+        public bool accompany,away;
+        public int post;
+        public float recovery;
         public int personality;
     }
     [Serializable] public sealed class CampaignResourceAmount { public string resourceId; public int amount; }
@@ -78,10 +81,10 @@ namespace TINS.Campaign
         }
 
         // Kepler introduces cat rescue on the third expedition. A failed or missed rescue can be retried.
-        internal string PrepareCat(CampaignPlanet planet, ref bool changed)
+        internal string PrepareCat(CampaignPlanet planet, ref bool changed, bool dedicated=false)
         {
             int rescueIndex = planet.id == "nivora" ? 2 : Mathf.Max(0, planet.missionsToPurify - 1);
-            if (MissionsOn(planet.id) < rescueIndex) return null;
+            if (!dedicated && MissionsOn(planet.id) < rescueIndex) return null;
             var progress = FindPlanet(planet.id, true);
             if (progress.rescued) return null;
             if (string.IsNullOrEmpty(progress.catCoat) || StoryCoat(progress.catCoat))
@@ -239,6 +242,8 @@ namespace TINS.Campaign
                 // Initialize the version to an invalid value so a document without it cannot mask the backup.
                 var loaded = new CampaignProfile { version = 0 };
                 JsonUtility.FromJsonOverwrite(File.ReadAllText(path), loaded);
+                // Unity materializes null inline classes as empty records when saving a profile.
+                if (string.IsNullOrEmpty(loaded.voyage?.cargo)) loaded.voyage = null;
                 if (loaded.version > CurrentVersion)
                 {
                     // A newer executable wrote this file. Never downgrade it via an older backup.
@@ -849,12 +854,14 @@ namespace TINS.Campaign
         private static void ResetTravel()
         {
             pendingPlanet = null;
+            Node=-1;
             Requested=FlightMode.Campaign;
             ReturnResult = null;
         }
         public static string PendingPlanet => pendingPlanet;
         public static void QueueMission(string planetId) => QueueMission(planetId,FlightMode.Campaign);
-        internal static void QueueMission(string id,FlightMode mode) { pendingPlanet=id; Requested=mode; }
-        public static string ConsumeMission() { string id = pendingPlanet; pendingPlanet = null; Requested=FlightMode.Campaign; return id; }
+        internal static int Node { get; private set; }=-1;
+        internal static void QueueMission(string id,FlightMode mode,int node=-1) { pendingPlanet=id; Requested=mode; Node=node; }
+        public static string ConsumeMission() { string id = pendingPlanet; pendingPlanet = null; Node=-1; Requested=FlightMode.Campaign; return id; }
     }
 }

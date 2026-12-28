@@ -200,7 +200,7 @@ namespace TINS.Campaign
         private float playDelay = 1.6f;
 
         private bool ReadyToPlay(Resident resident) =>
-            resident.rest > 0f && resident.CanPet && resident.lookAtPlayer <= 0f &&
+            !resident.cat.Resident.away && resident.cat.Resident.post==0 && resident.cat.Resident.recovery<=0 && resident.rest > 0f && resident.CanPet && resident.lookAtPlayer <= 0f &&
             (resident.cat.Position - Closest(resident.cat.Position)).sqrMagnitude > 2.2f * 2.2f;
 
         private void TryStartPlay()
@@ -347,6 +347,7 @@ namespace TINS.Campaign
             float best = 1.25f * 1.25f;
             foreach (var resident in residents)
             {
+                if(resident.cat.Resident.away)continue;
                 float distance = ((Vector2)visitor.position - resident.cat.Position).sqrMagnitude;
                 if (distance > best) continue;
                 best = distance;
@@ -362,6 +363,33 @@ namespace TINS.Campaign
             if (active && Time.timeScale > 0f && residents.Count > 1) UpdatePlay(nearest);
             foreach (var resident in residents)
             {
+                var record=resident.cat.Resident;
+                var actor=resident.cat;
+                actor.Transform.gameObject.SetActive(!record.away);
+                if(record.away || record.recovery>0 || record.post>0)
+                {
+                    if(resident==runner||resident==chaser)EndPlay();
+                    actor.Prompt(!record.away && active && (resident==nearest || resident==partner));
+                    if(record.away)continue;
+                    Vector2 point=record.recovery>0?home+Stops[resident.nest]:home+ShipFittings.Post(record.post);
+                    if(Vector2.Distance(point,actor.Position)>.12f){actor.Move(point,2f);actor.Animate(CampaignCat.Pose.Walk);}
+                    else actor.Animate(record.recovery>0?CampaignCat.Pose.Sleep:CampaignCat.Pose.Paw);
+                    continue;
+                }
+                if(profile.cabinFurniture!=0 && resident.rest>1f && resident.lookAtPlayer<=0 && resident!=runner && resident!=chaser)
+                {
+                    int item=(resident.nest+(int)(Time.time/9))%7;
+                    if(profile.Owns(item) && Time.time%9<4f)
+                    {
+                        var point=home+new Vector2(-3.2f+item*1.08f,-3.75f);
+                        if(ClearPath(resident,point))
+                        {
+                            if(Vector2.Distance(point,actor.Position)>.15f){actor.Move(point,2f);actor.Animate(CampaignCat.Pose.Walk);}
+                            else actor.Animate(item==0||item==6?CampaignCat.Pose.Sleep:CampaignCat.Pose.Paw);
+                            continue;
+                        }
+                    }
+                }
                 bool close = resident == nearest || resident == partner;
                 resident.cat.Prompt(close && resident.CanPet);
                 if (!active || Time.timeScale <= 0f) continue;
@@ -448,6 +476,7 @@ namespace TINS.Campaign
             if (resident == runner || resident == chaser) EndPlay();
             var cat = resident.cat;
             cat.Prompt(false);
+            if(resident.pets==0 && cat.Resident.recovery>0)cat.Resident.recovery=Mathf.Max(0,cat.Resident.recovery-10);
             if (++resident.pets >= PetLimit)
             {
                 resident.pets = 0;

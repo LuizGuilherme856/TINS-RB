@@ -2,7 +2,7 @@ using UnityEngine;
 
 namespace TINS.Campaign
 {
-    public enum BaseStationType { MissionBoard, SkillTree, WeaponRack, Lab, Archive, Shelter }
+    public enum BaseStationType { MissionBoard, SkillTree, WeaponRack, Lab, Archive, Shelter, Cabin, Cannon }
 
     [RequireComponent(typeof(CircleCollider2D))]
     public sealed class BaseStationInteractable : MonoBehaviour

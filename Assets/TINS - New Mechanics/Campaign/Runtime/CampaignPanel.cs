@@ -22,6 +22,7 @@ namespace TINS.Campaign
         private float speed;
         private bool restored;
         internal RectTransform Card => card;
+        internal TMP_Text Heading { get; private set; }
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         private static void ResetState() { active = null; closed = -1; }
@@ -52,7 +53,7 @@ namespace TINS.Campaign
             Panel(frame);
             view.card = frame.rectTransform;
             Place(view.card, Center, 0, 0, width, height);
-            view.Label(caption, height * .5f - 59, 38, 56, T.gold);
+            view.Heading = view.Label(caption, height * .5f - 59, 38, 56, T.gold);
             var rule = Layer(view.card, "Rule", T.muted);
             Place(rule.rectTransform, Center, 0, height * .5f - 98, width - 116, 6);
             Rule(rule);
@@ -74,23 +75,41 @@ namespace TINS.Campaign
         }
 
         internal TMP_Text Choice(string value, float y, UnityEngine.Events.UnityAction click, float x = 0,
-            float width = 0, bool primary = false)
+            float width = 0, bool primary = false, float height = 52f)
         {
             var image = Layer(card, "Choice", Color.white);
-            Place(image.rectTransform, Center, x, y, width > 0 ? width : card.sizeDelta.x - 144, 52);
+            Place(image.rectTransform, Center, x, y, width > 0 ? width : card.sizeDelta.x - 144, height);
             image.raycastTarget = true;
             var button = image.gameObject.AddComponent<Button>();
             button.targetGraphic = image;
             button.onClick.AddListener(click);
-            var label = Label(value, 0, 23, 48);
+            var label = Label(value, 0, 23, height - 4);
             label.transform.SetParent(image.transform, false);
             Stretch(label.rectTransform, 7);
+            RegisterChoice(button, primary);
+            return label;
+        }
+
+        internal Button ArrowChoice(string name, bool forward, float x, float y, UnityEngine.Events.UnityAction click,
+            float width = 52f, float height = 48f)
+        {
+            var button = Choice("", y, click, x, width, height: height).GetComponentInParent<Button>();
+            button.name = name;
+            var icon = Layer(button.transform, "Direction", Color.white);
+            Place(icon.rectTransform, Center, 0, 2, 18, 30);
+            Icon(icon, forward ? T.selectorNextHighlighted : T.selectorPreviousHighlighted,
+                Color.white, height < 44 ? 2 : 3);
+            return button;
+        }
+
+        // Portrait rows use the same skin and sounds as plain choices.
+        internal void RegisterChoice(Button button, bool primary = false)
+        {
             CampaignButtonFeedback.Attach(button);
             UIChrome.Action(button, primary);
             buttons.Add(button);
             RefreshNavigation();
             if (buttons.Count == 1) Focus();
-            return label;
         }
 
         internal void RefreshNavigation()

@@ -12,6 +12,8 @@ namespace TINS.Campaign
         internal void Visit(BaseStationType type)
         {
             if (CampaignPanel.Blocking || launchingMission) return;
+            if(type==BaseStationType.Cabin){OpenCabin();return;}
+            if(type==BaseStationType.Cannon){OpenCannon();return;}
             string id = type == BaseStationType.Archive ? "ship.archive" : type == BaseStationType.Lab ? "ship.lab" : "ship.shelter";
             SetPlayerPaused(true);
             playerInput?.SetPauseInputBlocked(true);
@@ -64,12 +66,11 @@ namespace TINS.Campaign
                         field.SetTextWithoutNotify(selected.catName);
                     });
                     view.Label(Get("cat.rename"), 150, 18, 30, UIChrome.T.secondary, 120, 420);
-                    var portrait = UIChrome.Layer(view.Card, "Retrato", new Color32(42,34,68,255));
+                    var portrait = UIChrome.Layer(view.Card, "Retrato", Color.white);
                     UIChrome.Place(portrait.rectTransform, UIChrome.Center, -226, 26, 224, 222);
-                    portrait.raycastTarget = false;
-                    portrait.gameObject.AddComponent<UnityEngine.UI.RectMask2D>();
+                    UIChrome.Slice(portrait, UIChrome.T.inset, Color.white);
                     picture.transform.SetParent(portrait.transform, false);
-                    UIChrome.Place(picture.rectTransform, UIChrome.Center, 0, 102, 404, 404);
+                    UIChrome.Place(picture.rectTransform, UIChrome.Center, 0, 0, 192, 192);
                     var number = view.Label("", -113, 22, 44, UIChrome.T.gold, -226, 208);
                     bool trained = profile.Rank("mastery-cat-courier") > 0;
                     TMP_Text choice = null;
@@ -80,6 +81,11 @@ namespace TINS.Campaign
                     }
                     choice = view.Choice("", -73, () =>
                     {
+                        if (selected.post != 0 || selected.away || selected.recovery > 0)
+                        {
+                            choice.text = ExpeditionTerminal.Status(selected);
+                            return;
+                        }
                         selected.accompany = !selected.accompany;
                         if (!profile.Save()) selected.accompany = !selected.accompany;
                         RefreshChoice();
@@ -93,8 +99,7 @@ namespace TINS.Campaign
                             UIChrome.Place(content.rectTransform, UIChrome.Center, 120, 10, 436, 100);
                             field.SetTextWithoutNotify(item.catName);
                             number.text = (cats.IndexOf(item) + 1) + " / " + cats.Count;
-                            var sprites = Resources.LoadAll<Sprite>(item.catCoat == "Original" ? "RescueCat" : "CatCoats/" + item.catCoat);
-                            picture.sprite = sprites.OrderBy(sprite => sprite.name, StringComparer.Ordinal).FirstOrDefault();
+                            picture.sprite = CatPortraits.ForCoat(item.catCoat);
                             picture.enabled = picture.sprite;
                             content.text = Get("cat.trait." + item.personality) + "\n" + catalog.GetPlanet(item.planetId)?.displayName;
                             RefreshChoice();

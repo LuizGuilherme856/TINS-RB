@@ -9,6 +9,8 @@ namespace TINS.Campaign
 {
     internal sealed class CampaignExpeditionResult
     {
+        internal string objectives;
+        internal int extra;
         internal readonly string planetId, planet, materialId, rescuedCoat;
         internal readonly int souls, resources, collectedSouls, cacheMaterials, completed, goal, kills;
 
@@ -86,15 +88,26 @@ namespace TINS.Campaign
                 "collection", result.collectedSouls, "bonus");
             var materials = hasMaterial ? Reward(panel, -136, result.materialId, result.resources,
                 "caches", result.cacheMaterials, "victory") : null;
+            TMP_Text bonus=null,multiplier=null;
+            if (!string.IsNullOrEmpty(result.objectives))
+            {
+                bonus=Label(panel,result.objectives,274,54,905,104,25);
+                bonus.maxVisibleLines=0;
+                bonus.enableAutoSizing=true;
+                bonus.fontSizeMin=16;
+                bonus.fontSizeMax=25;
+                multiplier=Label(panel,"",201,513,180,64,34);
+                multiplier.color=Gold;
+            }
             if (hasCat)
             {
-                var sheet = Resources.LoadAll<Sprite>(result.rescuedCoat == "Original" ? "RescueCat" : "CatCoats/" + result.rescuedCoat);
-                if (sheet.Length > 0)
+                var rescued = CatPortraits.ForCoat(result.rescuedCoat);
+                if (rescued)
                 {
                     var portrait = UIChrome.Layer(panel, "Resgate", Color.white);
-                    portrait.sprite = sheet[0];
+                    portrait.sprite = rescued;
                     portrait.preserveAspect = true;
-                    UIChrome.Place(portrait.rectTransform, UIChrome.Center, -557, -409, 245, 245);
+                    UIChrome.Place(portrait.rectTransform, UIChrome.Center, -557, -476, 120, 120);
                 }
                 var heart = UIChrome.Layer(panel, "Coração", Color.white);
                 heart.sprite = UIChrome.T.heart;
@@ -136,6 +149,20 @@ namespace TINS.Campaign
                 }
                 group.alpha = 1f;
                 panel.anchoredPosition = Vector2.zero;
+                if(bonus)
+                {
+                    foreach(var line in result.objectives.Split('\n'))
+                    {
+                        bonus.maxVisibleLines++;
+                        for(float t=0;t<.28f&&!fastForward;t+=Time.unscaledDeltaTime)yield return null;
+                    }
+                    for(float t=0;t<.36f&&!fastForward;t+=Time.unscaledDeltaTime)
+                    {
+                        multiplier.text="+"+Mathf.RoundToInt(result.extra*t/.36f)+"%";
+                        yield return null;
+                    }
+                    multiplier.text="+"+result.extra+"%";
+                }
                 yield return CountRow("almas", result.souls, souls);
                 if (hasMaterial)
                     yield return CountRow(result.materialId, result.resources, materials);
@@ -180,7 +207,7 @@ namespace TINS.Campaign
             label.rectTransform.localScale = Vector3.one;
         }
 
-        private static string ResourceName(string id, int amount) =>
+        internal static string ResourceName(string id, int amount) =>
             CampaignText.Get(id switch
             {
                 "almas" when amount == 1 => "expedition.telemetry.soul",

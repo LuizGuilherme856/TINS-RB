@@ -27,6 +27,8 @@ namespace TINS.Campaign
         private bool InReach => Vector2.Distance(Player, cat.Position) <= Reach;
         internal Vector2 Position => cat.Position;
         internal string Coat { get; }
+        internal float FoundAt {get;private set;}=float.PositiveInfinity;
+        internal int Attempts {get;private set;}
         internal bool Befriended { get; private set; }
 
         internal CampaignCatRescue(CampaignMissionRuntime mission, TMP_Text hud, SkillCheckBar timing, string coat)
@@ -107,6 +109,7 @@ namespace TINS.Campaign
             if (!defensive && distance <= StandGround)
             {
                 defensive = true;
+                FoundAt=Mathf.Min(FoundAt,mission.Elapsed);
                 CampaignAudio.Play(CampaignSound.CatHiss, .26f, .025f, interval: 2.5f);
             }
             else if (distance > StandGround + .7f) defensive = false;
@@ -147,6 +150,8 @@ namespace TINS.Campaign
             {
                 cat.Prompt(false);
                 checking = true;
+                Attempts++;
+                FoundAt=Mathf.Min(FoundAt,mission.Elapsed);
                 startedFrame = Time.frameCount;
                 CampaignAudio.Play(CampaignSound.Timing, .19f);
                 timing.BeginSkillCheckAt(Random.Range(.35f, .8f), 1.5f);

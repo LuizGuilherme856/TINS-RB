@@ -79,6 +79,12 @@ namespace TINS.Campaign
         internal void OpenHatch() => Play(hatch);
         internal void Ignite() => Play(ignition);
 
+        internal void Extinguish()
+        {
+            bed.Stop();
+            bed.loop = false;
+        }
+
         internal void SetFire(int level)
         {
             stage = Mathf.InverseLerp(1, 4, level);

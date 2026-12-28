@@ -39,7 +39,7 @@ namespace TINS.Campaign
             void Terminal(BaseStationType type, float x, float y, Color32 tint)
             {
                 var icon = kit.Create(type.ToString(), Console, new Vector2(x, y), tint, 9);
-                var rows = type == BaseStationType.Lab ? Flask : type == BaseStationType.Archive ? Pages : Paw;
+                var rows = type == BaseStationType.Lab ? Flask : type == BaseStationType.Cannon ? Crosshair : type == BaseStationType.Archive ? Pages : Paw;
                 var symbol = kit.Create("Sign", rows, new Vector2(x, y + 1.62f), tint, 11);
                 symbol.transform.SetParent(icon.transform, true);
                 icon.gameObject.AddComponent<BaseStationInteractable>().Setup(owner, type, icon);
@@ -47,6 +47,9 @@ namespace TINS.Campaign
             Terminal(BaseStationType.Lab, -8.15f, -1.45f, cyan);
             Terminal(BaseStationType.Archive, 8.1f, -1.8f, gold);
             Terminal(BaseStationType.Shelter, -4.5f, -2.1f, pink);
+            Terminal(BaseStationType.Cannon, 4.35f, 2.35f, gold);
+            Terminal(BaseStationType.Cabin, -4.35f, 2.35f, cyan);
+            kit.Decorate(owner.Profile);
             kit.Create("Bed", Nest, new Vector2(3.6f, -.24f), pink, 12);
             kit.Create("Bed", Nest, new Vector2(4.78f, -.24f), gold, 12);
             kit.Create("Ball", Ball, new Vector2(3.05f, -1.18f), cyan, 10);
@@ -67,6 +70,26 @@ namespace TINS.Campaign
             }
         }
 
+        private static readonly string[] Crosshair={
+            "....4....","..44444..",".4..4..4.",".4.....4.","444.4.444",".4.....4.",".4..4..4.","..44444..","....4...."};
+        internal static Vector2 Post(int i)=>i switch {
+            1=>new(4.35f,1.6f),2=>new(7.9f,-2.6f),3=>new(-8,-2.3f),4=>new(-4.35f,1.6f),_=>new(-4.55f,-2.95f)};
+        private int installed;
+        internal void Decorate(CampaignProfile profile)
+        {
+            for(int i=0;i<7;i++)
+            {
+                if(!profile.Owns(i)||(installed&(1<<i))!=0)continue;
+                installed|=1<<i;
+                var art=i switch {
+                    1=>new[]{"..55..","..55..","..44..","..55..","..44..","..55..","######"},
+                    2=>Ball,3=>new[]{"44444444","#555555#",".######."},
+                    4=>new[]{"555555555","5#######5","555555555","557777755","555555555","#########"},
+                    5=>new[]{"4444444","..55...","..55555","..55...","5555...","..55...","4444444"},
+                    _=>Nest};
+                Create(Voyage.Gifts[i],art,new Vector2(-3.2f+i*1.08f,-3.75f),i==6?Color.yellow:Color.cyan,12);
+            }
+        }
         private SpriteRenderer Create(string label, string[] rows, Vector2 local, Color32 accent, float ppu)
         {
             Color32[] palette ={new(0,0,0,0),new(23,24,48,255),new(52,56,78,255),new(87,42,85,255),accent,

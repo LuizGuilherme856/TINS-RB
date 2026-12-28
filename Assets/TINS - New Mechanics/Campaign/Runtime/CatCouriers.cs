@@ -10,6 +10,7 @@ namespace TINS.Campaign
             internal CampaignCat cat;
             internal BlueCrystalPickup target;
             internal bool returning;
+            internal float agility;
         }
 
         private readonly List<Companion> crew = new();
@@ -21,10 +22,10 @@ namespace TINS.Campaign
             this.inventory = inventory;
             foreach (var item in profile.planetProgress)
             {
-                if (item == null || !item.rescued || !item.accompany) continue;
+                if (item == null || !item.rescued || !item.accompany || item.away || item.post!=0 || item.recovery>0) continue;
                 var cat = new CampaignCat(Heel(crew.Count), null, null, item.catCoat);
                 cat.Transform.name = "Courier · " + item.catName;
-                crew.Add(new Companion { cat = cat });
+                crew.Add(new Companion { cat = cat, agility=profile.Trait(item,2)*.4f });
             }
         }
 
@@ -93,7 +94,7 @@ namespace TINS.Campaign
                 float gap = (goal - cat.Position).sqrMagnitude;
                 if (gap > .06f)
                 {
-                    cat.Move(goal, Mathf.Max(c.returning ? 8 : 6, Mathf.Sqrt(gap) * 1.6f));
+                    cat.Move(goal, Mathf.Max((c.returning ? 8 : 6)+c.agility, Mathf.Sqrt(gap) * 1.6f));
                     cat.Animate(CampaignCat.Pose.Run);
                 }
                 else cat.Animate(CampaignCat.Pose.Idle);

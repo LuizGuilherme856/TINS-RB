@@ -56,6 +56,8 @@ Shader "TINS/Campaign/Discrete Darkness Bands"
 
             half4 _Color;
             float4 _Center;
+            float4 _FieldLights[8];
+            int _FieldCount;
             float _LightRadius;
             float _PenumbraWidth;
             float _PenumbraOpacity;
@@ -228,6 +230,15 @@ Shader "TINS/Campaign/Discrete Darkness Bands"
                 float band = _PurifiedRadius > 0.0 && distanceFromEdge < _PurifiedRadius ? 0.0 : 1.0;
                 if (distanceFromEdge >= _LightRadius)
                     band = distanceFromEdge >= outerRadius ? 3.0 : 2.0;
+                [unroll] for (int n = 0; n < 8; ++n)
+                {
+                    if (n >= _FieldCount) break;
+                    float4 zone = _FieldLights[n];
+                    float edge = length(pixelCenter - zone.xy) - breath;
+                    if (abs(edge - zone.z) < _BorderNoise) edge += EdgeNoise(pixel) * _BorderNoise;
+                    if (edge < zone.z) band = min(band, 1.0);
+                    else if (edge < zone.z + zone.w) band = min(band, 2.0);
+                }
                 float darkness = _PenumbraOpacity;
                 if (extraSteps > 0.0 && distanceFromEdge >= firstEdge)
                 {
