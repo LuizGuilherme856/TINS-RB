@@ -27,13 +27,27 @@ namespace TINS.Campaign
         private int previousValue = -1;
         private string previousBossName;
         private Vector2Int previousDirection;
-        private bool previousFinalWave, previousEliteWave;
+        private bool previousFinalWave;
         private bool previousCountdown;
         private string bossFormat;
         private string waveFormat;
         private TMP_Text stormLabel;
         private Image stormPanel, statusPlate;
         private int stormSecond;
+        private EliteWaveBanner eliteBanner;
+
+        private void ShowEliteWave()
+        {
+            if (!isActiveAndEnabled || !status || mission.IsResolved) return;
+            eliteBanner ??= new EliteWaveBanner();
+            StartCoroutine(eliteBanner.Show(mission, status.canvas));
+        }
+
+        private void OnDestroy()
+        {
+            if (mission) mission.BossIntroduction.EliteVisible -= ShowEliteWave;
+            eliteBanner?.Release();
+        }
 
         private void WarnOfStorm()
         {
@@ -61,7 +75,9 @@ namespace TINS.Campaign
 
         public void Bind(CampaignMissionRuntime runtime, CampaignPlanet planet, EnemySpawnManager spawns)
         {
+            if (mission) mission.BossIntroduction.EliteVisible -= ShowEliteWave;
             mission = runtime;
+            mission.BossIntroduction.EliteVisible += ShowEliteWave;
             spawner = spawns;
             startRadius = planet.initialLightRadius;
             goalRadius = planet.missionTargetRadius;
@@ -138,6 +154,15 @@ namespace TINS.Campaign
                 cursor.anchorMax = new Vector2(progress, cursor.anchorMax.y);
             }
 
+            bool incomingElite = spawner && spawner.IsEliteWaveAnnounced;
+            if (incomingElite && !mission.IsResolved)
+            {
+                eliteBanner ??= new EliteWaveBanner();
+                eliteBanner.Warn(status.canvas, spawner.WaveDirection, spawner.IsSurroundWaveAnnounced);
+            }
+            // Keep pointing through the gap between spawning in darkness and entering the light.
+            eliteBanner?.Pulse(!mission.IsResolved && (incomingElite || mission.BossIntroduction.WaitingForElite));
+
             string format = string.Empty;
             int value = 0;
             if (mission.Boarding)
@@ -162,22 +187,19 @@ namespace TINS.Campaign
                 }
                 format = bossFormat;
             }
-            else if (mission.BossIntroduction.EliteBanner && !mission.IsResolved)
-                format = "<color=#FF96A9>ELITE WAVE</color>";
-            else if (spawner != null && spawner.WaveDirection != Vector2Int.zero)
+            else if (!incomingElite && spawner != null && spawner.WaveDirection != Vector2Int.zero)
             {
                 Vector2Int direction = spawner.WaveDirection;
                 value = Mathf.CeilToInt(spawner.WaveWarningRemaining - 0.001f);
                 bool finalWave = spawner.IsBossWaveAnnounced;
                 bool countdown = value > 0;
-                if (previousDirection != direction || previousFinalWave != finalWave || previousCountdown != countdown || previousEliteWave != spawner.IsEliteWaveAnnounced)
+                if (previousDirection != direction || previousFinalWave != finalWave || previousCountdown != countdown)
                 {
                     previousDirection = direction;
                     previousFinalWave = finalWave;
-                    previousEliteWave = spawner.IsEliteWaveAnnounced;
                     previousCountdown = countdown;
                     string side = spawner.IsSurroundWaveAnnounced ? CampaignText.Get("mission.timeline.surrounded") : direction.y > 0 ? CampaignText.Get("mission.timeline.north") : direction.y < 0 ? CampaignText.Get("mission.timeline.south") : direction.x > 0 ? CampaignText.Get("mission.timeline.east") : CampaignText.Get("mission.timeline.west");
-                    string wave = previousEliteWave ? "<color=#FF96A9>ELITE WAVE</color>" : finalWave ? CampaignText.Get("mission.timeline.final.wave") : CampaignText.Get("mission.timeline.wave");
+                    string wave = finalWave ? CampaignText.Get("mission.timeline.final.wave") : CampaignText.Get("mission.timeline.wave");
                     waveFormat = countdown ? $"{wave}  ·  {side}  {{0}} s" : $"{wave}  ·  {side}";
                 }
                 format = waveFormat;
@@ -188,7 +210,7 @@ namespace TINS.Campaign
             {
                 previousFormat = format;
                 previousValue = value;
-                status.fontSizeMax = imminent ? 40 : mission.BossIntroduction.EliteBanner || spawner && spawner.IsEliteWaveAnnounced ? 35 : spawner != null && !string.IsNullOrEmpty(spawner.ActiveBossName) ? 34 : 28;
+                status.fontSizeMax = imminent ? 40 : spawner != null && !string.IsNullOrEmpty(spawner.ActiveBossName) ? 34 : 28;
                 status.fontSize = status.fontSizeMax;
                 status.SetText(format, value);
                 statusPlate = UIChrome.Backplate(status, statusPlate);

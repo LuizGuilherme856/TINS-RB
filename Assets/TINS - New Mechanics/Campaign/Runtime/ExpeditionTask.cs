@@ -68,6 +68,11 @@ namespace TINS.Campaign
             UIChrome.Shadow(label);
         }
 
+        internal void SetGoalVisible(bool visible)
+        {
+            if (backing) backing.gameObject.SetActive(visible);
+        }
+
         private void ShowGoal(string value)
         {
             if (!label || value == label.text) return;

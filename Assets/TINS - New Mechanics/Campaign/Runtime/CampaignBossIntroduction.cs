@@ -39,7 +39,8 @@ namespace TINS.Campaign
         private readonly List<SpriteRenderer> horde = new();
         private float eliteStarted = -10f;
         private bool eliteShown;
-        internal bool EliteBanner => Time.time - eliteStarted < 1.35f;
+        internal bool WaitingForElite => horde.Count > 0 && !eliteShown;
+        internal event System.Action EliteVisible;
 
         internal void TrackElite(SpriteRenderer sprite)
         {
@@ -70,6 +71,7 @@ namespace TINS.Campaign
                 subject = first;
                 eliteShown = true;
                 eliteStarted = Time.time;
+                EliteVisible?.Invoke();
                 view = camera;
                 horde.Clear();
             }

@@ -1,7 +1,9 @@
+using System.Collections;
 using System.Collections.Generic;
 using GraveyardShift.Gameplay;
 using TMPro;
 using UnityEngine;
+using UnityEngine.UI;
 using Pose = TINS.Campaign.CampaignCat.Pose;
 
 namespace TINS.Campaign
@@ -13,6 +15,8 @@ namespace TINS.Campaign
         private readonly CampaignCat cat;
         private readonly CampaignMissionRuntime mission;
         private readonly SkillCheckBar timing;
+        private readonly TMP_Text hud;
+        private readonly ResourceRequest bannerSheet;
         private readonly Collider2D[] threats = new Collider2D[24];
         private readonly ContactFilter2D enemies;
         private readonly Queue<Vector2> trail = new();
@@ -36,6 +40,8 @@ namespace TINS.Campaign
             Coat = coat;
             this.mission = mission;
             this.timing = timing;
+            this.hud = hud;
+            bannerSheet = Resources.LoadAsync<Texture2D>("CatRescueBanner");
             enemies = new ContactFilter2D
             {
                 useTriggers = true, useLayerMask = true,
@@ -184,8 +190,48 @@ namespace TINS.Campaign
             Befriended = true;
             lastStep = Player;
             cat.Celebrate();
-            CampaignAudio.Play(CampaignSound.MaterialsTotal, .42f, pitch: 1.22f);
-            CampaignAudio.Meow(.35f);
+            mission.StartCoroutine(ShowRescue());
+        }
+
+        private IEnumerator ShowRescue()
+        {
+            if (!bannerSheet.isDone) yield return bannerSheet;
+            CampaignAudio.Play(CampaignSound.CatRescued, .7f);
+            if (!hud || !hud.canvas || !(bannerSheet.asset is Texture2D sheet)) yield break;
+
+            var parent = (RectTransform)hud.canvas.rootCanvas.transform;
+            var banner = new GameObject("Cat rescue", typeof(RectTransform), typeof(RawImage)).GetComponent<RawImage>();
+            var rect = banner.rectTransform;
+            rect.SetParent(parent, false);
+            UIChrome.Place(rect, new Vector2(.5f, .74f), 0, 0, 256, 80);
+            banner.texture = sheet;
+            banner.raycastTarget = false;
+
+            var title = new GameObject("Title", typeof(RectTransform), typeof(TextMeshProUGUI)).GetComponent<TextMeshProUGUI>();
+            title.rectTransform.SetParent(rect, false);
+            UIChrome.Place(title.rectTransform, UIChrome.Center, 0, -8, 178, 24);
+            UIChrome.Title(title, 18, new Color32(229, 255, 246, 255));
+            title.text = CampaignText.Get("expedition.cat").ToUpperInvariant();
+            title.alignment = TextAlignmentOptions.Center;
+            title.textWrappingMode = TextWrappingModes.NoWrap;
+            title.fontSizeMin = 8;
+            title.raycastTarget = false;
+
+            // 10 columns by 15 rows, top to bottom. Match the clip even during slow motion.
+            double start = Time.unscaledTimeAsDouble;
+            while (banner)
+            {
+                int frame = (int)((Time.unscaledTimeAsDouble - start) * 60);
+                if (frame >= 150) break;
+                float unit = Mathf.Min(UIPixelMetric.Unit(parent), parent.rect.width / 256f, parent.rect.height / 320f);
+                rect.localScale = new Vector3(unit, unit, 1);
+                banner.uvRect = new Rect(frame % 10 / 10f, (14 - frame / 10) / 15f, .1f, 1f / 15);
+                float alpha = (1 - Mathf.Pow(Mathf.Clamp01((29 - frame) / 8f), 3)) * Mathf.Clamp01((132 - frame) / 8f);
+                title.canvasRenderer.SetAlpha(alpha);
+                title.rectTransform.anchoredPosition = Vector2.down * (8 + Mathf.Round((1 - alpha) * 4));
+                yield return null;
+            }
+            if (banner) Object.Destroy(banner.gameObject);
         }
 
         // Trace the player's path so the cat follows around buildings and corners.

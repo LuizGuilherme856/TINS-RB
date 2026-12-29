@@ -364,10 +364,13 @@ public sealed class EnemySpawnManager : MonoBehaviour
         WaveDirection = direction;
         float warning = Mathf.Max(0.5f, campaignSettings.waveWarningSeconds);
         waveWarningEndsAt = Time.time + warning;
-        if (IsSurroundWaveAnnounced || IsBossWaveAnnounced)
-            CampaignAudio.Play(CampaignSound.Surround, .35f, pan: IsSurroundWaveAnnounced ? 0f : direction.x * .35f);
-        else
-            CampaignAudio.Play(CampaignSound.Wave, .32f, .022f, pan: direction.x * .6f, pitch: 1f + direction.y * .07f);
+        if (!IsEliteWaveAnnounced)
+        {
+            if (IsSurroundWaveAnnounced || IsBossWaveAnnounced)
+                CampaignAudio.Play(CampaignSound.Surround, .35f, pan: IsSurroundWaveAnnounced ? 0f : direction.x * .35f);
+            else
+                CampaignAudio.Play(CampaignSound.Wave, .32f, .022f, pan: direction.x * .6f, pitch: 1f + direction.y * .07f);
+        }
         yield return new WaitForSeconds(warning);
 
         UpdateAdaptiveWaveSettings();

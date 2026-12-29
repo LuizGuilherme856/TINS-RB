@@ -25,6 +25,7 @@ namespace TINS.Campaign
         private static readonly int OutlineFade = Shader.PropertyToID("_InnerOutlineFade");
         private readonly string resourceId;
         private readonly SkillCheckBar skillCheck;
+        private readonly CacheRewardPopup reward = new();
         private SpriteRenderer nearbyCache;
         private SpriteRenderer activeCache;
         private int startedFrame, stage, stageCount;
@@ -340,7 +341,10 @@ namespace TINS.Campaign
                 if (beacons.TryGetValue(activeCache, out var beacon)) beacon.enabled = false;
                 Opened++;
                 Collected += resourcePerCache;
-                skillCheck.ShowManualResult($"{CampaignCatalog.ResourceIcon(resourceId)}+{resourcePerCache}", resourcePerCache);
+                if (reward.TryShow(hud, resourceId, resourcePerCache))
+                    skillCheck.HideUntilStarted();
+                else
+                    skillCheck.ShowManualResult($"{CampaignCatalog.ResourceIcon(resourceId)}+{resourcePerCache}", resourcePerCache);
                 activeCache.sprite = depletedSprite;
                 Object.FindFirstObjectByType<ControlCameraShake>()?.TriggerCameraShake(90f, .16f);
                 TowerAudioFeedbacks.Instance?.PlayResourceCachePickup();
