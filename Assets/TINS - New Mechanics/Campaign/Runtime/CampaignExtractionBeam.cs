@@ -8,7 +8,8 @@ namespace TINS.Campaign
     public sealed class CampaignExtractionBeam : MonoBehaviour
     {
         private static readonly Color BeaconColor = new Color32(140, 245, 231, 255);
-        private SpriteRenderer column;
+        private SpriteRenderer column, ship;
+        private float dockingHeight, departure;
         private LineRenderer footprint;
         private Light2D groundLight;
         private Material material;
@@ -44,6 +45,17 @@ namespace TINS.Campaign
             column.sharedMaterial = material;
             column.sortingLayerName = "AbovePlayer";
             column.sortingOrder = 90;
+            var hull = Resources.Load<Sprite>("Mission Travel/Couracada");
+            if (hull)
+            {
+                ship = new GameObject("Couraçada").AddComponent<SpriteRenderer>();
+                ship.transform.SetParent(transform, false);
+                ship.sharedMaterial = material;
+                ship.sprite = hull;
+                ship.sortingLayerID = column.sortingLayerID;
+                ship.sortingOrder = column.sortingOrder + 1;
+                dockingHeight = Mathf.Clamp(height * .32f, 3.6f, 5.4f);
+            }
 
             // A wide, feathered pool of light narrows into two bright rails overhead.
             const int w = 64, h = 128;
@@ -102,8 +114,15 @@ namespace TINS.Campaign
         private void SetBeam(float intensity, float width, float reveal = 1f)
         {
             column.color = new Color(1f, 1f, 1f, intensity);
-            column.transform.localPosition = Vector3.up * (height * (1f - reveal));
-            column.transform.localScale = new Vector3(2f * radius * width, height * reveal / beamSprite.bounds.size.y, 1f);
+            float top = height;
+            if (ship)
+            {
+                float hover = lifting ? 0f : Mathf.Sin(Time.time * 2f) * .07f;
+                top = Mathf.Lerp(height, dockingHeight + hover, Mathf.SmoothStep(0f, 1f, reveal)) + departure;
+                ship.transform.localPosition = Vector3.up * top;
+            }
+            column.transform.localPosition = Vector3.up * (top * (1f - reveal));
+            column.transform.localScale = new Vector3(2f * radius * width, top * reveal / beamSprite.bounds.size.y, 1f);
             float contact = Mathf.InverseLerp(.85f, 1f, reveal);
             Color rim = BeaconColor;
             rim.a = Mathf.Clamp01(intensity * 1.7f) * contact;
@@ -173,7 +192,7 @@ namespace TINS.Campaign
                 float t = Mathf.Clamp01(elapsed / duration);
                 float gather = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0f, .32f, t));
                 float ascent = Mathf.InverseLerp(.12f, 1f, t);
-                Vector3 rise = Vector3.up * (ascent * ascent * liftHeight);
+                Vector3 rise = Vector3.up * (ascent * ascent * (ship ? dockingHeight : liftHeight));
                 Vector3 spacing = partner ? Vector3.right * .75f : Vector3.zero;
                 actor.position = Vector3.Lerp(start, center - spacing, gather) + rise;
                 if (partner) partner.transform.position = Vector3.Lerp(partnerStart, center + spacing, gather) + rise;
@@ -183,14 +202,24 @@ namespace TINS.Campaign
                 if (t >= 1f) break;
                 yield return null;
             }
+            // Once hidden under the hull, move the passengers beyond the camera as in the original lift.
+            if (ship)
+            {
+                var boarded = Vector3.up * (height + 3f);
+                actor.position = center + boarded;
+                if (partner) partner.transform.position = center + boarded;
+                if (companion) companion.position = center + boarded;
+            }
             float retractDuration = emergency ? .16f : .35f;
             for (float elapsed = 0f; elapsed < retractDuration; elapsed += emergency ? Time.unscaledDeltaTime : Time.deltaTime)
             {
                 float left = 1f - elapsed / retractDuration;
+                departure = height * (1f - left) * (1f - left);
                 SetBeam(left, .82f * left);
                 yield return null;
             }
             SetBeam(0f, 0f);
+            if (ship) ship.enabled = false;
         }
 
         private void OnDestroy()

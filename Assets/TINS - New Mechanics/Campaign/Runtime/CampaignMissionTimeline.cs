@@ -27,7 +27,7 @@ namespace TINS.Campaign
         private int previousValue = -1;
         private string previousBossName;
         private Vector2Int previousDirection;
-        private bool previousFinalWave;
+        private bool previousFinalWave, previousEliteWave;
         private bool previousCountdown;
         private string bossFormat;
         private string waveFormat;
@@ -56,7 +56,7 @@ namespace TINS.Campaign
             if (seconds <= 0) return;
             stormLabel.text = CampaignText.Get("mission.storm.warning") + "   " + seconds;
             if (seconds == 5 || seconds == 2)
-                CampaignAudio.Play(CampaignSound.Blizzard, .37f, pitch: seconds == 5 ? 1f : 1.12f);
+                CampaignAudio.Play(CampaignSound.Blizzard, .22f, pitch: seconds == 5 ? 1f : 1.12f);
         }
 
         public void Bind(CampaignMissionRuntime runtime, CampaignPlanet planet, EnemySpawnManager spawns)
@@ -99,9 +99,13 @@ namespace TINS.Campaign
                     UIChrome.SolidFill(marker, theme.muted);
                     if (elite)
                     {
-                        marker.enabled = false;
+                        var end = ProgressAt(spawner.EliteWaveEndRadius(i));
+                        marker.rectTransform.anchorMax = new Vector2(end, .5f);
+                        marker.rectTransform.sizeDelta = new Vector2(0, 14);
+                        marker.rectTransform.anchoredPosition = Vector2.zero;
+                        UIChrome.SolidFill(marker, new Color32(198, 44, 75, 155));
                         var em = UIChrome.Layer(marker.transform,"Elite",theme.danger);
-                        UIChrome.Place(em.rectTransform,UIChrome.Center,0,0,10,10);
+                        UIChrome.Place(em.rectTransform,new Vector2(0, .5f),0,10,10,10);
                         em.sprite = theme.jewel;
                     }
                     markers.Add(marker);
@@ -158,19 +162,22 @@ namespace TINS.Campaign
                 }
                 format = bossFormat;
             }
+            else if (mission.BossIntroduction.EliteBanner && !mission.IsResolved)
+                format = "<color=#FF96A9>ELITE WAVE</color>";
             else if (spawner != null && spawner.WaveDirection != Vector2Int.zero)
             {
                 Vector2Int direction = spawner.WaveDirection;
                 value = Mathf.CeilToInt(spawner.WaveWarningRemaining - 0.001f);
                 bool finalWave = spawner.IsBossWaveAnnounced;
                 bool countdown = value > 0;
-                if (previousDirection != direction || previousFinalWave != finalWave || previousCountdown != countdown)
+                if (previousDirection != direction || previousFinalWave != finalWave || previousCountdown != countdown || previousEliteWave != spawner.IsEliteWaveAnnounced)
                 {
                     previousDirection = direction;
                     previousFinalWave = finalWave;
+                    previousEliteWave = spawner.IsEliteWaveAnnounced;
                     previousCountdown = countdown;
                     string side = spawner.IsSurroundWaveAnnounced ? CampaignText.Get("mission.timeline.surrounded") : direction.y > 0 ? CampaignText.Get("mission.timeline.north") : direction.y < 0 ? CampaignText.Get("mission.timeline.south") : direction.x > 0 ? CampaignText.Get("mission.timeline.east") : CampaignText.Get("mission.timeline.west");
-                    string wave = finalWave ? CampaignText.Get("mission.timeline.final.wave") : CampaignText.Get("mission.timeline.wave");
+                    string wave = previousEliteWave ? "<color=#FF96A9>ELITE WAVE</color>" : finalWave ? CampaignText.Get("mission.timeline.final.wave") : CampaignText.Get("mission.timeline.wave");
                     waveFormat = countdown ? $"{wave}  ·  {side}  {{0}} s" : $"{wave}  ·  {side}";
                 }
                 format = waveFormat;
@@ -181,7 +188,7 @@ namespace TINS.Campaign
             {
                 previousFormat = format;
                 previousValue = value;
-                status.fontSizeMax = imminent ? 40 : spawner != null && !string.IsNullOrEmpty(spawner.ActiveBossName) ? 34 : 28;
+                status.fontSizeMax = imminent ? 40 : mission.BossIntroduction.EliteBanner || spawner && spawner.IsEliteWaveAnnounced ? 35 : spawner != null && !string.IsNullOrEmpty(spawner.ActiveBossName) ? 34 : 28;
                 status.fontSize = status.fontSizeMax;
                 status.SetText(format, value);
                 statusPlate = UIChrome.Backplate(status, statusPlate);

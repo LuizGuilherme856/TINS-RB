@@ -67,7 +67,7 @@ namespace TINS.Campaign
 
             reason.text = towerDestroyed ? CampaignText.Get("death.screen.furnace.destroyed") : CampaignText.Get("death.screen.defeat");
             Place(reason.rectTransform, top, 0, -52, 860, 60);
-            Type(reason, 44, true, T.danger);
+            Title(reason, 44, T.danger);
             Shadow(reason);
             foreach (int y in new[] { -18, -86 })
             {
@@ -88,7 +88,7 @@ namespace TINS.Campaign
                 var label = Instantiate(reason, parent, false);
                 label.name = label.text = title;
                 Place(label.rectTransform, Center, x, y, width, size + 8);
-                Type(label, size, true, color);
+                Type(label, size, false, color);
                 return label;
             }
 

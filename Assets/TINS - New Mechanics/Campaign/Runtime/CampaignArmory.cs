@@ -17,6 +17,8 @@ namespace TINS.Campaign
         private readonly float damage, shots, dps, reload;
         private readonly int magazine;
         internal readonly string Type;
+        internal string WeaponClass(CampaignSkill unlock) =>
+            CampaignText.Find("armory.class." + (unlock ? unlock.id : "starter")) ?? Type;
 
         internal CampaignWeaponStats(GunData gun)
         {
@@ -52,7 +54,7 @@ namespace TINS.Campaign
         internal string Reload(CampaignWeaponStats b) => Compare(reload,b.reload," s",true);
         internal string Dps(CampaignWeaponStats b) => Compare(dps,b.dps);
         internal string Card(CampaignWeaponStats b) =>
-            Type + "\n" + Stat("armory.damage", Damage(b)) + "\n" + Stat("armory.base.dps", Dps(b)) +
+            Stat("armory.damage", Damage(b)) + "\n" + Stat("armory.base.dps", Dps(b)) +
             "\n" + Stat("armory.shots.s", Rate(b)) + "\n" + Stat("armory.mag", Capacity(b)) +
             "\n" + Stat("armory.reload", Reload(b));
 
@@ -94,7 +96,7 @@ namespace TINS.Campaign
             panel = frame.rectTransform;
             Place(panel, Center, 0, 0, 1040, 590);
             Panel(frame);
-            Label(panel, CampaignText.Get("armory.armory"), -308, 240, 330, 58, 42, T.ink, TextAlignmentOptions.MidlineLeft);
+            Label(panel, CampaignText.Get("armory.armory"), -308, 240, 330, 58, 42, T.ink, TextAlignmentOptions.MidlineLeft, display: true);
             back = ActionButton(CampaignText.Get("armory.back"), 394, 239, 158, 48, false);
             back.onClick.AddListener(() => close());
             var line = Layer(panel, "Divisor", T.muted);
@@ -110,7 +112,7 @@ namespace TINS.Campaign
             var display = Layer(panel, "Expositor", T.raised);
             Place(display.rectTransform, Center, 222, 82, 500, 180);
             Slice(display, T.inset, Color.white);
-            title = Label(panel, "", 222, 137, 452, 44, 33, T.ink);
+            title = Label(panel, "", 222, 137, 452, 44, 33, T.ink, strong: true);
             preview = Layer(panel, "Arma", Color.white);
             Place(preview.rectTransform, Center, 222, 59, 210, 96);
             preview.preserveAspect = true;
@@ -135,7 +137,8 @@ namespace TINS.Campaign
         }
 
         private static TMP_Text Label(Transform parent, string value, float x, float y, float width,
-            float height, float size, Color color, TextAlignmentOptions alignment = TextAlignmentOptions.Center)
+            float height, float size, Color color, TextAlignmentOptions alignment = TextAlignmentOptions.Center,
+            bool display = false, bool strong = false)
         {
             var label = new GameObject("Texto", typeof(RectTransform), typeof(TextMeshProUGUI)).GetComponent<TMP_Text>();
             label.transform.SetParent(parent, false);
@@ -144,8 +147,8 @@ namespace TINS.Campaign
             label.alignment = alignment;
             label.raycastTarget = false;
             label.textWrappingMode = TextWrappingModes.NoWrap;
-            Type(label, size, true, color);
-            Readout(label);
+            if (display) Title(label, size, color);
+            else Type(label, size, strong, color);
             return label;
         }
 
@@ -226,7 +229,8 @@ namespace TINS.Campaign
             capacity.text = stats.Capacity(baseline);
             reload.text = stats.Reload(baseline);
             dps.text = stats.Dps(baseline);
-            trait.text = stats.Type;
+            string category = stats.WeaponClass(choice.Unlock);
+            trait.text = category == stats.Type ? category : category + "  •  " + stats.Type;
             status.color = T.light;
             status.text = selected == equipped ? CampaignText.Get("armory.equipped.for.the.next.mission")
                 : CampaignText.Format("armory.compared.to", choices[equipped].Name);

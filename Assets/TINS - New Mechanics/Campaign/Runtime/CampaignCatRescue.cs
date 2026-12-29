@@ -17,7 +17,7 @@ namespace TINS.Campaign
         private readonly ContactFilter2D enemies;
         private readonly Queue<Vector2> trail = new();
         private Vector2 lastStep, flight;
-        private float nextDecision, retryAt;
+        private float nextDecision, retryAt, unattended;
         private bool defensive, checking;
         private int startedFrame;
         private int pressedFrame = -1;
@@ -31,7 +31,7 @@ namespace TINS.Campaign
         internal int Attempts {get;private set;}
         internal bool Befriended { get; private set; }
 
-        internal CampaignCatRescue(CampaignMissionRuntime mission, TMP_Text hud, SkillCheckBar timing, string coat)
+        internal CampaignCatRescue(CampaignMissionRuntime mission, TMP_Text hud, SkillCheckBar timing, string coat, bool search = false)
         {
             Coat = coat;
             this.mission = mission;
@@ -41,11 +41,13 @@ namespace TINS.Campaign
                 useTriggers = true, useLayerMask = true,
                 layerMask = LayerMask.GetMask("Enemy/DefaultEnemy", "GhostEnemy", "Enemy/CantTouchEnemies")
             };
+            this.search = search;
+            float phase = search ? Random.Range(0f, 2f * Mathf.PI) : 0;
             Vector2 start = Core;
             for (int i = 0; i < 16; i++)
             {
-                float angle = i * Mathf.PI / 8f;
-                Vector2 point = Core + new Vector2(Mathf.Cos(angle), Mathf.Sin(angle)) * 6f;
+                float angle = phase + i * Mathf.PI / 8f;
+                Vector2 point = Core + new Vector2(Mathf.Cos(angle), Mathf.Sin(angle)) * (search ? 13f : 6f);
                 if (Walkable(point) && Vector2.Distance(point, Player) > 4f)
                 {
                     start = point;
@@ -56,8 +58,9 @@ namespace TINS.Campaign
             timing.ResultResolved += OnResult;
         }
 
+        private readonly bool search;
         private bool Walkable(Vector2 point) =>
-            Vector2.Distance(point, Core) < Mathf.Min(8f, mission.EnemySpawnBoundary - .8f) &&
+            (search ? Vector2.Distance(point, Core) < 18f : Vector2.Distance(point, Core) < Mathf.Min(8f, mission.EnemySpawnBoundary - .8f)) &&
             (mission.CityRoutes == null || mission.CityRoutes.CanSpawn(point));
 
         // Stay in the reachable streets around the tower. Pick a side when a direct escape is blocked.
@@ -76,7 +79,7 @@ namespace TINS.Campaign
                 }
                 Vector2 preferred = away.sqrMagnitude > .001f
                     ? away.normalized
-                    : (Vector2.Perpendicular(inward.normalized) + inward.normalized * (inward.magnitude - 4.8f)).normalized;
+                    : (Vector2.Perpendicular(inward.normalized) + inward.normalized * (inward.magnitude - (search ? 13f : 4.8f))).normalized;
                 flight = Vector2.zero;
                 float best = float.NegativeInfinity;
                 for (int i = 0; i < 12; i++)
@@ -86,7 +89,7 @@ namespace TINS.Campaign
                     Vector2 next = cat.Position + candidate * .8f;
                     if (!Walkable(next)) continue;
                     float score = Vector2.Dot(candidate, preferred);
-                    if (Vector2.Distance(Core, next) < 2f) score -= 2f;
+                    if (Vector2.Distance(Core, next) < (search ? 9f : 2f)) score -= 2f;
                     if (score <= best) continue;
                     best = score;
                     flight = candidate;
@@ -105,6 +108,9 @@ namespace TINS.Campaign
                 return false;
             }
             if (mission.IsResolved) return false;
+            if (Attempts == 0 && !checking && !cacheBusy && !mission.Duo &&
+                !mission.Profile.HasJourneyHint("cat-rescue") && (unattended += Time.deltaTime) >= 30f &&
+                CampaignJourneyPopup.Show(mission.Profile, "cat-rescue", target: cat.Transform)) return true;
             float distance = Vector2.Distance(Player, cat.Position);
             if (!defensive && distance <= StandGround)
             {
@@ -153,7 +159,7 @@ namespace TINS.Campaign
                 Attempts++;
                 FoundAt=Mathf.Min(FoundAt,mission.Elapsed);
                 startedFrame = Time.frameCount;
-                CampaignAudio.Play(CampaignSound.Timing, .19f);
+                CampaignAudio.Play(CampaignSound.Timing, .12f, .02f, pitch: 1.12f);
                 timing.BeginSkillCheckAt(Random.Range(.35f, .8f), 1.5f);
             }
             return true;

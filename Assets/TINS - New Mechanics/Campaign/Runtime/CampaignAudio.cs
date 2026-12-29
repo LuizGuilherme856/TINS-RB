@@ -114,7 +114,7 @@ namespace TINS.Campaign
         {
             var audio = Instance;
             if (audio && audio.catalog.towerHealSound)
-                audio.mission.PlayOneShot(audio.catalog.towerHealSound, .34f);
+                audio.mission.PlayOneShot(audio.catalog.towerHealSound, .46f);
         }
 
         internal static void TowerCollapsed()

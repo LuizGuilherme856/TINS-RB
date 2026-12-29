@@ -44,9 +44,9 @@ namespace TINS.Campaign
         internal int TripSeconds(int route, IReadOnlyList<CampaignPlanetProgress> team) =>
             Mathf.RoundToInt(Voyage.Minutes[route] * 60 * Mathf.Max(.55f, 1 - .025f * team.Sum(cat => Trait(cat, 2))));
 
-        internal bool SendTrip(CampaignPlanet planet, int route, IReadOnlyList<CampaignPlanetProgress> team)
+        internal bool SendTrip(CampaignCatalog catalog, CampaignPlanet planet, int route, IReadOnlyList<CampaignPlanetProgress> team)
         {
-            if (voyage != null || planet == null || (uint)route >= Voyage.Routes.Length ||
+            if (voyage != null || planet == null || !ClearedOrbit(planet) || !IsUnlocked(catalog, catalog.IndexOf(planet.id)) || (uint)route >= Voyage.Routes.Length ||
                 team.Count == 0 || team.Count > TripCapacity ||
                 team.Distinct().Count() != team.Count ||
                 !team.All(cat => AvailableForTrip(cat) && planetProgress.Contains(cat)))

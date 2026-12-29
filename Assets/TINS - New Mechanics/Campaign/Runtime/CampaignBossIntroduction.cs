@@ -36,8 +36,58 @@ namespace TINS.Campaign
         private float followSize, fromSize, shotSize, elapsed;
         private bool returning, introduced;
 
+        private readonly List<SpriteRenderer> horde = new();
+        private float eliteStarted = -10f;
+        private bool eliteShown;
+        internal bool EliteBanner => Time.time - eliteStarted < 1.35f;
+
+        internal void TrackElite(SpriteRenderer sprite)
+        {
+            if (sprite && !eliteShown) horde.Add(sprite);
+        }
+
+        // Frame the first visible part of the group once. Keep the player in view
+        // and leave the boss sequence in sole control of MMTimeManager.
+        private void TickElite(CampaignDarknessBands darkness, PurificationReveal light)
+        {
+            if (horde.Count == 0 && !view) return;
+            var camera = Camera.main;
+            if (!camera || !camera.orthographic || !camera.TryGetComponent(out CinemachineBrain brain) ||
+                !brain.isActiveAndEnabled || brain.ActiveVirtualCamera == null) return;
+            if (Time.timeScale <= 0 || CampaignMissionVignette.IsLoading || CampaignJourneyPopup.IsOpen)
+            {
+                if (view) ApplyShot();
+                return;
+            }
+            followPosition = camera.transform.position;
+            followSize = camera.orthographicSize;
+            if (!view)
+            {
+                horde.RemoveAll(s => !Active(s) || !s.TryGetComponent<EnemyHealth>(out var hp) ||
+                    !hp.IsCampaignElite || hp.currentHealth <= 0);
+                var first = horde.Find(s => Visible(camera, s, darkness, light));
+                if (!first) return;
+                subject = first;
+                eliteShown = true;
+                eliteStarted = Time.time;
+                view = camera;
+                horde.Clear();
+            }
+            float t = (Time.time - eliteStarted) / .68f;
+            if (t >= 1 || !Active(subject)) { EndSequence(); return; }
+            float weight = Mathf.Sin(Mathf.PI * t);
+            weight *= weight;
+            Vector3 offset = subject.bounds.center - followPosition;
+            offset.z = 0;
+            shotSize = followSize / (1f + .14f * weight);
+            shotPosition = followPosition + offset * (.28f * weight);
+            ApplyShot();
+        }
+
         internal void Track(SpriteRenderer sprite)
         {
+            if (eliteShown && view && !time) EndSequence();
+            horde.Clear();
             if (sprite && !introduced) waiting.Add(sprite);
         }
 
@@ -51,7 +101,11 @@ namespace TINS.Campaign
         // Runs after Cinemachine's follow pass and before the darkness overlay fits the camera.
         internal void Tick(CampaignDarknessBands darkness, PurificationReveal light, CampaignBossCameraSettings settings)
         {
-            if (!view && waiting.Count == 0 && ready.Count == 0) return;
+            if (waiting.Count == 0 && ready.Count == 0 && !time)
+            {
+                TickElite(darkness, light);
+                return;
+            }
             if (Time.timeScale <= 0f || CampaignMissionVignette.IsLoading || CampaignJourneyPopup.IsOpen)
             {
                 if (view) ApplyShot();
@@ -161,6 +215,7 @@ namespace TINS.Campaign
 
         internal void Stop()
         {
+            horde.Clear();
             waiting.Clear();
             ready.Clear();
             EndSequence();

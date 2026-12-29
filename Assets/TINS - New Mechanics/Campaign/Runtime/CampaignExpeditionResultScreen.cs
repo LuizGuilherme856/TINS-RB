@@ -9,8 +9,8 @@ namespace TINS.Campaign
 {
     internal sealed class CampaignExpeditionResult
     {
-        internal string objectives;
-        internal int extra;
+        internal string objectives, singleObjective;
+        internal int extra, bonusSouls, bonusMaterials;
         internal readonly string planetId, planet, materialId, rescuedCoat;
         internal readonly int souls, resources, collectedSouls, cacheMaterials, completed, goal, kills;
 
@@ -32,7 +32,6 @@ namespace TINS.Campaign
 
     public sealed class CampaignExpeditionResultScreen : MonoBehaviour
     {
-        private TMP_FontAsset titleFont, detailFont;
         private Image globe;
         private CampaignPlanetRotation rotation;
         private static readonly Color32 Gold = new(255, 208, 100, 255);
@@ -52,9 +51,6 @@ namespace TINS.Campaign
             scaler.screenMatchMode = CanvasScaler.ScreenMatchMode.Expand;
             root.GetComponent<Image>().color = new Color32(7, 6, 17, 255);
             var screen = root.AddComponent<CampaignExpeditionResultScreen>();
-            var fallback = style != null ? style.font : TMP_Settings.defaultFontAsset;
-            screen.titleFont = CampaignText.Face(Resources.Load<TMP_FontAsset>("Telemetry/ChakraPetch-Bold") ?? fallback);
-            screen.detailFont = CampaignText.Face(Resources.Load<TMP_FontAsset>("Telemetry/IBMPlexMono-Medium") ?? fallback);
             screen.Build(result, onClose);
             CampaignAudio.Request(CampaignCue.Popup);
         }
@@ -71,48 +67,58 @@ namespace TINS.Campaign
             panel.localScale = Vector3.one * .66f;
             frame.Bind(result);
             Label(panel, CampaignText.Get("mission.runtime.mission.complete"), -295, 514, 800, 90, 76,
-                TextAlignmentOptions.Left, italic: true);
+                TextAlignmentOptions.Left, title: true);
             Label(panel, CampaignText.Format(result.kills == 1 ? "expedition.telemetry.kill" : "expedition.telemetry.kills", result.kills), 519, 514, 380, 76, 48,
-                TextAlignmentOptions.Right, italic: true);
+                TextAlignmentOptions.Right, detail: true).color = CampaignTelemetryFrame.Mint;
 
             rotation = new CampaignPlanetRotation(result.planetId, CampaignPlanetRotation.StageFor(result.completed, result.goal));
             globe = UIChrome.Layer(panel, result.planet, Color.white);
             UIChrome.Place(globe.rectTransform, UIChrome.Center, -490, 184, 380, 380);
             globe.sprite = rotation.Frame(0);
             globe.enabled = globe.sprite != null;
-            Label(panel, result.planet, -490, -117, 485, 68, 57, italic: true).color = Gold;
+            Label(panel, result.planet, -490, -117, 485, 68, 57).color = Gold;
             Label(panel, CampaignText.Format("planet.navigation.purification", result.completed, result.goal),
                 -490, -198, 460, 48, 38);
 
             var souls = Reward(panel, hasMaterial ? 244 : 44, "almas", result.souls,
-                "collection", result.collectedSouls, "bonus");
+                "collection", result.collectedSouls, result.extra > 0 ? "victory" : "bonus", result.bonusSouls);
             var materials = hasMaterial ? Reward(panel, -136, result.materialId, result.resources,
-                "caches", result.cacheMaterials, "victory") : null;
-            TMP_Text bonus=null,multiplier=null;
+                "caches", result.cacheMaterials, "victory", result.bonusMaterials) : null;
+            TMP_Text bonus = null;
             if (!string.IsNullOrEmpty(result.objectives))
             {
-                bonus=Label(panel,result.objectives,274,54,905,104,25);
-                bonus.maxVisibleLines=0;
-                bonus.enableAutoSizing=true;
-                bonus.fontSizeMin=16;
-                bonus.fontSizeMax=25;
-                multiplier=Label(panel,"",201,513,180,64,34);
-                multiplier.color=Gold;
+                float y = hasMaterial ? 244 : 44;
+                string summary = result.extra > 0
+                    ? CampaignText.Get("expedition.telemetry.bonus") + $"   +{result.bonusSouls:N0}   (+{result.extra}%)"
+                    : CampaignText.Get("expedition.telemetry.bonus") + "   +0";
+                bonus = Label(panel, summary, 393, y - 102, 652, 45, 31, TextAlignmentOptions.Left, detail: true);
+                bonus.color = result.extra > 0 ? Gold : UIChrome.T.muted;
+                if (!string.IsNullOrEmpty(result.singleObjective) && result.extra > 0)
+                    bonus.text = result.singleObjective + $"   +{result.bonusSouls:N0}   (+{result.extra}%)";
+                else
+                {
+                    var goals = Label(panel, result.objectives, 271, hasMaterial ? -306 : -172, 893, 99, 25, detail: true);
+                    goals.color = Color.white;
+                }
+                if (result.bonusMaterials > 0)
+                    Label(panel, CampaignText.Get("expedition.telemetry.bonus") + $"   +{result.bonusMaterials:N0}   (+{result.extra}%)",
+                        393, -233, 652, 41, 28, TextAlignmentOptions.Left, detail: true).color = Gold;
             }
             if (hasCat)
             {
                 var rescued = CatPortraits.ForCoat(result.rescuedCoat);
                 if (rescued)
                 {
-                    var portrait = UIChrome.Layer(panel, "Resgate", Color.white);
+                    var badge = UIChrome.Medallion(panel, -557, -476, 148);
+                    var portrait = UIChrome.Layer(badge, "Resgate", Color.white);
                     portrait.sprite = rescued;
                     portrait.preserveAspect = true;
-                    UIChrome.Place(portrait.rectTransform, UIChrome.Center, -557, -476, 120, 120);
+                    UIChrome.Place(portrait.rectTransform, UIChrome.Center, 0, -1, 98, 98);
                 }
                 var heart = UIChrome.Layer(panel, "Coração", Color.white);
                 heart.sprite = UIChrome.T.heart;
                 heart.preserveAspect = true;
-                UIChrome.Place(heart.rectTransform, UIChrome.Center, -457, -476, 43, 43);
+                UIChrome.Place(heart.rectTransform, UIChrome.Center, -448, -476, 41, 41);
                 Label(panel, CampaignText.Get("expedition.cat"), -139, -475, 535, 70, 49, TextAlignmentOptions.Left).color = Gold;
             }
 
@@ -133,7 +139,7 @@ namespace TINS.Campaign
             });
             CampaignButtonFeedback.Attach(button);
             UIChrome.Action(button, true);
-            Style(caption, titleFont, 51, Color.white);
+            Style(caption, UIChrome.T.heading, 51, Color.white);
             EventSystem.current?.SetSelectedGameObject(button.gameObject);
             StartCoroutine(Present());
 
@@ -149,19 +155,16 @@ namespace TINS.Campaign
                 }
                 group.alpha = 1f;
                 panel.anchoredPosition = Vector2.zero;
-                if(bonus)
+                if (bonus)
                 {
-                    foreach(var line in result.objectives.Split('\n'))
+                    for (float t = 0; t < .24f && !fastForward; t += Time.unscaledDeltaTime)
                     {
-                        bonus.maxVisibleLines++;
-                        for(float t=0;t<.28f&&!fastForward;t+=Time.unscaledDeltaTime)yield return null;
-                    }
-                    for(float t=0;t<.36f&&!fastForward;t+=Time.unscaledDeltaTime)
-                    {
-                        multiplier.text="+"+Mathf.RoundToInt(result.extra*t/.36f)+"%";
+                        bonus.alpha = Mathf.Clamp01(t * 8f);
+                        bonus.transform.localScale = Vector3.one * (1 + .04f * Mathf.Sin(t / .24f * Mathf.PI));
                         yield return null;
                     }
-                    multiplier.text="+"+result.extra+"%";
+                    bonus.alpha = 1;
+                    bonus.transform.localScale = Vector3.one;
                 }
                 yield return CountRow("almas", result.souls, souls);
                 if (hasMaterial)
@@ -188,8 +191,8 @@ namespace TINS.Campaign
                     label.text = $"+{value:N0} {name}";
                     if (value > 0 && elapsed >= nextTick)
                     {
-                        CampaignAudio.Play(tick, .18f, pitch: Mathf.Lerp(1f, 1.36f, progress));
-                        nextTick = elapsed + .12f;
+                        CampaignAudio.Play(tick, .18f, pitch: Mathf.Lerp(.88f, 1.64f, progress * progress));
+                        nextTick = elapsed + Mathf.Lerp(.16f, .034f, progress);
                     }
                     previous = value;
                 }
@@ -217,7 +220,7 @@ namespace TINS.Campaign
                 _ => "resource." + id
             });
 
-        private TMP_Text Reward(RectTransform panel, float y, string id, int total, string source, int collected, string bonus)
+        private TMP_Text Reward(RectTransform panel, float y, string id, int total, string source, int collected, string bonus, int objectiveBonus)
         {
             var atlas = Resources.Load<TMP_SpriteAsset>(id == "almas"
                 ? "Sprite Assets/Campaign Soul UI" : "Sprite Assets/Campaign Resource Icons");
@@ -235,20 +238,21 @@ namespace TINS.Campaign
                 UIChrome.Place(icon.rectTransform, UIChrome.Center, -88, y, 156, 156);
             }
             Label(panel, CampaignText.Get("expedition.telemetry." + source) + $" +{collected:N0}",
-                216, y - 43, 300, 53, 34, mono: true);
-            Label(panel, CampaignText.Get("expedition.telemetry." + bonus) + $" +{total - collected:N0}",
-                567, y - 43, 316, 53, 34, mono: true);
+                216, y - 43, 300, 53, 34, detail: true);
+            Label(panel, CampaignText.Get("expedition.telemetry." + bonus) + $" +{total - collected - objectiveBonus:N0}",
+                567, y - 43, 316, 53, 34, detail: true);
             return Label(panel, "+0 " + ResourceName(id, total), 395, y + 31, 640, 93, 70, TextAlignmentOptions.Left);
         }
 
         private TMP_Text Label(RectTransform parent, string value, float x, float y, float width, float height,
-            float size, TextAlignmentOptions alignment = TextAlignmentOptions.Center, bool italic = false, bool mono = false)
+            float size, TextAlignmentOptions alignment = TextAlignmentOptions.Center, bool title = false, bool detail = false)
         {
             var label = new GameObject("Texto", typeof(RectTransform), typeof(TextMeshProUGUI)).GetComponent<TextMeshProUGUI>();
             label.rectTransform.SetParent(parent, false);
             UIChrome.Place(label.rectTransform, UIChrome.Center, x, y, width, height);
-            Style(label, mono ? detailFont : titleFont, size, mono ? Color.white : CampaignTelemetryFrame.Mint);
-            if (italic) label.fontStyle = FontStyles.Italic;
+            var theme = UIChrome.T;
+            Style(label, title ? theme.display : detail ? theme.body : theme.heading, size,
+                detail ? Color.white : CampaignTelemetryFrame.Mint);
             label.alignment = alignment;
             label.raycastTarget = false;
             label.text = value;
@@ -257,8 +261,8 @@ namespace TINS.Campaign
 
         private static void Style(TMP_Text label, TMP_FontAsset font, float size, Color color)
         {
-            label.font = font;
-            label.fontSharedMaterial = font.material;
+            label.font = CampaignText.Face(font);
+            label.fontSharedMaterial = label.font.material;
             label.fontStyle = FontStyles.Normal;
             label.color = color;
             label.textWrappingMode = TextWrappingModes.NoWrap;

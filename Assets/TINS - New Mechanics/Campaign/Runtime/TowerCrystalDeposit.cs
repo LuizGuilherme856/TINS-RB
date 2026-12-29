@@ -157,6 +157,8 @@ public sealed class TowerCrystalDeposit : MonoBehaviour
             }
         }
 
+        if (SoulsDelivered > before && purificationReveal)
+            CampaignMissionRuntime.Active?.CreditDelivery(startingRadius, purificationReveal.Radius);
         depositSequenceRunning = false;
         if (SoulsDelivered > before && CampaignMissionRuntime.Active?.IsResolved == false)
             CampaignAudio.Play(CampaignSound.Deposit, .32f, interval: .85f);

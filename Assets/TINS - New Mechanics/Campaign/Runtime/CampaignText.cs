@@ -96,11 +96,21 @@ namespace TINS.Campaign
             }
         }
 
+        internal static bool UsesLatinTheme(string code) =>
+            code is "en" or "pt-BR" or "de" or "es-ES" or "fr" or "pl";
+
         internal static TMPro.TMP_FontAsset Face(TMPro.TMP_FontAsset original)
         {
             if (!Application.isPlaying) return original;
             var font = LocalizedFont;
-            return !font || selectedCode is "en" or "pt-BR" ? original : font;
+            if (!font || selectedCode is "en" or "pt-BR") return original;
+            if (UsesLatinTheme(selectedCode))
+            {
+                var theme = CampaignUITheme.Current;
+                if (theme && original && (original == theme.display || original == theme.heading ||
+                    original == theme.body || original == theme.readout)) return original;
+            }
+            return font;
         }
 
         private static StringTableEntry Entry(string key)

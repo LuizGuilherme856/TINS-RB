@@ -81,7 +81,7 @@ namespace TINS.Campaign
                 float arrival = Mathf.Clamp01(1f - (readyAt - Time.unscaledTime) / .38f);
                 for (int i = 0; i < cards.Length; i++)
                     if (cards[i] && arrival < 1f)
-                        cards[i].localScale = Vector3.one * Mathf.LerpUnclamped(.6f, 1f,
+                        cards[i].localScale = Vector3.one * Mathf.LerpUnclamped(1.22f, 1f,
                             1f - Mathf.Pow(1f - arrival, 3f) + .06f * Mathf.Sin(arrival * Mathf.PI));
                 if (arrival < 1f) return;
                 if (openingAt > 0f)
@@ -195,7 +195,7 @@ namespace TINS.Campaign
                 button.colors = colors;
                 button.onClick.AddListener(() => Pick(index));
                 CampaignButtonFeedback.Attach(button);
-                cards[i].localScale = Vector3.one * .6f;
+                cards[i].localScale = Vector3.one * 1.22f;
                 var icon = Layer(card.transform, "Icon", Color.white);
                 Place(icon.rectTransform, Center, 0, 75, 82, 82);
                 icon.sprite = offer.skill.icon;
@@ -217,10 +217,19 @@ namespace TINS.Campaign
         private void RefreshShortcuts()
         {
             var selected = EventSystem.current?.currentSelectedGameObject;
-            if (CampaignControls.UsingPad && !selected && EventSystem.current)
+            if (CampaignControls.UsingPad && EventSystem.current &&
+                (!selected || !selected.activeInHierarchy || !selected.transform.IsChildOf(overlay.transform)))
             {
                 selected = shortcuts[1].transform.parent.gameObject;
                 EventSystem.current.SetSelectedGameObject(selected);
+            }
+            if (CampaignControls.UsingPad)
+            {
+                if (focusedCard && selected && focusedCard != selected) CampaignAudio.Request(CampaignCue.Hover);
+                if (Time.unscaledTime >= readyAt)
+                    foreach (var card in cards)
+                        if (card) card.localScale = Vector3.Lerp(card.localScale,
+                            Vector3.one * (card.gameObject == selected ? 1.065f : 1f), 20f * Time.unscaledDeltaTime);
             }
             if (promptRevision == CampaignControls.Revision && focusedCard == selected) return;
             focusedCard = selected;
@@ -240,7 +249,8 @@ namespace TINS.Campaign
             label.text = value;
             label.alignment = TextAlignmentOptions.Center;
             label.raycastTarget = false;
-            Type(label, size, true, tint);
+            if (name == "Title") Title(label, size, tint);
+            else Type(label, size, name is "Subtitle" or "Name", tint);
             return label;
         }
     }

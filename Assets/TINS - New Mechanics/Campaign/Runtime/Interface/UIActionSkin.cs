@@ -16,6 +16,7 @@ namespace TINS.Campaign
         private int inputRevision = -1;
         private TMP_Text label;
         private bool primary, hover, held, selected;
+        internal bool ShowSubmitGlyph { get; set; } = true;
         private float pressUntil;
         private int state = -1;
         private Color? hint;
@@ -54,9 +55,7 @@ namespace TINS.Campaign
             // Center over the printable surface. The primary sprite has a deep lower bevel.
             float lift = face.sprite == T.primaryDown ? 1.5f :
                          face.sprite == T.primary || face.sprite == T.primaryHover ? 2.5f : .5f;
-            // PixelOperator sits slightly below the middle of its TMP line box.
-            float baseline = label.font == T.heading ? label.fontSizeMax * .055f : 0f;
-            label.rectTransform.anchoredPosition = Vector2.up * (lift * unit + baseline);
+            label.rectTransform.anchoredPosition = Vector2.up * (lift * unit);
         }
 
         internal void Accent(Color? color)
@@ -88,8 +87,8 @@ namespace TINS.Campaign
 
         private void RefreshSubmitGlyph()
         {
-            bool show = selected && CampaignControls.UsingPad && !CampaignControlMenu.Blocking &&
-                button.IsInteractable() && label && face.rectTransform.rect.width >= 3 * face.rectTransform.rect.height;
+            bool show = ShowSubmitGlyph && selected && CampaignControls.UsingPad && !CampaignControlMenu.Blocking &&
+                button.IsInteractable() && label && !label.text.Contains(CampaignControls.SubmitIcon) && face.rectTransform.rect.width >= 1.4f * face.rectTransform.rect.height;
             if (!show)
             {
                 if (submitGlyph) submitGlyph.enabled = false;
@@ -104,7 +103,11 @@ namespace TINS.Campaign
                 submitGlyph.alignment = TextAlignmentOptions.Center;
                 submitGlyph.raycastTarget = false;
                 float side = face.rectTransform.rect.height * .65f;
-                Place(submitGlyph.rectTransform, new Vector2(0f, .5f), -side * .76f, 0f, side, side);
+                // Put prompts beneath horizontal mission choices, beside stacked menu entries.
+                if (button.name is "Launch Mission" or "Launch surface mission" or "Back button - Mission")
+                    Place(submitGlyph.rectTransform, new Vector2(.5f, 0f), 0f, -side * .55f, side, side);
+                else
+                    Place(submitGlyph.rectTransform, new Vector2(0f, .5f), -side * .68f, 0f, side, side);
                 Type(submitGlyph, side * .85f);
             }
             submitGlyph.enabled = true;

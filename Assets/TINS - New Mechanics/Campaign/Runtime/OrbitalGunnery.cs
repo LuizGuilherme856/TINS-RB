@@ -9,23 +9,6 @@ namespace TINS.Campaign
 {
     public sealed partial class CampaignBaseController
     {
-        private static Sprite disc;
-        private static Sprite RoundPixel()
-        {
-            if (disc)
-                return disc;
-            const int n = 24;
-            var tex = new Texture2D(n, n, TextureFormat.RGBA32, false) { filterMode = FilterMode.Point };
-            for (int y = 0; y < n; y++)
-            for (int x = 0; x < n; x++)
-            {
-                float d = new Vector2(x - 11.5f, y - 11.5f).sqrMagnitude;
-                tex.SetPixel(x, y, d > 144 ? Color.clear : Color.white * (d > 110 ? .55f : y > 17 ? 1 : .83f) + new Color(0, 0, 0, 1));
-            }
-            tex.Apply(false, true);
-            disc = Sprite.Create(tex, new Rect(0, 0, n, n), Vector2.one * .5f, 16);
-            return disc;
-        }
         private void OpenCannon()
         {
             var options = catalog.planets.Where(p => p != null && SurfaceNode.UsesMap(p.id) &&
@@ -36,7 +19,7 @@ namespace TINS.Campaign
                 return;
             SetPlayerPaused(true);
             playerInput?.SetPauseInputBlocked(true);
-            var title = view.Label("", 135, 30, 55, T.light);
+            var title = view.Label("", 135, 30, 55, T.light, strong: true);
             var help = view.Label("", 19, 20, 154);
             view.Choice("Voltar", -231, view.Close);
             if (options.Length == 0)
@@ -61,7 +44,7 @@ namespace TINS.Campaign
             view.Choice("‹", 135, () => Show(-1), -334, 86);
             view.Choice("›", 135, () => Show(1), 334, 86);
             Show(0);
-            view.Choice("Iniciar aproximação", -161, () =>
+            var approach = view.Choice("Iniciar aproximação", -161, () =>
             {
                 var p = options[index];
                 bool easy = Easy(p);
@@ -78,6 +61,7 @@ namespace TINS.Campaign
                 planet = new CampaignPlanetRotation(p.id, 1);
                 battle.StartCoroutine(Fight(battle, p, planet, easy));
             }, primary: true);
+            UnityEngine.EventSystems.EventSystem.current?.SetSelectedGameObject(approach.transform.parent.gameObject);
         }
 
         private IEnumerator Fight(CampaignPanel screen, CampaignPlanet p, CampaignPlanetRotation globe, bool easy)
@@ -133,8 +117,9 @@ namespace TINS.Campaign
             var vertical = Block("Mira", 0, 0, 3, 32, T.light);
             var hud = screen.Label("", -288, 20, 65);
             var hint = screen.Label("", 235, 18, 34, T.gold);
+            var opening = !profile.ClearedOrbit(p) ? screen.gameObject.AddComponent<RouteOpening>() : null;
             bool objectives = profile.AttemptCount >= 2 && !profile.ClearedOrbit(p);
-            int hp = easy ? 10 : 6, stage = 0, hits = 0, goal = easy ? 18 : 22, missed = 0, shots = 0, landed = 0, leaks = 0;
+            int hp = easy ? 10 : 6, stage = 0, hits = 0, goal = easy ? 8 : 11, missed = 0, shots = 0, landed = 0, leaks = 0;
             float timer = 0, cycle = 0, cool = 0, hot = 0, charge = 0, lockout = 0, pulse = 0, helper = 0, elapsed = 0;
             bool overload = false;
             Vector2 point = Vector2.zero;
@@ -149,7 +134,17 @@ namespace TINS.Campaign
             int armor = 0;
             int strength = profile.planetProgress.Where(c => c.post == 1 && c.rescued).Select(c => profile.Trait(c, 0)).FirstOrDefault();
             var meter = Block("Integridade do alvo", 0, 194, 230, 5, T.light);
-            while (hp > 0 && stage < 3)
+            var heart = Block("Olho central", 0, 0, 152, 93, T.danger);
+            var heartIris = Block("Íris central", 0, 0, 50, 62, T.gold);
+            var slit = Block("Pupila central", 0, 0, 16, 50, black);
+            foreach (var part in new[] { heart, heartIris, slit })
+            {
+                part.enabled = false;
+                part.sprite = RoundPixel();
+                part.rectTransform.SetSiblingIndex(arm[0].rectTransform.GetSiblingIndex());
+            }
+            float flash = 0;
+            while (hp > 0 && stage < 2)
             {
                 yield return null;
                 float dt = Mathf.Min(.05f, Time.unscaledDeltaTime);
@@ -180,18 +175,23 @@ namespace TINS.Campaign
                 var start = new Vector2(0, -236);
                 Vector2 aim = point - start;
                 gun.rectTransform.localRotation = Quaternion.Euler(0, 0, Mathf.Atan2(aim.y, aim.x) * Mathf.Rad2Deg - 90);
-                Vector2 target = stage == 2 ? new Vector2(0, 42 * Mathf.Sin(timer)) :
+                Vector2 center = new Vector2(95 * Mathf.Sin(elapsed * 1.5f), 60 * Mathf.Cos(elapsed));
+                heart.enabled = heartIris.enabled = slit.enabled = stage == 1;
+                heart.rectTransform.anchoredPosition = heartIris.rectTransform.anchoredPosition = slit.rectTransform.anchoredPosition = center;
+                flash -= dt;
+                heart.color = flash > 0f ? Color.white : T.danger;
+                Vector2 target =
                     new Vector2(386 * Mathf.Sin(timer * (easy ? .45f : .72f)), (ocean ? 157 : 120) * Mathf.Cos(timer * .9f));
                 for (int j = 0; j < arm.Length; j++)
                 {
                     float t = j / 17f;
-                    arm[j].enabled = stage == 1 && t < 1 - Mathf.Clamp01(recede / 1.8f);
+                    arm[j].enabled = stage == 1 && t < 1 - Mathf.Clamp01(recede / .58f);
                     arm[j].rectTransform.anchoredPosition = Vector2.Lerp(new Vector2(target.x > 0 ? 520 : -520, -180), target, t) + Vector2.up * Mathf.Sin(t * 6) * 55;
                 }
                 eye.rectTransform.anchoredPosition = iris.rectTransform.anchoredPosition = pupil.rectTransform.anchoredPosition = target;
-                eye.rectTransform.sizeDelta = stage == 2 ? new Vector2(196, 110) : new Vector2(88, 61);
+                eye.rectTransform.sizeDelta = new Vector2(88, 61);
                 eye.enabled = iris.enabled = pupil.enabled = exposed;
-                iris.color = cycle > maxTime * .72f ? T.danger : T.gold;
+                iris.color = flash > 0 ? Color.white : cycle > maxTime * .72f ? T.danger : T.gold;
                 meter.rectTransform.sizeDelta = new Vector2(320 * (1 - Mathf.Clamp01((float)hits / goal)), 6);
                 beam.enabled = cool > .22f;
                 bool blast = !easy && pulse <= 0 && (Keyboard.current?.spaceKey.wasPressedThisFrame == true || pad?.buttonSouth.wasPressedThisFrame == true);
@@ -202,7 +202,7 @@ namespace TINS.Campaign
                     cycle = 0;
                     CampaignAudio.Play(CampaignSound.Repulsion, .5f);
                 }
-                if ((!easy || stage == 2) && elapsed > nextProjectile && !bullet)
+                if ((!easy || stage == 1) && elapsed > nextProjectile && !bullet)
                 {
                     nextProjectile = elapsed + (easy ? 7 : volcanic ? 3 : 5);
                     bullet = true;
@@ -254,14 +254,15 @@ namespace TINS.Campaign
                         bullet = false;
                         landed++;
                     }
-                    else if (exposed && Vector2.Distance(point, target) < (stage == 2 ? 81 : easy ? 67 : 48))
+                    else if (exposed && Vector2.Distance(point, target) < (easy ? 67 : 48))
                     {
                         landed++;
+                        flash = .095f;
                         if (stage == 0)
                         {
                             hits++;
                             timer += 2.6f;
-                            recede = 1.45f;
+                            recede = .48f;
                             cycle = 0;
                         }
                         else if (stage == 1)
@@ -269,18 +270,20 @@ namespace TINS.Campaign
                             armor += charged ? 5 : 1;
                             if (armor >= 5)
                             {
-                                hits++;
+                                hits += 10;
                                 armor = 0;
                                 cycle = 0;
-                                recede = 2.25f;
+                                recede = .58f;
                                 timer += 3;
                             }
                         }
-                        else
-                        {
-                            hits += charged ? 3 : 1;
-                            cycle = 0;
-                        }
+                    }
+                    else if (stage == 1 && Vector2.Distance(point, center) < 65f)
+                    {
+                        landed++;
+                        flash = .095f;
+                        hits += charged ? 8 : 2;
+                        // Hitting the eye never resets the tentacle's attack timer.
                     }
                 }
                 if (auxiliary && helper <= 0 && exposed)
@@ -290,8 +293,6 @@ namespace TINS.Campaign
                         bullet = false;
                     else if (stage == 1)
                         armor = Mathf.Min(4, armor + 1);
-                    else if (stage == 2 && hits + 1 < goal)
-                        hits++;
                     else
                         cycle = Mathf.Max(0, cycle - 1);
                     CampaignAudio.Play(CampaignSound.FlashPush, .14f);
@@ -310,17 +311,21 @@ namespace TINS.Campaign
                 hud.text = "Casco " + hp + "   •   " + Mathf.Min(goal, hits) + "/" + goal +
                     (objectives ? $"   •   Mira {landed * 100 / Mathf.Max(1, shots)}%   •   Golpes {missed}" : "") +
                     (easy ? "   •   Segure para disparar" : lockout > 0 ? "    Resfriando" : $"   Calor {hot:0}%    Carga {Mathf.Min(100, charge * 165):0}%    Pulso {Mathf.Max(0, pulse):0}s");
-                hint.text = stage == 0 ? "Intercepte as criaturas" : stage == 1 ? "Interrompa o golpe do tentáculo" : "Destrua o olho";
+                hint.text = stage == 0 ? "Intercepte as criaturas" : $"Destrua o olho  •  Tentáculo {armor}/5  •  Romper tira 10% do olho";
                 if (hits >= goal)
                 {
                     stage++;
                     hits = 0;
-                    goal = stage == 1 ? 9 : 100;
+                    goal = 100;
                     cycle = 0;
                     recede = 1;
                     CampaignAudio.Play(CampaignSound.Repulsion, .6f);
                 }
             }
+            heart.enabled = heartIris.enabled = slit.enabled = false;
+            foreach (var segment in arm) segment.enabled = false;
+            eye.enabled = iris.enabled = pupil.enabled = incoming.enabled = false;
+            beam.enabled = meter.enabled = horizontal.enabled = vertical.enabled = false;
             bool won = hp > 0;
             bool fresh = !profile.ClearedOrbit(p);
             int bonus = 0;
@@ -344,6 +349,13 @@ namespace TINS.Campaign
                     won = false;
                 }
             }
+            if (won && fresh)
+            {
+                hint.text = hud.text = "";
+                yield return opening.Show(screen, p.displayName);
+                if (!screen) yield break;
+            }
+            if (opening) Destroy(opening);
             hint.text = won ? "Rota aberta  •  " + p.displayName : "Aproximação interrompida";
             hud.text = won ? $"+{amount} almas   •   Bônus {bonus}%    •    Precisão {100 * landed / Mathf.Max(1, shots)}%" : "Tente novamente na estação";
             if (won)

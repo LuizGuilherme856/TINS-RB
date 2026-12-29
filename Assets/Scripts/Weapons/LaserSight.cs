@@ -22,9 +22,17 @@ public class LaserSight : MonoBehaviour
         playerInputHandler.OnControllerChange -= ActivateLaser;
     }
 
+    private void LateUpdate()
+    {
+        if (TINS.Campaign.CampaignMissionRuntime.Active || TINS.Campaign.CampaignBaseController.Active)
+            ActivateLaser();
+    }
+
     private void ActivateLaser()
     {
-        if(playerInputHandler.isUsingController && gunInventory.GetGuns().Count > 0)
+        bool tins = TINS.Campaign.CampaignMissionRuntime.Active || TINS.Campaign.CampaignBaseController.Active;
+        bool pad = tins ? TINS.Campaign.CampaignControls.UsingPad && TINS.Campaign.CampaignAccess.PadLaser : playerInputHandler.isUsingController;
+        if(pad && gunInventory.GetGuns().Count > 0)
         {
             laserGameObj.SetActive(true);
         }

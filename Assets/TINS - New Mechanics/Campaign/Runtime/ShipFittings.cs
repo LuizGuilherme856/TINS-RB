@@ -50,9 +50,12 @@ namespace TINS.Campaign
             Terminal(BaseStationType.Cannon, 4.35f, 2.35f, gold);
             Terminal(BaseStationType.Cabin, -4.35f, 2.35f, cyan);
             kit.Decorate(owner.Profile);
-            kit.Create("Bed", Nest, new Vector2(3.6f, -.24f), pink, 12);
-            kit.Create("Bed", Nest, new Vector2(4.78f, -.24f), gold, 12);
-            kit.Create("Ball", Ball, new Vector2(3.05f, -1.18f), cyan, 10);
+            if (owner.Profile.planetProgress.Exists(p => p != null && p.rescued))
+            {
+                kit.Create("Bed", Nest, new Vector2(3.6f, -.24f), pink, 12);
+                kit.Create("Bed", Nest, new Vector2(4.78f, -.24f), gold, 12);
+                kit.Create("Ball", Ball, new Vector2(3.05f, -1.18f), cyan, 10);
+            }
             int count = 0;
             foreach (var planet in owner.Catalog.planets)
             {
@@ -81,16 +84,37 @@ namespace TINS.Campaign
             {
                 if(!profile.Owns(i)||(installed&(1<<i))!=0)continue;
                 installed|=1<<i;
-                var art=i switch {
-                    1=>new[]{"..55..","..55..","..44..","..55..","..44..","..55..","######"},
-                    2=>Ball,3=>new[]{"44444444","#555555#",".######."},
-                    4=>new[]{"555555555","5#######5","555555555","557777755","555555555","#########"},
-                    5=>new[]{"4444444","..55...","..55555","..55...","5555...","..55...","4444444"},
-                    _=>Nest};
-                Create(Voyage.Gifts[i],art,new Vector2(-3.2f+i*1.08f,-3.75f),i==6?Color.yellow:Color.cyan,12);
+                Create(Voyage.Gifts[i],FurnitureArt(i),new Vector2(-3.2f+i*1.08f,-3.75f),i==6?Color.yellow:Color.cyan,12);
             }
         }
+        private static string[] FurnitureArt(int i) => i switch
+        {
+            1=>new[]{"..55..","..55..","..44..","..55..","..44..","..55..","######"},
+            2=>Ball,3=>new[]{"44444444","#555555#",".######."},
+            4=>new[]{"555555555","5#######5","555555555","557777755","555555555","#########"},
+            5=>new[]{"4444444","..55...","..55555","..55...","5555...","..55...","4444444"},
+            _=>Nest
+        };
+        private readonly Dictionary<int, Sprite> previews = new();
+        internal Sprite Preview(int i)
+        {
+            if (!previews.TryGetValue(i, out var sprite))
+                previews[i] = sprite = PixelArt(Voyage.Gifts[i], FurnitureArt(i), i == 6 ? Color.yellow : Color.cyan, 12);
+            return sprite;
+        }
+
         private SpriteRenderer Create(string label, string[] rows, Vector2 local, Color32 accent, float ppu)
+        {
+            var renderer = new GameObject(label).AddComponent<SpriteRenderer>();
+            renderer.transform.SetParent(transform, false);
+            renderer.transform.localPosition = local;
+            renderer.sprite = PixelArt(label, rows, accent, ppu);
+            renderer.sortingLayerName = "Player";
+            renderer.sortingOrder = 0;
+            return renderer;
+        }
+
+        private Sprite PixelArt(string label, string[] rows, Color32 accent, float ppu)
         {
             Color32[] palette ={new(0,0,0,0),new(23,24,48,255),new(52,56,78,255),new(87,42,85,255),accent,
                 new(121,54,84,255),new(207,101,128,255),new(151,160,191,255),new(47,146,129,255),new(11,10,29,255)};
@@ -102,14 +126,9 @@ namespace TINS.Campaign
                 image.SetPixel(i, h - 1 - j, palette[ch == '.' ? 0 : ch == '#' ? 9 : ch - '0']);
             }
             image.Apply(false, true);
-            var renderer = new GameObject(label).AddComponent<SpriteRenderer>();
-            renderer.transform.SetParent(transform, false);
-            renderer.transform.localPosition = local;
-            renderer.sprite = Sprite.Create(image, new Rect(0, 0, w, h), Vector2.one * .5f, ppu);
-            parts.Add(renderer.sprite);
-            renderer.sortingLayerName = "Player";
-            renderer.sortingOrder = 0;
-            return renderer;
+            var sprite = Sprite.Create(image, new Rect(0, 0, w, h), Vector2.one * .5f, ppu);
+            parts.Add(sprite);
+            return sprite;
         }
         private void OnDestroy()
         {

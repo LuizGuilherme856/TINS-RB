@@ -163,7 +163,7 @@ namespace TINS.Campaign
         private IEnumerator RevealNewRoutes()
         {
             yield return null;
-            while (CampaignJourneyPopup.IsOpen) yield return null;
+            while (CampaignJourneyPopup.IsOpen || (routeChart && routeChart.NodoaRecoilPlaying)) yield return null;
             int routeNumber = 0;
             for (int i = 0; i < campaignOrder.Length; i++)
             {
@@ -285,6 +285,7 @@ namespace TINS.Campaign
             bool solar=allPurified && !CampaignEdition.Demo && !profile.logbook.sunFreed;
             if(mapHint && allPurified)mapHint.text=CampaignText.Get(solar?"final.ready":"planet.map.graphic.sun.restored");
             routeChart?.ShowSun(profile.logbook.sunFreed,solar,()=>CampaignBaseController.Active?.LaunchSun());
+            routeChart?.SyncNodoa(catalog, profile);
         }
 
         private Color DestinationColor(CampaignDestinationState state)
@@ -448,6 +449,21 @@ namespace TINS.Campaign
             }
         }
 
+        private GameObject lastPadFocus;
+        internal void KeepPadFocus(GameObject current)
+        {
+            if (current && current.activeInHierarchy && current.transform.IsChildOf(transform) &&
+                current.TryGetComponent(out UnityEngine.UI.Selectable control) && control.IsInteractable())
+            {
+                lastPadFocus = current;
+                return;
+            }
+            if (lastPadFocus && lastPadFocus.activeInHierarchy && lastPadFocus.TryGetComponent(out UnityEngine.UI.Selectable button) && button.IsInteractable())
+                EventSystem.current.SetSelectedGameObject(lastPadFocus);
+            else if (selectedIndex >= 0) Select(backButton);
+            else Select(DefaultDestination()?.Button ?? closeButton);
+        }
+
         private void Update()
         {
             float period = CampaignPlanetRotation.FrameCount * CampaignPlanetRotation.SecondsPerFrame;
@@ -456,6 +472,7 @@ namespace TINS.Campaign
                 Mathf.FloorToInt(rotationTime / CampaignPlanetRotation.SecondsPerFrame));
             if (frame == displayedFrame) return;
             displayedFrame = frame;
+            routeChart?.SetRotationFrame(frame);
             ApplyPlanetFrame();
         }
 

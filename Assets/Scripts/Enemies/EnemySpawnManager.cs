@@ -52,6 +52,19 @@ public sealed class EnemySpawnManager : MonoBehaviour
     private enum WaveKind { Regular, Elite, Final }
     private readonly List<(float radius, WaveKind kind)> waveMilestones = new();
     private int nextWaveMilestone;
+    private int skippedElite = -1;
+
+    // There is at most one elite interval per mission. Never skip a regular wave or the boss.
+    internal void CreditDelivery(float start, float end)
+    {
+        for (int i = nextWaveMilestone; i < waveMilestones.Count; i++)
+        {
+            if (waveMilestones[i].kind != WaveKind.Elite || start >= WaveMilestoneRadius(i) ||
+                end + .0001f < EliteWaveEndRadius(i) || (i == nextWaveMilestone && WaveDirection != Vector2Int.zero)) continue;
+            skippedElite = i;
+            return;
+        }
+    }
     public int WaveMilestoneCount => waveMilestones.Count;
     public float WaveMilestoneRadius(int index) => waveMilestones[index].radius;
     public bool IsEliteWave(int index) => waveMilestones[index].kind != WaveKind.Regular;
@@ -62,9 +75,11 @@ public sealed class EnemySpawnManager : MonoBehaviour
     private bool HasPendingEliteWave()
     {
         for (int i = nextWaveMilestone; i < waveMilestones.Count; i++)
-            if (IsEliteWave(i) && WaveMilestoneRadius(i) <= campaignGoalRadius) return true;
+            if (i != skippedElite && IsEliteWave(i) && WaveMilestoneRadius(i) <= campaignGoalRadius) return true;
         return false;
     }
+    public bool IsEliteWaveAnnounced => WaveDirection != Vector2Int.zero &&
+        nextWaveMilestone < waveMilestones.Count && waveMilestones[nextWaveMilestone].kind == WaveKind.Elite;
     public bool IsBossWaveAnnounced => WaveDirection != Vector2Int.zero && IsFinalBossWave(nextWaveMilestone);
     public string ActiveBossName
     {
@@ -85,7 +100,7 @@ public sealed class EnemySpawnManager : MonoBehaviour
     }
     public float EliteWaveEndRadius(int index) => Mathf.Min(campaignGoalRadius,
         WaveMilestoneRadius(index) + Mathf.Max(0.01f, campaignSettings.eliteWaveSkipWidth));
-    public bool IsWaveMilestonePending(int index) => index >= nextWaveMilestone;
+    public bool IsWaveMilestonePending(int index) => index >= nextWaveMilestone && index != skippedElite;
     public Vector2Int WaveDirection { get; private set; }
     public float WaveWarningRemaining => Mathf.Max(0f, waveWarningEndsAt - Time.time);
 
@@ -210,6 +225,7 @@ public sealed class EnemySpawnManager : MonoBehaviour
         encounterPools.Clear();
         finalWaveSpawned = false;
         nextWaveMilestone = 0;
+        skippedElite = -1;
 
         if (settings != null)
         {
@@ -297,25 +313,34 @@ public sealed class EnemySpawnManager : MonoBehaviour
 
         int initialCount = campaignSettings == null ? 1 :
             Mathf.Clamp(campaignSettings.initialEnemyCount, 0, campaignSettings.ActiveEnemyLimit(0f));
+        if (GentleLanding) initialCount = Mathf.Min(initialCount, 1);
         for (int i = 0; i < initialCount; i++)
             if (SpawnEnemy() == null) break;
         spawnRoutine = StartCoroutine(AutomaticSpawnLoop());
     }
 
+    private bool GentleLanding => campaignSettings != null && CampaignMissionRuntime.Active &&
+        CampaignMissionRuntime.Active.GentleLanding;
+
     private IEnumerator AutomaticSpawnLoop()
     {
         int spawnsSinceGroup = 0;
+        float landing = Time.time;
+        if (GentleLanding) yield return new WaitForSeconds(3.5f);
         while (true)
         {
             UpdateAdaptiveWaveSettings();
             bool recovering = Time.time < waveRecoveryEndsAt;
-            yield return new WaitForSeconds(Mathf.Max(0.1f, spawnInterval) * (recovering ? 2f : 1f));
+            yield return new WaitForSeconds(Mathf.Max(0.1f, spawnInterval) * (recovering ? 2f : 1f) *
+                (GentleLanding ? Mathf.Lerp(2.3f, 1f, (Time.time - landing) / 24f) : 1f));
             // Siege continues after the light is full and the last milestone has been cleared.
             // The mission stops this routine when its countdown ends.
             if (campaignSettings != null && CurrentPressureRadius >= campaignGoalRadius && CanFinishCampaign &&
                 CampaignMissionRuntime.Active?.Task?.Kind != Contract.Siege) yield break;
+            if (nextWaveMilestone == skippedElite) nextWaveMilestone++;
             if (Time.time >= waveRecoveryEndsAt && nextWaveMilestone < waveMilestones.Count &&
-                CurrentPressureRadius >= WaveMilestoneRadius(nextWaveMilestone))
+                CurrentPressureRadius >= WaveMilestoneRadius(nextWaveMilestone) &&
+                (waveMilestones[nextWaveMilestone].kind != WaveKind.Elite || CampaignMissionRuntime.Active?.Delivering != true))
             {
                 Transform point = GetRandomValidSpawnSpot();
                 Vector2Int direction = point != null ? DirectionOf(point) : DirectionOf(FindHiddenSpawn(Vector2.up));
@@ -323,7 +348,7 @@ public sealed class EnemySpawnManager : MonoBehaviour
                 yield return RunAnnouncedWave(direction);
                 continue;
             }
-            if (SpawnEnemy() == null || recovering || campaignSettings == null ||
+            if (SpawnEnemy() == null || recovering || campaignSettings == null || (GentleLanding && Time.time - landing < 18f) ||
                 campaignSettings.spawnsBetweenReinforcements <= 0 || CurrentPressureRadius < campaignSettings.minimumReinforcementRadius)
                 continue;
             if (++spawnsSinceGroup < campaignSettings.spawnsBetweenReinforcements) continue;
@@ -411,23 +436,34 @@ public sealed class EnemySpawnManager : MonoBehaviour
     {
         if (!encounterPools.TryGetValue(group.prefab, out var pool)) return;
         int count = Mathf.Max(1, group.count);
+        bool packed = !final && !group.surround && count >= 6;
+        Transform origin = packed ? GetRandomValidSpawnSpot(direction) : null;
+        Vector3 anchor = packed ? (origin ? origin.position : FindHiddenSpawn((Vector2)direction)) : Vector3.zero;
+        int columns = Mathf.CeilToInt(Mathf.Sqrt(count));
         for (int i = 0; i < count; i++)
         {
             Vector3 outward = (Vector3)(Vector2)direction;
             Transform point = null;
             if (group.surround)
                 outward = Quaternion.Euler(0, 0, 360f * i / count) * outward;
-            else
+            else if (!packed)
                 point = GetRandomValidSpawnSpot(direction);
 
-            Vector3 position = point != null ? point.position : FindHiddenSpawn(outward);
-            if (!group.surround && count > 1)
+            Vector3 position = packed ? anchor : point != null ? point.position : FindHiddenSpawn(outward);
+            if (packed)
+                position += outward * (i / columns * .58f) +
+                    new Vector3(-outward.y, outward.x) * ((i % columns - (columns - 1) * .5f) * .58f);
+            else if (!group.surround && count > 1)
                 position += new Vector3(-outward.y, outward.x) * ((i - (count - 1) * .5f) * .55f);
             if (!IsHiddenCampaignSpawn(position)) position = FindHiddenSpawn(outward);
             var enemy = ActivateEnemy(pool, true, position, Quaternion.identity).GetComponent<EnemyHealth>();
-            if (!final) continue;
             var introduction = CampaignMissionRuntime.Active?.BossIntroduction;
             var sprite = enemy.GetComponent<SpriteRenderer>();
+            if (!final)
+            {
+                introduction?.TrackElite(sprite);
+                continue;
+            }
             CampaignMissionRuntime.Active?.TrackBoss(enemy, sprite);
             if (i == 0 && enemy.enemyData) CampaignAudio.HeavyEnemy(enemy.enemyData.EnemyName, true);
             void OnDefeated()

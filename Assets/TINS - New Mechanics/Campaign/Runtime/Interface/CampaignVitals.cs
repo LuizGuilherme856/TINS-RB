@@ -4,15 +4,13 @@ using static TINS.Campaign.UIChrome;
 
 namespace TINS.Campaign
 {
-    // Show resources and the next tree heal without a second health gauge.
+    // Only the carried balance is needed while fighting.
     internal sealed class CampaignVitals : MonoBehaviour
     {
         private CampaignResourceCaches caches;
         private string resource;
         private TMP_Text wallet;
-        private UnityEngine.UI.Image plate;
-        private int delivered = -1, earned = -1;
-        private bool resolved;
+        private System.Action<string> setBalance;
         private int souls = -1, collected = -1;
 
         internal static void Create(TMP_Text title, TMP_Text objective,
@@ -37,16 +35,16 @@ namespace TINS.Campaign
             var wallet = new GameObject("Recursos em campo", typeof(RectTransform), typeof(TextMeshProUGUI))
                 .GetComponent<TextMeshProUGUI>();
             wallet.rectTransform.SetParent(parent, false);
+            Place(wallet.rectTransform,Vector2.one,-150,-58,238,48);
+            Type(wallet,28);
+            wallet.raycastTarget = false;
+            wallet.alignment = TextAlignmentOptions.MidlineRight;
+            var display = PixelText(wallet);
             var v = wallet.gameObject.AddComponent<CampaignVitals>();
             v.wallet = wallet;
             v.caches = loot;
             v.resource = material;
-            Place(v.wallet.rectTransform,Vector2.one,-207,-83,358,98);
-            Type(v.wallet,21,true);
-            Readout(v.wallet);
-            Shadow(v.wallet);
-            v.wallet.raycastTarget = false;
-            v.wallet.alignment = TextAlignmentOptions.MidlineRight;
+            v.setBalance = display;
         }
 
         private void LateUpdate()
@@ -55,19 +53,12 @@ namespace TINS.Campaign
             var mission = CampaignMissionRuntime.Active;
             if (!mission) return;
             int amount = mission.CarriedSouls;
-            int total = mission.SoulsCollected;
-            if (amount == souls && count == collected && delivered == mission.SoulsDelivered &&
-                earned == total && resolved == mission.IsResolved) return;
-            resolved = mission.IsResolved;
-            delivered = mission.SoulsDelivered;
-            earned = total;
+            if (amount == souls && count == collected) return;
             if (souls >= 0 && (amount > souls || count > collected)) Burst(wallet.rectTransform,true);
             souls = amount;
             collected = count;
-            wallet.text = (count > 0 ? CampaignCatalog.ResourceIcon(resource) + count + "    " : "") +
-                CampaignCatalog.ResourceIcon("almas") + CampaignText.Format("hud.souls", earned, amount, delivered) +
-                (resolved || mission.SoulsPerHeal <= 0 ? "" : "\n" + CampaignText.Format("hud.heal", mission.SoulsPerHeal - mission.UntilNextHeal, mission.SoulsPerHeal));
-            plate = Backplate(wallet, plate);
+            setBalance((count > 0 ? CampaignCatalog.ResourceIcon(resource) + count + "    " : "") +
+                CampaignCatalog.ResourceIcon("almas") + amount);
         }
     }
 }

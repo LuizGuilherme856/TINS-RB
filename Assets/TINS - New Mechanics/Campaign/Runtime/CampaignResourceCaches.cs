@@ -47,7 +47,7 @@ namespace TINS.Campaign
         public bool Busy => activeCache != null || hideResultAt > 0f;
 
         public CampaignResourceCaches(Transform parent, Vector2 center, CampaignPlanet planet, Sprite depletedSprite,
-            float interactionRadius, float timingDuration, SkillCheckBar timing, Material highlightMaterial, TMP_Text hudLabel, Transform sceneCaches, CampaignCityRoutes routes = null)
+            float interactionRadius, float timingDuration, SkillCheckBar timing, Material highlightMaterial, TMP_Text hudLabel, Transform sceneCaches, CampaignCityRoutes routes = null, bool explore = false)
         {
             this.center = center;
             this.depletedSprite = depletedSprite;
@@ -73,7 +73,7 @@ namespace TINS.Campaign
             skillCheck = timing;
             skillCheck.PrepareManualReward(hudLabel.font);
             skillCheck.ResultResolved += ResolveTiming;
-            if (sceneCaches != null)
+            if (sceneCaches != null && !explore)
             {
                 foreach (Transform item in sceneCaches)
                 {
@@ -84,6 +84,7 @@ namespace TINS.Campaign
                 return;
             }
 
+            if (sceneCaches && explore) sceneCaches.gameObject.SetActive(false);
             var group = new GameObject("Depósitos");
             group.transform.SetParent(parent);
             float startAngle = Random.Range(0f, 2f * Mathf.PI);
@@ -99,6 +100,7 @@ namespace TINS.Campaign
                 if (i > 0 && outerRadius > planet.initialPenumbraRadius + .16f)
                     innerRadius = Mathf.Max(innerRadius, planet.initialPenumbraRadius + .08f);
                 float radius = Mathf.Lerp(innerRadius, outerRadius, .5f);
+                if (explore) radius = Random.Range(11f, 17f);
                 float angle = startAngle + sector * (i + Random.Range(-.15f, .15f));
                 Vector2 position = center + radius * new Vector2(Mathf.Cos(angle), Mathf.Sin(angle));
 
@@ -251,7 +253,7 @@ namespace TINS.Campaign
             float reachableRadiusSquared = breuRadius * breuRadius;
             if (activeCache != null)
             {
-                if (guest != guestTiming || (Time.frameCount <= startedFrame && CampaignMissionRuntime.Active?.Duo)) return;
+                if (guest != guestTiming || Time.frameCount <= startedFrame) return;
                 if (InRange(activeCache, playerPosition, reachableRadiusSquared))
                     skillCheck.ResolveSkillCheck();
                 else
@@ -268,7 +270,7 @@ namespace TINS.Campaign
             startedFrame = Time.frameCount;
             nearbyCache = null;
             prompt.gameObject.SetActive(false);
-            CampaignAudio.Play(CampaignSound.Timing, .19f);
+            CampaignAudio.Play(CampaignSound.Timing, .12f, .02f, pitch: 1.12f);
             BeginStage();
         }
 
@@ -329,7 +331,7 @@ namespace TINS.Campaign
             if (result.hitTarget && stage < stageCount)
             {
                 ++stage;
-                CampaignAudio.Play(CampaignSound.Timing, .23f);
+                CampaignAudio.Play(CampaignSound.Timing, .14f, .02f, pitch: 1.24f);
                 BeginStage();
                 return;
             }

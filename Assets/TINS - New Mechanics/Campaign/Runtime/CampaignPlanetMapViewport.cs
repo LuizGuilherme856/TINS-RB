@@ -16,6 +16,8 @@ namespace TINS.Campaign
         private float zoom = 1f;
         private int? dragPointer;
         private Vector2 lastDragPoint;
+        private float zoomedAt = float.NegativeInfinity;
+        internal bool IsManipulating => dragPointer.HasValue || Time.unscaledTime - zoomedAt < .25f;
 
         private RectTransform Viewport => (RectTransform)transform;
 
@@ -96,6 +98,14 @@ namespace TINS.Campaign
             if (dragPointer == data.pointerId) dragPointer = null;
         }
 
+        private void Update()
+        {
+            if (!chart || !CampaignControls.PadViewport(out var delta, out float scale)) return;
+            pan -= delta;
+            ApplyView();
+            ChangeZoom(scale, Vector2.zero);
+        }
+
         private void OnDisable() => dragPointer = null;
 
         private void ChangeZoom(float multiplier, Vector2 pivot)
@@ -104,6 +114,7 @@ namespace TINS.Campaign
             if (Mathf.Approximately(next, zoom)) return;
             pan = pivot + (chart.anchoredPosition - pivot) * (next / zoom);
             zoom = next;
+            zoomedAt = Time.unscaledTime;
             ApplyView();
         }
 

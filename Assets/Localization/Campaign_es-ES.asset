@@ -99,9 +99,96 @@ MonoBehaviour:
     m_Localized: La barra sobre el Horno indica su vida.
     m_Metadata:
       m_Items: []
+  - m_Id: 1832260842001
+    m_Localized: "Puedes comprar una mejora. Visita el \u00e1rbol de habilidades o vuelve al tablero para partir."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1832260842002
+    m_Localized: "Ac\u00e9rcate al gato, usa {INTERACTION_BUTTON} y supera la prueba. Gana la misi\u00f3n para llevarlo a la nave."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1832260842003
+    m_Localized: "Env\u00eda un gato en una expedici\u00f3n para recoger recursos. Consulta la duraci\u00f3n y la probabilidad de \u00e9xito. Vuelve aqu\u00ed para recibir la recompensa."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1832260842004
+    m_Localized: "Pantalla completa"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1832260842005
+    m_Localized: "Ventana"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1832260842011
+    m_Localized: "Pistola"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1832260842012
+    m_Localized: "Pistola autom\u00e1tica"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1832260842013
+    m_Localized: "Rev\u00f3lver"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1832260842014
+    m_Localized: "Escopeta recortada"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1832260842015
+    m_Localized: "Pistola l\u00e1ser"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1832260842016
+    m_Localized: "Fusil"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1832260842017
+    m_Localized: "Fusil de batalla"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1832260842101
+    m_Localized: "Llevar a la misi\u00f3n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1832260842102
+    m_Localized: "Dejar en la nave"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1832260842103
+    m_Localized: "A bordo"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1832260842104
+    m_Localized: "Bajas"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1832260842105
+    m_Localized: "Disparos"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1832260842106
+    m_Localized: "Almas entregadas"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1832260842107
+    m_Localized: "Victorias"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1832260842108
+    m_Localized: "Curaci\u00f3n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1832260842109
+    m_Localized: "Objetivo secundario"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1832260842110
+    m_Localized: "Ruta abierta"
+    m_Metadata:
+      m_Items: []
   - m_Id: 1039728197641
-    m_Localized: Cada victoria llena un segmento bajo el planeta. Completa los cuatro
-      de Dumont 14b para abrir la ruta a Kepler 33b.
+    m_Localized: "Cada victoria ilumina un segmento. Completa las cuatro misiones de este planeta para abrir la ruta al siguiente."
     m_Metadata:
       m_Items: []
   - m_Id: 1039728197642
@@ -1181,7 +1268,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 1039732392194
-    m_Localized: "10 almas entregadas = +1 coraz\xF3n del horno"
+    m_Localized: "Horno +1 de vida / 10"
     m_Metadata:
       m_Items: []
   - m_Id: 1039732392195
@@ -1544,7 +1631,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 1039740780544
-    m_Localized: "<size=85%>Horno +1 coraz\xF3n  \xB7  Entregadas: {0}/{1}</size>"
+    m_Localized: "Horno +1 de vida   {0}/{1}"
     m_Metadata:
       m_Items: []
   - m_Id: 1039744974848
@@ -1968,8 +2055,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 715257242796034
-    m_Localized: "Recupera 1 coraz\xF3n cada 10, 9 u 8 almas seg\xFAn el nivel. Las
-      entregas se acumulan."
+    m_Localized: "Recupera 1 punto de vida del horno cada 10, 9 u 8 almas seg\u00fan el nivel. Las entregas parciales se acumulan."
     m_Metadata:
       m_Items: []
   - m_Id: 715257242796035
@@ -2538,7 +2624,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 1379496525643776
-    m_Localized: Haz clic en el nombre
+    m_Localized: "Cambiar nombre"
     m_Metadata:
       m_Items: []
   - m_Id: 1379496525643777

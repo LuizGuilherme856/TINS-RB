@@ -47,6 +47,19 @@ namespace TINS.Campaign
 
         private void Start()
         {
+            // The inherited canvas includes transparent buttons with persistent calls to the old hub.
+            if (gameObject.scene.name == CampaignTravel.BaseScene || CampaignTravel.IsMissionScene(gameObject.scene.name))
+                foreach (var button in FindObjectsByType<Button>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+                    for (int i = 0; i < button.onClick.GetPersistentEventCount(); i++)
+                        if (button.onClick.GetPersistentTarget(i) is HandleGameStart or HandleStartNewRun ||
+                            button.onClick.GetPersistentTarget(i) is SceneLoader &&
+                            button.onClick.GetPersistentMethodName(i).Contains("LoadSpecificScene"))
+                        {
+                            button.interactable = false;
+                            button.navigation = new Navigation { mode = Navigation.Mode.None };
+                            button.gameObject.SetActive(false);
+                            break;
+                        }
             foreach (var root in gameObject.scene.GetRootGameObjects())
             foreach (var canvas in root.GetComponentsInChildren<Canvas>(true))
             {
@@ -129,7 +142,8 @@ namespace TINS.Campaign
                 text.text = CampaignText.SceneCaption(text.text);
                 switch (text.name)
                 {
-                    case "Map Title": case "Planet Name": Type(text, T.titleSize * 2, true); break;
+                    case "Map Title": Title(text, T.titleSize * 2); break;
+                    case "Planet Name": Type(text, T.titleSize * 2, true); break;
                     case "Description": Type(text,T.copySize * 1.75f,false,T.secondary); break;
                     case "Rewards Title": Type(text,16,true,T.violet); break;
                     case "Resource Drops": Type(text,22,true,T.light); break;
@@ -169,7 +183,7 @@ namespace TINS.Campaign
                 text.text = CampaignText.SceneCaption(text.text);
                 switch (text.name)
                 {
-                    case "Skill Panel Title": Type(text,T.titleSize * 2,true); break;
+                    case "Skill Panel Title": Title(text, T.titleSize * 2); break;
                     case "Campaign Tree Wallet": Type(text,21,true,T.light); break;
                     case "Campaign Skill Detail Title": Type(text,28,true); break;
                     case "Campaign Skill Price": Type(text,22,true,T.gold); break;

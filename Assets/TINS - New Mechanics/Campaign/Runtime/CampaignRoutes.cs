@@ -100,6 +100,8 @@ namespace TINS.Campaign
                 return;
             }
             var record = FindPlanet(p.id, true);
+            bool wasPurified = IsPurified(p);
+            int previous = record.missionsCompleted;
             int mask = RouteMask(p);
             bool first = (mask & (1 << node)) == 0;
             record.surfaceNodes = mask | (1 << node);
@@ -107,6 +109,7 @@ namespace TINS.Campaign
                 record.missionsCompleted = p.missionsToPurify;
             else if (first && !IsPurified(p))
                 record.missionsCompleted = Mathf.Min(p.missionsToPurify - 1, record.missionsCompleted + 1);
+            if (!wasPurified && IsPurified(p)) MarkNodoaRecoil(p, record, previous);
             AddResource(p.rewardResourceId, p.rewardPerMission);
         }
         internal bool HasCat(string id) => FindPlanet(id, false)?.rescued == true;
@@ -125,7 +128,7 @@ namespace TINS.Campaign
                 var alert = CampaignPanel.Open("Aproximação interrompida");
                 if (!alert)
                     return;
-                alert.Label("Tentáculos bloqueiam a rota até " + p.displayName + ".\nVá ao canhão à direita do quadro e use F.", 30, 23, 110);
+                alert.Label("Tentáculos bloqueiam a rota até " + p.displayName + ".\nVá ao canhão à direita do quadro e use " + CampaignControls.Prompt("Interact", CampaignControls.DeviceType) + ".", 30, 23, 110);
                 alert.Choice("Ir à nave", -73, () => { alert.Close(); ClosePanels(); }, primary: true);
                 alert.Choice("Voltar", -142, alert.Close);
                 return;
@@ -190,7 +193,7 @@ namespace TINS.Campaign
             int progress = profile.MissionsOn(p.id);
             bool Ready(int i) => city ? i <= progress : SurfaceNode.Open(mask, i);
             bool Done(int i) => city ? i < progress : (mask & (1 << i)) != 0;
-            string Name(int i) => city ? "Defesa " + (i + 1) : i == 2 && profile.HasCat(p.id) ? "Defesa do abrigo" : SurfaceNode.Title(i, p.id);
+            string Name(int i) => SurfaceMissionMap.Mode(city || i == 2 && profile.HasCat(p.id) ? Contract.Defense : SurfaceNode.Map[i].Kind) + " · " + (i + 1);
             Contract Kind(int i) => city || i == 2 && profile.HasCat(p.id) ? Contract.Defense : SurfaceNode.Map[i].Kind;
             TMP_Text launch = null;
             var skulls = new Image[5];
@@ -245,8 +248,8 @@ namespace TINS.Campaign
                         Contract.Network => "Defesa x" + SurfaceNode.Count(p.id),
                         Contract.Confrontation => "Chefe",
                         Contract.Rescue => "Resgate",
-                        Contract.Defense when !city => j == 2 ? "Defesa" : "Pouso",
-                        Contract.Expedition => j == 1 ? "Minas" : p.id == "nivora" ? "Lago" : "Vale",
+                        Contract.Defense when !city => "Defesa",
+                        Contract.Expedition => "Exploração",
                         _ => Name(j)
                     });
                     choices[j].color = id == j ? T.gold : Done(j) ? T.light : Ready(j) ? T.ink : T.muted;

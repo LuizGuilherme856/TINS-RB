@@ -34,10 +34,23 @@ namespace TINS.Campaign
         private bool sunLit;
         private RawImage nodoa;
         private const int NodoaColumns = 12, NodoaRows = 8;
-        private const float NodoaFps = 12f;
         private const float NodoaScale = 112f / 57f;
         private float animationTime;
         private float screenPixel = 1f;
+        private readonly CampaignNodoaLinks links = new();
+        private Texture2D nodoaIdle, nodoaReaction;
+        private CampaignNodoaSelectionGraphic selectionOverlay;
+        private int rotationFrame;
+        private CampaignPlanetMapViewport viewport;
+        internal bool NodoaRecoilPlaying => links.Playing;
+
+        internal void SyncNodoa(CampaignCatalog catalog, CampaignProfile profile)
+        {
+            links.Sync(sun, catalog, profile, profile.logbook.sunFreed,
+                profile.HasNodoaRecoil, profile.FinishNodoaRecoil);
+        }
+
+        internal void SetRotationFrame(int frame) => rotationFrame = frame;
 
         internal Color Tint(CampaignDestinationState state) => state switch
         {
@@ -49,6 +62,17 @@ namespace TINS.Campaign
         internal void Bind(CampaignCatalog catalog, IReadOnlyList<CampaignPlanetMarker> campaignOrder)
         {
             orderedMarkers = campaignOrder;
+            viewport = GetComponentInParent<CampaignPlanetMapViewport>(true);
+            links.Bind(sun, campaignOrder);
+            if (!selectionOverlay)
+            {
+                selectionOverlay = new GameObject("Anéis e progresso", typeof(RectTransform), typeof(CanvasRenderer),
+                    typeof(CampaignNodoaSelectionGraphic)).GetComponent<CampaignNodoaSelectionGraphic>();
+                selectionOverlay.rectTransform.SetParent(rectTransform.parent, false);
+                UIChrome.Stretch(selectionOverlay.rectTransform);
+                selectionOverlay.raycastTarget = false;
+                selectionOverlay.Bind(this);
+            }
             routes.Clear();
             for (int i = 0; i < campaignOrder.Count; i++)
             {
@@ -112,6 +136,7 @@ namespace TINS.Campaign
             // Nodoa-Idle.aseprite without the "Sol apagado" layer. Keep the existing sun and orbit.
             var sheet = Resources.Load<Texture2D>("PlanetMap/Nodoa-112");
             if (!sheet) return;
+            nodoaIdle = sheet;
             nodoa = new GameObject("Nódoa", typeof(RectTransform), typeof(RawImage)).GetComponent<RawImage>();
             nodoa.texture = sheet;
             nodoa.raycastTarget = false;
@@ -124,18 +149,29 @@ namespace TINS.Campaign
 
         private void UpdateNodoa()
         {
-            int frame = Mathf.FloorToInt(Time.unscaledTime * NodoaFps) % (NodoaColumns * NodoaRows);
-            int row = NodoaRows - 1 - frame / NodoaColumns;
-            nodoa.uvRect = new Rect((frame % NodoaColumns) / (float)NodoaColumns, row / (float)NodoaRows,
-                1f / NodoaColumns, 1f / NodoaRows);
+            int reaction = links.ReactionFrame;
+            if (reaction >= 0 && !nodoaReaction)
+                nodoaReaction = Resources.Load<Texture2D>("PlanetMap/Elo/Olhos");
+            bool reacting = reaction >= 0 && nodoaReaction;
+            int frame = reacting ? reaction : links.CoreFrame;
+            int columns = reacting ? 8 : NodoaColumns, rows = reacting ? 8 : NodoaRows;
+            nodoa.texture = reacting ? nodoaReaction : nodoaIdle;
+            nodoa.uvRect = new Rect((frame % columns) / (float)columns,
+                (rows - 1 - frame / columns) / (float)rows, 1f / columns, 1f / rows);
         }
 
         private void LateUpdate()
         {
+            if (!CampaignJourneyPopup.IsOpen && !CampaignPanel.Blocking &&
+                !CampaignInterface.Switching && !CampaignMissionVignette.IsLoading &&
+                (!viewport || !viewport.IsManipulating))
+                links.Tick(Time.unscaledDeltaTime);
+            links.Render(rotationFrame);
             float time = Mathf.Floor(Time.unscaledTime * 24f) / 24f;
             if (time == animationTime) return;
             animationTime = time;
             if (nodoa && !sunLit) UpdateNodoa();
+            if (selectionOverlay) selectionOverlay.SetVerticesDirty();
             SetVerticesDirty();
         }
 
@@ -158,13 +194,17 @@ namespace TINS.Campaign
                 if (sunLit) DrawSolarSurface(mesh, center);
             }
 
+            foreach (var route in routes) DrawRoute(mesh, route.from, route.to);
+            if (!selectionOverlay) PopulateSelections(mesh);
+        }
+
+        internal void PopulateSelections(VertexHelper mesh)
+        {
             var destinations = orderedMarkers ?? markers;
             if (destinations == null) return;
             bool pointerOnMap = false;
             foreach (var marker in destinations)
                 pointerOnMap |= marker != null && marker.IsHovered;
-
-            foreach (var route in routes) DrawRoute(mesh, route.from, route.to);
 
             foreach (var marker in destinations)
             {
@@ -272,6 +312,12 @@ namespace TINS.Campaign
                 Color pip = i < filled ? tint : Alpha(tint, .23f);
                 Quad(mesh, new Vector2(left + pitch * i, meter.y), new Vector2(pitch * .72f, 3), pip);
             }
+        }
+
+        protected override void OnDestroy()
+        {
+            links.Dispose();
+            base.OnDestroy();
         }
 
         private Vector2 ProgressPosition(CampaignPlanetMarker marker) =>

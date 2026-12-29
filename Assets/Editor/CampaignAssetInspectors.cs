@@ -160,6 +160,21 @@ public sealed class CampaignPlanetDrawer : PropertyDrawer
     }
 }
 
+[CustomPropertyDrawer(typeof(CampaignSkill.RankMaterial))]
+public sealed class CampaignRankMaterialDrawer : PropertyDrawer
+{
+    public override VisualElement CreatePropertyGUI(SerializedProperty property)
+    {
+        var row = new VisualElement();
+        string path = property.propertyPath;
+        if (int.TryParse(path.Substring(path.LastIndexOf('[') + 1).TrimEnd(']'), out int index))
+            row.Add(new Label("Nível " + (index + 1)));
+        row.Add(CampaignSkillInspector.CreateResourcePicker(property.FindPropertyRelative("resourceId")));
+        row.Add(new PropertyField(property.FindPropertyRelative("amount"), "Quantidade"));
+        return row;
+    }
+}
+
 [CustomEditor(typeof(CampaignSkill))]
 public sealed class CampaignSkillInspector : Editor
 {
@@ -171,13 +186,19 @@ public sealed class CampaignSkillInspector : Editor
         var prices = CampaignPlanetDrawer.AddGroup(root, "Preços");
         prices.value = true;
         AddFields(prices, "soulCost", "unlockCost", "soulCostGrowth", "soulCostsByRank");
+        prices.Add(new PropertyField(serializedObject.FindProperty("materialByRank"), "Material por nível")
+        {
+            tooltip = "Cada entrada substitui a regra geral para esse nível. O primeiro item corresponde ao desbloqueio."
+        });
+        var defaults = CampaignPlanetDrawer.AddGroup(prices, "Regra para níveis fora da lista");
+        defaults.value = serializedObject.FindProperty("materialByRank").arraySize == 0;
         SerializedProperty resource = serializedObject.FindProperty("requiredResourceId");
-        prices.Add(CreateResourcePicker(resource));
+        defaults.Add(CreateResourcePicker(resource));
         var materialPrices = new VisualElement();
         AddFields(materialPrices, "requiredResourceAmount", "resourceStartsAtRank", "resourceCostGrowth", "resourceCostsByRank");
         materialPrices.Add(CreateResourcePicker(serializedObject.FindProperty("laterResourceId")));
         AddFields(materialPrices, "laterResourceStartsAtRank", "laterResourceAmount");
-        prices.Add(materialPrices);
+        defaults.Add(materialPrices);
         void ShowMaterialPrices(SerializedProperty value) => materialPrices.style.display =
             string.IsNullOrWhiteSpace(value.stringValue) ? DisplayStyle.None : DisplayStyle.Flex;
         ShowMaterialPrices(resource);
@@ -236,8 +257,9 @@ public sealed class CampaignSkillInspector : Editor
         return root;
     }
 
-    private VisualElement CreateResourcePicker(SerializedProperty resource)
+    internal static VisualElement CreateResourcePicker(SerializedProperty resource)
     {
+        var serializedObject = resource.serializedObject;
         var catalog = Resources.Load<CampaignCatalog>("CampaignCatalog");
         if (catalog == null) return new PropertyField(resource);
 

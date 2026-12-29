@@ -97,9 +97,96 @@ MonoBehaviour:
     m_Localized: "Der Balken \xFCber dem Ofen zeigt seine Lebenspunkte."
     m_Metadata:
       m_Items: []
+  - m_Id: 1832260842001
+    m_Localized: "Du kannst eine Verbesserung kaufen. Besuche den Talentbaum oder kehre zum Missionsbrett zur\u00fcck, um zu starten."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1832260842002
+    m_Localized: "N\u00e4here dich der Katze, dr\u00fccke {INTERACTION_BUTTON} und bestehe den Test. Gewinne die Mission, um sie an Bord zu holen."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1832260842003
+    m_Localized: "Schicke eine Katze auf Expedition, um Ressourcen zu sammeln. Pr\u00fcfe Dauer und Erfolgschance. Hole hier sp\u00e4ter die Belohnung ab."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1832260842004
+    m_Localized: "Vollbild"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1832260842005
+    m_Localized: "Fenster"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1832260842011
+    m_Localized: "Pistole"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1832260842012
+    m_Localized: "Automatikpistole"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1832260842013
+    m_Localized: "Revolver"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1832260842014
+    m_Localized: "Abges\u00e4gte Schrotflinte"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1832260842015
+    m_Localized: "Laserpistole"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1832260842016
+    m_Localized: "Gewehr"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1832260842017
+    m_Localized: "Kampfgewehr"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1832260842101
+    m_Localized: "Auf Mission mitnehmen"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1832260842102
+    m_Localized: "An Bord lassen"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1832260842103
+    m_Localized: "An Bord"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1832260842104
+    m_Localized: "Absch\u00fcsse"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1832260842105
+    m_Localized: "Sch\u00fcsse"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1832260842106
+    m_Localized: "Gelieferte Seelen"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1832260842107
+    m_Localized: "Siege"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1832260842108
+    m_Localized: "Heilung"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1832260842109
+    m_Localized: "Nebenziel"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1832260842110
+    m_Localized: "Route offen"
+    m_Metadata:
+      m_Items: []
   - m_Id: 1039728197641
-    m_Localized: "Jeder Sieg f\xFCllt einen Abschnitt unter dem Planeten. F\xFClle
-      alle vier auf Dumont 14b, um die Route zu Kepler 33b zu \xF6ffnen."
+    m_Localized: "Jeder Sieg erhellt ein Segment. Schlie\u00dfe alle vier Missionen dieses Planeten ab, um die Route zum n\u00e4chsten zu \u00f6ffnen."
     m_Metadata:
       m_Items: []
   - m_Id: 1039728197642
@@ -1179,7 +1266,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 1039732392194
-    m_Localized: 10 abgegebene Seelen = +1 Ofenherz
+    m_Localized: "Ofen +1 LP / 10"
     m_Metadata:
       m_Items: []
   - m_Id: 1039732392195
@@ -1542,7 +1629,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 1039740780544
-    m_Localized: "<size=85%>Ofen +1 Herz  \xB7  {0}/{1} abgegeben</size>"
+    m_Localized: "Ofen +1 LP   {0}/{1}"
     m_Metadata:
       m_Items: []
   - m_Id: 1039744974848
@@ -1967,8 +2054,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 715257242796034
-    m_Localized: "Je nach Stufe 1 Herz f\xFCr 10, 9 oder 8 Seelen. Teillieferungen
-      z\xE4hlen mit."
+    m_Localized: "Je nach Stufe erh\u00e4lt der Ofen f\u00fcr 10, 9 oder 8 Seelen 1 LP. Teillieferungen z\u00e4hlen mit."
     m_Metadata:
       m_Items: []
   - m_Id: 715257242796035
@@ -2536,7 +2622,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 1379496525643776
-    m_Localized: "Zum \xC4ndern Namen anklicken"
+    m_Localized: "Umbenennen"
     m_Metadata:
       m_Items: []
   - m_Id: 1379496525643777

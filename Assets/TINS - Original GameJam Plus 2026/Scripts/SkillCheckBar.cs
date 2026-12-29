@@ -90,6 +90,41 @@ namespace GraveyardShift.Gameplay
         private PlayerInputHandler lockedPlayerInput;
         private bool movementLockApplied;
         private string manualPrompt;
+        private TMPro.TextMeshProUGUI padPrompt;
+        private Image insignia;
+        private string previousPrompt;
+
+        private void LateUpdate()
+        {
+            if (!promptLabel || manualPrompt == null) return;
+            if (insignia) insignia.enabled = isRunning && string.IsNullOrEmpty(resultLabel.text);
+            bool useGlyph = isRunning && CampaignControls.UsingPad && CampaignControls.Icons &&
+                !string.IsNullOrEmpty(manualPrompt) && promptLabel.text.StartsWith(manualPrompt, StringComparison.Ordinal);
+            if (!useGlyph)
+            {
+                if (padPrompt) padPrompt.enabled = false;
+                promptLabel.enabled = true;
+                previousPrompt = null;
+                return;
+            }
+            if (!padPrompt)
+            {
+                padPrompt = new GameObject("Controle", typeof(RectTransform), typeof(TMPro.TextMeshProUGUI))
+                    .GetComponent<TMPro.TextMeshProUGUI>();
+                padPrompt.rectTransform.SetParent(promptLabel.transform, false);
+                padPrompt.rectTransform.sizeDelta = promptLabel.rectTransform.sizeDelta;
+                UIChrome.Type(padPrompt, 36, true, Color.white);
+                padPrompt.spriteAsset = CampaignControls.Icons;
+                padPrompt.alignment = TMPro.TextAlignmentOptions.Center;
+                padPrompt.raycastTarget = false;
+            }
+            promptLabel.enabled = false;
+            padPrompt.enabled = true;
+            if (previousPrompt == promptLabel.text) return;
+            previousPrompt = promptLabel.text;
+            padPrompt.text = CampaignControls.Prompt("Interact", CampaignControls.DeviceType)
+                + previousPrompt.Substring(manualPrompt.Length);
+        }
         private int controlRevision = -1;
         private TMPro.TextMeshProUGUI manualReward;
 
@@ -245,6 +280,7 @@ namespace GraveyardShift.Gameplay
             if (manualPrompt != null && controlRevision != CampaignControls.Revision)
             {
                 controlRevision = CampaignControls.Revision;
+                previousPrompt = null;
                 manualPrompt = CampaignControls.Timing;
                 if (isRunning && promptLabel) promptLabel.text = manualPrompt;
             }
@@ -507,6 +543,7 @@ namespace GraveyardShift.Gameplay
             {
                 root.anchorMin = root.anchorMax = new Vector2(.5f, .14f);
                 root.localScale = Vector3.one * .74f;
+                root.sizeDelta = new Vector2(900f, 180f);
             }
 
             resultLabel = CreateText("Result", root, 38, FontStyle.Bold, TextAnchor.MiddleCenter);
@@ -519,7 +556,7 @@ namespace GraveyardShift.Gameplay
             barTrack = CreateRect("Timing Bar", root);
             SetAnchors(barTrack, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f));
             barTrack.anchoredPosition = new Vector2(0f, -5f);
-            barTrack.sizeDelta = new Vector2(880f, 48f);
+            barTrack.sizeDelta = manualPrompt == null ? new Vector2(880f, 48f) : new Vector2(820, 22);
             trackImage = barTrack.gameObject.AddComponent<Image>();
             trackImage.color = trackColor;
             trackImage.raycastTarget = false;
@@ -528,7 +565,7 @@ namespace GraveyardShift.Gameplay
 
             targetZone = CreateRect("Random Target Zone", barTrack);
             SetAnchors(targetZone, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f));
-            targetZone.sizeDelta = new Vector2(100f, 42f);
+            targetZone.sizeDelta = new Vector2(100f, manualPrompt == null ? 42f : 24f);
             targetImage = targetZone.gameObject.AddComponent<Image>();
             targetImage.color = targetColor;
             targetImage.raycastTarget = false;
@@ -544,7 +581,7 @@ namespace GraveyardShift.Gameplay
 
             marker = CreateRect("Moving Marker", barTrack);
             SetAnchors(marker, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f));
-            marker.sizeDelta = new Vector2(5f, 76f);
+            marker.sizeDelta = new Vector2(5f, manualPrompt == null ? 76f : 44f);
             markerImage = marker.gameObject.AddComponent<Image>();
             markerImage.color = markerColor;
             markerImage.raycastTarget = false;
@@ -557,6 +594,38 @@ namespace GraveyardShift.Gameplay
             markerGlowImage.color = new Color(markerColor.r, markerColor.g, markerColor.b, 0.18f);
             markerGlowImage.raycastTarget = false;
             markerGlow.SetAsFirstSibling();
+            if (manualPrompt != null && Application.isPlaying)
+            {
+                // Keep the hit window and the animated cursor on the same normalized track.
+                foreach (int side in new[] { -1, 1 })
+                {
+                    var edge = UIChrome.Layer(targetZone, "Limite", UIChrome.T.light);
+                    UIChrome.Place(edge.rectTransform, new Vector2(side < 0 ? 0 : 1, .5f), -2 * side, 0, 4, 32);
+                    var tip = UIChrome.Layer(marker, "Ponta", Color.white);
+                    tip.sprite = UIChrome.T.sliderDiamondHandle;
+                    tip.preserveAspect = true;
+                    UIChrome.Place(tip.rectTransform, UIChrome.Center, 0, 19 * side, 21, 21);
+                }
+                var crest = UIChrome.Layer(root, "Insígnia", Color.white);
+                insignia = crest;
+                crest.sprite = UIChrome.T.crest;
+                crest.preserveAspect = true;
+                UIChrome.Place(crest.rectTransform, new Vector2(.5f, 1), 0, 0, 96, 38);
+                foreach (int side in new[] { -1, 1 })
+                {
+                    var flourish = UIChrome.Layer(root, "Friso", UIChrome.T.violet);
+                    UIChrome.Place(flourish.rectTransform, UIChrome.Center, 241 * side, 56, 318, 3);
+                    var stone = UIChrome.Layer(root, "Cristal", Color.white);
+                    stone.sprite = UIChrome.T.jewel;
+                    UIChrome.Place(stone.rectTransform, UIChrome.Center, 407 * side, 56, 18, 18);
+                }
+                for (int i = 1; i < 16; i++)
+                {
+                    var tick = UIChrome.Layer(barTrack, "Marca", UIChrome.T.muted);
+                    UIChrome.Place(tick.rectTransform, new Vector2(i / 16f, .5f), 0, 0, 2, i % 4 == 0 ? 14 : 7);
+                    tick.transform.SetAsFirstSibling();
+                }
+            }
 
             promptLabel = CreateText("Instruction", root, 27, FontStyle.Normal, TextAnchor.MiddleCenter);
             SetAnchors(promptLabel.rectTransform, new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0.5f, 0f));
@@ -678,22 +747,23 @@ namespace GraveyardShift.Gameplay
                 }
             }
 
-            Font pixelFont = Resources.Load<Font>("SkillCheckPixelFont");
-            if (TINS.Campaign.CampaignText.CurrentIndex is not (0 or 2) &&
-                TINS.Campaign.CampaignText.LocalizedFont is { } localized)
-                pixelFont = localized.sourceFontFile;
+            var theme = CampaignUITheme.Current;
+            var local = CampaignText.UsesLatinTheme(CampaignText.Codes[CampaignText.CurrentIndex])
+                ? null : CampaignText.LocalizedFont?.sourceFontFile;
+            var resultFont = local ? local : theme ? theme.legacyHeading : null;
+            var instructionFont = local ? local : theme ? theme.legacyBody : null;
 
             if (resultLabel != null)
             {
-                if (pixelFont != null) resultLabel.font = pixelFont;
+                if (resultFont) resultLabel.font = resultFont;
                 resultLabel.fontSize = 34;
-                resultLabel.fontStyle = FontStyle.Bold;
+                resultLabel.fontStyle = local ? FontStyle.Bold : FontStyle.Normal;
                 if (!hasResolved) resultLabel.color = perfectColor;
             }
 
             if (promptLabel != null)
             {
-                if (pixelFont != null) promptLabel.font = pixelFont;
+                if (instructionFont) promptLabel.font = instructionFont;
                 promptLabel.fontSize = 23;
                 promptLabel.color = new Color(0.96f, 0.82f, 1f, 1f);
             }
@@ -705,7 +775,7 @@ namespace GraveyardShift.Gameplay
                 {
                     trackImage.color = trackColor;
                     if (Application.isPlaying && manualPrompt != null)
-                        TINS.Campaign.UIChrome.Slice(trackImage,TINS.Campaign.UIChrome.T.plate,Color.white);
+                        UIChrome.Slice(trackImage, UIChrome.T.track, UIChrome.T.violet);
                 }
             }
 

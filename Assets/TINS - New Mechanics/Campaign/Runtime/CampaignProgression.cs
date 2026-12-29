@@ -12,6 +12,8 @@ namespace TINS.Campaign
         public string planetId;
         public int missionsCompleted, surfaceNodes;
         public bool orbitClear;
+        public bool nodoaRecoilPending;
+        public int nodoaRecoilOrder, nodoaPreviousStage;
         public string catCoat;
         public bool rescued;
         public string catName;
@@ -445,9 +447,37 @@ namespace TINS.Campaign
         {
             if (planet == null) return;
             CampaignPlanetProgress progress = FindPlanet(planet.id, true);
+            bool wasPurified = IsPurified(planet);
+            int previous = progress.missionsCompleted;
             if (progress.missionsCompleted < Mathf.Max(1, planet.missionsToPurify))
                 progress.missionsCompleted++;
+            if (!wasPurified && IsPurified(planet)) MarkNodoaRecoil(planet, progress, previous);
             AddResource(planet.rewardResourceId, planet.rewardPerMission);
+        }
+
+        private void MarkNodoaRecoil(CampaignPlanet planet, CampaignPlanetProgress progress, int previous)
+        {
+            int order = 0;
+            foreach (var entry in planetProgress)
+                if (entry != null && entry.nodoaRecoilPending)
+                    order = Mathf.Max(order, entry.nodoaRecoilOrder);
+            progress.nodoaPreviousStage = CampaignPlanetRotation.StageFor(previous, planet.missionsToPurify);
+            progress.nodoaRecoilOrder = order + 1;
+            progress.nodoaRecoilPending = true;
+        }
+
+        public bool HasNodoaRecoil(string id) => FindPlanet(id, false)?.nodoaRecoilPending == true;
+
+        internal int NodoaRecoilOrder(string id) => FindPlanet(id, false)?.nodoaRecoilOrder ?? 0;
+
+        internal int NodoaPreviousStage(string id) => FindPlanet(id, false)?.nodoaPreviousStage ?? 0;
+
+        public void FinishNodoaRecoil(string id)
+        {
+            var p = FindPlanet(id, false);
+            if (p == null || !p.nodoaRecoilPending) return;
+            p.nodoaRecoilPending = false;
+            if (!Save()) p.nodoaRecoilPending = true;
         }
 
         public int Resource(string id)

@@ -51,7 +51,7 @@ namespace TINS.Campaign
             panel = view;
             profile = save;
             catalog = definitions;
-            worlds = catalog.planets.Where(planet => planet != null && profile.IsUnlocked(catalog, catalog.IndexOf(planet.id))).ToArray();
+            worlds = catalog.planets.Where(planet => planet != null && profile.ClearedOrbit(planet) && profile.IsUnlocked(catalog, catalog.IndexOf(planet.id))).ToArray();
             cats = profile.planetProgress.Where(cat => cat != null && cat.rescued).ToArray();
             worldIndex = Mathf.Max(0, Array.FindIndex(worlds, planet => planet.id == profile.lastVisitedPlanetId));
             SelectFirstAvailable();
@@ -60,11 +60,11 @@ namespace TINS.Campaign
             panel.GetComponent<Image>().color = T.space;
             Place(panel.Heading.rectTransform, Center, -252, 286, 632, 56);
             panel.Heading.alignment = TextAlignmentOptions.MidlineLeft;
-            Type(panel.Heading, 42, true, T.ink);
+            Title(panel.Heading, 42, T.ink);
             var close = panel.Choice(Get("ship.close"), 286, panel.Close, 478, 168, height: 46);
             close.GetComponentInParent<Button>().name = "Back button · Terminal";
 
-            panel.Label(Get("voyage.destination"), 211, 32, 42, T.ink, DestinationX, 484)
+            panel.Label(Get("voyage.destination"), 211, 32, 42, T.ink, DestinationX, 484, strong: true)
                 .alignment = TextAlignmentOptions.MidlineLeft;
             Divider(-62, 3, 450, true);
             Divider(0, -244, 1116, false);
@@ -75,7 +75,7 @@ namespace TINS.Campaign
             planetArt.enabled = false;
             worldPrevious = panel.ArrowChoice("Previous destination", false, -522, 76, () => ChangeWorld(-1));
             worldNext = panel.ArrowChoice("Next destination", true, -98, 76, () => ChangeWorld(1));
-            planetName = panel.Label("", -46, 25, 38, T.ink, DestinationX, 474);
+            planetName = panel.Label("", -46, 25, 38, T.ink, DestinationX, 474, strong: true);
 
             routePrevious = panel.ArrowChoice("Previous expedition", false, -522, -94, () => ChangeRoute(-1));
             routeName = panel.Choice("", -94, () => ChangeRoute(1), DestinationX, 350, height: 48);
@@ -100,7 +100,7 @@ namespace TINS.Campaign
             Readout(time);
             footerHint = panel.Label(Get("voyage.clockRule"), -220, 19, 34, T.secondary, DestinationX, 488);
 
-            crewHeading = panel.Label(Get("voyage.chooseCrew"), 211, 30, 42, T.ink, 183, 450);
+            crewHeading = panel.Label(Get("voyage.chooseCrew"), 211, 30, 42, T.ink, 183, 450, strong: true);
             crewHeading.alignment = TextAlignmentOptions.MidlineLeft;
             pagePrevious = panel.ArrowChoice("Previous crew page", false, 455, 211, () => ChangePage(-1), 42, 38);
             pageNumber = panel.Label("", 211, 17, 38, T.secondary, 501, 46);
@@ -252,7 +252,7 @@ namespace TINS.Campaign
             if (travel != null && travel.remaining > 0) return;
             bool success = travel != null
                 ? profile.CollectTrip()
-                : profile.SendTrip(Destination, route, team);
+                : profile.SendTrip(catalog, Destination, route, team);
             if (success)
             {
                 error.text = "";

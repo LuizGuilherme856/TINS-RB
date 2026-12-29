@@ -93,15 +93,16 @@ namespace TINS.Campaign
         }
 
         internal static void Type(TMP_Text text, float size, bool strong = false, Color? color = null)
+            => ApplyType(text, size, strong ? T.heading : T.body, color);
+
+        internal static void Title(TMP_Text text, float size, Color? color = null)
+            => ApplyType(text, size, T.display, color);
+
+        private static void ApplyType(TMP_Text text, float size, TMP_FontAsset face, Color? color)
         {
-            if (text == null) return;
-            var face = strong ? T.heading : T.body;
-            if (!string.IsNullOrEmpty(text.text) && !face.HasCharacters(text.text))
-            {
-                if (T.fallback && T.fallback.HasCharacters(text.text)) face = T.fallback;
-                else if (text.font && text.font.HasCharacters(text.text)) face = text.font;
-            }
-            text.font = CampaignText.Face(face);
+            if (!text) return;
+            // TMP resolves missing glyphs individually, including inline icons and rich text.
+            text.font = CampaignText.Face(face ? face : T.fallback);
             text.fontSharedMaterial = text.font.material;
             text.fontStyle = FontStyles.Normal;
             text.characterSpacing = 0;
@@ -137,6 +138,56 @@ namespace TINS.Campaign
             background.sizeDelta = new Vector2(bounds.size.x + 30, bounds.size.y + 18);
             background.localPosition = r.localPosition + bounds.center;
             return plate;
+        }
+
+        private static Sprite disc;
+        internal static Sprite RoundPixel()
+        {
+            if (disc)
+                return disc;
+            const int n = 24;
+            var tex = new Texture2D(n, n, TextureFormat.RGBA32, false) { filterMode = FilterMode.Point };
+            for (int y = 0; y < n; y++)
+            for (int x = 0; x < n; x++)
+            {
+                float d = new Vector2(x - 11.5f, y - 11.5f).sqrMagnitude;
+                tex.SetPixel(x, y, d > 144 ? Color.clear : Color.white * (d > 110 ? .55f : y > 17 ? 1 : .83f) + new Color(0, 0, 0, 1));
+            }
+            tex.Apply(false, true);
+            disc = Sprite.Create(tex, new Rect(0, 0, n, n), Vector2.one * .5f, 16);
+            return disc;
+        }
+        internal static RectTransform Medallion(Transform parent, float x, float y, float size)
+        {
+            var rim = Layer(parent, "Medalhão", new Color32(245, 196, 255, 255));
+            rim.sprite = RoundPixel();
+            Place(rim.rectTransform, Center, x, y, size, size);
+            var face = Layer(rim.transform, "Esmalte", new Color32(163, 135, 244, 255));
+            face.sprite = RoundPixel();
+            Place(face.rectTransform, Center, 0, 0, size * .9f, size * .9f);
+            return face.rectTransform;
+        }
+
+        // Keep the outline behind rich text and inline sprites.
+        internal static System.Action<string> PixelText(TMP_Text face)
+        {
+            var edges = new TMP_Text[4];
+            var offsets = new[] { Vector2.left, Vector2.right, Vector2.up, Vector2.down };
+            for (int i = 0; i < edges.Length; i++)
+            {
+                var edge = edges[i] = Object.Instantiate(face, face.transform.parent);
+                edge.name = face.name + " · Contorno";
+                edge.transform.SetSiblingIndex(face.transform.GetSiblingIndex());
+                edge.rectTransform.anchoredPosition += offsets[i] * 1.6f;
+                edge.overrideColorTags = true;
+                edge.color = T.space;
+                edge.raycastTarget = false;
+            }
+            return value =>
+            {
+                face.text = value;
+                foreach (var edge in edges) edge.text = value;
+            };
         }
 
         internal static void Readout(TMP_Text text)

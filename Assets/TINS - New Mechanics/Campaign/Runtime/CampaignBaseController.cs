@@ -1,5 +1,6 @@
 using System;
 using TMPro;
+using Unity.Cinemachine;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.EventSystems;
@@ -111,6 +112,7 @@ namespace TINS.Campaign
                 s=>s.StationType==BaseStationType.MissionBoard);
             if(boardAnchor)ShipFittings.Install(this,boardAnchor.transform.position);
             stations = FindObjectsByType<BaseStationInteractable>(FindObjectsSortMode.None);
+            RefreshStationAccess();
             shipJourney = new CampaignShipJourney(this, stations, playerInput, statusLabel, controlGlyphs);
             if (playerInput && profile.planetProgress.Exists(p => p != null && p.rescued))
             {
@@ -122,7 +124,7 @@ namespace TINS.Campaign
             enteringShip = true;
             if (playerInput != null)
             {
-                playerInput.OnInteract += InteractWithNearestStation;
+                playerInput.OnInteract += QueueStationInteraction;
                 playerInput.OnControllerChange += RefreshStationPrompt;
             }
             if (missionPanel != null) missionPanel.SetActive(false);
@@ -326,6 +328,7 @@ namespace TINS.Campaign
                 showPurchaseHint = false;
                 if (CampaignJourneyPopup.Show(profile, "flash-purchased", RestoreSkillFocus, campaignSkillTree?.InitialButton?.transform)) return;
             }
+            ShowNewStation();
             UpdateNearbyStation();
             if (currentPanel == Panel.None)
             {
@@ -341,6 +344,69 @@ namespace TINS.Campaign
             {
                 if (currentPanel == Panel.Missions && planetNavigation != null && planetNavigation.TryGoBack()) return;
                 ClosePanels();
+            }
+        }
+
+        private readonly System.Collections.Generic.Queue<BaseStationInteractable> newStations = new();
+        private BaseStationInteractable showingStation;
+        private float stationStarted;
+
+        private void ShowNewStation()
+        {
+            if (showingStation || newStations.Count == 0 || enteringShip || currentPanel != Panel.None ||
+                !Camera.main || !Camera.main.TryGetComponent<CinemachineBrain>(out var brain) || !brain.isActiveAndEnabled) return;
+            showingStation = newStations.Dequeue();
+            if (!showingStation || !showingStation.isActiveAndEnabled) return;
+            stationStarted = Time.unscaledTime;
+            CinemachineCore.CameraUpdatedEvent.AddListener(HighlightStation);
+        }
+
+        private void HighlightStation(CinemachineBrain brain)
+        {
+            if (!showingStation || currentPanel != Panel.None || CampaignPanel.Blocking || CampaignJourneyPopup.IsOpen ||
+                launchingMission || Time.unscaledTime - stationStarted >= 1.15f)
+            {
+                CinemachineCore.CameraUpdatedEvent.RemoveListener(HighlightStation);
+                if (showingStation && Time.unscaledTime - stationStarted >= .55f)
+                {
+                    profile.MarkJourneyHint("station-" + showingStation.StationType);
+                    profile.Save();
+                }
+                else if (showingStation) newStations.Enqueue(showingStation);
+                showingStation = null;
+                return;
+            }
+            var camera = brain.OutputCamera;
+            if (!camera || camera != Camera.main || !camera.orthographic) return;
+            float t = Time.unscaledTime - stationStarted;
+            float blend = Mathf.SmoothStep(0, 1, Mathf.Min(t, 1.15f - t) / .45f);
+            var target = showingStation.transform.position;
+            target.z = camera.transform.position.z;
+            camera.transform.position = Vector3.Lerp(camera.transform.position, target, .83f * blend);
+            camera.orthographicSize /= 1f + .16f * blend;
+        }
+
+        private void RefreshStationAccess()
+        {
+            int cats = profile.planetProgress.FindAll(p => p != null && p.rescued).Count;
+            foreach (var station in stations)
+            {
+                if (!station || !station.BelongsTo(this)) continue;
+                bool visible = station.StationType switch
+                {
+                    BaseStationType.Lab => false,
+                    BaseStationType.Shelter => cats > 0,
+                    BaseStationType.Cabin => cats >= 2 || profile.voyage != null,
+                    BaseStationType.Archive => profile.AttemptCount >= 3,
+                    BaseStationType.Cannon => profile.IsPurified(catalog.GetPlanet("velaria")),
+                    BaseStationType.WeaponRack => playerInput && playerInput.TryGetComponent<EnsureStartingPistol>(out var weapons)
+                        && weapons.Available(catalog, profile).Count > 1,
+                    _ => true
+                };
+                if (station.gameObject.activeSelf != visible) station.gameObject.SetActive(visible);
+                if (visible && station.StationType is not (BaseStationType.MissionBoard or BaseStationType.SkillTree)
+                    && !profile.HasJourneyHint("station-" + station.StationType) && station != showingStation && !newStations.Contains(station))
+                    newStations.Enqueue(station);
             }
         }
 
@@ -411,6 +477,31 @@ namespace TINS.Campaign
             shipJourney?.UpdateMoveGlyph();
         }
 
+        // Input System dispatches Interact before the EventSystem submits A.
+        // Do not expose a newly selected button until that submit has finished.
+        private int stationInputFrame = -1;
+        private void QueueStationInteraction()
+        {
+            if (currentPanel == Panel.None && !CampaignPanel.Blocking && !CampaignJourneyPopup.IsOpen &&
+                !CampaignInterface.Switching && !CampaignMissionVignette.IsLoading)
+                stationInputFrame = Time.frameCount;
+        }
+
+        private void LateUpdate()
+        {
+            if (stationInputFrame == Time.frameCount) InteractWithNearestStation();
+            if (!CampaignControls.UsingPad || CampaignPanel.Blocking || CampaignJourneyPopup.IsOpen ||
+                CampaignInterface.Switching || CampaignMissionVignette.IsLoading || launchingMission ||
+                CampaignControlMenu.Blocking || AchievementMenu.Blocking || !EventSystem.current) return;
+            var focused = EventSystem.current.currentSelectedGameObject;
+            if (currentPanel == Panel.Missions && planetNavigation && planetNavigation.isActiveAndEnabled)
+                planetNavigation.KeepPadFocus(focused);
+            else if (currentPanel == Panel.Skills && skillPanel && campaignSkillTree &&
+                (!focused || !focused.activeInHierarchy || !focused.transform.IsChildOf(skillPanel.transform)) &&
+                !campaignSkillTree.Confirming)
+                RestoreSkillFocus();
+        }
+
         private void InteractWithNearestStation()
         {
             if (!isActiveAndEnabled || launchingMission || CampaignPanel.Blocking || CampaignJourneyPopup.IsOpen) return;
@@ -433,13 +524,45 @@ namespace TINS.Campaign
         }
 
         private void OnApplicationQuit(){if(profile!=null && profile.CabinBusy && !launchingMission)profile.Save();}
+        // The default UI Navigate composite also reads the right stick. While a map
+        // owns it, only the left stick and D-pad should advance the selected button.
+        private InputAction viewportNavigation;
+        private readonly System.Collections.Generic.List<int> panBindings = new();
+
+        private void ReservePanStick()
+        {
+            RestoreNavigation();
+            if (!EventSystem.current ||
+                !EventSystem.current.TryGetComponent<UnityEngine.InputSystem.UI.InputSystemUIInputModule>(out var module) ||
+                !module.move || module.move.action == null) return;
+            viewportNavigation = module.move.action;
+            var bindings = viewportNavigation.bindings;
+            for (int i = 0; i < bindings.Count; i++)
+            {
+                if (bindings[i].overridePath != null ||
+                    bindings[i].path?.StartsWith("<Gamepad>/rightStick", StringComparison.OrdinalIgnoreCase) != true) continue;
+                panBindings.Add(i);
+                viewportNavigation.ApplyBindingOverride(i, "");
+            }
+        }
+
+        private void RestoreNavigation()
+        {
+            if (viewportNavigation == null) return;
+            foreach (int index in panBindings) viewportNavigation.RemoveBindingOverride(index);
+            panBindings.Clear();
+            viewportNavigation = null;
+        }
+
         private void OnDestroy()
         {
+            RestoreNavigation();
+            CinemachineCore.CameraUpdatedEvent.RemoveListener(HighlightStation);
             crew?.Dispose();
             if (Active == this) Active = null;
             if (playerInput != null)
             {
-                playerInput.OnInteract -= InteractWithNearestStation;
+                playerInput.OnInteract -= QueueStationInteraction;
                 playerInput.OnControllerChange -= RefreshStationPrompt;
             }
         }
@@ -467,7 +590,11 @@ namespace TINS.Campaign
                 return;
             }
             if (catalog == null || currentPanel != Panel.None) return;
+            if (profile.AttemptCount >= 2 && profile.souls >= 300 && !profile.HasJourneyHint("spend-souls") &&
+                profile.AffordableUpgrade(catalog.skills) &&
+                CampaignJourneyPopup.Show(profile, "spend-souls")) return;
             currentPanel = Panel.Missions;
+            ReservePanStick();
             SetPlayerPaused(true);
             shipJourney?.VisitBoard();
             if (planetNavigation != null) planetNavigation.Open();
@@ -529,6 +656,7 @@ namespace TINS.Campaign
             if (catalog == null || skillPanel == null || currentPanel != Panel.None) return;
             crew?.LockMenu(false);
             currentPanel = Panel.Skills;
+            ReservePanStick();
             shipJourney?.VisitSkillStation();
             showPurchaseHint |= shipJourney?.HasPendingPurchaseHint == true;
             statusMessage = string.Empty;
@@ -560,6 +688,8 @@ namespace TINS.Campaign
 
         private void HidePanels()
         {
+            if (profile != null && stations != null) RefreshStationAccess();
+            RestoreNavigation();
             crew?.UnlockMenu();
             currentPanel = Panel.None;
             enteringShip = true;

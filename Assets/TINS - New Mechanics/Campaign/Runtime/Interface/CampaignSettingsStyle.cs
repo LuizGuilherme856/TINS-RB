@@ -144,7 +144,7 @@ namespace TINS.Campaign
                     headings.Add(text);
                     text.rectTransform.SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal,1200);
                     text.rectTransform.anchoredPosition += Vector2.down * 12;
-                    Type(text,64,true,T.ink);
+                    Title(text, 64, T.ink);
                 }
                 else if (text.name == "TextTf" || text.name == "ValueTf" || text.GetComponentInParent<UIActionSkin>(true))
                 {
@@ -190,7 +190,7 @@ namespace TINS.Campaign
                     case "Language & Audio Settings": label.text = CampaignText.Get("settings.heading.audio-and-language"); break;
                     default: continue;
                 }
-                Type(label,64,true);
+                Title(label, 64);
             }
         }
 

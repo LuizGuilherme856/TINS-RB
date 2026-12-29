@@ -63,9 +63,9 @@ namespace TINS.Campaign
             var panel = Layer(transform, "Bindings", T.surface);
             Place(panel.rectTransform, Center, 0, 0, 1090, 692);
             Panel(panel);
-            Label(Text("title"), 0, 291, 940, 41, T.gold);
-            Label(Text("keyboard"), -252, 237, 460, 26, T.light);
-            padTitle = Label("", 252, 237, 460, 26, T.light);
+            Label(Text("title"), 0, 291, 940, 41, T.gold, title: true);
+            Label(Text("keyboard"), -252, 237, 460, 26, T.light, strong: true);
+            padTitle = Label("", 252, 237, 460, 26, T.light, strong: true);
             padType = InputPromptDeviceDetector_TechBooh.DetectCurrentGamepad();
 
             void Add(string action, string path, string key)
@@ -96,8 +96,8 @@ namespace TINS.Campaign
             Add("Move", "<Gamepad>/leftStick", "move");
             Add("Aim", "<Gamepad>/rightStick", "aim");
             Add("Fire", "<Gamepad>/rightTrigger", "fire");
-            Add("Flash", "<Gamepad>/rightShoulder", "flash");
-            Add("Flash", "<Gamepad>/leftTrigger", "flash2");
+            Add("Flash", "<Gamepad>/leftTrigger", "flash");
+            Add("Flash", "<Gamepad>/rightShoulder", "flash2");
             Add("Reload", "<Gamepad>/buttonWest", "reload");
             Add("Interact", "<Gamepad>/buttonSouth", "interact");
             Add("Dash", "<Gamepad>/buttonEast", "dash");
@@ -123,7 +123,7 @@ namespace TINS.Campaign
             EventSystem.current?.SetSelectedGameObject(rows[CampaignControls.UsingPad ? 10 : 0].button.gameObject);
         }
 
-        private TMP_Text Label(string caption, int x, int y, int width, int size, Color color)
+        private TMP_Text Label(string caption, int x, int y, int width, int size, Color color, bool title = false, bool strong = false)
         {
             var text = new GameObject("Caption", typeof(RectTransform), typeof(TextMeshProUGUI)).GetComponent<TMP_Text>();
             text.transform.SetParent(transform, false);
@@ -133,7 +133,8 @@ namespace TINS.Campaign
             text.text = caption;
             text.raycastTarget = false;
             text.spriteAsset = CampaignControls.Icons;
-            Type(text, size, true, color);
+            if (title) Title(text, size, color);
+            else Type(text, size, strong, color);
             return text;
         }
 

@@ -53,7 +53,7 @@ namespace TINS.Campaign
             Panel(frame);
             view.card = frame.rectTransform;
             Place(view.card, Center, 0, 0, width, height);
-            view.Heading = view.Label(caption, height * .5f - 59, 38, 56, T.gold);
+            view.Heading = view.Label(caption, height * .5f - 59, 38, 56, T.gold, title: true);
             var rule = Layer(view.card, "Rule", T.muted);
             Place(rule.rectTransform, Center, 0, height * .5f - 98, width - 116, 6);
             Rule(rule);
@@ -61,7 +61,7 @@ namespace TINS.Campaign
         }
 
         internal TMP_Text Label(string value, float y, float size, float height, Color? tone = null,
-            float x = 0, float width = 0)
+            float x = 0, float width = 0, bool title = false, bool strong = false)
         {
             var label = new GameObject("Text", typeof(RectTransform), typeof(TextMeshProUGUI)).GetComponent<TMP_Text>();
             label.transform.SetParent(card, false);
@@ -70,7 +70,8 @@ namespace TINS.Campaign
             label.alignment = TextAlignmentOptions.Center;
             label.spriteAsset = CampaignControls.Icons;
             label.text = value;
-            Type(label, size, true, tone ?? T.ink);
+            if (title) Title(label, size, tone);
+            else Type(label, size, strong, tone);
             return label;
         }
 
@@ -112,10 +113,12 @@ namespace TINS.Campaign
             if (buttons.Count == 1) Focus();
         }
 
+        internal Action ConfigureNavigation;
+
         internal void RefreshNavigation()
         {
             // The laboratory action can disappear from navigation as each research page is read.
-            var choices = buttons.FindAll(button => button.IsInteractable() && button.isActiveAndEnabled);
+            var choices = buttons.FindAll(button => button && button.isActiveAndEnabled && button.IsInteractable());
             for (int i = 0; i < choices.Count; i++)
             {
                 var before = choices[(i + choices.Count - 1) % choices.Count];
@@ -129,23 +132,101 @@ namespace TINS.Campaign
                     selectOnRight = after
                 };
             }
+            if (cancelName == null) ConfigureNavigation?.Invoke();
             var selected = EventSystem.current?.currentSelectedGameObject;
             if (selected && selected.transform.IsChildOf(card) && selected.TryGetComponent(out Button button) && !button.IsInteractable()) Focus();
         }
 
         private void Focus()
         {
-            var target = buttons.Find(button => button.IsInteractable() && button.isActiveAndEnabled);
+            var target = buttons.Find(button => button && button.isActiveAndEnabled && button.IsInteractable());
             if (target && EventSystem.current)
                 EventSystem.current.SetSelectedGameObject(target.gameObject);
+        }
+
+        internal Action RenameCat;
+        private Action cancelName;
+
+        // Keep the shelter page alive while the gamepad keyboard owns navigation.
+        internal void EditCatName(string value, int limit, Action<string> save)
+        {
+            if (cancelName != null) return;
+            var previousSelection = EventSystem.current.currentSelectedGameObject;
+            var hidden = new List<GameObject>();
+            foreach (Transform child in card)
+            {
+                if (!child.gameObject.activeSelf) continue;
+                hidden.Add(child.gameObject);
+                child.gameObject.SetActive(false);
+            }
+            int firstKey = buttons.Count;
+            var sample = Label(value, 218, 32, 50, T.light);
+            sample.richText = false;
+            void ReturnToShelter()
+            {
+                cancelName = null;
+                sample.gameObject.SetActive(false);
+                Destroy(sample.gameObject);
+                for (int i = firstKey; i < buttons.Count; i++)
+                {
+                    buttons[i].gameObject.SetActive(false);
+                    Destroy(buttons[i].gameObject);
+                }
+                buttons.RemoveRange(firstKey, buttons.Count - firstKey);
+                foreach (var item in hidden) item.SetActive(true);
+                RefreshNavigation();
+                EventSystem.current.SetSelectedGameObject(previousSelection);
+            }
+            cancelName = ReturnToShelter;
+            bool upper = true;
+            const string letters = "ABCDEFGHIJKLMNOPQRSTUVWXYZÁÀÂÃÉÊÍÓÔÕÚÇÑÜ";
+            var captions = new List<TMP_Text>();
+            for (int i = 0; i < letters.Length; i++)
+            {
+                int key = i;
+                captions.Add(Choice(letters[i].ToString(), 145 - 62 * (i / 10), () =>
+                {
+                    if (sample.text.Length < limit) sample.text += captions[key].text;
+                }, (i % 10 - 4.5f) * 70, 64));
+            }
+            Choice("Aa", -105, () =>
+            {
+                upper = !upper;
+                for (int i = 0; i < letters.Length; i++)
+                    captions[i].text = (upper ? letters[i] : char.ToLowerInvariant(letters[i])).ToString();
+            }, -252, 160);
+            Choice("[   ]", -105, () =>
+            {
+                if (sample.text.Length > 0 && sample.text.Length < limit) sample.text += " ";
+            }, 0, 306);
+            Choice("<-", -105, () =>
+            {
+                if (sample.text.Length == 0) return;
+                var starts = System.Globalization.StringInfo.ParseCombiningCharacters(sample.text);
+                sample.text = sample.text.Substring(0, starts[starts.Length - 1]);
+            }, 252, 160);
+            Choice(CampaignText.Get("main.menu.cancel"), -185, ReturnToShelter, -164, 300);
+            Choice(CampaignText.Get("settings.apply"), -185, () =>
+            {
+                save(sample.text);
+                ReturnToShelter();
+            }, 164, 300, true).transform.parent.name = "Apply cat name";
+            for (int i = firstKey; i < buttons.Count; i++)
+                buttons[i].navigation = new Navigation { mode = Navigation.Mode.Automatic };
+            Focus();
         }
 
         private void Update()
         {
             if (Time.frameCount == opened || active != this) return;
-            if (EventSystem.current?.currentSelectedGameObject?.GetComponent<TMP_InputField>() is { isFocused: true }) return;
-            if (CampaignControls.Back) { Close(); return; }
             var selected = EventSystem.current?.currentSelectedGameObject;
+            if (selected && selected.TryGetComponent(out TMP_InputField field) && field.isFocused) return;
+            if (cancelName == null && RenameCat != null && UnityEngine.InputSystem.Gamepad.current?.buttonWest.wasPressedThisFrame == true)
+            {
+                RenameCat();
+                return;
+            }
+            if (CampaignControls.Back) { if (cancelName != null) cancelName(); else Close(); return; }
             if (CampaignControls.UsingPad && (!selected || !selected.transform.IsChildOf(card))) Focus();
         }
 

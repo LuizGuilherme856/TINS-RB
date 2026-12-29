@@ -72,9 +72,96 @@ MonoBehaviour:
     m_Localized: A barra sobre a Fornalha mostra a vida dela.
     m_Metadata:
       m_Items: []
+  - m_Id: 1832260842001
+    m_Localized: "Voc\u00ea j\u00e1 pode comprar uma melhoria. Visite a \u00e1rvore de habilidades antes de embarcar ou volte ao quadro para partir."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1832260842002
+    m_Localized: "Aproxime-se do gato, use {INTERACTION_BUTTON} e acerte o teste. Ven\u00e7a a miss\u00e3o para lev\u00e1-lo \u00e0 nave."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1832260842003
+    m_Localized: "Envie um gato em uma expedi\u00e7\u00e3o para buscar recursos. Confira a dura\u00e7\u00e3o e a chance de sucesso. Depois, volte aqui para receber a recompensa."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1832260842004
+    m_Localized: "Tela cheia"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1832260842005
+    m_Localized: "Janela"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1832260842011
+    m_Localized: "Pistola"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1832260842012
+    m_Localized: "Pistola autom\u00e1tica"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1832260842013
+    m_Localized: "Rev\u00f3lver"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1832260842014
+    m_Localized: "Escopeta de cano curto"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1832260842015
+    m_Localized: "Pistola laser"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1832260842016
+    m_Localized: "Fuzil"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1832260842017
+    m_Localized: "Fuzil de guerra"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1832260842101
+    m_Localized: "Levar na miss\u00e3o"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1832260842102
+    m_Localized: "Deixar na nave"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1832260842103
+    m_Localized: "Na nave"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1832260842104
+    m_Localized: "Abates"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1832260842105
+    m_Localized: "Disparos"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1832260842106
+    m_Localized: "Almas entregues"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1832260842107
+    m_Localized: "Vit\u00f3rias"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1832260842108
+    m_Localized: "Cura"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1832260842109
+    m_Localized: "Objetivo secund\u00e1rio"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1832260842110
+    m_Localized: "Rota aberta"
+    m_Metadata:
+      m_Items: []
   - m_Id: 1039728197641
-    m_Localized: "Cada vit\xF3ria preenche um segmento da barra sob o planeta. Complete
-      os quatro em Dumont 14b para abrir a rota at\xE9 Kepler 33b."
+    m_Localized: "Cada vit\u00f3ria acende um segmento. Complete as quatro miss\u00f5es deste planeta para abrir a rota at\u00e9 o pr\u00f3ximo."
     m_Metadata:
       m_Items: []
   - m_Id: 1039728197642
@@ -1164,7 +1251,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 1039732392194
-    m_Localized: "10 almas entregues = +1 cora\xE7\xE3o da Fornalha"
+    m_Localized: "+1 de vida da Fornalha / 10"
     m_Metadata:
       m_Items: []
   - m_Id: 1039732392195
@@ -1545,7 +1632,7 @@ MonoBehaviour:
       m_Items:
       - rid: 1316632538644812
   - m_Id: 1039740780544
-    m_Localized: "<size=85%>Fornalha +1 cora\xE7\xE3o  \xB7  {0}/{1} entregues</size>"
+    m_Localized: "+1 de vida da Fornalha   {0}/{1}"
     m_Metadata:
       m_Items: []
   - m_Id: 1039744974848
@@ -1971,8 +2058,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 715257242796034
-    m_Localized: "Recupera 1 cora\xE7\xE3o a cada 10, 9 ou 8 almas, conforme o n\xEDvel.
-      Entregas parciais contam."
+    m_Localized: "Recupera 1 ponto de vida da Fornalha a cada 10, 9 ou 8 almas, conforme o n\u00edvel. Entregas parciais se acumulam."
     m_Metadata:
       m_Items: []
   - m_Id: 715257242796035
@@ -2546,7 +2632,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 1379496525643776
-    m_Localized: Clique no nome para editar
+    m_Localized: "Renomear"
     m_Metadata:
       m_Items: []
   - m_Id: 1379496525643777

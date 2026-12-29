@@ -100,9 +100,96 @@ MonoBehaviour:
     m_Localized: La barre au-dessus du four indique sa vie.
     m_Metadata:
       m_Items: []
+  - m_Id: 1832260842001
+    m_Localized: "Tu peux acheter une am\u00e9lioration. Consulte ton arbre de comp\u00e9tences ou retourne au tableau pour partir."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1832260842002
+    m_Localized: "Approche du chat, appuie sur {INTERACTION_BUTTON} et r\u00e9ussis le test. Remporte la mission pour le ramener \u00e0 bord."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1832260842003
+    m_Localized: "Envoie un chat en exp\u00e9dition pour r\u00e9colter des ressources. V\u00e9rifie la dur\u00e9e et les chances de r\u00e9ussite. Reviens ici chercher la r\u00e9compense."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1832260842004
+    m_Localized: "Plein \u00e9cran"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1832260842005
+    m_Localized: "Fen\u00eatr\u00e9"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1832260842011
+    m_Localized: "Pistolet"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1832260842012
+    m_Localized: "Pistolet automatique"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1832260842013
+    m_Localized: "Revolver"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1832260842014
+    m_Localized: "Fusil \u00e0 canon sci\u00e9"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1832260842015
+    m_Localized: "Pistolet laser"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1832260842016
+    m_Localized: "Fusil"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1832260842017
+    m_Localized: "Fusil de combat"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1832260842101
+    m_Localized: "Emmener en mission"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1832260842102
+    m_Localized: "Laisser \u00e0 bord"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1832260842103
+    m_Localized: "\u00c0 bord"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1832260842104
+    m_Localized: "\u00c9liminations"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1832260842105
+    m_Localized: "Tirs"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1832260842106
+    m_Localized: "\u00c2mes livr\u00e9es"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1832260842107
+    m_Localized: "Victoires"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1832260842108
+    m_Localized: "Soin"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1832260842109
+    m_Localized: "Objectif secondaire"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1832260842110
+    m_Localized: "Route ouverte"
+    m_Metadata:
+      m_Items: []
   - m_Id: 1039728197641
-    m_Localized: "Chaque victoire remplit un segment sous la plan\xE8te. Remplissez
-      les quatre sur Dumont 14b pour ouvrir la route vers Kepler 33b."
+    m_Localized: "Chaque victoire allume un segment. Termine les quatre missions de cette plan\u00e8te pour ouvrir la route vers la suivante."
     m_Metadata:
       m_Items: []
   - m_Id: 1039728197642
@@ -1184,7 +1271,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 1039732392194
-    m_Localized: "10 \xE2mes livr\xE9es = +1 c\u0153ur au fourneau"
+    m_Localized: "Fournaise +1 PV / 10"
     m_Metadata:
       m_Items: []
   - m_Id: 1039732392195
@@ -1553,7 +1640,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 1039740780544
-    m_Localized: "<size=85%>Fournaise +1 c\u0153ur  \xB7  {0}/{1} livr\xE9es</size>"
+    m_Localized: "Fournaise +1 PV   {0}/{1}"
     m_Metadata:
       m_Items: []
   - m_Id: 1039744974848
@@ -1980,8 +2067,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 715257242796034
-    m_Localized: "Rend 1 c\u0153ur pour 10, 9 ou 8 \xE2mes selon le niveau. Les d\xE9p\xF4ts
-      sont cumul\xE9s."
+    m_Localized: "Restaure 1 PV de la fournaise toutes les 10, 9 ou 8 \u00e2mes selon le niveau. Les livraisons partielles se cumulent."
     m_Metadata:
       m_Items: []
   - m_Id: 715257242796035
@@ -2557,7 +2643,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 1379496525643776
-    m_Localized: Cliquez sur le nom pour le modifier
+    m_Localized: "Renommer"
     m_Metadata:
       m_Items: []
   - m_Id: 1379496525643777

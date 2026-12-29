@@ -90,7 +90,7 @@ namespace TINS.Campaign
             tooltip.alignment = TextAlignmentOptions.Center;
             tooltip.raycastTarget = false;
             UIChrome.Slice(background,UIChrome.T.inset,Color.white);
-            UIChrome.Type(tooltip,20,true);
+            UIChrome.Type(tooltip,20);
             UIChrome.Enter(box.gameObject);
         }
     }

@@ -6,7 +6,7 @@ namespace TINS.Campaign
     internal sealed class KeplerWeather : MonoBehaviour
     {
         private const float Warning = 5f, Gale = 7.5f, Recovery = 2f;
-        private const float PlayerGrip = .58f, EnemyGrip = .24f;
+        private const float PlayerGrip = .50f, EnemyGrip = .24f;
         private static readonly int Flow = Shader.PropertyToID("_Flow");
         private static readonly int Focus = Shader.PropertyToID("_Focus");
 

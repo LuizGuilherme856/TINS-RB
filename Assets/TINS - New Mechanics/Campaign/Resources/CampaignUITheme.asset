@@ -28,11 +28,13 @@ MonoBehaviour:
   light: {r: 0.44705883, g: 0.92941177, b: 0.8352941, a: 1}
   danger: {r: 1, g: 0.45490196, b: 0.5686275, a: 1}
   forecast: {r: 0.1882353, g: 0.11764706, b: 0.27450982, a: 1}
-  display: {fileID: 11400000, guid: 7dc27e0ca734cf242b72506f9b28df65, type: 2}
-  heading: {fileID: 11400000, guid: ac206b2582a254242b7194822fbd36f0, type: 2}
-  body: {fileID: 11400000, guid: ea00fec96ed06a14ba946c8733720c86, type: 2}
+  display: {fileID: 11400000, guid: 05921c40de3d1364daf2a343351019af, type: 2}
+  heading: {fileID: 11400000, guid: 6fd2fcfac33d0714f8d4da0683bc20cd, type: 2}
+  body: {fileID: 11400000, guid: a4595369044271c4c90d90e87f81469e, type: 2}
   fallback: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
-  readout: {fileID: 11400000, guid: 3a69b8d262a60f8409a500c50b462f6d, type: 2}
+  readout: {fileID: 11400000, guid: a4595369044271c4c90d90e87f81469e, type: 2}
+  legacyHeading: {fileID: 12800000, guid: 0fbff7734da2b4e4ba393d009dba181c, type: 3}
+  legacyBody: {fileID: 12800000, guid: 202288a048097be49b8e589ae3c982e6, type: 3}
   titleSize: 18
   buttonSize: 13
   copySize: 11

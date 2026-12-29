@@ -28,7 +28,7 @@ namespace TINS.Campaign
             foreach (var label in GetComponentsInChildren<TMP_Text>(true))
             {
                 if (label.name is "Instruction Heading" or "Instruction Text")
-                    label.font = CampaignText.Face(label.font);
+                    label.font = CampaignText.Face(label.name == "Instruction Heading" ? UIChrome.T.display : UIChrome.T.body);
                 switch (label.name)
                 {
                     case "Instruction Heading":
@@ -105,9 +105,13 @@ namespace TINS.Campaign
         {
             float deadline = Time.time + secondsBetweenInvaders;
             while (!mission.IsResolved && mission.SoulsDelivered < requiredDeliveries && Time.time < deadline)
+            {
+                invaders.RemoveWhere(enemy => !enemy || !enemy.gameObject.activeInHierarchy);
+                if (invaders.Count == 0) break;
                 yield return null;
+            }
 
-            float remaining = Mathf.Min(secondsAfterDelivery * .6f, deadline - Time.time);
+            float remaining = Mathf.Min(Mathf.Min(.4f, secondsAfterDelivery * .6f), deadline - Time.time);
             if (!mission.IsResolved && remaining > 0f)
                 yield return new WaitForSeconds(remaining);
         }

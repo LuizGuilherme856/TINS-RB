@@ -40,13 +40,14 @@ namespace TINS.Campaign
         }
 
         internal static TMP_Text Label(Transform parent, string value, int x, int y, int width, int height,
-            int size, Color color, bool heading = false, TextAlignmentOptions align = TextAlignmentOptions.Center)
+            int size, Color color, bool heading = false, TextAlignmentOptions align = TextAlignmentOptions.Center, bool title = false)
         {
             var text = new GameObject("Label", typeof(RectTransform), typeof(TextMeshProUGUI)).GetComponent<TMP_Text>();
             text.transform.SetParent(parent, false);
             Place(text.rectTransform, Center, x, y, width, height);
             text.text = value;
-            Type(text, size, heading, color);
+            if (title) Title(text, size, color);
+            else Type(text, size, heading, color);
             text.alignment = align;
             text.textWrappingMode = TextWrappingModes.NoWrap;
             text.raycastTarget = false;
@@ -76,7 +77,7 @@ namespace TINS.Campaign
             Place(panel.rectTransform, Center, 0, 0, 1040, 692);
             Panel(panel);
             int count = System.Array.FindAll(CampaignAchievements.All, book.Earned).Length;
-            Label(transform, Caption("title"), -112, 291, 700, 53, 41, T.gold, true, TextAlignmentOptions.MidlineLeft);
+            Label(transform, Caption("title"), -112, 291, 700, 53, 41, T.gold, true, TextAlignmentOptions.MidlineLeft, title: true);
             Label(transform, $"{count} / {CampaignAchievements.All.Length}", 365, 296, 190, 36, 29, T.light, true,
                 TextAlignmentOptions.MidlineRight);
             Bar(transform, 365, 270, 190).rectTransform.anchorMax = new Vector2((float)count / CampaignAchievements.All.Length, 1);

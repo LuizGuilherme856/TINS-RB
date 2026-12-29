@@ -8,6 +8,8 @@ namespace TINS.Campaign
     // Owns map-specific interactions. The central furnace keeps its original deposit and wave systems.
     internal sealed class SurfaceField
     {
+        private const float RescueSeconds = 105f;
+        private static string InteractKey => CampaignControls.Prompt("Interact", CampaignControls.DeviceType);
         private readonly CampaignMissionRuntime run;
         private readonly Contract type;
         private readonly TowerController core;
@@ -35,7 +37,7 @@ namespace TINS.Campaign
         internal float? Pressure => type switch
         {
             Contract.Network => Mathf.Lerp(run.Planet.initialLightRadius, run.Planet.missionTargetRadius, progress),
-            Contract.LastLight => Mathf.Lerp(run.Planet.initialLightRadius, run.Planet.missionTargetRadius, clock / 150f),
+            Contract.LastLight => Mathf.Lerp(run.Planet.initialLightRadius, run.Planet.missionTargetRadius, clock / RescueSeconds),
             _ => null
         };
         private SpriteRenderer secretIcon;
@@ -84,6 +86,7 @@ namespace TINS.Campaign
             if (!Reach.HasValue && type != Contract.LastLight)
                 return;
             status = SideGoals.Hud(hud, "Campo", new Vector2(.5f, 0), 0, 95, 810, 85, 19);
+            status.spriteAsset = CampaignControls.Icons;
             if (type == Contract.Network)
             {
                 units.Add(core);
@@ -169,6 +172,11 @@ namespace TINS.Campaign
         {
             if (finished)
                 return;
+            if (type == Contract.Rescue)
+            {
+                radius = Mathf.Min(radius, 2f);
+                width = Mathf.Min(width, 3f);
+            }
             if (type == Contract.Escort)
             {
                 radius = 1.8f;
@@ -228,9 +236,9 @@ namespace TINS.Campaign
                         light.Radius = Mathf.Min(run.Planet.missionTargetRadius, light.Radius + delta * .2f);
                     if (light.Radius <= .21f)
                         core.TryTakeDamageFromEnemy(core.maxLife);
-                    Complete = clock >= 150 && core.currentLife > 0;
+                    Complete = clock >= RescueSeconds && core.currentLife > 0;
                     if (clock >= updateAt)
-                        status.text = $"Resgate em {Mathf.CeilToInt(150 - clock)} s   •   Luz {100 * light.Radius / run.Planet.missionTargetRadius:0}%";
+                        status.text = $"Resgate em {Mathf.Max(0, Mathf.CeilToInt(RescueSeconds - clock))} s   •   Luz {100 * light.Radius / run.Planet.missionTargetRadius:0}%";
                     break;
                 case Contract.Purify:
                     foreach (var z in zones)
@@ -293,7 +301,8 @@ namespace TINS.Campaign
                         CampaignAudio.Play(CampaignSound.Timing, .12f, interval: .2f);
                     }
                     if (clock >= updateAt)
-                        status.text = NearPost() >= 0 ? "[F] Reativar apoio • 1 alma" : !Secret && Range(reserve) < 1.7f ? "[F] Coletar reserva" :
+                        status.text = NearPost() >= 0 ? (bag.Count > 0 ? $"{InteractKey} Reativar apoio • gasta 1 alma" : "Colete 1 alma para reativar o apoio") : !Secret && Range(reserve) < 1.7f ?  $"{InteractKey} Coletar reserva" :
+                            clock < 9 && Posts == 0 ? $"Use {InteractKey} junto a um apoio para gastar 1 alma e iluminar o caminho." :
                             run.Caches?.Opened >= 2 ? $"{run.Caches.Collected} materiais • volte para extrair ou continue explorando" :
                             $"Detector    {distance:0.0} m    •    use o Flash para localizar";
                     break;
@@ -476,7 +485,7 @@ namespace TINS.Campaign
                 marker.transform.rotation = Quaternion.Euler(0, 0, Mathf.Atan2(v.y, v.x) * Mathf.Rad2Deg);
                 marker.color = offline[i] ? Color.gray : i == threat ? UIChrome.T.danger : UIChrome.T.light;
                 if (refresh)
-                    list.Add(offline[i] ? $"{i + 1} • [F] Reparar" : $"{i + 1}  {unit.currentLife} PV  {Mathf.Min(amounts[i], quota)}/{quota}");
+                    list.Add(offline[i] ? $"{i + 1} • {InteractKey} Reparar" : $"{i + 1}  {unit.currentLife} PV  {Mathf.Min(amounts[i], quota)}/{quota}");
             }
             if (!Linked && online == units.Count)
             {
@@ -498,14 +507,14 @@ namespace TINS.Campaign
             dial.gameObject.SetActive(Repairing);
             if (Repairing)
             {
-                status.text = "Trave os 3 pinos no centro    [F]\n ";
+                status.text = $"Trave os 3 pinos no centro    {InteractKey}\n ";
                 cursor.anchoredPosition = new Vector2((Pin - .5f) * 316, 0);
                 for (int i = 0; i < 3; i++)
                     locks[i].color = i < pins ? UIChrome.T.light : UIChrome.T.muted;
             }
             else if (refresh)
                 status.text = string.Join("     ", list) + "\n" + (Lost && units.Any(u => u.currentLife == 0) ?
-                "Reconstrução • aproxime-se com uma alma e use F" : (alternate == threat ? "" : $"F{alternate + 1} sob ataque    •    ") + $"Alvo {threat + 1}   •   {Range(units[threat].transform.position):0} m   " +
+                $"Reconstrução • aproxime-se com uma alma e use {InteractKey}" : (alternate == threat ? "" : $"F{alternate + 1} sob ataque    •    ") + $"Alvo {threat + 1}   •   {Range(units[threat].transform.position):0} m   " +
                 (clock < attackAt[threat] ? $"em {Mathf.CeilToInt(attackAt[threat] - clock)} s" : "sob ataque"));
         }
         internal void Close()

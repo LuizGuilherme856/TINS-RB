@@ -117,47 +117,13 @@ namespace TINS.Campaign
                 UIChrome.Stretch(page);
                 var title = MakeLabel(page, style, caption, 34f);
                 UIChrome.Place(title.rectTransform, UIChrome.Center, 0, 183, 410, 58);
-                UIChrome.Type(title, 36, true);
+                UIChrome.Title(title, 36);
                 return page;
             }
 
-            Slider AddVolume(string caption, float y, string key, float initial, System.Action<float> update)
-            {
-                var label = MakeLabel(menu.audioPage, style, caption, 22);
-                UIChrome.Type(label, 22, true);
-                label.alignment = TextAlignmentOptions.MidlineLeft;
-                UIChrome.Place(label.rectTransform, UIChrome.Center, -115, y, 123, 40);
-                var area = UIChrome.Layer(menu.audioPage, caption, Color.clear);
-                UIChrome.Place(area.rectTransform, UIChrome.Center, 63, y, 232, 44);
-                area.raycastTarget = true;
-                var track = UIChrome.Layer(area.transform, "Track", Color.white);
-                UIChrome.Place(track.rectTransform, UIChrome.Center, 0, 0, 210, 16);
-                UIChrome.Slice(track, UIChrome.T.slider, Color.white);
-                var fill = UIChrome.Layer(track.transform, "Fill", Color.white);
-                UIChrome.Slice(fill, UIChrome.T.sliderFill, Color.white);
-                var handle = UIChrome.Layer(track.transform, "Handle", Color.white);
-                UIChrome.Icon(handle, UIChrome.T.sliderDiamondHandle, Color.white, 3);
-                handle.rectTransform.sizeDelta = new Vector2(38, 22);
-                handle.rectTransform.anchoredPosition = Vector2.zero;
-                var slider = area.gameObject.AddComponent<Slider>();
-                slider.targetGraphic = handle;
-                slider.handleRect = handle.rectTransform;
-                slider.fillRect = fill.rectTransform;
-                slider.minValue = -34;
-                slider.maxValue = 0;
-                slider.wholeNumbers = true;
-                if (settings.audioMixer.GetFloat(key, out float live)) initial = live;
-                slider.SetValueWithoutNotify(initial);
-                slider.onValueChanged.AddListener(position =>
-                {
-                    float db = position < -33 ? -85 : position;
-                    settings.audioMixer.SetFloat(key, db);
-                    update(db);
-                    PlayerPrefs.SetFloat(key, db);
-                    menu.volumeChanged = true;
-                });
-                return slider;
-            }
+            Slider AddVolume(string caption, float y, string key, float initial, System.Action<float> update) =>
+                VolumeControl(menu.audioPage, style, settings.audioMixer, () => menu.volumeChanged = true,
+                    out _, caption, y, key, initial, update);
 
             Button AddButton(Transform page, string caption, float y, UnityEngine.Events.UnityAction click, bool primary = false)
             {
@@ -255,11 +221,50 @@ namespace TINS.Campaign
             EventSystem.current?.SetSelectedGameObject(previousSelection);
         }
 
+        internal static Slider VolumeControl(RectTransform parent, TMP_Text style, UnityEngine.Audio.AudioMixer mixer,
+            System.Action changed, out TMP_Text label, string caption, float y, string key, float initial, System.Action<float> update)
+        {
+            label = MakeLabel(parent, style, caption, 22);
+            UIChrome.Type(label, 22, true);
+            label.alignment = TextAlignmentOptions.MidlineLeft;
+            UIChrome.Place(label.rectTransform, UIChrome.Center, -115, y, 123, 40);
+            var area = UIChrome.Layer(parent, caption, Color.clear);
+            UIChrome.Place(area.rectTransform, UIChrome.Center, 63, y, 232, 44);
+            area.raycastTarget = true;
+            var track = UIChrome.Layer(area.transform, "Track", Color.white);
+            UIChrome.Place(track.rectTransform, UIChrome.Center, 0, 0, 210, 16);
+            UIChrome.Slice(track, UIChrome.T.slider, Color.white);
+            var fill = UIChrome.Layer(track.transform, "Fill", Color.white);
+            UIChrome.Slice(fill, UIChrome.T.sliderFill, Color.white);
+            var handle = UIChrome.Layer(track.transform, "Handle", Color.white);
+            UIChrome.Icon(handle, UIChrome.T.sliderDiamondHandle, Color.white, 3);
+            handle.rectTransform.sizeDelta = new Vector2(38, 22);
+            handle.rectTransform.anchoredPosition = Vector2.zero;
+            var slider = area.gameObject.AddComponent<Slider>();
+            slider.targetGraphic = handle;
+            slider.handleRect = handle.rectTransform;
+            slider.fillRect = fill.rectTransform;
+            slider.minValue = -34;
+            slider.maxValue = 0;
+            slider.wholeNumbers = true;
+            if (mixer.GetFloat(key, out float live)) initial = live;
+            slider.SetValueWithoutNotify(initial);
+            slider.onValueChanged.AddListener(position =>
+            {
+                float db = position < -33 ? -85 : position;
+                mixer.SetFloat(key, db);
+                update(db);
+                PlayerPrefs.SetFloat(key, db);
+                changed();
+            });
+            return slider;
+        }
+
         private static TMP_Text MakeLabel(Transform parent, TMP_Text style, string text, float size)
         {
             var label = new GameObject(text, typeof(RectTransform), typeof(TextMeshProUGUI)).GetComponent<TextMeshProUGUI>();
             label.transform.SetParent(parent, false);
-            if (style != null) label.font = CampaignText.Face(style.font);
+            label.font = CampaignText.Face(UIChrome.T.body);
             label.text = text;
             label.fontSize = size;
             label.alignment = TextAlignmentOptions.Center;

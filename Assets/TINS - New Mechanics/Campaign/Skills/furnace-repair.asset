@@ -15,9 +15,9 @@ MonoBehaviour:
   id: furnace-repair
   displayName: Reparo da Fornalha
   englishName: Furnace Repair
-  englishDescription: Restore 1 heart every 10, 9 or 8 souls. Partial deliveries
+  englishDescription: Restore 1 HP every 10, 9 or 8 souls. Partial deliveries
     count.
-  description: "Recupera 1 cora\xE7\xE3o a cada 10, 9 ou 8 almas entregues. O progresso
+  description: "Recupera 1 de vida a cada 10, 9 ou 8 almas entregues. O progresso
     acumula entre entregas."
   icon: {fileID: 21300000, guid: b5e6d88bda94bfc4aa436de21d578741, type: 3}
   maximumRank: 3
@@ -34,6 +34,13 @@ MonoBehaviour:
   laterResourceId: 
   laterResourceStartsAtRank: 5
   laterResourceAmount: 0
+  materialByRank:
+  - resourceId: ""
+    amount: 0
+  - resourceId: "ether"
+    amount: 3
+  - resourceId: "cristal-frio"
+    amount: 3
   unlockedWeapon: {fileID: 0}
   unlockedWeaponResourcePath: 
   effectType: 25

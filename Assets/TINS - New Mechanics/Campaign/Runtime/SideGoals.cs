@@ -30,7 +30,7 @@ namespace TINS.Campaign
             int played = profile.AttemptCount;
             if (played < 2 || p.id == "sun")
                 return list;
-            int count = p.id == "velaria" ? 1 : p.id == "nivora" ? 2 : 3;
+            int count = p.id is "velaria" or "nivora" ? 1 : 3;
             switch (type)
             {
                 case Contract.Rescue:
@@ -66,12 +66,15 @@ namespace TINS.Campaign
             return list.Skip(offset).Concat(list.Take(offset)).Take(count).ToList();
         }
         internal static string Preview(CampaignProfile profile, CampaignPlanet p, Contract type, int node) =>
-            string.Join("\n", Pick(profile, p, type, node).Select(o => o.Caption));
+            string.Join("\n", Pick(profile, p, type, node).Select(o => p.id == "nivora" ? "Objetivo secundário · " + o.Caption : o.Caption));
 
         private readonly CampaignMissionRuntime owner;
         private readonly List<Offer> offers;
         private readonly TMP_Text label;
-        private float refresh;
+        private float refresh, revealed;
+        private readonly CanvasGroup visibility;
+        private readonly Action<string> setText;
+        private string previous;
         internal int batch;
         internal SideGoals(CampaignMissionRuntime mission, Contract type, int node, TMP_Text anchor)
         {
@@ -79,8 +82,16 @@ namespace TINS.Campaign
             offers = Pick(owner.Profile, owner.Planet, type, node);
             if (offers.Count == 0 || !anchor)
                 return;
-            label = Hud(anchor, "Objetivos", new Vector2(1, 1), -174, -199, 325, 105, 16);
-            label.alignment = TextAlignmentOptions.TopRight;
+            var group = new GameObject("Objetivos secundários", typeof(RectTransform), typeof(CanvasGroup));
+            group.transform.SetParent(anchor.transform.parent, false);
+            UIChrome.Place((RectTransform)group.transform, new Vector2(0, 1), 190, -108, 332, 106);
+            visibility = group.GetComponent<CanvasGroup>();
+            visibility.alpha = 0;
+            visibility.blocksRaycasts = false;
+            label = Hud(anchor, "Objetivos", UIChrome.Center, 0, 0, 332, 106, 18);
+            label.transform.SetParent(group.transform, false);
+            label.alignment = TextAlignmentOptions.TopLeft;
+            setText = UIChrome.PixelText(label);
         }
         internal static TMP_Text Hud(TMP_Text anchor, string name, Vector2 pivot, float x, float y, float w, float h, int size)
         {
@@ -117,16 +128,37 @@ namespace TINS.Campaign
         };
         internal void Tick()
         {
-            if (!label || owner.Elapsed < refresh)
-                return;
-            refresh = owner.Elapsed + .33f;
-            label.text = string.Join("\n", offers.Select(o => (Done(o.key) ? "<color=#82FAD4>" : "<color=#D1C9F5>") + o.Caption + "</color>"));
+            if (!label || owner.Elapsed < 3.75f) return;
+            float now = owner.Elapsed;
+            if (now >= refresh)
+            {
+                refresh = now + .25f;
+                string Progress(Goal id) => id switch
+                {
+                    Goal.All when owner.Caches != null => $"  {owner.Caches.Opened}/{owner.Caches.Count}",
+                    Goal.Perfect when owner.Caches != null => $"  {Mathf.Min(3, owner.Caches.Perfect)}/3",
+                    Goal.Posts => $"  {owner.Field.Posts}/2",
+                    Goal.Delivery => $"  {Mathf.Min(batch, 20)}/20",
+                    _ => ""
+                };
+                string next = string.Join("\n", offers.Select(o =>
+                    (Done(o.key) ? "<color=#82FAD4>" : "<color=#FFF7DD>") + o.text + Progress(o.key) + "</color>"));
+                if (next != previous)
+                {
+                    previous = next;
+                    revealed = now;
+                    setText("<color=#FFD06A>" + CampaignText.Get("mission.secondary") + "</color>\n" + next);
+                }
+            }
+            float t = now - revealed;
+            visibility.alpha = Mathf.Clamp01(Mathf.Min(t / .16f, (4f - t) / .35f));
         }
+        internal string SingleObjective => offers.Count == 1 ? offers[0].text : null;
         internal int Percent => Mathf.Min(40, offers.Where(o => Done(o.key)).Sum(o => o.percent));
         internal string Settle()
         {
             if (label)
-                label.enabled = false;
+                visibility.alpha = 0;
             return offers.Count == 0 ? "" : string.Join("\n", offers.Select(o => (Done(o.key) ? "<color=#82FAD4>+" : "<color=#A19BB4>–") + " " + o.Caption + "</color>"));
         }
     }

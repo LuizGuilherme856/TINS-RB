@@ -144,6 +144,10 @@ namespace TINS.Campaign
         internal static string Path(string action, Device device, string part = null)
         {
             bool pad = device != Device.KeyboardMouse;
+            // Prefer LT in the recharge tutorial. RB remains a second Flash binding.
+            if (pad && action == "Flash")
+                foreach (var b in Source["Player/Flash"].bindings)
+                    if (b.path == "<Gamepad>/leftTrigger") return b.effectivePath;
             // The shoulder button is a secondary shortcut for Dash.
             if (pad && action == "Dash")
                 foreach (var b in Source["Player/Dash"].bindings)
@@ -211,6 +215,19 @@ namespace TINS.Campaign
             foreach (var b in Source.FindActionMap("Player").bindings)
                 if (b.overridePath == path) return true;
             return false;
+        }
+
+        internal static bool PadViewport(out Vector2 delta, out float zoom)
+        {
+            delta = Vector2.zero;
+            zoom = 1f;
+            var pad = Gamepad.current;
+            if (pad == null || !UsingPad || CampaignPanel.Blocking || CampaignJourneyPopup.IsOpen ||
+                CampaignInterface.Switching || CampaignControlMenu.Blocking) return false;
+            float dt = Mathf.Min(Time.unscaledDeltaTime, .05f);
+            delta = pad.rightStick.ReadValue() * (620f * dt);
+            zoom = Mathf.Exp((pad.rightTrigger.ReadValue() - pad.leftTrigger.ReadValue()) * 1.6f * dt);
+            return delta.sqrMagnitude > 0 || !Mathf.Approximately(zoom, 1f);
         }
 
         internal static bool Submitting => Gamepad.current?.buttonSouth.wasPressedThisFrame == true ||

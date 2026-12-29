@@ -59,7 +59,7 @@ namespace TINS.Campaign
             }
             UIChrome.Type(statusLabel,16,true);
             var focus = UIChrome.Layer(planetArt.transform, "Destino",Color.white);
-            UIChrome.Stretch(focus.rectTransform,-6);
+            UIChrome.Stretch(focus.rectTransform,-10);
             UIChrome.Slice(focus,UIChrome.T.focusFrames[0],UIChrome.T.gold);
             selector = focus;
             selector.enabled = false;
@@ -125,8 +125,8 @@ namespace TINS.Campaign
             selector.enabled = IsHovered || IsFocused;
             if (!selector.enabled) return;
             var theme = UIChrome.T;
-            selector.color = State == CampaignDestinationState.Locked ? theme.muted :
-                State == CampaignDestinationState.Purified ? theme.light : theme.gold;
+            selector.color = Color.white;
+            selector.rectTransform.localScale = Vector3.one * (1.045f + .04f * Mathf.Sin(Time.unscaledTime * 4f));
             selector.sprite = theme.focusFrames[(int)(Time.unscaledTime / .18f) % theme.focusFrames.Length];
         }
 

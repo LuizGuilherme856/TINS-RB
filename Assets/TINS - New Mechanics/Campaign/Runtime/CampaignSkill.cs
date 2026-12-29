@@ -74,7 +74,29 @@ namespace TINS.Campaign
         [Min(1)] public int laterResourceStartsAtRank = 5;
         [Min(0)] public int laterResourceAmount;
 
+        [Serializable]
+        public struct RankMaterial
+        {
+            public string resourceId;
+            [Min(0)] public int amount;
+        }
+
+        [Tooltip("One entry per level, including unlock. Leave the ID blank for souls only. Overrides growth for listed levels.")]
+        public RankMaterial[] materialByRank = Array.Empty<RankMaterial>();
+
+        private bool TryRankMaterial(int rank, out RankMaterial entry)
+        {
+            entry = default;
+            if (rank < 0 || materialByRank == null || rank >= materialByRank.Length) return false;
+            entry = materialByRank[rank];
+            if (CampaignEdition.Demo && !string.IsNullOrEmpty(entry.resourceId) &&
+                entry.resourceId != "ether" && entry.resourceId != "cristal-frio")
+                entry.resourceId = "cristal-frio";
+            return true;
+        }
+
         public string ResourceIdForRank(int currentRank) =>
+            TryRankMaterial(currentRank, out var material) ? material.resourceId :
             !string.IsNullOrWhiteSpace(laterResourceId) && currentRank + 1 >= laterResourceStartsAtRank
                 ? laterResourceId : requiredResourceId;
         public GunData unlockedWeapon;
@@ -158,6 +180,8 @@ namespace TINS.Campaign
 
         public int ResourceCostForRank(int currentRank)
         {
+            if (TryRankMaterial(currentRank, out var material))
+                return string.IsNullOrEmpty(material.resourceId) ? 0 : Mathf.Max(0, material.amount);
             if (!string.IsNullOrWhiteSpace(laterResourceId) && currentRank + 1 >= laterResourceStartsAtRank)
                 return Mathf.CeilToInt(Mathf.Max(0, laterResourceAmount) * Mathf.Pow(Mathf.Max(1f, resourceCostGrowth), currentRank + 1 - laterResourceStartsAtRank));
             int paidMaterialRank = currentRank + 1 - Mathf.Max(1, resourceStartsAtRank);

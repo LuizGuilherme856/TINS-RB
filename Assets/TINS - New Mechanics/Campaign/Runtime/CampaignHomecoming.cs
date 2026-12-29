@@ -83,7 +83,7 @@ namespace TINS.Campaign
             orange.Prompt(false);
             orange.Celebrate();
             CampaignAudio.Meow(.4f);
-            CampaignAudio.Play(CampaignSound.CatPurr, .53f);
+            CampaignAudio.Play(CampaignSound.CatPurr, .85f);
             if (reunion)
             {
                 profile.logbook.epilogue = true;

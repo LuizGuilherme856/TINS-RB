@@ -489,7 +489,7 @@ namespace TINS.Campaign
             }
             resident.lookAtPlayer = PetWindow;
             cat.Celebrate();
-            CampaignAudio.Play(CampaignSound.CatPurr, .65f, .025f);
+            CampaignAudio.Play(CampaignSound.CatPurr, .95f, .025f);
         }
     }
 }

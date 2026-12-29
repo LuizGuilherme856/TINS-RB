@@ -1,5 +1,17 @@
 # Backlog do TINS
 
+## TODO — Playtest com controle de 28/12
+
+- [ ] **Arte · C065** Criar dois sprites para cada móvel do abrigo, um retrato detalhado para a vitrine e uma versão pequena para a nave. Cobrir caminha, arranhador, brinquedo, comedouro, caixa de papelão, torre de gatos e caminha aquecida.
+
+- [ ] **Luiz · C007** Retomar o final da abertura com a nova pose de Isaac segurando a arma.
+- [x] **Extração · C013** Usar a Couraçada da viagem sobre o feixe para cobrir a extremidade da luz.
+- [ ] **Arte · C068** Finalizar o cenário, o canhão e as criaturas do combate orbital após validar o ritmo.
+
+## TODO — Extração
+
+- [ ] **Sucção localizada do feixe da Couraçada.** Limitar a sucção à área do feixe de extração. Antes de Isaac levitar, fazer as partículas flutuarem devagar e acelerarem para cima conforme o feixe se intensifica. Usar poeira, folhas e pedrinhas em Dumont, neve e cristais de gelo em Kepler e partículas de energia em todos os planetas. Embarcar Isaac, o parceiro no cooperativo e o gato resgatado, quando presentes. Manter a Fornalha, os veículos, as construções e os demais objetos do cenário imóveis.
+
 ## Retorno do playtest de 15/12/2026
 
 - [x] Permitir **Tentar de novo** ou **Voltar à Base** após a destruição da árvore ou a derrota do jogador. Repetir a missão mantém o planeta e as recompensas já recebidas.

@@ -260,6 +260,7 @@ public class PlayerInputHandler : MonoBehaviour
 
     private void ScrollMouse()
     {
+        if (CampaignMissionRuntime.Active) return;
         if (playerClone) return;
         if (canMove == false || health.GetCurrentHealth() <= 0) return;
         float mouseScroll = Input.mouseScrollDelta.y;
@@ -574,9 +575,7 @@ public class PlayerInputHandler : MonoBehaviour
         }
         IsInteractHeld = context.ReadValueAsButton();
 
-        if (forceReadKey && context.action.triggered) OnInteract?.Invoke();
-
-        if (playerClone) return;
+        if (playerClone && !forceReadKey) return;
         if (context.action.triggered)
         {
             OnInteract?.Invoke();
@@ -676,6 +675,7 @@ public class PlayerInputHandler : MonoBehaviour
 
     public void ReadChangeGun(InputAction.CallbackContext context)
     {
+        if (CampaignMissionRuntime.Active) return;
         if ((CampaignMissionRuntime.Active || CampaignBaseController.Active) &&
             (context.control?.device is Mouse || HasCampaignOverride(context.control))) return;
         UpdateInputDeviceFromContext_TechBooh(context);

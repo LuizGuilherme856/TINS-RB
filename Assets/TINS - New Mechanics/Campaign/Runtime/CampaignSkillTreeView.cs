@@ -201,6 +201,12 @@ namespace TINS.Campaign
             if (treeScrollRect == null || treeScrollRect.viewport == null || treeScrollRect.content == null || selected == null) return;
             Bounds bounds = RectTransformUtility.CalculateRelativeRectTransformBounds(treeScrollRect.viewport, selected.transform);
             Rect viewport = treeScrollRect.viewport.rect;
+            if (CampaignControls.UsingPad)
+            {
+                treeScrollRect.StopMovement();
+                treeScrollRect.content.anchoredPosition += viewport.center - (Vector2)bounds.center;
+                return;
+            }
             Vector2 offset = Vector2.zero;
             if (bounds.min.x < viewport.min.x) offset.x = viewport.min.x - bounds.min.x;
             else if (bounds.max.x > viewport.max.x) offset.x = viewport.max.x - bounds.max.x;
@@ -257,13 +263,13 @@ namespace TINS.Campaign
             if (detailsLabel != null)
             {
                 detailsLabel.text = string.Empty;
-                UIChrome.Type(detailsLabel, UIChrome.T.copySize * 2f, true, UIChrome.T.ink);
+                UIChrome.Type(detailsLabel, UIChrome.T.copySize * 2f, false, UIChrome.T.ink);
                 if (skill != null)
                 {
                     string effect = FormatEffectProgress(skill, rank);
                     string rankText = skill.id == CampaignProfile.FlashSkillId && rank > 0
                         ? CampaignText.Format("skill.tree.view.level.active", rank) : CampaignText.Format("skill.tree.view.level.caps", rank, skill.maximumRank);
-                    string heading = weapon ? (rank == 0 ? CampaignText.Get("skill.tree.view.equipped.on.purchase") : CampaignText.Get("skill.tree.view.available.in.the.armory")) : rankText;
+                    string heading = weapon && skill.GetUnlockedWeapon() ? new CampaignWeaponStats(skill.GetUnlockedWeapon()).WeaponClass(skill) : rankText;
                     detailsLabel.text = $"<color=#D7C5FF>{heading}</color>" + (weapon ? "" : "\n\n" + skill.Description);
                     if (!string.IsNullOrEmpty(effect)) detailsLabel.text += "\n\n" + effect;
                 }
@@ -287,7 +293,12 @@ namespace TINS.Campaign
                 if (buySelectedButton.TryGetComponent<UIActionSkin>(out var buy))
                     buy.Accent(maxed ? UIChrome.T.gold : affordable ? null : UIChrome.T.secondary);
                 TMP_Text label = buySelectedButton.GetComponentInChildren<TMP_Text>();
-                if (label != null) label.text = maxed ? CampaignText.Get("skill.tree.view.max.level") : CampaignText.Get("skill.tree.view.buy");
+                if (label != null)
+                {
+                    label.spriteAsset = CampaignControls.Icons;
+                    label.text = maxed ? CampaignText.Get("skill.tree.view.max.level") :
+                        (CampaignControls.UsingPad ? CampaignControls.SubmitIcon + " " : "") + CampaignText.Get("skill.tree.view.buy");
+                }
             }
             if (refundSelectedButton != null)
             {
@@ -295,6 +306,11 @@ namespace TINS.Campaign
                 var buttonText = refundSelectedButton.GetComponentInChildren<TMP_Text>();
                 if (buttonText) buttonText.text = refundSelectedButton.interactable
                     ? CampaignText.Format("skill.tree.view.refund.fee", profile.RefundValue(skill), CampaignProfile.RefundFeePercent) : CampaignText.Get("skill.tree.view.refund");
+                if (buttonText && CampaignControls.UsingPad)
+                {
+                    buttonText.spriteAsset = CampaignControls.Icons;
+                    buttonText.text = CampaignControls.Display("<Gamepad>/buttonWest", CampaignControls.DeviceType) + " " + buttonText.text;
+                }
             }
             if (statusLabel != null)
             {
@@ -440,6 +456,15 @@ namespace TINS.Campaign
         private void LateUpdate()
         {
             if (RevealingFlash) AnimateBranches(Time.unscaledTime - revealStarted);
+            if (!CampaignControls.UsingPad || confirmation || !treeScrollRect || CampaignJourneyPopup.IsOpen || CampaignPanel.Blocking) return;
+            if (CampaignControls.PadViewport(out var delta, out float scale))
+            {
+                treeScrollRect.StopMovement();
+                treeScrollRect.content.anchoredPosition -= delta;
+                treeScrollRect.Zoom(scale);
+            }
+            if (UnityEngine.InputSystem.Gamepad.current?.buttonWest.wasPressedThisFrame == true &&
+                refundSelectedButton && refundSelectedButton.interactable && !CampaignInterface.Switching) RefundSelected();
         }
 
         private void AnimateBranches(float elapsed)
@@ -462,6 +487,7 @@ namespace TINS.Campaign
         }
 
         private GameObject confirmation;
+        internal bool Confirming => confirmation;
         private GameObject priorSelection;
 
         internal bool CancelConfirmation()
@@ -492,11 +518,11 @@ namespace TINS.Campaign
             UIChrome.Place(title.rectTransform, UIChrome.Center, 0, 86, 642, 95);
             title.text = question;
             title.alignment = TextAlignmentOptions.Center;
-            UIChrome.Type(title, 31, true, UIChrome.T.gold);
+            UIChrome.Title(title, 31, UIChrome.T.gold);
             var detail = Instantiate(title, panel.transform);
             UIChrome.Place(detail.rectTransform, UIChrome.Center, 0, 0, 638, 82);
             detail.text = CampaignText.Format("skill.tree.refund.details", souls, CampaignProfile.RefundFeePercent);
-            UIChrome.Type(detail, 28, true, UIChrome.T.ink);
+            UIChrome.Type(detail, 28, false, UIChrome.T.ink);
             Button Choice(string label, float x, bool primary, UnityAction action)
             {
                 var image = UIChrome.Layer(panel.transform, label, Color.white);

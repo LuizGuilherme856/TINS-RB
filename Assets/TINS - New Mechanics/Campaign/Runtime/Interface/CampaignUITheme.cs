@@ -28,8 +28,10 @@ namespace TINS.Campaign
         public Color danger = new Color32(255, 116, 145, 255);
         public Color forecast = new Color32(48, 30, 70, 255);
 
-        [Header("Tipografia em pixels da interface")]
+        [Header("Tipografia • Títulos, subtítulos, texto, apoio e indicadores")]
         public TMP_FontAsset display, heading, body, fallback, readout;
+        [Tooltip("Fontes para o teste de habilidade, que usa componentes Text do uGUI.")]
+        public Font legacyHeading, legacyBody;
         [Min(1)] public float titleSize = 18, buttonSize = 13, copySize = 11, captionSize = 10;
 
         [Header("Painéis e ornamentos • Pixel UI & HUD")]

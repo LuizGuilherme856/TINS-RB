@@ -20,7 +20,7 @@ namespace TINS.Campaign
             var open = catalog.planets.Where(p => p != null && profile.IsUnlocked(catalog, catalog.IndexOf(p.id))).ToArray();
             if (open.Length == 0) { view.Close(); return; }
             arena %= open.Length;
-            var heading = view.Label("", 174, 26, 56, UIChrome.T.light);
+            var heading = view.Label("", 174, 26, 56, UIChrome.T.light, strong: true);
             void Shift(int n) { arena = (arena + open.Length + n) % open.Length; heading.text = open[arena].displayName; }
             Shift(0);
             view.Choice("‹", 174, () => Shift(-1), -275, 98);

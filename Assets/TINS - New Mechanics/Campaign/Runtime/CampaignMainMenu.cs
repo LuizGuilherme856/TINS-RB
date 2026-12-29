@@ -37,6 +37,7 @@ namespace TINS.Campaign
         {
             if (gameObject.scene.name != TitleScene) yield break;
             ShipCrew.Clear();
+            CampaignOptions.ApplyDisplay();
             overlay.alpha = 0f;
             overlay.interactable = false;
             yield return CampaignText.Load();
@@ -76,7 +77,7 @@ namespace TINS.Campaign
             }, null);
             CreateCredits(settingsRect.parent);
             UnityEngine.Localization.Settings.LocalizationSettings.SelectedLocaleChanged += LocaleChanged;
-            options = CampaignOptions.Create(settingsRect.parent.parent, () => ShowOptions(false), () => LoadMenuScene(SettingsScene));
+            options = CampaignOptions.Create(settingsRect.parent.parent, () => ShowOptions(false));
             titleSettingsButton.onClick.AddListener(() => ShowOptions(true));
             CampaignMenuStyle.Apply(explore, true);
             ShowTitleOptions(false);
@@ -116,7 +117,7 @@ namespace TINS.Campaign
                 .GetComponent<TextMeshProUGUI>();
             caption.transform.SetParent(menu, false);
             UIChrome.Place(caption.rectTransform, UIChrome.Center, 0, 0, 310, 36);
-            UIChrome.Type(caption, 21);
+            UIChrome.Type(caption, 21, true);
             caption.alignment = TextAlignmentOptions.MidlineRight;
             caption.textWrappingMode = TextWrappingModes.NoWrap;
             creditsButton = caption.gameObject.AddComponent<Button>();
@@ -139,7 +140,8 @@ namespace TINS.Campaign
                 label.alignment = TextAlignmentOptions.Center;
                 label.textWrappingMode = TextWrappingModes.NoWrap;
                 label.raycastTarget = false;
-                UIChrome.Type(label, size, heading, tint);
+                if (heading) UIChrome.Title(label, size, tint);
+                else UIChrome.Type(label, size, false, tint);
                 return label;
             }
 
@@ -182,8 +184,8 @@ namespace TINS.Campaign
             creditsButton.GetComponent<TMP_Text>().text = creditsTitle.text = CampaignText.Get("main.menu.credits");
             var backLabel = creditsBack.GetComponentInChildren<TMP_Text>(true);
             backLabel.text = CampaignText.Get("main.menu.back");
-            UIChrome.Type(creditsButton.GetComponent<TMP_Text>(), 21);
-            UIChrome.Type(creditsTitle, 40, true, UIChrome.T.gold);
+            UIChrome.Type(creditsButton.GetComponent<TMP_Text>(), 21, true);
+            UIChrome.Title(creditsTitle, 40, UIChrome.T.gold);
             UIChrome.Type(backLabel, 25, true);
             titleSettingsButton.gameObject.SetActive(!confirm);
             achievements.gameObject.SetActive(!confirm);

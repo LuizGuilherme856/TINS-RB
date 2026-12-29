@@ -200,16 +200,17 @@ namespace TINS.Campaign
             return button;
         }
 
-        private string Name(int id) => city ? "Defesa " + (id + 1) :
-            id == 2 && profile.HasCat(planet.id) ? "Defesa do abrigo" : SurfaceNode.Title(id, planet.id);
+        private string Name(int id) => "Setor " + (id + 1).ToString("00");
         private Contract Kind(int id) => city || id == 2 && profile.HasCat(planet.id) ? Contract.Defense : SurfaceNode.Map[id].Kind;
-        private static string Mode(Contract kind) => kind switch
+        internal static string Mode(Contract kind) => kind switch
         {
             Contract.Network => "Defesa múltipla",
             Contract.Expedition => "Exploração",
             Contract.Rescue => "Resgate",
             Contract.Escort => "Escolta",
-            Contract.LastLight => "Sobrevivência",
+            Contract.LastLight or Contract.Survival => "Sobrevivência",
+            Contract.Weapon => "Teste de arma",
+            Contract.Sun => "Sol",
             Contract.Purify => "Sabotagem",
             Contract.Confrontation => "Chefe planetário",
             _ => "Defesa clássica"
@@ -275,8 +276,8 @@ namespace TINS.Campaign
             if (shown == id && card.gameObject.activeSelf && extra.gameObject.activeSelf == confirmed) return;
             shown = id;
             var kind = Kind(id);
-            title.text = Name(id);
-            mode.text = Mode(kind);
+            title.text = Mode(kind);
+            mode.text = $"Setor {id + 1:00}";
             int difficulty = city ? Mathf.Min(id + 1, 5) : SurfaceNode.Map[id].Difficulty;
             for (int i = 0; i < skulls.Length; i++) skulls[i].color = i < difficulty ? T.ink : T.muted;
             reward.text = CampaignCatalog.Amount(planet.rewardResourceId, planet.rewardPerMission) + " " +
@@ -310,8 +311,8 @@ namespace TINS.Campaign
             Diamond("Shadow", 19, T.space);
             Diamond("Status", 15, tint);
             if (!done) Diamond("Center", 10, T.space);
-            focus = Layer(transform, "Focus", tint);
-            Place(focus.rectTransform, Center, 0, 0, 35, 35);
+            focus = Layer(transform, "Focus", Color.white);
+            Place(focus.rectTransform, Center, 0, 0, 44, 44);
             focus.sprite = T.selectorLarge;
             focus.preserveAspect = true;
             focus.enabled = false;
@@ -325,6 +326,11 @@ namespace TINS.Campaign
         }
 
         internal void Highlight(bool show) => focus.enabled = show;
+        private void LateUpdate()
+        {
+            if (focus && focus.enabled)
+                focus.rectTransform.localScale = Vector3.one * (1.06f + .06f * Mathf.Sin(Time.unscaledTime * 4f));
+        }
         public void OnPointerEnter(PointerEventData data) => map.Hover(Id, true);
         public void OnPointerExit(PointerEventData data) => map.Hover(Id, false);
         public void OnSelect(BaseEventData data)
