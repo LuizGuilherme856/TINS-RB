@@ -176,7 +176,8 @@ namespace TINS.Campaign
                     format = offset.y > 0f ? CampaignText.Get("mission.timeline.extraction.north.m") : CampaignText.Get("mission.timeline.extraction.south.m");
                 value = Mathf.CeilToInt(offset.magnitude);
             }
-            else if (spawner != null && !string.IsNullOrEmpty(spawner.ActiveBossName))
+            else if (spawner != null && !string.IsNullOrEmpty(spawner.ActiveBossName) &&
+                spawner.ActiveBossName != CrawlerIntroduction.EnemyId)
             {
                 string bossName = mission && mission.Task?.Kind==Contract.Confrontation
                     ? PlanetFoe.Guardian(mission.Planet.id) : CampaignText.EnemyName(spawner.ActiveBossName);
@@ -187,7 +188,7 @@ namespace TINS.Campaign
                 }
                 format = bossFormat;
             }
-            else if (!incomingElite && spawner != null && spawner.WaveDirection != Vector2Int.zero)
+            else if (!incomingElite && spawner != null && spawner.ActiveBossName != CrawlerIntroduction.EnemyId && spawner.WaveDirection != Vector2Int.zero)
             {
                 Vector2Int direction = spawner.WaveDirection;
                 value = Mathf.CeilToInt(spawner.WaveWarningRemaining - 0.001f);

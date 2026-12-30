@@ -95,6 +95,11 @@ namespace TINS.Campaign
     {
         [SerializeField, InspectorName("Câmera dos bosses")]
         internal CampaignBossCameraSettings bossCamera = new();
+        [SerializeField, InspectorName("Câmera do Rastejante")]
+        internal CampaignBossCameraSettings crawlerCamera = new()
+        {
+            zoom = 2.14f, panSeconds = .97f, easeInSeconds = .26f, holdSeconds = .24f, returnSeconds = 1.12f
+        };
         [SerializeField] internal UnityEngine.InputSystem.InputActionAsset inputActions;
         [SerializeField] internal TMP_SpriteAsset inputIcons;
 

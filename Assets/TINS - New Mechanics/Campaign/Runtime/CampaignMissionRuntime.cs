@@ -126,7 +126,7 @@ namespace TINS.Campaign
 
         internal bool TryRequestPause(PlayerInputHandler source)
         {
-            if (source == playerInput && !source.PauseInputBlocked && !CampaignJourneyPopup.IsOpen &&
+            if (!BossIntroduction.HidingHud && source == playerInput && !source.PauseInputBlocked && !CampaignJourneyPopup.IsOpen &&
                 !CampaignMissionVignette.IsLoading && (!resolved || AwaitingExtraction))
             {
                 if (missionPause == null) missionPause = CampaignMissionPause.Create(this, source, missionLabel);
@@ -158,7 +158,8 @@ namespace TINS.Campaign
                 SetVariant(enemy,Foe.Champion);
                 enemy.AddToMaxHealth(enemy.maxHealth*.65f);
             }
-            BossIntroduction.Track(sprite);
+            BossIntroduction.Track(sprite, enemy.enemyData ? enemy.enemyData.EnemyName : null,
+                missionLabel && missionLabel.canvas ? missionLabel.canvas.rootCanvas : null);
             if (missionLabel && sprite)
                 CampaignBossHealthBar.Create(missionLabel.canvas.rootCanvas, enemy, sprite, darkness, lightReveal);
         }
@@ -699,6 +700,7 @@ namespace TINS.Campaign
 
         private void Update()
         {
+            if (BossIntroduction.Frozen) return;
             if(!CampaignMissionVignette.IsLoading)profile?.CabinTime(Time.unscaledDeltaTime);
             if (CampaignMissionVignette.IsLoading) return;
             if (ChoosingBonus)
@@ -762,7 +764,7 @@ namespace TINS.Campaign
 
         private void LateUpdate()
         {
-            if (catalog) BossIntroduction.Tick(darkness, lightReveal, catalog.bossCamera);
+            if (catalog) BossIntroduction.Tick(darkness, lightReveal, catalog);
         }
 
         private void OnDisable()

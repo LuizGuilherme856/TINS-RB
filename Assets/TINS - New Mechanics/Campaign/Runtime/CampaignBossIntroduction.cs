@@ -37,7 +37,9 @@ namespace TINS.Campaign
         private bool returning, introduced;
 
         private readonly List<SpriteRenderer> horde = new();
-        private float eliteStarted = -10f;
+        private const float EliteApproach = .78f, EliteHold = .18f, EliteReturn = .94f;
+        private float eliteStarted;
+        private Vector3 eliteOffset;
         private bool eliteShown;
         internal bool WaitingForElite => horde.Count > 0 && !eliteShown;
         internal event System.Action EliteVisible;
@@ -71,26 +73,48 @@ namespace TINS.Campaign
                 subject = first;
                 eliteShown = true;
                 eliteStarted = Time.time;
+                eliteOffset = first.bounds.center - followPosition;
                 EliteVisible?.Invoke();
                 view = camera;
                 horde.Clear();
             }
-            float t = (Time.time - eliteStarted) / .68f;
-            if (t >= 1 || !Active(subject)) { EndSequence(); return; }
-            float weight = Mathf.Sin(Mathf.PI * t);
-            weight *= weight;
-            Vector3 offset = subject.bounds.center - followPosition;
-            offset.z = 0;
-            shotSize = followSize / (1f + .14f * weight);
-            shotPosition = followPosition + offset * (.28f * weight);
+            float age = Time.time - eliteStarted;
+            if (age >= EliteApproach + EliteHold + EliteReturn) { EndSequence(); return; }
+            float weight = age < EliteApproach
+                ? Mathf.SmoothStep(0f, 1f, age / EliteApproach)
+                : Mathf.SmoothStep(1f, 0f, (age - EliteApproach - EliteHold) / EliteReturn);
+
+            // Damp abrupt knockback. If the elite dies, ease out from its last offset.
+            if (Active(subject))
+                eliteOffset = Vector3.Lerp(eliteOffset, subject.bounds.center - followPosition,
+                    1f - Mathf.Exp(-6f * Time.deltaTime));
+            else
+                subject = null;
+            eliteOffset.z = 0f;
+            shotSize = followSize / (1f + .10f * weight);
+            shotPosition = followPosition + eliteOffset * (.16f * weight);
             ApplyShot();
         }
 
-        internal void Track(SpriteRenderer sprite)
+        private CrawlerIntroduction crawler;
+        private SpriteRenderer crawlerTarget;
+        private Canvas hud;
+        private bool presenting, revealed, scheduled;
+        private float frozenAt;
+        internal bool Frozen { get; private set; }
+        internal bool HidingHud => presenting;
+
+        internal void Track(SpriteRenderer sprite, string id, Canvas screen)
         {
             if (eliteShown && view && !time) EndSequence();
             horde.Clear();
-            if (sprite && !introduced) waiting.Add(sprite);
+            if (!sprite || introduced) return;
+            waiting.Add(sprite);
+            if (id != CrawlerIntroduction.EnemyId || scheduled || !screen) return;
+            scheduled = true;
+            crawlerTarget = sprite;
+            hud = screen;
+            crawler = new CrawlerIntroduction();
         }
 
         internal void Forget(SpriteRenderer sprite)
@@ -101,8 +125,30 @@ namespace TINS.Campaign
         }
 
         // Runs after Cinemachine's follow pass and before the darkness overlay fits the camera.
-        internal void Tick(CampaignDarknessBands darkness, PurificationReveal light, CampaignBossCameraSettings settings)
+        internal void Tick(CampaignDarknessBands darkness, PurificationReveal light, CampaignCatalog catalog)
         {
+            // The portrait owns a second MMTimeManager entry above the approach slow motion.
+            // Process it before the usual zero-time guard so the animation can release itself.
+            if (Frozen)
+            {
+                if (!time || !view || !time.isActiveAndEnabled || !Active(subject))
+                {
+                    EndSequence();
+                    return;
+                }
+                float progress = (Time.unscaledTime - frozenAt) / CrawlerIntroduction.Duration;
+                if (progress < 1f)
+                {
+                    var shake = crawler.Draw(progress);
+                    ApplyShot();
+                    view.transform.position -= (Vector3)shake * (shotSize / 180f);
+                    return;
+                }
+                ResumeSlowMotion();
+                ApplyShot();
+                return;
+            }
+
             if (waiting.Count == 0 && ready.Count == 0 && !time)
             {
                 TickElite(darkness, light);
@@ -153,26 +199,49 @@ namespace TINS.Campaign
                 view = camera;
                 shotPosition = followPosition;
                 shotSize = followSize;
-                time.SetTimeScaleTo(settings.slowMotion);
                 NextShot();
+                time.SetTimeScaleTo((presenting ? catalog.crawlerCamera : catalog.bossCamera).slowMotion);
             }
 
             elapsed += Time.unscaledDeltaTime;
+            var settings = presenting ? catalog.crawlerCamera : catalog.bossCamera;
+            float pauseAt = settings.panSeconds + settings.easeInSeconds + settings.holdSeconds * .5f;
+            if (presenting && !returning && !revealed && Active(subject) && elapsed >= pauseAt - .095f)
+            {
+                if (crawler.Ready) crawler.Cue();
+                if (elapsed >= pauseAt && crawler.Ready)
+                {
+                    revealed = true;
+                    Frozen = true;
+                    frozenAt = Time.unscaledTime;
+                    time.SetTimeScaleTo(0f);
+                    crawler.Draw(0f);
+                    ApplyShot();
+                    return;
+                }
+            }
             bool advance = returning
                 ? ready.Count > 0
                 : !Active(subject) || elapsed >= settings.panSeconds + settings.easeInSeconds + settings.holdSeconds;
-            if (advance) NextShot();
+            if (advance)
+            {
+                NextShot();
+                settings = presenting ? catalog.crawlerCamera : catalog.bossCamera;
+            }
 
             if (returning && elapsed >= settings.returnSeconds)
             {
-                EndSequence();
+                EndSequence(true);
                 return;
             }
 
             Vector3 target = returning ? followPosition : subject.bounds.center;
+            if (presenting && !returning)
+                target -= new Vector3(.35f, 1.04f, 0) * (followSize / settings.zoom / 4.673f);
             target.z = followPosition.z;
             float duration = returning ? settings.returnSeconds : settings.panSeconds + settings.easeInSeconds;
             float t = Mathf.SmoothStep(0f, 1f, Mathf.Pow(Mathf.Clamp01(elapsed / duration), returning ? 1f : 1.45f));
+            if (presenting) crawler.FadeHud(returning ? 1f - t : t);
             shotPosition = Vector3.Lerp(fromPosition, target, t);
             shotSize = Mathf.Lerp(fromSize, returning ? followSize : followSize / settings.zoom, t);
             ApplyShot();
@@ -207,6 +276,10 @@ namespace TINS.Campaign
                 break;
             }
             returning = !subject;
+            if (returning) return;
+            if (presenting) FinishPresentation(true);
+            presenting = crawler != null && subject == crawlerTarget;
+            if (presenting) crawler.Begin(hud);
         }
 
         private void ApplyShot()
@@ -223,8 +296,26 @@ namespace TINS.Campaign
             EndSequence();
         }
 
-        private void EndSequence()
+        private void ResumeSlowMotion()
         {
+            if (!Frozen) return;
+            Frozen = false;
+            if (time) time.Unfreeze();
+            crawler.Hide();
+        }
+
+        private void FinishPresentation(bool completed)
+        {
+            ResumeSlowMotion();
+            crawler.Finish(completed);
+            if (completed && revealed) CampaignAudio.Play(CampaignSound.CrawlerBreath, .24f, pitch: 1.04f);
+            crawler = null;
+            presenting = false;
+        }
+
+        private void EndSequence(bool completed = false)
+        {
+            if (presenting || (!completed && crawler != null)) FinishPresentation(completed);
             if (view)
             {
                 view.transform.position = followPosition;
