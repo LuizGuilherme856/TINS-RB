@@ -43,6 +43,7 @@ namespace TINS.Campaign
         private string status;
         private Coroutine walletFlash;
         private bool showDeficit;
+        private int controlsRevision = -1;
         private float lastPurchaseTime = float.NegativeInfinity;
         public Button InitialButton => selected != null ? selected.NodeButton : null;
         private readonly List<CampaignSkillTreeConnectionView> flashBranches = new();
@@ -55,7 +56,7 @@ namespace TINS.Campaign
             catalog = campaignCatalog;
             profile = campaignProfile;
             CampaignResourceTooltip.Attach(walletLabel, campaignCatalog);
-            CampaignResourceTooltip.Attach(detailCost, campaignCatalog);
+            CampaignResourceTooltip.Attach(detailCost, campaignCatalog, price: true);
             tryPurchase = purchase;
             tryRefund = refund;
             resetSkills = reset;
@@ -252,12 +253,9 @@ namespace TINS.Campaign
             if (detailIcon != null)
             {
                 if (detailIcon.transform.parent is RectTransform backing)
-                {
-                    float width = weapon ? 154f : 70f;
-                    UIChrome.Place(backing, Vector2.up, 24f + width * .5f, -61f, width, 70f);
-                    UIChrome.Stretch(detailIcon.rectTransform, weapon ? 5f : 12f);
-                }
-                detailIcon.sprite = skill != null ? skill.icon : null;
+                    UIChrome.Place(backing, Vector2.up, 59f, -61f, 70f, 70f);
+                UIChrome.Place(detailIcon.rectTransform, UIChrome.Center, 0, 0, 0, 0);
+                UIChrome.Icon(detailIcon, skill ? skill.TreeIcon : null, Color.white);
                 detailIcon.enabled = detailIcon.sprite != null;
             }
             if (detailsLabel != null)
@@ -455,6 +453,11 @@ namespace TINS.Campaign
 
         private void LateUpdate()
         {
+            if (controlsRevision != CampaignControls.Revision)
+            {
+                controlsRevision = CampaignControls.Revision;
+                if (profile != null && selected) RefreshDetails();
+            }
             if (RevealingFlash) AnimateBranches(Time.unscaledTime - revealStarted);
             if (!CampaignControls.UsingPad || confirmation || !treeScrollRect || CampaignJourneyPopup.IsOpen || CampaignPanel.Blocking) return;
             if (CampaignControls.PadViewport(out var delta, out float scale))

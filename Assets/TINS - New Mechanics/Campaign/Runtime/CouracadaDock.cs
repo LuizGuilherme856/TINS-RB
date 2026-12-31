@@ -65,7 +65,7 @@ namespace TINS.Campaign
             material = new Material(Shader.Find("Sprites/Default"));
             string region = planet == "velaria" ? "Dumont" : planet == "nivora" ? "Kepler" : "Energia";
             var feet = new Vector2(.5f, 22f / 128f);
-            hatch = new Sheet(root, material, "Escotilha", 5, 6, new Vector2(.5f, 27f / 88f), "HUD", 92);
+            hatch = new Sheet(root, material, "Escotilha", 5, 6, new Vector2(.5f, 27f / 224f), "HUD", 92);
             ring = new Sheet(root, material, "Aro", 8, 4, Vector2.one * .5f, "Player", -20);
             shaft = new Sheet(root, material, "Feixe", 6, 4, feet, "AbovePlayer", 80);
             motes = new Sheet(root, material, region, 12, 8, feet, "HUD", 88);

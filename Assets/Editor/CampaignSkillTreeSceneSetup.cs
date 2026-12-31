@@ -131,10 +131,10 @@ public static class CampaignSkillTreeSceneSetup
             Image icon = button.GetComponentsInChildren<Image>(true).FirstOrDefault(i => i.name == "Campaign Skill Icon");
             if (icon == null) icon = EnsureImage(art.transform, "Campaign Skill Icon", Color.white);
             icon.transform.SetParent(art.transform, false);
-            icon.sprite = skill.icon;
-            icon.enabled = skill.icon != null;
+            icon.sprite = skill.TreeIcon;
+            icon.enabled = icon.sprite != null;
             icon.preserveAspect = true;
-            AnchorAtCenter(icon.rectTransform, Vector2.zero, Vector2.one * (skill.visibleAtStart ? 50f : 44f));
+            AnchorAtCenter(icon.rectTransform, Vector2.zero, Vector2.one * CampaignSkillTreeNodeView.IconSize);
 
             TMP_Text label = button.GetComponentsInChildren<TMP_Text>(true).FirstOrDefault(t => t.name != "Rank");
             if (label == null) label = EnsureText(button.transform, "Label", skill.displayName, 16f, TextAlignmentOptions.Center, Title);

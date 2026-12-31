@@ -8,6 +8,9 @@ namespace TINS.Campaign
 {
     public sealed class CampaignSkillTreeNodeView : MonoBehaviour, ISelectHandler, IPointerEnterHandler, IPointerExitHandler, IPointerClickHandler
     {
+        // Use the 16:20 tile-to-diamond ratio of the smallest slot, including on large nodes.
+        public const float IconSize = 72f * (16f / 20f);
+
         [SerializeField] private CampaignSkill skill;
         [SerializeField] private string skillId;
         [SerializeField] private UnityEngine.UI.Button button;
@@ -90,17 +93,10 @@ namespace TINS.Campaign
             stateBadge = UIChrome.Layer(art,"Estado",theme.gold);
             UIChrome.Place(stateBadge.rectTransform,new Vector2(1,1),-5,-5,22,24);
             stateBadge.preserveAspect = true;
-            // Match the diamond inside the frame and counter-rotate the artwork to keep it upright.
-            var mask = UIChrome.Layer(art, "Recorte do ícone", Color.white);
-            mask.transform.SetSiblingIndex(icon.transform.GetSiblingIndex());
-            var side = plate.rectTransform.rect.width;
-            UIChrome.Place(mask.rectTransform, UIChrome.Center, 0, 0, side, side);
-            mask.rectTransform.localRotation = plate.rectTransform.localRotation;
-            mask.gameObject.AddComponent<UnityEngine.UI.Mask>().showMaskGraphic = false;
-            icon.rectTransform.SetParent(mask.transform, false);
-            icon.rectTransform.localRotation = Quaternion.Inverse(mask.rectTransform.localRotation);
-            float diameter = side * Mathf.Sqrt(2f);
-            UIChrome.Place(icon.rectTransform, UIChrome.Center, 0, 0, diameter, diameter);
+            // An extra rotated mask shaves pixels off the tips at small zoom levels.
+            icon.rectTransform.localScale = Vector3.one;
+            icon.rectTransform.localRotation = Quaternion.identity;
+            UIChrome.Place(icon.rectTransform, UIChrome.Center, 0, 0, IconSize, IconSize);
             icon.type = UnityEngine.UI.Image.Type.Simple;
             icon.preserveAspect = true;
             icon.maskable = true;
@@ -128,14 +124,8 @@ namespace TINS.Campaign
             if (rankLabel != null) rankLabel.text = rank + "/" + skill.maximumRank;
             if (icon != null)
             {
-                // Keep both ends of the horizontal arsenal artwork inside the diamond.
-                bool cat = skill.effectType == CampaignSkillEffectType.CatCourier;
-                icon.rectTransform.localScale = Vector3.one * (cat ? 1.6f : skill.effectType == CampaignSkillEffectType.WeaponUnlock ? .8f : 1f);
-                // The cat is seated in the bottom third of its animation cell.
-                icon.rectTransform.anchoredPosition = cat ? (Vector2)(icon.rectTransform.localRotation * Vector3.up) *
-                    (icon.rectTransform.rect.height * .42f) : Vector2.zero;
-                icon.sprite = skill.icon;
-                icon.enabled = skill.icon != null;
+                icon.sprite = skill.TreeIcon;
+                icon.enabled = icon.sprite != null;
             }
             SetSelected(rank, canPurchase, isSelected);
 

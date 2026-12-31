@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using UnityEngine;
 
 namespace TINS.Campaign
@@ -54,6 +55,23 @@ namespace TINS.Campaign
         public string DisplayName => CampaignText.Find("skill." + id + ".name") ?? displayName;
         [TextArea] public string description;
         public Sprite icon;
+
+        // The tree has its own compact artwork. Cards and the armory still use icon.
+        private static Dictionary<string, Sprite> treeIcons;
+        public Sprite TreeIcon
+        {
+            get
+            {
+                if (treeIcons == null)
+                {
+                    treeIcons = new Dictionary<string, Sprite>(StringComparer.Ordinal);
+                    foreach (var sprite in Resources.LoadAll<Sprite>("SkillTreeIcons"))
+                        treeIcons[sprite.name] = sprite;
+                }
+                return !string.IsNullOrEmpty(id) && treeIcons.TryGetValue(id, out var art) && art ? art : icon;
+            }
+        }
+
         [Min(1)] public int maximumRank = 1;
 
         [Header("Progression and cost")]

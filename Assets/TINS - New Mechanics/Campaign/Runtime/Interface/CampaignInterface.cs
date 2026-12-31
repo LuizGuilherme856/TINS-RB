@@ -82,7 +82,31 @@ namespace TINS.Campaign
             }
         }
 
-        private static void Ship(Canvas canvas)
+        private TMP_Text mapControls, treeControls;
+        private Transform dragHint, zoomHint;
+        private int inputRevision = -1;
+
+        private void LateUpdate()
+        {
+            if (inputRevision == CampaignControls.Revision || (!mapControls && !treeControls)) return;
+            inputRevision = CampaignControls.Revision;
+            bool pad = CampaignControls.UsingPad;
+            string Icon(string name) => CampaignControls.Display("<Gamepad>/" + name, CampaignControls.DeviceType);
+            string controls = pad ? Icon("rightStick") + "  " + CampaignText.Get("ship.drag") + "     " +
+                Icon("leftTrigger") + " " + Icon("rightTrigger") + "  " + CampaignText.Get("ship.zoom") : "";
+            if (mapControls)
+            {
+                mapControls.spriteAsset = CampaignControls.Icons;
+                mapControls.text = pad ? controls : CampaignText.Get("ship.drag.to.move.scroll.to.zoom");
+            }
+            if (!treeControls) return;
+            dragHint.gameObject.SetActive(!pad);
+            zoomHint.gameObject.SetActive(!pad);
+            treeControls.gameObject.SetActive(pad);
+            treeControls.text = controls;
+        }
+
+        private void Ship(Canvas canvas)
         {
             var bar = canvas.transform.Find("Campaign Base Profile Bar") as RectTransform;
             if (bar)
@@ -147,7 +171,11 @@ namespace TINS.Campaign
                     case "Description": Type(text,T.copySize * 1.75f,false,T.secondary); break;
                     case "Rewards Title": Type(text,16,true,T.violet); break;
                     case "Resource Drops": Type(text,22,true,T.light); break;
-                    case "Map Controls": case "Next Objective": Type(text,17,false,T.secondary); break;
+                    case "Map Controls":
+                        mapControls = text;
+                        Type(text,17,false,T.secondary);
+                        break;
+                    case "Next Objective": Type(text,17,false,T.secondary); break;
                     default: Type(text,Mathf.Max(16,text.fontSize * 1.12f),true,text.color); break;
                 }
             }
@@ -160,7 +188,7 @@ namespace TINS.Campaign
             }
         }
 
-        private static void Tree(Canvas canvas)
+        private void Tree(Canvas canvas)
         {
             foreach (var img in canvas.GetComponentsInChildren<Image>(true))
             {
@@ -190,6 +218,19 @@ namespace TINS.Campaign
                     case "Campaign Tree Status": Type(text,T.captionSize * 1.7f,true,T.gold); break;
                     case "Hint": Type(text,18,false,T.secondary); break;
                 }
+            }
+            dragHint = canvas.transform.Find("Drag Hint");
+            zoomHint = canvas.transform.Find("Zoom Hint");
+            if (dragHint && zoomHint)
+            {
+                treeControls = new GameObject("Gamepad viewport controls", typeof(RectTransform),
+                    typeof(TextMeshProUGUI)).GetComponent<TMP_Text>();
+                treeControls.transform.SetParent(canvas.transform, false);
+                Place(treeControls.rectTransform, Vector2.zero, 440, 44, 356, 32);
+                treeControls.raycastTarget = false;
+                treeControls.alignment = TextAlignmentOptions.MidlineLeft;
+                treeControls.spriteAsset = CampaignControls.Icons;
+                Type(treeControls, 19, false, T.secondary);
             }
             foreach (var b in canvas.GetComponentsInChildren<Button>(true))
                 if (!b.TryGetComponent<CampaignSkillTreeNodeView>(out _)) Action(b,b.name == "Buy Selected Campaign Skill");

@@ -52,6 +52,8 @@ namespace TINS.Campaign
         {
             ship = controller;
             primary = player;
+            // The first Start after a scene change still belongs to the solo player.
+            if (CampaignControls.UsingPad && Gamepad.all.Count == 1) soloPad = Gamepad.current;
             cats = residents;
             stations = points;
             bar = Layer(style.canvas.rootCanvas.transform, "Local crew", new Color(.035f,.025f,.085f,.92f)).rectTransform;
@@ -151,6 +153,9 @@ namespace TINS.Campaign
 
         internal void Tick(bool free, ref bool pause)
         {
+            // Remember the controller used on the result screen and in station menus.
+            if (!Joined && !free && CampaignControls.UsingPad && Gamepad.all.Count == 1)
+                soloPad = Gamepad.current;
             bar.gameObject.SetActive(free && (Joined || Gamepad.all.Count > 0));
             if (!free)
             {

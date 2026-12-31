@@ -8,7 +8,10 @@ namespace TINS.Campaign
     {
         [SerializeField] private CampaignSkillTreeNodeView from;
         [SerializeField] private CampaignSkillTreeNodeView to;
-        [SerializeField, Min(1f)] private float thickness = 4f;
+        // One texel of the tree's 16 x 16 artwork, in the same local space as the nodes.
+        private const float Pixel = CampaignSkillTreeNodeView.IconSize / 16f;
+        [SerializeField, Min(1f), Tooltip("Espessura em unidades da árvore, arredondada para pixels inteiros.")]
+        private float thickness = Pixel;
         private float progress = 1f;
         internal CampaignSkillTreeNodeView Source => from;
         internal CampaignSkillTreeNodeView Destination => to;
@@ -19,9 +22,6 @@ namespace TINS.Campaign
             progress = fraction;
             SetVerticesDirty();
         }
-
-        public override Texture mainTexture => Application.isPlaying && UIChrome.T && UIChrome.T.connectorHorizontal
-            ? UIChrome.T.connectorHorizontal.texture : base.mainTexture;
 
         public void RefreshVisibility()
         {
@@ -43,7 +43,7 @@ namespace TINS.Campaign
             float dy = Mathf.Abs(delta.y);
             Vector2 start, end, first, second;
 
-            if (dy < 40f)
+            if (dy < 40f || (dx > 100f && dy < 100f))
             {
                 start = Local(from.DiamondPoint(side));
                 end = Local(to.DiamondPoint(-side));
@@ -67,41 +67,81 @@ namespace TINS.Campaign
                 start = Local(rootBranch ? from.DiamondPoint(side + Vector2.down * .7f) : from.BelowCaption());
                 end = Local(to.DiamondPoint(Vector2.up));
                 Vector2 span = end - start;
-                first = start + new Vector2(span.x * .62f, span.y * (branch ? .08f : .45f));
-                second = end - Vector2.up * span.y * .5f;
+                if (rootBranch)
+                {
+                    // Descend between the Flash caption and the neighbouring skill labels.
+                    first = start + new Vector2(span.x * .42f, span.y * .24f);
+                    second = start + new Vector2(span.x * .86f, span.y * .64f);
+                }
+                else
+                {
+                    first = start + new Vector2(span.x * .62f, span.y * (branch ? .08f : .45f));
+                    second = end - Vector2.up * span.y * .5f;
+                }
             }
 
-            float halfWidth = thickness * .5f;
-            AddCurve(vertexHelper, start, first, second, end, halfWidth * 1.65f, new Color32(42, 22, 48, 255));
-            AddCurve(vertexHelper, start, first, second, end, halfWidth, color);
+            AddPixelCurve(vertexHelper, start, first, second, end);
         }
 
-        private void AddCurve(VertexHelper mesh, Vector2 start, Vector2 control1, Vector2 control2, Vector2 end,
-            float halfWidth, Color tint)
+        private void AddPixelCurve(VertexHelper mesh, Vector2 a, Vector2 b, Vector2 c, Vector2 d)
         {
-            // The pack's connector is a two-pixel band in the middle of a 16px sheet.
-            // Restart UVs at each tile boundary while keeping a smooth curve under zoom.
-            int tiles = Mathf.Max(1,Mathf.RoundToInt(Vector2.Distance(start,end)/32f));
-            const int divisions = 5;
-            for (int tile = 0; tile < tiles; tile++)
-            for (int i = 0; i <= divisions; i++)
+            // Work in icon pixels. Snapping the endpoints keeps the same curve at every zoom.
+            a = Cell(a);
+            b /= Pixel;
+            c /= Pixel;
+            d = Cell(d);
+            float longest = Mathf.Max((b - a).magnitude, Mathf.Max((c - b).magnitude, (d - c).magnitude));
+            int steps = Mathf.Max(1, Mathf.CeilToInt(3f * longest));
+            int last = Mathf.FloorToInt(Mathf.Clamp01(progress) * steps);
+            float radius = Mathf.Max(1, Mathf.RoundToInt(thickness / Pixel)) * Pixel * .5f;
+            Vector2Int run = Vector2Int.RoundToInt(a), previous = run;
+            Vector2 sample = a;
+            Color32 tint = color;
+            for (int i = 1; i <= last; i++)
             {
-                float u = (float)i/divisions;
-                float t = progress * (tile + u) / tiles;
-                Vector2 middle = Vector2.Lerp(control1, control2, t);
-                Vector2 first = Vector2.Lerp(Vector2.Lerp(start, control1, t), middle, t);
-                Vector2 second = Vector2.Lerp(middle, Vector2.Lerp(control2, end, t), t);
-                Vector2 point = Vector2.Lerp(first, second, t);
-                Vector2 tangent = (second - first).normalized;
-                Vector2 normal = new Vector2(-tangent.y, tangent.x) * halfWidth;
+                float t = (float)i / steps;
+                float u = 1f - t;
+                Vector2 point = u * u * u * a + 3f * u * u * t * b + 3f * u * t * t * c + t * t * t * d;
 
-                int index = mesh.currentVertCount;
-                mesh.AddVert(point - normal, tint, new Vector2(u,7.05f/16f));
-                mesh.AddVert(point + normal, tint, new Vector2(u,8.95f/16f));
-                if (i == 0) continue;
-                mesh.AddTriangle(index - 2, index - 1, index);
-                mesh.AddTriangle(index, index - 1, index + 1);
+                // Advance one whole pixel on the leading axis. Sample the other at
+                // that crossing so diagonals meet at corners without a second pixel.
+                Vector2 offset = point - (Vector2)previous;
+                if (Mathf.Abs(offset.x) >= 1f || Mathf.Abs(offset.y) >= 1f)
+                {
+                    float tx = Crossing(sample.x, point.x, previous.x);
+                    float ty = Crossing(sample.y, point.y, previous.y);
+                    var next = Vector2Int.RoundToInt(Vector2.Lerp(sample, point, Mathf.Min(tx, ty)));
+                    if (next.x != run.x && next.y != run.y)
+                    {
+                        AddRun(mesh, run, previous, radius, tint);
+                        run = next;
+                    }
+                    previous = next;
+                }
+                sample = point;
             }
+            AddRun(mesh, run, previous, radius, tint);
+        }
+
+        private static float Crossing(float start, float end, int cell)
+        {
+            float delta = end - cell;
+            if (Mathf.Abs(delta) < 1f) return 1f;
+            return (cell + Mathf.Sign(delta) - start) / (end - start);
+        }
+        private static Vector2Int Cell(Vector2 point) => Vector2Int.RoundToInt(point / Pixel);
+
+        private static void AddRun(VertexHelper mesh, Vector2Int start, Vector2Int end, float radius, Color32 tint)
+        {
+            Vector2 low = (Vector2)Vector2Int.Min(start, end) * Pixel - Vector2.one * radius;
+            Vector2 high = (Vector2)Vector2Int.Max(start, end) * Pixel + Vector2.one * radius;
+            int i = mesh.currentVertCount;
+            mesh.AddVert(low, tint, Vector2.zero);
+            mesh.AddVert(new Vector2(low.x, high.y), tint, Vector2.zero);
+            mesh.AddVert(high, tint, Vector2.zero);
+            mesh.AddVert(new Vector2(high.x, low.y), tint, Vector2.zero);
+            mesh.AddTriangle(i, i + 1, i + 2);
+            mesh.AddTriangle(i, i + 2, i + 3);
         }
 
         public void Configure(CampaignSkillTreeNodeView start, CampaignSkillTreeNodeView end)
