@@ -15,6 +15,10 @@ namespace TINS.Campaign
         private EnemyTowerAttack towerAttack;
         private EnemyHealth health;
 
+        internal static bool StillSpawning(EnemyHealth enemy) =>
+            enemy && enemy.TryGetComponent<PretinhoAnimation>(out var pose) && pose.animator &&
+            pose.animator.GetCurrentAnimatorStateInfo(0).fullPathHash == Spawn;
+
         private void Awake()
         {
             animator = GetComponent<Animator>();

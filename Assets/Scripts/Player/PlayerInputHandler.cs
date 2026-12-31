@@ -277,8 +277,66 @@ public class PlayerInputHandler : MonoBehaviour
         }
     }
 
+    private readonly List<Collider2D> aimHits = new();
+    internal bool HasAutomaticTarget => CampaignAccess.AutoAim && aimFrame == Time.frameCount &&
+        (aimHeart && aimHeart.Vulnerable || aimTarget && aimTarget.isActiveAndEnabled && aimTarget.currentHealth > 0f);
+    private SacrificeHeart aimHeart;
+    private int aimFrame = -1;
+    private EnemyHealth aimTarget;
+
+    private bool TryNearestAngle(out float angle)
+    {
+        Vector2 origin = transform.position;
+        if (aimFrame != Time.frameCount)
+        {
+            aimFrame = Time.frameCount;
+            aimTarget = null;
+            aimHeart = null;
+            var camera = mainCamera ? mainCamera : Camera.main;
+            float range = camera && camera.orthographic
+                ? camera.orthographicSize * (camera.aspect + 1f) * 2f : 32f;
+            float best = range * range;
+            var heart = CampaignMissionRuntime.Active?.Heart;
+            if (heart && heart.Vulnerable)
+            {
+                Vector3 view = camera ? camera.WorldToViewportPoint(heart.transform.position) : new Vector3(.5f, .5f, 1);
+                if (view.z > 0 && view.x >= 0 && view.x <= 1 && view.y >= 0 && view.y <= 1)
+                {
+                    aimHeart = heart;
+                    best = ((Vector2)heart.transform.position - origin).sqrMagnitude;
+                }
+            }
+            Physics2D.OverlapCircle(origin, range, new ContactFilter2D { useTriggers = true }, aimHits);
+            foreach (var hit in aimHits)
+            {
+                var enemy = hit.GetComponentInParent<EnemyHealth>();
+                if (!enemy || !enemy.isActiveAndEnabled || enemy.currentHealth <= 0f) continue;
+                Vector3 point = enemy.transform.position;
+                float distance = ((Vector2)point - origin).sqrMagnitude;
+                if (distance >= best) continue;
+                if (camera)
+                {
+                    Vector3 v = camera.WorldToViewportPoint(point);
+                    if (v.z <= 0 || v.x < 0 || v.x > 1 || v.y < 0 || v.y > 1) continue;
+                }
+                best = distance;
+                aimHeart = null;
+                aimTarget = enemy;
+            }
+        }
+        angle = 0f;
+        Transform target = aimHeart && aimHeart.Vulnerable ? aimHeart.transform :
+            aimTarget && aimTarget.isActiveAndEnabled && aimTarget.currentHealth > 0f ? aimTarget.transform : null;
+        if (!target) return false;
+        Vector2 delta = (Vector2)target.position - origin;
+        angle = Mathf.Atan2(delta.y, delta.x) * Mathf.Rad2Deg;
+        return true;
+    }
+
     public float GetAimAngle()
     {
+        if (!playerClone && canMove && CampaignAccess.AutoAim && CampaignCombatRules.IsCampaignMission &&
+            health && health.IsAlive() && TryNearestAngle(out float automatic)) return automatic;
         if (UsesSeatInput) return seatAngle;
         if(playerClone == false)
         {

@@ -130,13 +130,14 @@ public sealed class TowerCrystalDeposit : MonoBehaviour
         for (int delivered = 0; delivered < deliverySize && inventory != null; delivered++)
         {
             if (CampaignMissionRuntime.Active?.IsResolved == true || !CanTransfer ||
+                CampaignMissionRuntime.Active?.Field?.HoldDelivery == true || tower && tower.currentLife <= 0 ||
                 (CampaignMissionRuntime.Active?.IsIntroMission == true && !IsPlayerCloseEnough())) break;
             float duration = crystalTravelDuration / (speed * (1f + delivered * accelerationPerDeliveredCrystal));
             duration = Mathf.Max(0.04f, duration * .8f);
             if (!inventory.TryAbsorbOneAt(targetPosition, duration, out IEnumerator transfer)) break;
             yield return transfer;
 
-            if (CampaignMissionRuntime.Active?.IsResolved == true) break;
+            if (CampaignMissionRuntime.Active?.IsResolved == true || tower && tower.currentLife <= 0) break;
             SoulsDelivered++;
             var goals=CampaignMissionRuntime.Active?.Goals;
             if(goals!=null)goals.batch=Mathf.Max(goals.batch,SoulsDelivered-before);

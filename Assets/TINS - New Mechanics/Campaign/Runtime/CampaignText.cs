@@ -22,10 +22,30 @@ namespace TINS.Campaign
         internal static readonly string[] Codes = { "en", "zh-Hans", "pt-BR", "es-ES", "ru", "de", "fr", "ja", "pl", "ko" };
         internal static readonly string[] Names = { "English", "简体中文", "Português (Brasil)", "Español", "Русский", "Deutsch", "Français", "日本語", "Polski", "한국어" };
         private static string Code(int id) => (uint)id < Codes.Length ? Codes[id] : Codes[0];
-        internal static string SavedCode => Code(PlayerPrefs.GetInt("language", 0));
+        internal static string SavedCode => PlayerPrefs.HasKey("language")
+            ? Code(PlayerPrefs.GetInt("language")) : SystemCode(Application.systemLanguage);
+
+        internal static string SystemCode(SystemLanguage language) => language switch
+        {
+            SystemLanguage.Portuguese => "pt-BR",
+            SystemLanguage.Chinese or SystemLanguage.ChineseSimplified or SystemLanguage.ChineseTraditional => "zh-Hans",
+            SystemLanguage.Spanish => "es-ES",
+            SystemLanguage.Russian => "ru",
+            SystemLanguage.German => "de",
+            SystemLanguage.French => "fr",
+            SystemLanguage.Japanese => "ja",
+            SystemLanguage.Polish => "pl",
+            SystemLanguage.Korean => "ko",
+            _ => "en"
+        };
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
-        private static void BeginLoading() => _ = LocalizationSettings.InitializationOperation;
+        private static void BeginLoading()
+        {
+            selectedCode = null;
+            selectedFont = null;
+            _ = LocalizationSettings.InitializationOperation;
+        }
 
         internal static IEnumerator Load()
         {
@@ -35,12 +55,35 @@ namespace TINS.Campaign
                 Debug.LogError(operation.OperationException);
         }
 
-        internal static int CurrentIndex => Mathf.Max(0,
-            System.Array.IndexOf(Codes, LocalizationSettings.SelectedLocale?.Identifier.Code ?? SavedCode));
+        internal static int CurrentIndex
+        {
+            get
+            {
+                var locale = LocalizationSettings.SelectedLocaleAsync;
+                string code = locale.IsDone && locale.Result ? locale.Result.Identifier.Code : selectedCode ?? SavedCode;
+                return Mathf.Max(0, System.Array.IndexOf(Codes, code));
+            }
+        }
 
         internal static void Select(int id)
         {
             if ((uint)id >= Codes.Length) return;
+#if UNITY_EDITOR
+            if (!LocalizationSettings.SelectedLocaleAsync.IsDone)
+            {
+                // Direct scene play can bypass the title's Addressables preload.
+                selectedCode = Code(id);
+                selectedFont = null;
+                foreach (var language in Resources.FindObjectsOfTypeAll<LanguageData>())
+                    language.SetLanguage(id, false);
+                if (CanSavePreference)
+                {
+                    PlayerPrefs.SetInt("language", id);
+                    PlayerPrefs.Save();
+                }
+                return;
+            }
+#endif
             var locale = LocalizationSettings.AvailableLocales.GetLocale(Code(id));
             if (!locale) return;
             // Keep the destination face available through the async locale change.
@@ -119,7 +162,7 @@ namespace TINS.Campaign
             // Designers can run a mission directly, bypassing the title's preload.
             if (!Application.isPlaying || !LocalizationSettings.InitializationOperation.IsDone)
             {
-                string code = SavedCode;
+                string code = selectedCode ?? SavedCode;
                 if (Application.isPlaying)
                 {
                     var selected = LocalizationSettings.SelectedLocaleAsync;

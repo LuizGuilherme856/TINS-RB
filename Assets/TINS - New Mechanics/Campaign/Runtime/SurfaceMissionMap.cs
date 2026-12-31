@@ -15,7 +15,7 @@ namespace TINS.Campaign
         {
             new(-.70f, .13f), new(-.29f, .50f), new(-.30f, -.33f),
             new(.34f, .43f), new(.32f, -.43f), new(-.20f, .83f),
-            new(-.29f, -.78f), new(-.77f, -.45f), new(.81f, .02f)
+            new(-.29f, -.78f), new(-.77f, -.45f), new(.81f, .02f), new(-.67f, .56f)
         };
 
         private CampaignProfile profile;
@@ -61,7 +61,8 @@ namespace TINS.Campaign
             for (int i = 0; i < count; i++)
             {
                 done[i] = city ? i < progress : (mask & (1 << i)) != 0;
-                ready[i] = city ? i <= progress : SurfaceNode.Open(mask, i);
+                ready[i] = city ? i <= progress : SurfaceNode.Open(mask, i) &&
+                    (Kind(i) != Contract.Expedition || profile.TrailCat() != null);
                 float t = count == 1 ? .5f : i / (float)(count - 1);
                 Vector2 point = city ? new Vector2(Mathf.Lerp(-.72f, .72f, t),
                     .42f * Mathf.Cos(t * Mathf.PI * 1.7f)) : Locations[i];
@@ -210,17 +211,16 @@ namespace TINS.Campaign
         }
 
         private string Name(int id) => "Setor " + (id + 1).ToString("00");
-        private Contract Kind(int id) => city || id == 2 && profile.HasCat(planet.id) ? Contract.Defense : SurfaceNode.Map[id].Kind;
+        private Contract Kind(int id) => city ? Contract.Defense : SurfaceNode.Map[id].Kind;
         internal static string Mode(Contract kind) => kind switch
         {
             Contract.Network => "Defesa múltipla",
             Contract.Expedition => "Exploração",
-            Contract.Rescue => "Resgate",
             Contract.Escort => "Escolta",
-            Contract.LastLight or Contract.Survival => "Sobrevivência",
+            Contract.Sacrifice => "Sacrifício",
+            Contract.Survival => "Sobrevivência",
             Contract.Weapon => "Teste de arma",
             Contract.Sun => "Sol",
-            Contract.Purify => "Sabotagem",
             Contract.Confrontation => "Chefe planetário",
             _ => "Defesa clássica"
         };
@@ -295,9 +295,13 @@ namespace TINS.Campaign
             status.color = done[id] ? T.light : ready[id] ? T.gold : T.secondary;
             string requirement = city ? Name(Mathf.Max(0, id - 1)) :
                 string.Join(" ou ", Enumerable.Range(0, spots.Length).Where(i => (SurfaceNode.Map[id].Requirement & (1 << i)) != 0).Select(Name));
-            goal.text = ready[id] ? SurfaceNode.Goal(kind) : "Conclua " + requirement + " primeiro.";
+            bool needsCat = kind == Contract.Expedition && !ready[id] && SurfaceNode.Open(profile.RouteMask(planet), id);
+            if (needsCat) status.text = "Gato necessário";
+            goal.text = needsCat ? profile.TrailRequirement :
+                ready[id] ? SurfaceNode.Goal(kind) : "Conclua " + requirement + " primeiro.";
             souls.text = ready[id] ? CampaignCatalog.Amount("almas", planet.victorySouls) +
-                (kind == Contract.Rescue ? "  ·  Novo tripulante" : "") : "";
+                (!city && id == 2 && !profile.HasCat(planet.id) ? "  ·  Gato disponível" :
+                    kind == Contract.Expedition ? "  ·  " + profile.TrailCat()?.catName : "") : "";
             secondary.text = ready[id] ? SideGoals.Preview(profile, planet, kind, id) : "";
             embark.interactable = ready[id];
             float height = confirmed ? string.IsNullOrEmpty(secondary.text) ? 310 : 398 : 132;

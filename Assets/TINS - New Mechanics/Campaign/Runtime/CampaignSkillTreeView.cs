@@ -156,6 +156,7 @@ namespace TINS.Campaign
             CampaignSkill selectedSkill = selected != null ? (selected.SkillAsset != null ? selected.SkillAsset : FindCatalogSkill(selected.SkillId)) : null;
             if (selectedSkill != null) selected.SetSelected(profile.Rank(selectedSkill.id), CanPurchase(selectedSkill), true);
             RefreshDetails();
+            RefreshWeaponShortcut();
             RefreshWallet();
             if (resetButton != null)
             {
@@ -181,6 +182,58 @@ namespace TINS.Campaign
         public bool CanPurchase(CampaignSkill skill) =>
             skill != null && profile != null && catalog != null && catalog.skills != null &&
             Array.IndexOf(catalog.skills, skill) >= 0 && profile.CanBuy(skill);
+
+        private CampaignSkillTreeNodeView nextWeapon;
+        private Button weaponShortcut;
+        private TMP_Text weaponCaption;
+
+        private void RefreshWeaponShortcut()
+        {
+            nextWeapon = null;
+            if (profile.HasFlash && resetButton)
+            {
+                foreach (var node in nodes)
+                {
+                    var gun = node ? node.SkillAsset : null;
+                    if (!gun || gun.effectType != CampaignSkillEffectType.WeaponUnlock || profile.Rank(gun.id) > 0 ||
+                        !node.gameObject.activeSelf || !profile.MeetsSkillRequirements(gun)) continue;
+                    if (!nextWeapon || gun.CostForRank(0) < nextWeapon.SkillAsset.CostForRank(0)) nextWeapon = node;
+                }
+            }
+            if (!nextWeapon)
+            {
+                if (weaponShortcut) weaponShortcut.gameObject.SetActive(false);
+                return;
+            }
+            if (!weaponShortcut)
+            {
+                var image = UIChrome.Layer(resetButton.transform.parent, "Next weapon", Color.white);
+                image.raycastTarget = true;
+                UIChrome.Place(image.rectTransform, Vector2.right, -536, 44, 364, 40);
+                weaponShortcut = image.gameObject.AddComponent<Button>();
+                weaponShortcut.targetGraphic = image;
+                weaponCaption = new GameObject("Weapon caption", typeof(RectTransform), typeof(TextMeshProUGUI)).GetComponent<TMP_Text>();
+                weaponCaption.rectTransform.SetParent(image.transform, false);
+                UIChrome.Stretch(weaponCaption.rectTransform, 4);
+                UIChrome.Type(weaponCaption, 21, true);
+                weaponCaption.alignment = TextAlignmentOptions.Center;
+                weaponCaption.enableAutoSizing = true;
+                weaponCaption.fontSizeMin = 13;
+                weaponCaption.fontSizeMax = 21;
+                CampaignButtonFeedback.Attach(weaponShortcut);
+                UIChrome.Action(weaponShortcut);
+                weaponShortcut.onClick.AddListener(() =>
+                {
+                    if (!nextWeapon || RevealingFlash || Confirming) return;
+                    SelectNode(nextWeapon);
+                    if (nextWeapon && nextWeapon.NodeButton)
+                        EventSystem.current?.SetSelectedGameObject(nextWeapon.NodeButton.gameObject);
+                });
+            }
+            weaponShortcut.gameObject.SetActive(true);
+            var weapon = nextWeapon.SkillAsset;
+            weaponCaption.text = CampaignText.Format(CanPurchase(weapon) ? "skill.gun.ready" : "skill.gun.next", weapon.DisplayName);
+        }
 
         private void SelectNode(CampaignSkillTreeNodeView node)
         {
@@ -240,83 +293,26 @@ namespace TINS.Campaign
 
         private static void PlayHover() => CampaignAudio.Request(CampaignCue.Hover);
 
+        private CampaignSkillDetail detailPanel;
+        private int detailLanguage = -1;
+
         private void RefreshDetails()
         {
-            CampaignSkill skill = selected != null ? selected.SkillAsset : null;
-            int rank = skill != null ? profile.Rank(skill.id) : 0;
-            bool maxed = skill != null && rank >= skill.maximumRank;
+            var skill = selected ? selected.SkillAsset : null;
+            if (!skill) return;
+            detailLanguage = CampaignText.CurrentIndex;
+            int rank = profile.Rank(skill.id);
+            bool maxed = rank >= skill.maximumRank;
             bool affordable = CanPurchase(skill);
-
-            bool weapon = skill != null && skill.effectType == CampaignSkillEffectType.WeaponUnlock;
-            if (detailTitle != null)
-                detailTitle.text = skill != null ? skill.DisplayName : CampaignText.Get("skill.tree.view.select.a.skill");
-            if (detailIcon != null)
-            {
-                if (detailIcon.transform.parent is RectTransform backing)
-                    UIChrome.Place(backing, Vector2.up, 59f, -61f, 70f, 70f);
-                UIChrome.Place(detailIcon.rectTransform, UIChrome.Center, 0, 0, 0, 0);
-                UIChrome.Icon(detailIcon, skill ? skill.TreeIcon : null, Color.white);
-                detailIcon.enabled = detailIcon.sprite != null;
-            }
-            if (detailsLabel != null)
-            {
-                detailsLabel.text = string.Empty;
-                UIChrome.Type(detailsLabel, UIChrome.T.copySize * 2f, false, UIChrome.T.ink);
-                if (skill != null)
-                {
-                    string effect = FormatEffectProgress(skill, rank);
-                    string rankText = skill.id == CampaignProfile.FlashSkillId && rank > 0
-                        ? CampaignText.Format("skill.tree.view.level.active", rank) : CampaignText.Format("skill.tree.view.level.caps", rank, skill.maximumRank);
-                    string heading = weapon && skill.GetUnlockedWeapon() ? new CampaignWeaponStats(skill.GetUnlockedWeapon()).WeaponClass(skill) : rankText;
-                    detailsLabel.text = $"<color=#D7C5FF>{heading}</color>" + (weapon ? "" : "\n\n" + skill.Description);
-                    if (!string.IsNullOrEmpty(effect)) detailsLabel.text += "\n\n" + effect;
-                }
-            }
-            if (detailCost != null)
-            {
-                detailCost.text = string.Empty;
-                if (skill != null && !maxed)
-                {
-                    int materialCost = skill.ResourceCostForRank(rank);
-                    detailCost.text = CampaignCatalog.Price("almas", skill.CostForRank(rank), profile.souls);
-                    if (materialCost > 0)
-                        detailCost.text += "   " + CampaignCatalog.Price(skill.ResourceIdForRank(rank), materialCost, profile.Resource(skill.ResourceIdForRank(rank)));
-                }
-                else if (maxed) detailCost.text = string.Empty;
-            }
-            if (buySelectedButton != null)
-            {
-                // Keep the button clickable when blocked to explain the failure and play feedback.
-                buySelectedButton.interactable = skill != null;
-                if (buySelectedButton.TryGetComponent<UIActionSkin>(out var buy))
-                    buy.Accent(maxed ? UIChrome.T.gold : affordable ? null : UIChrome.T.secondary);
-                TMP_Text label = buySelectedButton.GetComponentInChildren<TMP_Text>();
-                if (label != null)
-                {
-                    label.spriteAsset = CampaignControls.Icons;
-                    label.text = maxed ? CampaignText.Get("skill.tree.view.max.level") :
-                        (CampaignControls.UsingPad ? CampaignControls.SubmitIcon + " " : "") + CampaignText.Get("skill.tree.view.buy");
-                }
-            }
-            if (refundSelectedButton != null)
-            {
-                refundSelectedButton.interactable = profile.HasRefundableRank(skill);
-                var buttonText = refundSelectedButton.GetComponentInChildren<TMP_Text>();
-                if (buttonText) buttonText.text = refundSelectedButton.interactable
-                    ? CampaignText.Format("skill.tree.view.refund.fee", profile.RefundValue(skill), CampaignProfile.RefundFeePercent) : CampaignText.Get("skill.tree.view.refund");
-                if (buttonText && CampaignControls.UsingPad)
-                {
-                    buttonText.spriteAsset = CampaignControls.Icons;
-                    buttonText.text = CampaignControls.Display("<Gamepad>/buttonWest", CampaignControls.DeviceType) + " " + buttonText.text;
-                }
-            }
-            if (statusLabel != null)
-            {
-                string reason = skill != null && !maxed ? GetRequirementMessage(skill) : string.Empty;
-                if (skill != null && !maxed && !affordable && string.IsNullOrEmpty(reason))
-                    reason = CampaignText.Get("skill.tree.view.not.enough.resources");
-                statusLabel.text = string.IsNullOrEmpty(status) ? reason : status;
-            }
+            buySelectedButton.interactable = true;
+            refundSelectedButton.interactable = profile.HasRefundableRank(skill);
+            string reason = maxed ? "" : GetRequirementMessage(skill);
+            if (!maxed && !affordable && string.IsNullOrEmpty(reason))
+                reason = CampaignText.Get("skill.tree.view.not.enough.resources");
+            detailPanel ??= new CampaignSkillDetail(detailTitle, detailsLabel, detailCost, statusLabel,
+                detailIcon, buySelectedButton, refundSelectedButton);
+            detailPanel.Show(skill, profile, rank, affordable, refundSelectedButton.interactable,
+                string.IsNullOrEmpty(status) ? reason : status, SpecialDescription(skill, rank));
         }
 
         private string GetRequirementMessage(CampaignSkill skill)
@@ -335,7 +331,7 @@ namespace TINS.Campaign
             return missing.Count > 0 ? CampaignText.Get("skill.tree.view.requires") + string.Join(skill.requireAllPrerequisites ? CampaignText.Get("skill.tree.view.and") : CampaignText.Get("skill.tree.view.or"), missing) : CampaignText.Get("skill.tree.view.prerequisite.unavailable");
         }
 
-        private string FormatEffectProgress(CampaignSkill skill, int rank)
+        private string SpecialDescription(CampaignSkill skill, int rank)
         {
             if (skill.effectType == CampaignSkillEffectType.None) return string.Empty;
             if (skill.effectType == CampaignSkillEffectType.WeaponUnlock)
@@ -349,13 +345,6 @@ namespace TINS.Campaign
 
             if (skill.id == CampaignProfile.FlashSkillId && rank == 0)
                 return CampaignText.Get("skill.tree.view.the.first.purchase.unlocks.flash");
-            if (skill.effectType == CampaignSkillEffectType.GunCritical)
-            {
-                string text = CampaignText.Format("skill.tree.view.current.chance", skill.EffectAtRank(rank).x);
-                if (rank >= skill.maximumRank) return text;
-                return text + CampaignText.Format("skill.tree.view.next.level.critical.chance", skill.EffectAtRank(rank + 1).x);
-            }
-
             Vector2 current = skill.EffectAtRank(rank);
             if (skill.effectType == CampaignSkillEffectType.SoulDropChance)
             {
@@ -365,13 +354,7 @@ namespace TINS.Campaign
                         chances.Add($"{planet.displayName}   {planet.SoulChance(current.x) * 100f:0.#}%");
                 return string.Join("\n", chances);
             }
-            bool hasNextEffect = rank < skill.maximumRank && rank + 1 >= Mathf.Max(1, skill.effectStartsAtRank);
-            string currentText = FormatEffectValue(skill, current.x, current.y);
-            if (string.IsNullOrEmpty(currentText)) return string.Empty;
-            if (!hasNextEffect) return CampaignText.Get("skill.tree.view.current.bonus") + currentText;
-            Vector2 next = skill.EffectAtRank(rank + 1);
-            string nextText = FormatEffectValue(skill, next.x, next.y);
-            return CampaignText.Get("skill.tree.view.current") + currentText + CampaignText.Get("skill.tree.view.next") + nextText;
+            return string.Empty;
         }
 
         internal static string FormatEffectValue(CampaignSkill skill, float primary, float secondary)
@@ -453,7 +436,8 @@ namespace TINS.Campaign
 
         private void LateUpdate()
         {
-            if (controlsRevision != CampaignControls.Revision)
+            detailPanel?.Fit();
+            if (controlsRevision != CampaignControls.Revision || detailLanguage != CampaignText.CurrentIndex)
             {
                 controlsRevision = CampaignControls.Revision;
                 if (profile != null && selected) RefreshDetails();
@@ -473,7 +457,8 @@ namespace TINS.Campaign
         private void AnimateBranches(float elapsed)
         {
             // Reveal the branches in three beats, grouped by direction.
-            const float end = 3.67f;
+            const float duration = .66f;
+            const float end = 3.34f + duration;
             foreach (var edge in flashBranches)
             {
                 if (!edge.gameObject.activeSelf) continue;
@@ -483,9 +468,9 @@ namespace TINS.Campaign
                 float start = vertical ? 1.34f : offset.x > 0 ? .07f : 2.47f;
                 float arrival = vertical ? 1.60f : offset.x > 0 ? .44f : 3.34f;
                 edge.DrawUntil(Mathf.InverseLerp(start, arrival, elapsed));
-                node.ShowUnlock(Mathf.Clamp01((elapsed - arrival) / .33f), false);
+                node.ShowUnlock(Mathf.Clamp01((elapsed - arrival) / duration), false);
             }
-            flashBranches[0].Source.ShowUnlock(Mathf.InverseLerp(.07f, .40f, elapsed), true);
+            flashBranches[0].Source.ShowUnlock(Mathf.InverseLerp(.07f, .07f + duration, elapsed), true);
             RevealingFlash = elapsed < end;
         }
 

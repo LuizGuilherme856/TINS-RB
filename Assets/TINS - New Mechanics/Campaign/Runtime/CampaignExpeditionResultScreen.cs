@@ -9,7 +9,7 @@ namespace TINS.Campaign
 {
     internal sealed class CampaignExpeditionResult
     {
-        internal string objectives, singleObjective;
+        internal string objectives, singleObjective, network;
         internal int extra, bonusSouls, bonusMaterials;
         internal readonly string planetId, planet, materialId, rescuedCoat;
         internal readonly int souls, resources, collectedSouls, cacheMaterials, completed, goal, kills;
@@ -104,6 +104,8 @@ namespace TINS.Campaign
                     Label(panel, CampaignText.Get("expedition.telemetry.bonus") + $"   +{result.bonusMaterials:N0}   (+{result.extra}%)",
                         393, -233, 652, 41, 28, TextAlignmentOptions.Left, detail: true).color = Gold;
             }
+            if (!string.IsNullOrEmpty(result.network))
+                Label(panel, result.network, -290, -482, 820, 66, 31, TextAlignmentOptions.Center, detail: true).color = Gold;
             if (hasCat)
             {
                 var rescued = CatPortraits.ForCoat(result.rescuedCoat);

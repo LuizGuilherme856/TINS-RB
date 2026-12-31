@@ -200,8 +200,8 @@ namespace TINS.Campaign
                         var rim = Layer(img.transform,"Borda do grafo",Color.white);
                         Slice(rim,T.frame,new Color(.65f,.6f,.9f));
                         break;
-                    case "Campaign Skill Detail Card": Panel(img); break;
-                    case "Detail Icon Backing": Slice(img,T.inset,Color.white); break;
+                    case "Campaign Skill Detail Card": img.enabled = false; break;
+                    case "Detail Icon Backing": img.enabled = false; break;
                     case "Card Accent": case "Graph Accent": img.enabled = false; break;
                     case "Header Divider": case "Purchase Divider": Rule(img); break;
                 }
@@ -233,7 +233,8 @@ namespace TINS.Campaign
                 Type(treeControls, 19, false, T.secondary);
             }
             foreach (var b in canvas.GetComponentsInChildren<Button>(true))
-                if (!b.TryGetComponent<CampaignSkillTreeNodeView>(out _)) Action(b,b.name == "Buy Selected Campaign Skill");
+                if (!b.TryGetComponent<CampaignSkillTreeNodeView>(out _) &&
+                    b.name is not ("Buy Selected Campaign Skill" or "Refund Selected Campaign Skill")) Action(b);
         }
     }
 }

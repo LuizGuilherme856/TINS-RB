@@ -34,7 +34,7 @@ namespace TINS.Campaign
             beacon.remote = remote;
             beacon.view = Camera.main;
             var mission = CampaignMissionRuntime.Active;
-            beacon.dock = new CouracadaDock(beacon.transform, beacon.view, radius, mission?.Planet?.id);
+            beacon.dock = new CouracadaDock(beacon.transform, radius, mission);
             if (mission && mission.DefenseCore)
                 beacon.sounds = mission.DefenseCore.GetComponentInChildren<FurnaceAudio>(true);
             beacon.sounds?.Approach();

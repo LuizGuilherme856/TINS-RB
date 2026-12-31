@@ -6,7 +6,7 @@ namespace TINS.Campaign
     public sealed class CampaignFlashPractice : MonoBehaviour
     {
         private const string AimHint = "flash-aim";
-        private const string StunHint = "flash-stunned";
+        internal const string StunHint = "flash-stunned";
         private const string Practiced = "flash-practiced";
         private readonly List<Collider2D> nearby = new();
         private CampaignMissionRuntime mission;
@@ -14,7 +14,13 @@ namespace TINS.Campaign
         private BeamMeleeUsesManager charges;
         private BeamMeleeAttack beam;
         private EnemySpawnManager spawner;
+        private EnemyHealth trainee;
+        private float deadline;
         private bool placedInvader;
+
+        internal static bool CanBegin(CampaignProfile profile, BeamMeleeUsesManager charges) =>
+            profile.IntroVictoryClaimed && profile.HasFlash && !profile.HasJourneyHint(Practiced) &&
+            !profile.HasJourneyHint(StunHint) && charges && charges.TryGetComponent<BeamMeleeAttack>(out _);
         private float nextSearch;
         private float showStunAt = -1f;
         private EnemyHealth stunnedTarget;
@@ -23,8 +29,7 @@ namespace TINS.Campaign
         internal static void Begin(CampaignMissionRuntime mission, CampaignProfile profile,
             BeamMeleeUsesManager charges, EnemySpawnManager spawner)
         {
-            if (!profile.IntroVictoryClaimed || !profile.HasFlash || profile.HasJourneyHint(Practiced) || profile.HasJourneyHint(StunHint) ||
-                charges == null || !charges.TryGetComponent(out BeamMeleeAttack beam)) return;
+            var beam = charges.GetComponent<BeamMeleeAttack>();
 
             var practice = mission.gameObject.AddComponent<CampaignFlashPractice>();
             practice.mission = mission;
@@ -50,6 +55,7 @@ namespace TINS.Campaign
         private void OnDisable()
         {
             if (beam != null) beam.EnemyStunned -= OnEnemyStunned;
+            if (trainee) trainee.PracticeTarget = false;
             SavePractice();
         }
 
@@ -79,10 +85,16 @@ namespace TINS.Campaign
                 return;
             }
             if (!mission.FurnaceReady || CampaignMissionVignette.IsLoading || CampaignJourneyPopup.IsOpen || Time.timeScale == 0f) return;
+            if (placedInvader && (!trainee || !trainee.isActiveAndEnabled || trainee.currentHealth <= 0f || Time.time >= deadline))
+            {
+                enabled = false;
+                if (spawner) spawner.StartAutomaticSpawning();
+                return;
+            }
             if (showStunAt >= 0f)
             {
-                if (Time.time >= showStunAt && CampaignJourneyPopup.Show(profile, StunHint, target: stunnedTarget != null ? stunnedTarget.transform : null))
-                    enabled = false;
+                if (!profile.HasJourneyHint(StunHint) && Time.time >= showStunAt)
+                    CampaignJourneyPopup.Show(profile, StunHint, target: stunnedTarget != null ? stunnedTarget.transform : null);
                 return;
             }
             if (!placedInvader)
@@ -90,7 +102,9 @@ namespace TINS.Campaign
                 placedInvader = true;
                 EnsurePracticeInvader();
             }
-            if (profile.HasJourneyHint(AimHint) || charges.UsesRemaining == 0 || Time.time < nextSearch) return;
+            // Never freeze the spawn animation on the tiny first frame of the invader.
+            if (!trainee || PretinhoAnimation.StillSpawning(trainee) || profile.HasJourneyHint(AimHint) ||
+                charges.UsesRemaining == 0 || Time.time < nextSearch) return;
             nextSearch = Time.time + .12f;
             EnemyHealth target = FindVisibleTarget();
             if (target != null) CampaignJourneyPopup.Show(profile, AimHint, target: target.transform);
@@ -98,8 +112,17 @@ namespace TINS.Campaign
 
         private void EnsurePracticeInvader()
         {
-            if (spawner != null && spawner.GetComponentInChildren<EnemyHealth>() == null)
-                spawner.SpawnCampaignInvader(mission.TowerLight.transform.position + Vector3.right);
+            deadline = Time.time + 15f;
+            trainee = spawner.GetComponentInChildren<EnemyHealth>();
+            if (!trainee)
+            {
+                Vector3 center = mission.DefenseCore.position;
+                Vector3 direction = charges.transform.position.x > center.x ? Vector3.left : Vector3.right;
+                float distance = Mathf.Min(mission.TowerLight.Radius * .65f, beam.Range * .45f);
+                var spawned = spawner.SpawnCampaignInvader(center + direction * distance, true);
+                if (spawned) trainee = spawned.GetComponent<EnemyHealth>();
+            }
+            if (trainee) trainee.PracticeTarget = true;
         }
 
         private EnemyHealth FindVisibleTarget()

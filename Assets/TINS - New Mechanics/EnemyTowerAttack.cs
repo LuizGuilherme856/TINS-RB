@@ -45,6 +45,12 @@ public sealed class EnemyTowerAttack : MonoBehaviour
 
     private void Update()
     {
+        var heart = CampaignMissionRuntime.Active?.Heart;
+        if (heart)
+        {
+            heart.TryFeed(enemyHealth, body);
+            return;
+        }
         if (IsAttacking || Time.time < nextAttackTime || CannotAttack()) return;
         if (useAnimationEvent && (attackAnimator == null || !attackAnimator.isActiveAndEnabled ||
                                   !attackAnimator.isInitialized)) return;
@@ -53,7 +59,7 @@ public sealed class EnemyTowerAttack : MonoBehaviour
 
     private bool CannotAttack()
         => CampaignMissionRuntime.Active?.IsResolved == true ||
-           (enemyHealth != null && (enemyHealth.currentHealth <= 0f || enemyHealth.IsCampaignFlashStunned || enemyHealth.IsCampaignRepelled));
+           (enemyHealth != null && (enemyHealth.PracticeTarget || enemyHealth.currentHealth <= 0f || enemyHealth.IsCampaignFlashStunned || enemyHealth.IsCampaignRepelled));
 
     private bool TowerWithinRange()
     {

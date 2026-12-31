@@ -55,6 +55,7 @@ namespace TINS.Campaign
             while (!mission.FurnaceReady && !mission.IsResolved) yield return null;
             if (mission.IsResolved) yield break;
             var firstEnemy = Spawn(spawner, tree.position + new Vector3(2.1f, .65f), true);
+            var firstHealth = firstEnemy ? firstEnemy.GetComponent<EnemyHealth>() : null;
             mission.EnableLandingInput();
             CampaignJourneyPopup.Show(mission.Profile, "intro-defense", target: tree);
             while (CampaignJourneyPopup.IsOpen) yield return null;
@@ -63,6 +64,11 @@ namespace TINS.Campaign
             while (CampaignJourneyPopup.IsOpen) yield return null;
             while (firstEnemy != null && firstEnemy.activeInHierarchy && !mission.IsResolved)
             {
+                if (PretinhoAnimation.StillSpawning(firstHealth))
+                {
+                    yield return null;
+                    continue;
+                }
                 var camera = Camera.main;
                 Vector3 view = camera != null ? camera.WorldToViewportPoint(firstEnemy.transform.position) : Vector3.zero;
                 if (Vector2.Distance(tree.position, firstEnemy.transform.position) <= mission.TowerLight.Radius * .85f &&
@@ -75,6 +81,29 @@ namespace TINS.Campaign
                 yield return null;
             }
             while (CampaignJourneyPopup.IsOpen) yield return null;
+
+            if (firstEnemy && firstEnemy.activeInHierarchy && !mission.IsResolved && !mission.Profile.HasJourneyHint("intro-fire"))
+            {
+                var input = player.GetComponent<PlayerInputHandler>();
+                if (firstHealth) firstHealth.PracticeTarget = true;
+                float deadline = Time.time + 6f;
+                while (input && firstEnemy && firstEnemy.activeInHierarchy && !mission.IsResolved && Time.time < deadline)
+                {
+                    Vector2 delta = firstEnemy.transform.position - player.position;
+                    float desired = Mathf.Atan2(delta.y, delta.x) * Mathf.Rad2Deg;
+                    if (Mathf.Abs(Mathf.DeltaAngle(input.GetAimAngle(), desired)) < 14f) break;
+                    yield return null;
+                }
+                if (firstEnemy && firstEnemy.activeInHierarchy && !mission.IsResolved)
+                {
+                    CampaignJourneyPopup.Show(mission.Profile, "intro-fire", target: firstEnemy.transform);
+                    while (CampaignJourneyPopup.IsOpen) yield return null;
+                    deadline = Time.time + 4f;
+                    while (firstEnemy && firstEnemy.activeInHierarchy && !mission.IsResolved && Time.time < deadline)
+                        yield return null;
+                }
+                if (firstHealth) firstHealth.PracticeTarget = false;
+            }
 
             // Repeat the original three delivery beats, with the same cadence and no repeated lessons.
             for (int stage = 0; stage < Stages && !mission.IsResolved; stage++)

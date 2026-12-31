@@ -28,6 +28,7 @@ namespace TINS.Campaign
         public Icons icones;
         public Art[] habilidades;
         public Clips clips;
+        public MissionUpgradeFlight.Timing transferencia;
 #pragma warning restore CS0649
 
         internal const string Path = "FurnaceCards/";
@@ -47,7 +48,7 @@ namespace TINS.Campaign
         private FurnaceCardLayout layout;
         private FurnaceCardLayout.Clip clip;
         private RawImage frame, icon;
-        private Texture2D normal, hover, exit, chosen, discard, revealIcon, hoverIcon, chosenIcon;
+        private Texture2D fold, normal, hover, exit, chosen, discard, revealIcon, hoverIcon, chosenIcon;
         private RectTransform copy;
         private TMP_Text title, effect, shortcut;
         private double started;
@@ -66,7 +67,7 @@ namespace TINS.Campaign
         }
 
         internal static FurnaceUpgradeCard Create(Transform parent, int index, string id,
-            string name, string bonus, Sprite fallback, Action<FurnaceUpgradeCard> onPoint)
+            string name, string bonus, Action<FurnaceUpgradeCard> onPoint)
         {
             var model = FurnaceCardLayout.Current;
             var hit = Layer(parent, id, Color.clear);
@@ -79,15 +80,16 @@ namespace TINS.Campaign
             card.Button.transition = Selectable.Transition.None;
             card.Button.interactable = false;
             card.layout = model;
-            card.SetArt(id, name, bonus, fallback);
+            card.SetArt(id, name, bonus);
             return card;
         }
 
-        private void SetArt(string id, string name, string bonus, Sprite fallback)
+        private void SetArt(string id, string name, string bonus)
         {
             var art = Array.Find(layout.habilidades, item => item.id == id);
             string landscape = FurnaceCardLayout.Path + "Cartas/" + (art?.cenario ?? "cristal") + "/";
             string symbol = FurnaceCardLayout.Path + "Icones/" + id + "/";
+            fold = Resources.Load<Texture2D>(landscape + "recolher");
             normal = Resources.Load<Texture2D>(landscape + "entrada");
             hover = Resources.Load<Texture2D>(landscape + "hover");
             exit = Resources.Load<Texture2D>(landscape + "retorno");
@@ -105,17 +107,26 @@ namespace TINS.Campaign
             var sprite = layout.icones;
             icon = Picture(copy, "Icon", sprite.x + (sprite.celula[0] - size[0]) * .5f,
                 -sprite.yRelativo - sprite.celula[1] * .5f, sprite.celula[0], sprite.celula[1]);
-            // A new skill can still use its catalog icon until it has a dedicated sheet.
-            if (!revealIcon && fallback)
-            {
-                var still = Layer(icon.transform, "Skill", Color.white);
-                still.sprite = fallback;
-                still.preserveAspect = true;
-            }
             title = Label(copy, "Name", name, 0, -102, 154, 30, 16, Color.white);
             effect = Label(copy, "Bonus", bonus, 0, -143, 154, 43, 16, Mint);
             shortcut = Label(copy, "Key", "", 0, -183, 25, 17, 16, Color.white);
             shortcut.spriteAsset = CampaignControls.Icons;
+        }
+
+        internal Vector3 IconCenter => icon.rectTransform.position;
+
+        internal void Fold(int index, MissionUpgradeFlight.Strip strip)
+        {
+            if (index >= strip.quadros)
+            {
+                frame.gameObject.SetActive(false);
+                return;
+            }
+            frame.texture = fold;
+            frame.uvRect = Cell(index, strip.quadros);
+            icon.gameObject.SetActive(false);
+            title.gameObject.SetActive(index <= strip.ultimoFrameTexto);
+            effect.gameObject.SetActive(index <= strip.ultimoFrameTexto);
         }
 
         internal void Begin(double time)
@@ -185,7 +196,7 @@ namespace TINS.Campaign
             shortcut.color = gold ? new Color32(48,20,42,255) : new Color32(244,234,255,255);
         }
 
-        private static Rect Cell(int frame, int length) => new((float)frame / length, 0, 1f / length, 1);
+        internal static Rect Cell(int frame, int length) => new((float)frame / length, 0, 1f / length, 1);
 
         internal static readonly Color32 Mint = new(132,255,230,255);
         internal static TMP_Text Label(Transform parent, string name, string value, float x, float y,

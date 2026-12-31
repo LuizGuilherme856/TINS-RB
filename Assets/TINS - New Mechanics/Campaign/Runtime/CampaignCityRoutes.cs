@@ -118,6 +118,48 @@ namespace TINS.Campaign
 
         internal bool CanSpawn(Vector2 point) => next[Cell(point)] >= 0;
 
+        // Work back from a reachable landing cell along the existing collision map.
+        // The two exploration nodes approach the same furnace from opposite sides.
+        internal void TraceTrail(Vector2 core, Vector2 landing, Vector2[] stops)
+        {
+            int cell = Cell(core);
+            float best = float.PositiveInfinity;
+            for (int i = 0; i < next.Length; i++)
+            {
+                if (next[i] < 0) continue;
+                Vector2 point = Position(i);
+                float score = (point - landing).sqrMagnitude;
+                if (score >= best || (point - core).sqrMagnitude > 19f * 19f) continue;
+                best = score;
+                cell = i;
+            }
+
+            var path = new System.Collections.Generic.List<Vector2> { Position(cell) };
+            float distance = 0;
+            while (next[cell] != cell)
+            {
+                cell = next[cell];
+                Vector2 point = Position(cell);
+                distance += Vector2.Distance(path[path.Count - 1], point);
+                path.Add(point);
+            }
+
+            // Drop any long detour at the beginning so dim light pools still overlap.
+            float step = Mathf.Min(4.25f, distance / stops.Length);
+            float remaining = 0;
+            int j = path.Count - 1;
+            for (int i = stops.Length - 1; i >= 0; i--)
+            {
+                remaining += step;
+                while (j > 0 && remaining > 0)
+                {
+                    remaining -= Vector2.Distance(path[j], path[j - 1]);
+                    j--;
+                }
+                stops[i] = path[j];
+            }
+        }
+
         internal static Vector2 Direction(Vector2 from, Transform target)
         {
             Vector2 direct = (Vector2)target.position - from;

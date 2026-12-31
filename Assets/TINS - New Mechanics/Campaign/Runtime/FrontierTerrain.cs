@@ -331,7 +331,7 @@ namespace TINS.Campaign
 
         private void Current(Rigidbody2D body, float width, Vector2 origin, float dt)
         {
-            if (!body || !body.simulated) return;
+            if (!body || !body.simulated || body.bodyType != RigidbodyType2D.Dynamic) return;
             Vector2 d = body.position - origin;
             float x = Vector2.Dot(d, axis);
             if (d.sqrMagnitude < 12 || Mathf.Abs(Vector2.Dot(d, across) - Channel(x)) > width) return;

@@ -280,6 +280,7 @@ namespace TINS.Campaign
                 mapHint.text = !profile.IntroVictoryClaimed && firstAvailable != null ? CampaignText.Format("planet.navigation.first.light", firstAvailable.displayName)
                     : CampaignEdition.Demo && purifiedCount == playableCount ? CampaignText.Get("planet.navigation.demo.complete.thank.you.for.playing")
                     : availableCount > 1 ? CampaignText.Format("planet.navigation.routes.open.choose.a.mission", availableCount)
+                    : firstAvailable != null && !profile.ClearedOrbit(firstAvailable) ? CampaignText.Format("orbit.required", firstAvailable.displayName)
                     : firstAvailable != null ? CampaignText.Format("planet.navigation.route.open.to", firstAvailable.displayName)
                     : CampaignText.Get("planet.navigation.no.routes.available");
             bool solar=allPurified && !CampaignEdition.Demo && !profile.logbook.sunFreed;
@@ -303,7 +304,7 @@ namespace TINS.Campaign
                 if (mapHint) mapHint.text = CampaignText.Format("planet.navigation.is.not.available.in.the.demo", planet.displayName);
                 return;
             }
-            if (PendingRoute(index)) return;
+            if (PendingRoute(index) || (routeChart && routeChart.NodoaRecoilPlaying)) return;
             if (!profile.IsUnlocked(catalog, index))
             {
                 CampaignAudio.Request(CampaignCue.Error);
@@ -314,7 +315,7 @@ namespace TINS.Campaign
                         : CampaignText.Get("planet.navigation.route.locked");
                 return;
             }
-            if (!profile.IntroVictoryClaimed && index == 0)
+            if (!profile.ClearedOrbit(planet) || (!profile.IntroVictoryClaimed && index == 0))
             {
                 CampaignAudio.Request(CampaignCue.Forward);
                 launch(index);
@@ -326,6 +327,14 @@ namespace TINS.Campaign
             ClearRouteEffect();
             CampaignAudio.Request(CampaignCue.Forward);
             CampaignInterface.SwitchPanel(() => OpenDetails(marker, index, planet));
+        }
+
+        internal void RevealOrbit(int index, int reward)
+        {
+            selected = campaignOrder[index];
+            ShowOverview(true);
+            if (selected) Select(selected.Button);
+            if (mapHint) mapHint.text = CampaignText.Format("orbit.cleared", catalog.planets[index].displayName, reward);
         }
 
         internal void OpenSurface(int index)

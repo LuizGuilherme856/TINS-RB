@@ -24,13 +24,14 @@ namespace TINS.Campaign
         internal static readonly SurfaceNode[] Map = {
             new("Pouso",Contract.Defense,0,1),
             new("Minas",Contract.Expedition,1,2),
-            new("Sinal perdido",Contract.Rescue,1,2),
+            new("Refúgio",Contract.Defense,1,2),
             new("Distrito norte",Contract.Network,2,3),
             new("Lago",Contract.Expedition,4,3),
             new("Travessia",Contract.Escort,2,3),
-            new("Última luz",Contract.LastLight,4,4),
-            new("Ninhos",Contract.Purify,1,3),
-            new("Coração",Contract.Confrontation,8|16,5)
+            new("Linha de defesa",Contract.Network,4,4),
+            new("Comboio",Contract.Escort,1,3),
+            new("Coração",Contract.Confrontation,8|16,5),
+            new("Berço da entidade",Contract.Sacrifice,1,3)
         };
         internal const int Boss = 8;
         internal static int Count(string id) => id switch { "nivora" => 2, "marevia" => 3, "varkora" => 5, _ => 4 };
@@ -48,12 +49,10 @@ namespace TINS.Campaign
         };
         internal static string Goal(Contract k) => k switch
         {
-            Contract.Network => "Conecte e abasteça todas as Fornalhas.",
-            Contract.LastLight => "Mantenha a luz acesa até o resgate.",
+            Contract.Network => "Abasteça as sobreviventes. Salve todas para ganhar +25%.",
+            Contract.Sacrifice => "Intercepte a horda e destrua o coração antes do nascimento.",
             Contract.Escort => "Leve a Fornalha até o fim da rota.",
-            Contract.Purify => "Destrua os três ninhos com o Flash ou interaja de perto.",
-            Contract.Expedition => "Encontre dois depósitos e volte à base para extrair.",
-            Contract.Rescue => "Localize o gato, ganhe sua confiança e volte à base.",
+            Contract.Expedition => "Proteja a mochila do gato e acenda as tochas até a Fornalha.",
             Contract.Confrontation => "Alimente a Fornalha e derrote o chefe.",
             _ => "Defenda a Fornalha e amplie a luz com almas."
         };
@@ -70,18 +69,26 @@ namespace TINS.Campaign
                 return data.surfaceNodes;
             // Legacy campaigns keep access to their reached stage.
             int n = data.missionsCompleted;
+            // Legacy purification covered only the original nine nodes.
             return IsPurified(p) ? 511 : n >= 3 ? 7 | 8 | 16 : n == 2 ? 3 : n == 1 ? 1 : 0;
         }
-        internal bool ClearedOrbit(CampaignPlanet p) => !SurfaceNode.UsesMap(p.id) ||
+        // Only Kepler has a ship battle. Planet prerequisites are still checked by IsUnlocked.
+        internal bool ClearedOrbit(CampaignPlanet p) => p.id != "nivora" ||
             MissionsOn(p.id) > 0 || FindPlanet(p.id, false)?.orbitClear == true;
         internal bool ClearOrbit(string id)
         {
             var record = FindPlanet(id, true);
             bool was = record.orbitClear;
+            int previousStage = record.nodoaPreviousStage, order = record.nodoaRecoilOrder;
+            bool pending = record.nodoaRecoilPending;
+            if (!was) QueueRecoil(record, 0);
             record.orbitClear = true;
             if (Save())
                 return true;
             record.orbitClear = was;
+            record.nodoaPreviousStage = previousStage;
+            record.nodoaRecoilOrder = order;
+            record.nodoaRecoilPending = pending;
             return false;
         }
         internal void CompleteRoute(CampaignPlanet p, int node)
@@ -112,6 +119,23 @@ namespace TINS.Campaign
             if (!wasPurified && IsPurified(p)) MarkNodoaRecoil(p, record, previous);
             AddResource(p.rewardResourceId, p.rewardPerMission);
         }
+        internal CampaignPlanetProgress TrailCat()
+        {
+            // Prefer the companion selected on the ship. Never borrow a cat on duty.
+            CampaignPlanetProgress free = null;
+            foreach (var cat in planetProgress)
+            {
+                if (cat == null || !cat.rescued || cat.away || cat.recovery > 0 || cat.post != 0) continue;
+                if (cat.accompany) return cat;
+                free ??= cat;
+            }
+            return free;
+        }
+
+        internal string TrailRequirement => planetProgress.Any(c => c != null && c.rescued)
+            ? "É preciso ter um gato livre. Verifique o Abrigo e as expedições."
+            : "Faça amizade com o gato na defesa do setor 03 e vença a missão.";
+
         internal bool HasCat(string id) => FindPlanet(id, false)?.rescued == true;
         internal int AttemptCount => logbook.missions.Sum(r => r.attempts);
     }
@@ -125,12 +149,7 @@ namespace TINS.Campaign
             if (!profile.ClearedOrbit(p))
             {
                 requestedOrbit = p.id;
-                var alert = CampaignPanel.Open("Aproximação interrompida");
-                if (!alert)
-                    return;
-                alert.Label("Tentáculos bloqueiam a rota até " + p.displayName + ".\nVá ao canhão à direita do quadro e use " + CampaignControls.Prompt("Interact", CampaignControls.DeviceType) + ".", 30, 23, 110);
-                alert.Choice("Ir à nave", -73, () => { alert.Close(); ClosePanels(); }, primary: true);
-                alert.Choice("Voltar", -142, alert.Close);
+                OpenCannon();
                 return;
             }
             if (planetNavigation)
@@ -171,8 +190,8 @@ namespace TINS.Campaign
                 }
             }
             var spots = new Vector2[]{new(-467,10),new(-260,119),new(-260,-95),new(-53,119),new(-53,-95),
-                new(-260,205),new(-260,-180),new(-260,10),new(155,10)};
-            var paths = new[] { (0, 1), (0, 2), (1, 3), (2, 4), (1, 5), (2, 6), (0, 7), (3, 8), (4, 8) };
+                new(-260,205),new(-260,-180),new(-260,10),new(155,10),new(-467,119)};
+            var paths = new[] { (0, 1), (0, 2), (1, 3), (2, 4), (1, 5), (2, 6), (0, 7), (3, 8), (4, 8), (0, 9) };
             if (p.id == "velaria")
             {
                 spots = new[] { new Vector2(-457, 0), new Vector2(-255, 0), new Vector2(-53, 0), new Vector2(149, 0) };
@@ -191,10 +210,11 @@ namespace TINS.Campaign
             var choices = new TMP_Text[spots.Length];
             bool city = p.id == "velaria";
             int progress = profile.MissionsOn(p.id);
-            bool Ready(int i) => city ? i <= progress : SurfaceNode.Open(mask, i);
+            bool Ready(int i) => city ? i <= progress : SurfaceNode.Open(mask, i) &&
+                (SurfaceNode.Map[i].Kind != Contract.Expedition || profile.TrailCat() != null);
             bool Done(int i) => city ? i < progress : (mask & (1 << i)) != 0;
-            string Name(int i) => SurfaceMissionMap.Mode(city || i == 2 && profile.HasCat(p.id) ? Contract.Defense : SurfaceNode.Map[i].Kind) + " · " + (i + 1);
-            Contract Kind(int i) => city || i == 2 && profile.HasCat(p.id) ? Contract.Defense : SurfaceNode.Map[i].Kind;
+            string Name(int i) => SurfaceMissionMap.Mode(city ? Contract.Defense : SurfaceNode.Map[i].Kind) + " · " + (i + 1);
+            Contract Kind(int i) => city ? Contract.Defense : SurfaceNode.Map[i].Kind;
             TMP_Text launch = null;
             var skulls = new Image[5];
             for (int i = 0; i < spots.Length; i++)
@@ -210,11 +230,8 @@ namespace TINS.Campaign
                 icon.sprite = Kind(i) switch
                 {
                     Contract.Expedition => T.jewel,
-                    Contract.Rescue => T.heart,
-                    Contract.Confrontation => Skull(),
+                    Contract.Confrontation or Contract.Sacrifice => Skull(),
                     Contract.Escort => T.arrowLarge,
-                    Contract.Purify => T.crosshairs,
-                    Contract.LastLight => T.hourglassBusy,
                     Contract.Network => T.moveAll,
                     _ => T.crest
                 };
@@ -247,7 +264,7 @@ namespace TINS.Campaign
                     {
                         Contract.Network => "Defesa x" + SurfaceNode.Count(p.id),
                         Contract.Confrontation => "Chefe",
-                        Contract.Rescue => "Resgate",
+                        Contract.Sacrifice => "Sacrifício",
                         Contract.Defense when !city => "Defesa",
                         Contract.Expedition => "Exploração",
                         _ => Name(j)
@@ -258,13 +275,13 @@ namespace TINS.Campaign
                 for (int j = 0; j < 5; j++)
                     skulls[j].color = j < difficulty ? T.gold : T.muted;
                 var kind = Kind(id);
-                string prior = city ? Name(id - 1) : id == 8 ? Name(3) + " ou " + Name(4) : "";
+                string prior = city ? Name(Mathf.Max(0, id - 1)) : id == 8 ? Name(3) + " ou " + Name(4) : "";
                 if (!city && id != 8)
                 for (int j = 0; j < spots.Length; j++)
                 if ((SurfaceNode.Map[id].Requirement & (1 << j)) != 0)
                     prior = Name(j);
-                info.text = Name(id) + "\n" + (Done(id) ? "Concluída" : Ready(id) ? "Disponível" : "Bloqueada") + "\n" + (Ready(id) ? SurfaceNode.Goal(kind) : "Conclua " + prior + " primeiro.") + "\n\n" +
-                    (kind == Contract.Rescue ? "Novo tripulante" : CampaignCatalog.Amount("almas", p.victorySouls) + "   " + CampaignCatalog.Amount(p.rewardResourceId, p.rewardPerMission));
+                info.text = Name(id) + "\n" + (Done(id) ? "Concluída" : Ready(id) ? "Disponível" : "Bloqueada") + "\n" + (Ready(id) ? SurfaceNode.Goal(kind) : kind == Contract.Expedition && SurfaceNode.Open(mask, id) ? profile.TrailRequirement : "Conclua " + prior + " primeiro.") + "\n\n" +
+                    (!city && id == 2 && !profile.HasCat(p.id) ? "Gato disponível na defesa" : CampaignCatalog.Amount("almas", p.victorySouls) + "   " + CampaignCatalog.Amount(p.rewardResourceId, p.rewardPerMission));
                 challenges.text = Ready(id) ? SideGoals.Preview(profile, p, kind, id) : "";
                 launch.GetComponentInParent<Button>().interactable = Ready(id);
                 view.RefreshNavigation();

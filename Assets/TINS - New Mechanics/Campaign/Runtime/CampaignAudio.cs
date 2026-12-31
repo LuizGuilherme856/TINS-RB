@@ -110,6 +110,12 @@ namespace TINS.Campaign
             if (audio && audio.catalog.flightSound) audio.mission.PlayOneShot(audio.catalog.flightSound, .5f);
         }
 
+        internal static void PlayHeart(AudioClip clip, float volume)
+        {
+            var audio = Instance;
+            if (audio && clip) audio.mission.PlayOneShot(clip, volume);
+        }
+
         internal static void TowerHealed()
         {
             var audio = Instance;

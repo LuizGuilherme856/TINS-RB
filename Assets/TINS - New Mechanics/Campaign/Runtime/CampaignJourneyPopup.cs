@@ -62,7 +62,7 @@ namespace TINS.Campaign
         public static bool Show(CampaignProfile profile, string key, Action onClosed = null, Transform target = null, bool belowTarget = false, Func<Vector3> targetPoint = null)
         {
             if (CampaignMissionRuntime.Active && !CampaignMissionRuntime.Active.IsIntroMission &&
-                Time.time < nextMissionLesson) return false;
+                key != CampaignFlashPractice.StunHint && Time.time < nextMissionLesson) return false;
             if (profile == null || profile.HasJourneyHint(key) || IsOpen || CampaignMissionVignette.IsLoading)
                 return false;
 
@@ -174,7 +174,8 @@ namespace TINS.Campaign
         private void RefreshPrompt()
         {
             var device = player != null ? player.CurrentPromptDevice : InputPromptDeviceType.KeyboardMouse;
-            string message = CampaignText.Get("journey." + hintKey);
+            string message = CampaignText.Get("journey." + hintKey +
+                (hintKey.StartsWith("orbit-") && device != InputPromptDeviceType.KeyboardMouse ? ".pad" : ""));
             string Show(string action)
             {
                 string value = CampaignControls.Prompt(action, device);
@@ -187,10 +188,10 @@ namespace TINS.Campaign
                 .Replace("{DASH_BUTTON}", Show("Dash"))
                 .Replace("{MELEE_BUTTON}", Show("Flash"))
                 .Replace("{TIMING_KEY}", Show("Interact"));
-            // Continue is the UI submit button, independent of the gameplay interaction binding.
+            // Reserve the menu button for lessons so repeated interactions cannot dismiss them.
             advance.text = device == InputPromptDeviceType.KeyboardMouse
                 ? CampaignText.Get("journey.popup.space.continue")
-                : CampaignControls.Display("<Gamepad>/buttonSouth", device) + CampaignText.Get("journey.popup.continue");
+                : CampaignControls.Display("<Gamepad>/start", device) + CampaignText.Get("journey.popup.continue");
             EventSystem.current?.SetSelectedGameObject(gameObject);
         }
 
@@ -233,8 +234,7 @@ namespace TINS.Campaign
             Time.timeScale = 0f;
             PositionArrow();
             if (Keyboard.current?.spaceKey.wasPressedThisFrame == true ||
-                (player && player.CurrentPromptDevice != InputPromptDeviceType.KeyboardMouse &&
-                 Gamepad.current?.buttonSouth.wasPressedThisFrame == true))
+                Gamepad.current?.startButton.wasPressedThisFrame == true)
                 Dismiss();
         }
 

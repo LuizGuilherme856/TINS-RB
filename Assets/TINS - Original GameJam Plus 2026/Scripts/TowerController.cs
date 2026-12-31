@@ -96,7 +96,10 @@ public class TowerController : MonoBehaviour
         if (currentLife <= 0 || timeSinceLastHit <= immunityAfterDamage) return false;
 
         timeSinceLastHit = 0f;
+        var mission = CampaignMissionRuntime.Active;
+        if (mission && mission.AbsorbUpgradeHit(this, Mathf.Max(1, damage))) return false;
         currentLife = Mathf.Max(0, currentLife - Mathf.Max(1, damage));
+        if (mission) mission.UpgradeRetaliation(this);
         Damaged?.Invoke();
         if (purificationLightDamageFeedback == null)
             CachePurificationLightFeedback();

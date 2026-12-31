@@ -205,7 +205,7 @@ public class GunManager : MonoBehaviour
             float angle = playerInput.GetAimAngle();
             aim.ApplyAngle(angle);
             shootingHandler.InstantiateShot(firePoint.position, angle, Ammo.Rounds);
-            if(infiniteReserveAmmo)CampaignMissionRuntime.Active?.RegisterShot();
+            if(infiniteReserveAmmo)CampaignMissionRuntime.Active?.RegisterShot(this);
 
             //Consume ammunition only when this weapon manager is not using infinite ammo.
             if (!freeShot)

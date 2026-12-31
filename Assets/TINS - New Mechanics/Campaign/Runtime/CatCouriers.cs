@@ -17,12 +17,12 @@ namespace TINS.Campaign
         private readonly BlueCrystalInventory inventory;
         private float nextSearch;
 
-        internal CatCouriers(CampaignProfile profile, BlueCrystalInventory inventory)
+        internal CatCouriers(CampaignProfile profile, BlueCrystalInventory inventory, CampaignPlanetProgress guide)
         {
             this.inventory = inventory;
             foreach (var item in profile.planetProgress)
             {
-                if (item == null || !item.rescued || !item.accompany || item.away || item.post!=0 || item.recovery>0) continue;
+                if (item == null || item == guide || !item.rescued || !item.accompany || item.away || item.post!=0 || item.recovery>0) continue;
                 var cat = new CampaignCat(Heel(crew.Count), null, null, item.catCoat);
                 cat.Transform.name = "Courier · " + item.catName;
                 crew.Add(new Companion { cat = cat, agility=profile.Trait(item,2)*.4f });

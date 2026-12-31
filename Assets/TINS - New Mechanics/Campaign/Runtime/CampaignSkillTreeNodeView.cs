@@ -188,7 +188,7 @@ namespace TINS.Campaign
         {
             if (playingUnlock) return;
             float delta = Time.unscaledDeltaTime;
-            reveal = Mathf.MoveTowards(reveal, 1f, delta * 4f);
+            reveal = Mathf.MoveTowards(reveal, 1f, delta / .50f);
             pulse = Mathf.MoveTowards(pulse, 0f, delta * .9f);
             if (canvasGroup != null && canvasGroup.alpha != reveal) canvasGroup.alpha = reveal;
             if (art == null) return;

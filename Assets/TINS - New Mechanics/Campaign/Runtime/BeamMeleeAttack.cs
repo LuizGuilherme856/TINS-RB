@@ -182,7 +182,8 @@ public sealed class BeamMeleeAttack : MonoBehaviour
         Vector3 origin = beamOrigin.position;
         Vector2 direction;
 
-        if (playerInput != null && (playerInput.UsesSeatInput || playerInput.isUsingController))
+        if (playerInput != null && (playerInput.UsesSeatInput || playerInput.isUsingController ||
+            (CampaignAccess.AutoAim && CampaignCombatRules.IsCampaignMission)))
         {
             float angle = playerInput.GetAimAngle() * Mathf.Deg2Rad;
             direction = new Vector2(Mathf.Cos(angle), Mathf.Sin(angle));
@@ -258,7 +259,7 @@ public sealed class BeamMeleeAttack : MonoBehaviour
             // Flash concussion is guaranteed on a cone hit, including against status-immune enemies.
             if (!centerInCone && !colliderInCone) continue;
             var mission=CampaignMissionRuntime.Active;
-            if(!beam.supernova && mission && mission.Has(CampaignSkillEffectType.Supernova))
+            if(!beam.supernova && mission && mission.HasUpgrade(MissionUpgradeEffect.Supernova))
             {
                 beam.supernova=true;
                 mission.FlashBurst(enemy.transform.position, false);

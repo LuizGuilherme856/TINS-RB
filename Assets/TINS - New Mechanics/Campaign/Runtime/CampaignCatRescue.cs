@@ -35,7 +35,7 @@ namespace TINS.Campaign
         internal int Attempts {get;private set;}
         internal bool Befriended { get; private set; }
 
-        internal CampaignCatRescue(CampaignMissionRuntime mission, TMP_Text hud, SkillCheckBar timing, string coat, bool search = false)
+        internal CampaignCatRescue(CampaignMissionRuntime mission, TMP_Text hud, SkillCheckBar timing, string coat)
         {
             Coat = coat;
             this.mission = mission;
@@ -47,13 +47,12 @@ namespace TINS.Campaign
                 useTriggers = true, useLayerMask = true,
                 layerMask = LayerMask.GetMask("Enemy/DefaultEnemy", "GhostEnemy", "Enemy/CantTouchEnemies")
             };
-            this.search = search;
-            float phase = search ? Random.Range(0f, 2f * Mathf.PI) : 0;
+            float phase = Random.Range(0f, 2f * Mathf.PI);
             Vector2 start = Core;
             for (int i = 0; i < 16; i++)
             {
                 float angle = phase + i * Mathf.PI / 8f;
-                Vector2 point = Core + new Vector2(Mathf.Cos(angle), Mathf.Sin(angle)) * (search ? 13f : 6f);
+                Vector2 point = Core + new Vector2(Mathf.Cos(angle), Mathf.Sin(angle)) * 6f;
                 if (Walkable(point) && Vector2.Distance(point, Player) > 4f)
                 {
                     start = point;
@@ -64,9 +63,8 @@ namespace TINS.Campaign
             timing.ResultResolved += OnResult;
         }
 
-        private readonly bool search;
         private bool Walkable(Vector2 point) =>
-            (search ? Vector2.Distance(point, Core) < 18f : Vector2.Distance(point, Core) < Mathf.Min(8f, mission.EnemySpawnBoundary - .8f)) &&
+            Vector2.Distance(point, Core) < Mathf.Min(8f, mission.EnemySpawnBoundary - .8f) &&
             (mission.CityRoutes == null || mission.CityRoutes.CanSpawn(point));
 
         // Stay in the reachable streets around the tower. Pick a side when a direct escape is blocked.
@@ -85,7 +83,7 @@ namespace TINS.Campaign
                 }
                 Vector2 preferred = away.sqrMagnitude > .001f
                     ? away.normalized
-                    : (Vector2.Perpendicular(inward.normalized) + inward.normalized * (inward.magnitude - (search ? 13f : 4.8f))).normalized;
+                    : (Vector2.Perpendicular(inward.normalized) + inward.normalized * (inward.magnitude - 4.8f)).normalized;
                 flight = Vector2.zero;
                 float best = float.NegativeInfinity;
                 for (int i = 0; i < 12; i++)
@@ -95,7 +93,7 @@ namespace TINS.Campaign
                     Vector2 next = cat.Position + candidate * .8f;
                     if (!Walkable(next)) continue;
                     float score = Vector2.Dot(candidate, preferred);
-                    if (Vector2.Distance(Core, next) < (search ? 9f : 2f)) score -= 2f;
+                    if (Vector2.Distance(Core, next) < 2f) score -= 2f;
                     if (score <= best) continue;
                     best = score;
                     flight = candidate;

@@ -27,7 +27,6 @@ namespace TINS.Campaign
         private int previousValue = -1;
         private string previousBossName;
         private Vector2Int previousDirection;
-        private bool previousFinalWave;
         private bool previousCountdown;
         private string bossFormat;
         private string waveFormat;
@@ -94,6 +93,15 @@ namespace TINS.Campaign
             status.textWrappingMode = TextWrappingModes.NoWrap;
             status.rectTransform.anchoredPosition += Vector2.down*26f;
             UIChrome.Shadow(status);
+            if (mission.Heart)
+            {
+                // Keep the storm and extraction notices. The heart owns both progress bars.
+                if (frame) frame.enabled = false;
+                fill.enabled = false;
+                cursor.gameObject.SetActive(false);
+                status.text = string.Empty;
+                return;
+            }
             // The diamond separates delivered souls from the projected end of the same solid fill.
             preview = CreateSpan("Carried Souls Preview", new Color32(48, 30, 70, 255));
             preview.rectTransform.SetSiblingIndex(fill.rectTransform.GetSiblingIndex() + 1);
@@ -139,6 +147,17 @@ namespace TINS.Campaign
 
         private void Draw()
         {
+            if (mission.Heart && !mission.IsResolved)
+            {
+                WarnOfStorm();
+                return;
+            }
+            if (!mission.Heart) DrawProgress();
+            DrawNotices();
+        }
+
+        private void DrawProgress()
+        {
             displayedProgress = TweenProgress(ProgressAt(mission.EnemyPressureRadius));
             float progress = displayedProgress;
             float projected = ProgressAt(mission.ProjectedPurificationRadius);
@@ -153,15 +172,19 @@ namespace TINS.Campaign
                 cursor.anchorMin = new Vector2(progress, cursor.anchorMin.y);
                 cursor.anchorMax = new Vector2(progress, cursor.anchorMax.y);
             }
+        }
 
+        private void DrawNotices()
+        {
             bool incomingElite = spawner && spawner.IsEliteWaveAnnounced;
-            if (incomingElite && !mission.IsResolved)
+            bool incomingBoss = spawner && spawner.IsBossWaveAnnounced;
+            if ((incomingElite || incomingBoss) && !mission.IsResolved)
             {
                 eliteBanner ??= new EliteWaveBanner();
-                eliteBanner.Warn(status.canvas, spawner.WaveDirection, spawner.IsSurroundWaveAnnounced);
+                eliteBanner.Warn(status.canvas, spawner.WaveDirection, spawner.IsSurroundWaveAnnounced, incomingBoss);
             }
             // Keep pointing through the gap between spawning in darkness and entering the light.
-            eliteBanner?.Pulse(!mission.IsResolved && (incomingElite || mission.BossIntroduction.WaitingForElite));
+            eliteBanner?.Pulse(!mission.IsResolved && (incomingElite || incomingBoss || mission.BossIntroduction.WaitingForElite || mission.BossIntroduction.WaitingForBoss));
 
             string format = string.Empty;
             int value = 0;
@@ -176,7 +199,8 @@ namespace TINS.Campaign
                     format = offset.y > 0f ? CampaignText.Get("mission.timeline.extraction.north.m") : CampaignText.Get("mission.timeline.extraction.south.m");
                 value = Mathf.CeilToInt(offset.magnitude);
             }
-            else if (spawner != null && !string.IsNullOrEmpty(spawner.ActiveBossName) &&
+            else if (!incomingBoss && !mission.BossIntroduction.WaitingForBoss &&
+                spawner != null && !string.IsNullOrEmpty(spawner.ActiveBossName) &&
                 spawner.ActiveBossName != CrawlerIntroduction.EnemyId)
             {
                 string bossName = mission && mission.Task?.Kind==Contract.Confrontation
@@ -188,30 +212,27 @@ namespace TINS.Campaign
                 }
                 format = bossFormat;
             }
-            else if (!incomingElite && spawner != null && spawner.ActiveBossName != CrawlerIntroduction.EnemyId && spawner.WaveDirection != Vector2Int.zero)
+            else if (!incomingElite && !incomingBoss && spawner != null && spawner.ActiveBossName != CrawlerIntroduction.EnemyId && spawner.WaveDirection != Vector2Int.zero)
             {
                 Vector2Int direction = spawner.WaveDirection;
                 value = Mathf.CeilToInt(spawner.WaveWarningRemaining - 0.001f);
-                bool finalWave = spawner.IsBossWaveAnnounced;
                 bool countdown = value > 0;
-                if (previousDirection != direction || previousFinalWave != finalWave || previousCountdown != countdown)
+                if (previousDirection != direction || previousCountdown != countdown)
                 {
                     previousDirection = direction;
-                    previousFinalWave = finalWave;
                     previousCountdown = countdown;
                     string side = spawner.IsSurroundWaveAnnounced ? CampaignText.Get("mission.timeline.surrounded") : direction.y > 0 ? CampaignText.Get("mission.timeline.north") : direction.y < 0 ? CampaignText.Get("mission.timeline.south") : direction.x > 0 ? CampaignText.Get("mission.timeline.east") : CampaignText.Get("mission.timeline.west");
-                    string wave = finalWave ? CampaignText.Get("mission.timeline.final.wave") : CampaignText.Get("mission.timeline.wave");
+                    string wave = CampaignText.Get("mission.timeline.wave");
                     waveFormat = countdown ? $"{wave}  ·  {side}  {{0}} s" : $"{wave}  ·  {side}";
                 }
                 format = waveFormat;
             }
-            bool imminent = spawner != null && spawner.IsBossWaveAnnounced;
             WarnOfStorm();
             if (value != previousValue || format != previousFormat)
             {
                 previousFormat = format;
                 previousValue = value;
-                status.fontSizeMax = imminent ? 40 : spawner != null && !string.IsNullOrEmpty(spawner.ActiveBossName) ? 34 : 28;
+                status.fontSizeMax = spawner != null && !string.IsNullOrEmpty(spawner.ActiveBossName) ? 34 : 28;
                 status.fontSize = status.fontSizeMax;
                 status.SetText(format, value);
                 statusPlate = UIChrome.Backplate(status, statusPlate);

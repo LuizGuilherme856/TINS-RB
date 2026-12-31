@@ -1,0 +1,63 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a141cc6d717259b8b354e6508c21741e, type: 3}
+  m_Name: MissionUpgrades
+  m_EditorClassIdentifier:
+  entries:
+  - id: bonus.ricochet
+    effect: 0
+    target: 0
+    requiresFlash: 0
+  - id: bonus.overdrive
+    effect: 1
+    target: 0
+    requiresFlash: 0
+  - id: bonus.supernova
+    effect: 2
+    target: 0
+    requiresFlash: 1
+  - id: bonus.frost
+    effect: 3
+    target: 0
+    requiresFlash: 0
+  - id: bonus.backdraft
+    effect: 4
+    target: 1
+    requiresFlash: 0
+  - id: bonus.razor
+    effect: 5
+    target: 1
+    requiresFlash: 0
+  - id: bonus.ember
+    effect: 6
+    target: 1
+    requiresFlash: 0
+  - id: bonus.reforge
+    effect: 7
+    target: 1
+    requiresFlash: 0
+  - id: bonus.flare
+    effect: 8
+    target: 1
+    requiresFlash: 0
+  - id: bonus.vortex
+    effect: 9
+    target: 1
+    requiresFlash: 0
+  - id: bonus.purge
+    effect: 10
+    target: 1
+    requiresFlash: 0
+  - id: bonus.shield
+    effect: 11
+    target: 1
+    requiresFlash: 0

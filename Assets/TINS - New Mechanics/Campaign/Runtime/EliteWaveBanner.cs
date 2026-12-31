@@ -28,9 +28,12 @@ namespace TINS.Campaign
 
         private Indicator[] indicators;
         private float warningStart;
+        private bool bossWarning;
 
-        internal void Warn(Canvas canvas, Vector2Int direction, bool surround)
+        internal void Warn(Canvas canvas, Vector2Int direction, bool surround, bool boss)
         {
+            if (boss != bossWarning) HideIndicators();
+            bossWarning = boss;
             if (indicators != null) return;
             warningStart = Time.time;
             var root = (RectTransform)canvas.rootCanvas.transform;
@@ -87,6 +90,13 @@ namespace TINS.Campaign
                 var rect = badge.rectTransform;
                 rect.localScale = new Vector3(unit, unit, 1);
                 rect.anchoredPosition = -marker.direction * (inset - Mathf.Round(pulse * 3)) * unit;
+                if (bossWarning)
+                {
+                    rect.localScale *= 1.25f;
+                    badge.color = Color.Lerp(new Color32(176, 93, 255, 230), Color.white, pulse);
+                    marker.near.color = marker.far.color = Color.Lerp(new Color32(148, 49, 246, 230), new Color32(244, 142, 255, 255), pulse);
+                    continue;
+                }
                 badge.color = Color.Lerp(new Color(1, .15f, .2f, .72f), new Color(1, .85f, .76f), pulse);
                 marker.near.color = Color.Lerp(new Color32(207, 17, 51, 210), new Color32(255, 61, 61, 255), pulse);
                 marker.far.color = Color.Lerp(new Color32(255, 27, 52, 140), new Color32(255, 86, 72, 255), pulse);

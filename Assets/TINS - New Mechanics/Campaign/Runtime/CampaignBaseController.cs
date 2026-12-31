@@ -157,7 +157,7 @@ namespace TINS.Campaign
             {
                 enteringShip = false;
                 requestedOrbit = orbit;
-                BeginApproach(catalog.GetPlanet(orbit), orbit == "nivora");
+                BeginApproach(catalog.GetPlanet(orbit));
                 return;
             }
             if (CampaignTravel.ReturnResult != null)
@@ -403,9 +403,9 @@ namespace TINS.Campaign
                 {
                     BaseStationType.Lab => false,
                     BaseStationType.Shelter => cats > 0,
-                    BaseStationType.Cabin => cats >= 2 || profile.voyage != null,
+                    BaseStationType.Cabin => cats >= 1 || profile.voyage != null,
                     BaseStationType.Archive => profile.AttemptCount >= 3,
-                    BaseStationType.Cannon => profile.IsPurified(catalog.GetPlanet("velaria")),
+                    BaseStationType.Cannon => false,
                     BaseStationType.WeaponRack => playerInput && playerInput.TryGetComponent<EnsureStartingPistol>(out var weapons)
                         && weapons.Available(catalog, profile).Count > 1,
                     _ => true
@@ -588,7 +588,9 @@ namespace TINS.Campaign
             CampaignMissionVignette.LoadMission(flightAssets, "velaria", AvenueCoop.Scene, 0, statusLabel.font, OnMissionLoadFailed);
         }
 
-        public void ShowMissionBoard()
+        public void ShowMissionBoard() => OpenMissionBoard(false);
+
+        private void OpenMissionBoard(bool afterOrbit)
         {
             if (crew?.Joined == true)
             {
@@ -597,7 +599,7 @@ namespace TINS.Campaign
                 return;
             }
             if (catalog == null || currentPanel != Panel.None) return;
-            if (profile.AttemptCount >= 2 && profile.souls >= 300 && !profile.HasJourneyHint("spend-souls") &&
+            if (!afterOrbit && profile.AttemptCount >= 2 && profile.souls >= 300 && !profile.HasJourneyHint("spend-souls") &&
                 profile.AffordableUpgrade(catalog.skills) &&
                 CampaignJourneyPopup.Show(profile, "spend-souls")) return;
             currentPanel = Panel.Missions;
@@ -730,6 +732,14 @@ namespace TINS.Campaign
             }
 
             CampaignPlanet planet = catalog.planets[index];
+            if (node >= 0 && SurfaceNode.UsesMap(planet.id) && SurfaceNode.Map[node].Kind == Contract.Expedition &&
+                profile.TrailCat() == null)
+            {
+                CampaignAudio.Request(CampaignCue.Error);
+                statusMessage = profile.TrailRequirement;
+                Refresh();
+                return;
+            }
             string destination = CampaignTravel.ChooseMissionScene(planet.id, profile.lastVelariaScene);
             if (!Application.CanStreamedLevelBeLoaded(destination))
             {

@@ -35,8 +35,8 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 1039728197633
-    m_Localized: Aim and press {MELEE_BUTTON} to stun invaders. Use all your charges
-      to practice a perfect recharge.
+    m_Localized: Aim at the invader and use {MELEE_BUTTON} to stun it with Flash.
+      Then shoot.
     m_Metadata:
       m_Items: []
   - m_Id: 1039728197634
@@ -55,8 +55,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 1039728197637
-    m_Localized: Aim and press {FIRE_BUTTON} to shoot. Press {RELOAD_KEY} to reload
-      before the magazine runs out.
+    m_Localized: Aim at the enemy with the right stick or mouse.
     m_Metadata:
       m_Items: []
   - m_Id: 1039728197638
@@ -72,95 +71,99 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 1832260842001
-    m_Localized: "You can afford an upgrade. Visit the skill tree before boarding or return to the board to leave."
+    m_Localized: You can afford an upgrade. Visit the skill tree before boarding
+      or return to the board to leave.
     m_Metadata:
       m_Items: []
   - m_Id: 1832260842002
-    m_Localized: "Approach the cat, use {INTERACTION_BUTTON} and pass the skill check. Win the mission to bring it aboard."
+    m_Localized: Approach the cat, use {INTERACTION_BUTTON} and pass the skill check.
+      Win the mission to bring it aboard.
     m_Metadata:
       m_Items: []
   - m_Id: 1832260842003
-    m_Localized: "Send a cat on an expedition to gather resources. Check the duration and chance of success. Return here to collect the reward."
+    m_Localized: Send a cat on an expedition to gather resources. Check the duration
+      and chance of success. Return here to collect the reward.
     m_Metadata:
       m_Items: []
   - m_Id: 1832260842004
-    m_Localized: "Fullscreen"
+    m_Localized: Fullscreen
     m_Metadata:
       m_Items: []
   - m_Id: 1832260842005
-    m_Localized: "Windowed"
+    m_Localized: Windowed
     m_Metadata:
       m_Items: []
   - m_Id: 1832260842011
-    m_Localized: "Pistol"
+    m_Localized: Pistol
     m_Metadata:
       m_Items: []
   - m_Id: 1832260842012
-    m_Localized: "Automatic pistol"
+    m_Localized: Automatic pistol
     m_Metadata:
       m_Items: []
   - m_Id: 1832260842013
-    m_Localized: "Revolver"
+    m_Localized: Revolver
     m_Metadata:
       m_Items: []
   - m_Id: 1832260842014
-    m_Localized: "Sawed-off shotgun"
+    m_Localized: Sawed-off shotgun
     m_Metadata:
       m_Items: []
   - m_Id: 1832260842015
-    m_Localized: "Laser pistol"
+    m_Localized: Laser pistol
     m_Metadata:
       m_Items: []
   - m_Id: 1832260842016
-    m_Localized: "Rifle"
+    m_Localized: Rifle
     m_Metadata:
       m_Items: []
   - m_Id: 1832260842017
-    m_Localized: "Battle rifle"
+    m_Localized: Battle rifle
     m_Metadata:
       m_Items: []
   - m_Id: 1832260842101
-    m_Localized: "Take on mission"
+    m_Localized: Take on mission
     m_Metadata:
       m_Items: []
   - m_Id: 1832260842102
-    m_Localized: "Leave on ship"
+    m_Localized: Leave on ship
     m_Metadata:
       m_Items: []
   - m_Id: 1832260842103
-    m_Localized: "On board"
+    m_Localized: On board
     m_Metadata:
       m_Items: []
   - m_Id: 1832260842104
-    m_Localized: "Kills"
+    m_Localized: Kills
     m_Metadata:
       m_Items: []
   - m_Id: 1832260842105
-    m_Localized: "Shots"
+    m_Localized: Shots
     m_Metadata:
       m_Items: []
   - m_Id: 1832260842106
-    m_Localized: "Souls delivered"
+    m_Localized: Souls delivered
     m_Metadata:
       m_Items: []
   - m_Id: 1832260842107
-    m_Localized: "Wins"
+    m_Localized: Wins
     m_Metadata:
       m_Items: []
   - m_Id: 1832260842108
-    m_Localized: "Heal"
+    m_Localized: Heal
     m_Metadata:
       m_Items: []
   - m_Id: 1832260842109
-    m_Localized: "Side objective"
+    m_Localized: Side objective
     m_Metadata:
       m_Items: []
   - m_Id: 1832260842110
-    m_Localized: "Route open"
+    m_Localized: Route open
     m_Metadata:
       m_Items: []
   - m_Id: 1039728197641
-    m_Localized: "Each victory lights one segment. Complete all four missions on this planet to open the route to the next."
+    m_Localized: Each victory lights one segment. Complete all four missions on this
+      planet to open the route to the next.
     m_Metadata:
       m_Items: []
   - m_Id: 1039728197642
@@ -1243,7 +1246,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 1039732392194
-    m_Localized: "Furnace +1 HP / 10"
+    m_Localized: Furnace +1 HP / 10
     m_Metadata:
       m_Items: []
   - m_Id: 1039732392195
@@ -1631,7 +1634,7 @@ MonoBehaviour:
       m_Items:
       - rid: 1316632538644811
   - m_Id: 1039740780544
-    m_Localized: "Furnace +1 HP   {0}/{1}"
+    m_Localized: Furnace +1 HP   {0}/{1}
     m_Metadata:
       m_Items: []
   - m_Id: 1039744974848
@@ -2056,7 +2059,8 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 715257242796034
-    m_Localized: "Restore 1 Furnace HP every 10, 9 or 8 souls by rank. Partial deliveries count."
+    m_Localized: Restore 1 Furnace HP every 10, 9 or 8 souls by rank. Partial deliveries
+      count.
     m_Metadata:
       m_Items: []
   - m_Id: 715257242796035
@@ -2624,7 +2628,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 1379496525643776
-    m_Localized: "Rename"
+    m_Localized: Rename
     m_Metadata:
       m_Items: []
   - m_Id: 1379496525643777
@@ -2632,7 +2636,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 1379496525643778
-    m_Localized: Requires Soul Cats
+    m_Localized: Requires the {0} skill
     m_Metadata:
       m_Items: []
   - m_Id: 1379496525643779
@@ -2921,6 +2925,186 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 2557202202181632
     m_Localized: ELITE WAVE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3246098498011136
+    m_Localized: Auto aim
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3246098640617472
+    m_Localized: Now press {FIRE_BUTTON} to shoot the enemy.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3246098640617473
+    m_Localized: Your magazine is almost empty. Press {RELOAD_KEY} to reload.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3246098640617474
+    m_Localized: "View next weapon \u2022 {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3246098640617475
+    m_Localized: "Weapon available \u2022 {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3246098640617476
+    m_Localized: Tentacles block the route to {0}. Defend the ship with its guns
+      to clear a landing path.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3246098640617477
+    m_Localized: Clear route
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3246098640617478
+    m_Localized: "Route to {0} cleared   \u2022   +{1} souls"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3246098640617479
+    m_Localized: Defend the ship for two waves. Turn with A/D, arrows or mouse. Hold
+      left click or Space to fire. Release to turn faster.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3246098640617480
+    m_Localized: Survive two waves. Turn with the stick or D-pad. Hold RT/R2 to fire.
+      Release to turn faster.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3246098640617481
+    m_Localized: Protect the ship. Aim at the bright spots and eye with the mouse.
+      Hold left click to fire.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3246098640617482
+    m_Localized: Protect the ship. Aim at bright spots and the eye with the right
+      stick. Hold RT/R2 to fire.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3246098640617483
+    m_Localized: Aim with the mouse. Left click fires, right charges. R cools the
+      gun and Space protects the ship.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3246098640617484
+    m_Localized: "Aim with the right stick. RT/R2 fires, LT/L2 charges. X/\u25A1
+      cools the gun and A/\xD7 protects the ship."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3248265682305024
+    m_Localized: "Clear the route to {0} with the ship\u2019s guns."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3250437501304832
+    m_Localized: Active
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3250437543247872
+    m_Localized: Duration +{0:0.#}% per level
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3250437543247873
+    m_Localized: Refund
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3250437543247874
+    m_Localized: Fee {0}%
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3250437543247875
+    m_Localized: Effect
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3250631676608512
+    m_Localized: Stuns enemies in a cone. Stunned enemies take <color=#FFCB70>double
+      damage.</color>
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5600884019431000
+    m_Localized: "Choose an upgrade"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5600884019431001
+    m_Localized: "Lasts for this mission only"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5600884019431002
+    m_Localized: "Player · This mission only"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5600884019431003
+    m_Localized: "Furnace · This mission only"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5600884019431004
+    m_Localized: "Frost Step"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5600884019431005
+    m_Localized: "Dashing freezes nearby foes for 1.25 s"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5600884019431006
+    m_Localized: "Backdraft"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5600884019431007
+    m_Localized: "When hit, repel foes within 6 m"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5600884019431008
+    m_Localized: "Orbital Edge"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5600884019431009
+    m_Localized: "Slash the nearest foe every 4 s"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5600884019431010
+    m_Localized: "Last Ember"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5600884019431011
+    m_Localized: "Block one fatal hit to the Furnace"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5600884019431012
+    m_Localized: "Soul Weld"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5600884019431013
+    m_Localized: "Repair 1 HP every 12 kills"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5600884019431014
+    m_Localized: "Solar Flare"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5600884019431015
+    m_Localized: "Killing an elite unleashes a fire wave"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5600884019431016
+    m_Localized: "Gravity Well"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5600884019431017
+    m_Localized: "Nearby kills pull enemies to the body"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5600884019431018
+    m_Localized: "Purge Zone"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5600884019431019
+    m_Localized: "Execute normal foes at 20% HP or less within 5 m"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5600884019431020
+    m_Localized: "Soul Dome"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5600884019431021
+    m_Localized: "Each delivery shields the Furnace for 2 s"
     m_Metadata:
       m_Items: []
   references:

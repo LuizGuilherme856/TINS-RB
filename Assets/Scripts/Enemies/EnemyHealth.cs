@@ -66,7 +66,12 @@ public class EnemyHealth : MonoBehaviour
     private bool campaignElite;
     internal PlanetFoe Variant { get; set; }
     internal bool IsCampaignElite => campaignElite || (enemyData && enemyData.bossOrElite);
-    public void SetCampaignElite(bool value) => campaignElite = value;
+    internal float WaveMoveFactor { get; private set; } = 1f;
+    public void SetCampaignElite(bool value, bool eliteWave = false)
+    {
+        campaignElite = value;
+        WaveMoveFactor = eliteWave ? .6f : 1f;
+    }
     public bool IsCampaignFlashStunned => campaignFlashStunned && campaignFlashStunTimer > 0f;
 
     public virtual event Action OnHealthChange, OnZeroHealth, OnTakeDamage,OnInstaDieWithNoCorpse;
@@ -109,8 +114,11 @@ public class EnemyHealth : MonoBehaviour
         }
     }
 
+    internal bool PracticeTarget { get; set; }
+
     protected void OnEnable()
     {
+        PracticeTarget = false;
         campaignFlashStunned = false;
         campaignFlashStunTimer = 0f;
         flashImmuneUntil = 0f;

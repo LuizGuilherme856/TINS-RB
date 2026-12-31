@@ -32,6 +32,7 @@ public sealed class SlashCombo
     private readonly MeleeAttackHandler handler;
     private readonly PlayerInputHandler input;
     private readonly List<Collider2D> overlaps = new List<Collider2D>();
+    private bool struckHeart;
     private readonly HashSet<EnemyHealth> struck = new HashSet<EnemyHealth>();
     private readonly List<RaycastHit2D> walls = new List<RaycastHit2D>();
     private readonly ContactFilter2D wallFilter;
@@ -73,6 +74,7 @@ public sealed class SlashCombo
         buffered = sampled = confirmed = false;
         impactBufferUntil = -1f;
         struck.Clear();
+        struckHeart = false;
 
         Rigidbody2D body = handler.PlayerBody;
         float speed = step.lungeSpeed;
@@ -118,18 +120,30 @@ public sealed class SlashCombo
         Vector2 origin = handler.PlayerBody.position;
         var filter = new ContactFilter2D { useTriggers = true };
         Physics2D.OverlapCircle(origin, step.reach, filter, overlaps);
+        var heart = TINS.Campaign.CampaignMissionRuntime.Active?.Heart;
         foreach (Collider2D hit in overlaps)
         {
             if (hit == null) continue;
             var receiver = hit.GetComponentInParent<HandleAttackOnEnemy>();
-            if (receiver == null || receiver.SlashTarget == null || struck.Contains(receiver.SlashTarget)) continue;
+            bool reachesHeart = !struckHeart && heart && heart.Vulnerable && hit.gameObject == heart.gameObject;
+            if (!reachesHeart && (receiver == null || receiver.SlashTarget == null || struck.Contains(receiver.SlashTarget))) continue;
             Vector2 point = hit.ClosestPoint(origin);
             Vector2 offset = point - origin;
             if (Vector2.Angle(direction, offset) > step.arc * 0.5f) continue;
             if (offset.sqrMagnitude > 0.0001f && Physics2D.Linecast(origin, point, wallFilter, walls) > 0) continue;
-            var target = receiver.SlashTarget;
-            if (!receiver.TrySlashHit(weapon, step, direction, handler.DamageMultiplier, index == 2)) continue;
-            struck.Add(target);
+            if (reachesHeart)
+            {
+                float multiplier = step.damage * handler.DamageMultiplier;
+                var roll = MeleeStats.RollDamage(weapon, multiplier);
+                struckHeart = heart.Strike(roll.critical == CriticalDamage.instaKill ? weapon.GetDamage() * multiplier : roll.damage);
+                if (!struckHeart) continue;
+            }
+            else
+            {
+                var target = receiver.SlashTarget;
+                if (!receiver.TrySlashHit(weapon, step, direction, handler.DamageMultiplier, index == 2)) continue;
+                struck.Add(target);
+            }
             if (confirmed) continue;
             confirmed = true;
             impactBufferUntil = Time.unscaledTime + step.hitStop;

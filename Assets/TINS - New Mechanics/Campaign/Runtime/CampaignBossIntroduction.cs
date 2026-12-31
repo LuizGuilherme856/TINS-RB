@@ -41,6 +41,7 @@ namespace TINS.Campaign
         private float eliteStarted;
         private Vector3 eliteOffset;
         private bool eliteShown;
+        internal bool WaitingForBoss => !introduced && waiting.Count != 0;
         internal bool WaitingForElite => horde.Count > 0 && !eliteShown;
         internal event System.Action EliteVisible;
 

@@ -9,7 +9,7 @@ namespace TINS.Campaign
     {
         private enum Goal
         {
-            Clean, Full, Delivery, Fast, All, Perfect, First, Find, Linked, Intact, Rescue, Hidden, Posts, Saved, Clear, Storm, Elites
+            Clean, Full, Delivery, Fast, Pack, Light, Linked, Fortified, Saved, Storm, Elites, Contain, Intercept
         }
         private readonly struct Offer
         {
@@ -33,24 +33,19 @@ namespace TINS.Campaign
             int count = p.id is "velaria" or "nivora" ? 1 : 3;
             switch (type)
             {
-                case Contract.Rescue:
-                    list.Add(new(Goal.Find, "Encontrar em 2 min", 10));
-                    list.Add(new(Goal.First, "Acertar de primeira", 10));
-                    list.Add(new(Goal.Rescue, "Voltar sem sustos", 15));
-                    list.Add(new(Goal.Clear, "Limpar o entorno", 10));
+                case Contract.Sacrifice:
+                    list.Add(new(Goal.Contain, "Nascimento abaixo de 50%", 10));
+                    list.Add(new(Goal.Intercept, "Barrar médios e grandes", 15));
                     break;
                 case Contract.Expedition:
                     if (p.id == "nivora" && profile.MissionsOn(p.id) > 0)
                         list.Add(new(Goal.Storm, "Extrair antes da nevasca", 10));
-                    list.Add(new(Goal.All, "Abrir todos os depósitos", 20));
-                    list.Add(new(Goal.Hidden, "Encontrar a reserva", 15));
-                    list.Add(new(Goal.Posts, "Reativar os dois apoios", 20));
-                    if (p.resourceCacheCount >= 3)
-                        list.Add(new(Goal.Perfect, "3 acertos perfeitos", 15));
+                    list.Add(new(Goal.Pack, "Mochila sem danos", 20));
+                    list.Add(new(Goal.Light, "Acender 3 tochas em 2 min", 15));
                     break;
                 case Contract.Network:
                     list.Add(new(Goal.Linked, "Conectar todas as luzes", 15));
-                    list.Add(played % 2 == 0 ? new(Goal.Clean, "Sem sofrer dano", 20) : new(Goal.Intact, "Sem reconstruir", 10));
+                    list.Add(played % 2 == 0 ? new(Goal.Clean, "Sem sofrer dano", 20) : new(Goal.Fortified, "Terminar com 3 PV ou mais em cada Fornalha", 10));
                     if (played % 2 != 0 && profile.Rank("furnace-repair") > 0)
                         list.Add(new(Goal.Saved, "Recuperar com 1 PV", 10));
                     break;
@@ -61,7 +56,7 @@ namespace TINS.Campaign
                     list.Add(new(Goal.Delivery, "Entregar 20 de uma vez", 10));
                     break;
             }
-            list.Add(new(Goal.Fast, "Vencer em 4 min", 20));
+            list.Add(new(Goal.Fast, type == Contract.Sacrifice ? "Vencer em 1 min" : "Vencer em 4 min", 20));
             int offset = (played + Math.Max(0, node)) % list.Count;
             return list.Skip(offset).Concat(list.Take(offset)).Take(count).ToList();
         }
@@ -109,20 +104,16 @@ namespace TINS.Campaign
             Goal.Clean => !owner.Hit,
             Goal.Full => owner.FullLife,
             Goal.Delivery => batch >= 20,
-            Goal.Fast => owner.Elapsed <= 240,
+            Goal.Fast => owner.Elapsed <= (owner.Heart ? 60 : 240),
+            Goal.Contain => owner.Heart.Birth < .5f,
+            Goal.Intercept => !owner.Heart.HeavyFed,
             Goal.Storm => owner.Weather && !owner.Weather.Started,
             Goal.Elites => owner.IsResolved && !UnityEngine.Object.FindObjectsByType<EnemyHealth>(FindObjectsSortMode.None)
                 .Any(e => e.IsCampaignElite && e.currentHealth > 0),
-            Goal.All => owner.Caches?.Opened == owner.Caches?.Count,
-            Goal.Hidden => owner.Field?.Secret == true,
-            Goal.Posts => owner.Field?.Posts == 2,
-            Goal.Perfect => owner.Caches?.Perfect >= 3,
-            Goal.Find => owner.Rescue?.FoundAt <= 120,
-            Goal.First => owner.Rescue?.Befriended == true && owner.Rescue.Attempts == 1,
-            Goal.Rescue => owner.Rescue?.Befriended == true && !owner.Field.Scared,
-            Goal.Clear => owner.Field?.Cleared == true,
+            Goal.Pack => owner.Field?.Trail?.Unhurt == true,
+            Goal.Light => owner.Field?.Trail?.Quick == true,
             Goal.Linked => owner.Field?.Linked == true,
-            Goal.Intact => owner.Field?.Lost == false,
+            Goal.Fortified => owner.Field?.Fortified == true,
             Goal.Saved => owner.Field?.Saved == true,
             _ => false
         };
@@ -135,9 +126,7 @@ namespace TINS.Campaign
                 refresh = now + .25f;
                 string Progress(Goal id) => id switch
                 {
-                    Goal.All when owner.Caches != null => $"  {owner.Caches.Opened}/{owner.Caches.Count}",
-                    Goal.Perfect when owner.Caches != null => $"  {Mathf.Min(3, owner.Caches.Perfect)}/3",
-                    Goal.Posts => $"  {owner.Field.Posts}/2",
+                    Goal.Light => $"  {owner.Field.Trail.Lit}/{TorchTrail.Count}",
                     Goal.Delivery => $"  {Mathf.Min(batch, 20)}/20",
                     _ => ""
                 };

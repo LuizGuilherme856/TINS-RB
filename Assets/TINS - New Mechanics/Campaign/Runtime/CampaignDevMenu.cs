@@ -85,7 +85,7 @@ namespace TINS.Campaign
             for (int i = 0; i < count; i++)
             {
                 int row = i;
-                missions.Add(Choice("Missão", MissionsX, 158 - 41 * i, 376, () => Confirm(row), height: 38));
+                missions.Add(Choice("Missão", MissionsX, 158 - 37 * i, 376, () => Confirm(row), height: 34));
             }
             var rule = Layer(panel.Card, "Rodapé", T.muted);
             Place(rule.rectTransform, Center, 0, -241, 1044, 6);
@@ -148,11 +148,11 @@ namespace TINS.Campaign
                 heading.text = "Testar em " + world.displayName;
                 if (SurfaceNode.UsesMap(world.id))
                 {
-                    destinations.Add(("Defesa da nave", DevPoint.Orbit, -1));
+                    if (world.id == "nivora") destinations.Add(("Defesa da nave", DevPoint.Orbit, -1));
                     for (int i = 0; i < SurfaceNode.Map.Length; i++)
                     {
                         string name = SurfaceNode.Title(i, world.id);
-                        if (SurfaceNode.Map[i].Kind == Contract.Rescue) name += " · Resgate";
+                        if (i == 2) name += " · Defesa com gato";
                         destinations.Add(($"{i + 1:00}   {name}", DevPoint.Surface, i));
                     }
                 }

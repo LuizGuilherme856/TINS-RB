@@ -11,6 +11,7 @@ namespace TINS.Campaign
         private Button resume, openSettings, goToBase, cancelExit;
         private RectTransform actions, audioPage, confirmExit;
         private Slider firstVolume;
+        private Selectable firstSettings;
         private float previousTimeScale;
         private bool couldMove, volumeChanged;
         private GameObject previousSelection;
@@ -53,53 +54,72 @@ namespace TINS.Campaign
             Place(panel.rectTransform, screen.transform, Vector2.zero, new Vector2(480f, dev ? 552f : 490f));
             panel.color = new Color32(31, 21, 41, 255);
             UIChrome.Panel(panel);
-            menu.actions = Page(CampaignText.Get("mission.pause.expedition.paused"));
-            menu.resume = AddButton(menu.actions, CampaignText.Get("mission.pause.resume"), 123, menu.Toggle, true);
-            menu.openSettings = AddButton(menu.actions, CampaignText.Get("mission.pause.settings"), 61,
+            var captions = new System.Collections.Generic.Dictionary<string, string>();
+            var fonts = new System.Collections.Generic.Dictionary<TMP_Text, TMP_FontAsset>();
+            string Translate(string key)
+            {
+                string caption = CampaignText.Get(key);
+                captions[caption] = key;
+                return caption;
+            }
+            void ChangeLanguage()
+            {
+                var previous = captions;
+                captions = new System.Collections.Generic.Dictionary<string, string>();
+                CampaignText.ChangeLanguage();
+                foreach (var label in panel.GetComponentsInChildren<TMP_Text>(true))
+                {
+                    if (!previous.TryGetValue(label.text, out string key)) continue;
+                    if (!fonts.TryGetValue(label, out var font)) fonts[label] = font = label.font;
+                    label.font = CampaignText.Face(font);
+                    label.text = Translate(key);
+                }
+            }
+            menu.actions = Page(Translate("mission.pause.expedition.paused"));
+            menu.resume = AddButton(menu.actions, Translate("mission.pause.resume"), 123, menu.Toggle, true);
+            menu.openSettings = AddButton(menu.actions, Translate("mission.pause.settings"), 61,
                 () => menu.ShowSettings(true));
-            AddButton(menu.actions, CampaignText.Get("mission.pause.restart.mission"), -1, () => mission.ExitPause(CampaignMissionRuntime.PauseExit.Restart));
+            AddButton(menu.actions, Translate("mission.pause.restart.mission"), -1, () => mission.ExitPause(CampaignMissionRuntime.PauseExit.Restart));
             AddButton(menu.actions, AchievementMenu.Caption("title"), -59, AchievementMenu.Open);
-            string baseCaption = CampaignText.Get("mission.pause.go.to.base");
+            string baseCaption = Translate("mission.pause.go.to.base");
             menu.goToBase = AddButton(menu.actions, baseCaption, -125, () =>
             {
                 if (mission.AwaitingExtraction) mission.ExitPause(CampaignMissionRuntime.PauseExit.Base);
                 else menu.ConfirmBase(true);
             });
-            AddButton(menu.actions, CampaignText.Get("mission.pause.main.menu"), -187, () => mission.ExitPause(CampaignMissionRuntime.PauseExit.Title));
+            AddButton(menu.actions, Translate("mission.pause.main.menu"), -187, () => mission.ExitPause(CampaignMissionRuntime.PauseExit.Title));
             if (dev)
             {
                 AddButton(menu.actions, CampaignDev.Caption, -249, CampaignDevMenu.Open);
                 menu.actions.anchoredPosition = Vector2.up * 31;
             }
 
-            menu.confirmExit = Page(CampaignText.Get("mission.pause.confirm.base"));
-            var warning = MakeLabel(menu.confirmExit, style, CampaignText.Get("mission.pause.you.will.lose.the.rewards.from"), 25f);
+            menu.confirmExit = Page(Translate("mission.pause.confirm.base"));
+            var warning = MakeLabel(menu.confirmExit, style, Translate("mission.pause.you.will.lose.the.rewards.from"), 25f);
             UIChrome.Place(warning.rectTransform, UIChrome.Center, 0, 62, 370, 108);
-            menu.cancelExit = AddButton(menu.confirmExit, CampaignText.Get("mission.pause.cancel"), -57, () => menu.ConfirmBase(false), true);
+            menu.cancelExit = AddButton(menu.confirmExit, Translate("mission.pause.cancel"), -57, () => menu.ConfirmBase(false), true);
             AddButton(menu.confirmExit, baseCaption, -133, () => mission.ExitPause(CampaignMissionRuntime.PauseExit.Base));
             menu.confirmExit.gameObject.SetActive(false);
 
             var settings = FindFirstObjectByType<GameDataAndSettings>();
+            menu.audioPage = Page(Translate("mission.pause.settings"));
             if (settings && settings.audioMixer)
             {
-                menu.audioPage = Page(CampaignText.Get("mission.pause.settings"));
-                menu.firstVolume = AddVolume(CampaignText.Get("mission.pause.music"), 113, settings.MUSIC_VOLUME_NAME,
+                menu.firstVolume = AddVolume(Translate("mission.pause.music"), 135, settings.MUSIC_VOLUME_NAME,
                     settings.musicVolume, value => settings.musicVolume = value);
-                AddVolume(CampaignText.Get("mission.pause.effects"), 59, settings.SFX_VOLUME_NAME,
+                AddVolume(Translate("mission.pause.effects"), 87, settings.SFX_VOLUME_NAME,
                     settings.sfxVolume, value => settings.sfxVolume = value);
-                AddVolume("Interface", 5, settings.UI_VOLUME_NAME,
+                AddVolume("Interface", 39, settings.UI_VOLUME_NAME,
                     settings.uiVolume, value => settings.uiVolume = value);
-                AddButton(menu.audioPage, CampaignText.Get("controls.title"), -55, CampaignControlMenu.Open);
-                AddButton(menu.audioPage, CampaignText.Get("access.title"), -120, CampaignAccess.Open);
-                AddButton(menu.audioPage, CampaignText.Get("mission.pause.back"), -188, () => menu.ShowSettings(false), true);
-                LinkRows(menu.audioPage);
-                menu.audioPage.gameObject.SetActive(false);
             }
-            else
-            {
-                menu.openSettings.onClick.RemoveAllListeners();
-                menu.openSettings.onClick.AddListener(CampaignControlMenu.Open);
-            }
+            var language = AddButton(menu.audioPage, Translate("options.language"), -12, ChangeLanguage);
+            menu.firstSettings = menu.firstVolume ? menu.firstVolume : language;
+            AddButton(menu.audioPage, Translate("controls.title"), -66, CampaignControlMenu.Open);
+            AddButton(menu.audioPage, Translate("access.title"), -120, CampaignAccess.Open);
+            AddButton(menu.audioPage, Translate("mission.pause.back"), -174, () => menu.ShowSettings(false), true);
+            LinkRows(menu.audioPage);
+            menu.audioPage.gameObject.SetActive(false);
+
             LinkRows(menu.actions);
             LinkRows(menu.confirmExit);
 
@@ -122,7 +142,7 @@ namespace TINS.Campaign
                 page.SetParent(panel.transform, false);
                 UIChrome.Stretch(page);
                 var title = MakeLabel(page, style, caption, 34f);
-                UIChrome.Place(title.rectTransform, UIChrome.Center, 0, 183, 410, 58);
+                UIChrome.Place(title.rectTransform, UIChrome.Center, 0, 193, 410, 58);
                 UIChrome.Title(title, 36);
                 return page;
             }
@@ -135,7 +155,7 @@ namespace TINS.Campaign
             {
                 var art = UIChrome.Layer(page, caption, Color.white);
                 art.raycastTarget = true;
-                UIChrome.Place(art.rectTransform, UIChrome.Center, 0, y, 338, 58);
+                UIChrome.Place(art.rectTransform, UIChrome.Center, 0, y, 338, page == menu.audioPage ? 50 : 58);
                 var button = art.gameObject.AddComponent<Button>();
                 button.targetGraphic = art;
                 var label = MakeLabel(art.transform, style, caption, 27f);
@@ -167,7 +187,7 @@ namespace TINS.Campaign
             }
             actions.gameObject.SetActive(!open);
             audioPage.gameObject.SetActive(open);
-            EventSystem.current?.SetSelectedGameObject(open ? firstVolume.gameObject : openSettings.gameObject);
+            EventSystem.current?.SetSelectedGameObject(open ? firstSettings.gameObject : openSettings.gameObject);
         }
 
         internal void Toggle()

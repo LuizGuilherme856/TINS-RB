@@ -174,7 +174,7 @@ public sealed class EnemySpawnManager : MonoBehaviour
         return pool != null ? ActivateEnemy(pool, elite, position, Quaternion.identity) : null;
     }
 
-    private GameObject ActivateEnemy(IObjectPool<PoolCreator> selectedPool, bool elite, Vector3 position, Quaternion rotation)
+    private GameObject ActivateEnemy(IObjectPool<PoolCreator> selectedPool, bool elite, Vector3 position, Quaternion rotation, bool eliteWave = false)
     {
         PoolCreator enemy = selectedPool.Get();
         enemy.transform.SetParent(transform, true);
@@ -191,7 +191,7 @@ public sealed class EnemySpawnManager : MonoBehaviour
             body.angularVelocity = 0f;
         }
 
-        enemy.GetComponent<EnemyHealth>()?.SetCampaignElite(elite);
+        enemy.GetComponent<EnemyHealth>()?.SetCampaignElite(elite, eliteWave);
         enemy.gameObject.SetActive(true);
         if (campaignTower != null)
         {
@@ -380,7 +380,9 @@ public sealed class EnemySpawnManager : MonoBehaviour
         int count = encounter ? 0 : Mathf.Clamp(campaignSettings.waveEnemyCount, 1, maxEnemies);
         if (encounter)
             foreach (var group in groups) count += Mathf.Max(1, group.count);
-        while (!final && activeEnemies + count > Mathf.Max(maxEnemies, count))
+        // The announced elite formation is a single event. Waiting for a completely empty
+        // field when its size exceeds the normal cap can leave the warning up indefinitely.
+        while (!encounter && activeEnemies + count > Mathf.Max(maxEnemies, count))
         {
             yield return null;
             UpdateAdaptiveWaveSettings();
@@ -459,7 +461,7 @@ public sealed class EnemySpawnManager : MonoBehaviour
             else if (!group.surround && count > 1)
                 position += new Vector3(-outward.y, outward.x) * ((i - (count - 1) * .5f) * .55f);
             if (!IsHiddenCampaignSpawn(position)) position = FindHiddenSpawn(outward);
-            var enemy = ActivateEnemy(pool, true, position, Quaternion.identity).GetComponent<EnemyHealth>();
+            var enemy = ActivateEnemy(pool, true, position, Quaternion.identity, eliteWave: !final).GetComponent<EnemyHealth>();
             var introduction = CampaignMissionRuntime.Active?.BossIntroduction;
             var sprite = enemy.GetComponent<SpriteRenderer>();
             if (!final)

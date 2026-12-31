@@ -37,6 +37,10 @@ namespace TINS.Campaign
         }
         private readonly List<Wave> waves = new();
         public event Action Impact;
+        // FireA's pivot is at the feet. The opening sits 15 source pixels above it.
+        [SerializeField] private Vector2 upgradeMouthPixels = new(0, 15);
+        internal Vector3 Mouth => transform.TransformPoint((Vector3)upgradeMouthPixels /
+            (plainBase ? plainBase.pixelsPerUnit : 16f));
 
         private void Awake()
         {
@@ -56,6 +60,13 @@ namespace TINS.Campaign
             CancelWaves();
             enabled = false;
             body.enabled = flame.enabled = reflection.enabled = pulse.enabled = false;
+        }
+
+        internal void Dormant()
+        {
+            HideForLanding();
+            body.sprite = plainBase;
+            body.enabled = true;
         }
 
         public void Restore(int stage, bool repulsion)

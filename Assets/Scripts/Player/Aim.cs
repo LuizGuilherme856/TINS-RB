@@ -33,7 +33,7 @@ public class Aim : MonoBehaviour
 
     internal float ShipShotAngle(Vector3 muzzle, float original)
     {
-        if (playerInput.UsesSeatInput || playerInput.isUsingController) return original;
+        if (playerInput.UsesSeatInput || playerInput.isUsingController || playerInput.HasAutomaticTarget) return original;
         var camera = Camera.main;
         if (!camera) return original;
         Vector3 cursor = Input.mousePosition;

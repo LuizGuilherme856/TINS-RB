@@ -105,7 +105,8 @@ namespace TINS.Campaign
             {
                 if (!link.Marker || !link.View) continue;
                 var planet = catalog?.GetPlanet(link.Id);
-                bool purified = planet != null && profile != null && profile.IsPurified(planet);
+                bool purified = planet != null && profile != null && (profile.IsPurified(planet) ||
+                    (planet.id == "nivora" && profile.ClearedOrbit(planet)));
                 link.Waiting = !hidden && purified && pending(link.Id) && !link.Done;
                 if (link.Waiting && link.PreviousRotation == null)
                     link.PreviousRotation = new CampaignPlanetRotation(link.Id, profile.NodoaPreviousStage(link.Id));

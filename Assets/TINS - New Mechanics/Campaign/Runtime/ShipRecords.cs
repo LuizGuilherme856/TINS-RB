@@ -15,7 +15,7 @@ namespace TINS.Campaign
         {
             if (CampaignPanel.Blocking || launchingMission) return;
             if(type==BaseStationType.Cabin){OpenCabin();return;}
-            if(type==BaseStationType.Cannon){OpenCannon();return;}
+            if(type==BaseStationType.Cannon) return;
             string id = type == BaseStationType.Archive ? "ship.archive" : type == BaseStationType.Lab ? "ship.lab" : "ship.shelter";
             SetPlayerPaused(true);
             playerInput?.SetPauseInputBlocked(true);
@@ -154,7 +154,12 @@ namespace TINS.Campaign
                         }
                     }
                     view.StartCoroutine(SyncCat());
-                    if (!trained) view.Label(Get("cat.training"), -76 - inset, 18, 30, UIChrome.T.gold, 146, 466);
+                    if (!trained)
+                    {
+                        var required = System.Array.Find(catalog.skills, skill => skill && skill.id == "mastery-cat-courier");
+                        if (required) view.Label(CampaignText.Format("cat.training", required.DisplayName),
+                            -76 - inset, 18, 34, Color.white, 146, 466);
+                    }
                     foreach (var item in cats)
                     {
                         labels.Add(item.catName);

@@ -32,7 +32,7 @@ public class MoveTowardsPlayer : MonoBehaviour
     {
         rb2d = GetComponent<Rigidbody2D>();
         GameObject targetObject = GameObject.FindGameObjectWithTag("Player");
-        target = isEnemy && CampaignMissionRuntime.Active != null ? CampaignMissionRuntime.Active.DefenseCore : targetObject?.transform;
+        target = isEnemy && CampaignMissionRuntime.Active != null ? CampaignMissionRuntime.Active.EnemyTarget : targetObject?.transform;
         statusEffectOnEnemy = GetComponent<StatusEffectOnEnemy>();
         enemyHealth = GetComponent<EnemyHealth>();
         purificationReveal = CampaignMissionRuntime.Active?.TowerLight;
@@ -66,7 +66,7 @@ public class MoveTowardsPlayer : MonoBehaviour
         if (CampaignCombatRules.IsCampaignMission && enemyHealth != null)
         {
             if (enemyHealth.IsCampaignRepelled) return;
-            if (enemyHealth.IsCampaignFlashStunned)
+            if (enemyHealth.PracticeTarget || enemyHealth.IsCampaignFlashStunned)
             {
                 if (rb2d != null) rb2d.linearVelocity = Vector2.zero;
                 return;
@@ -105,7 +105,7 @@ public class MoveTowardsPlayer : MonoBehaviour
         }
 
         if (CampaignCombatRules.IsCampaignMission)
-            walkSpeed *= CampaignCombatRules.EnemySpeedMultiplier * (isEnemy ? rb2d.mass : 1f);
+            walkSpeed *= CampaignCombatRules.EnemySpeedMultiplier * (enemyHealth ? enemyHealth.WaveMoveFactor : 1f) * (isEnemy ? rb2d.mass : 1f);
         if (isEnemy && enemyHealth && enemyHealth.Variant && enemyHealth.Variant.enabled)
         {
             direction = enemyHealth.Variant.Steer(direction);

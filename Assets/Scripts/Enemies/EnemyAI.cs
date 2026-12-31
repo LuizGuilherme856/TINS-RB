@@ -82,7 +82,7 @@ public class EnemyAI : MonoBehaviour
     protected virtual void Start()
     {
         if (isNPC == false)
-            target = (CampaignMissionRuntime.Active != null ? CampaignMissionRuntime.Active.DefenseCore : GameObject.FindGameObjectWithTag("Player")?.transform);
+            target = (CampaignMissionRuntime.Active != null ? CampaignMissionRuntime.Active.EnemyTarget : GameObject.FindGameObjectWithTag("Player")?.transform);
         else
             target = transform;
         //playerTransform = target;
@@ -120,7 +120,7 @@ public class EnemyAI : MonoBehaviour
             return;
         }
 
-        if (CampaignCombatRules.IsCampaignMission && enemyHealth != null && enemyHealth.IsCampaignFlashStunned)
+        if (CampaignCombatRules.IsCampaignMission && enemyHealth != null && (enemyHealth.PracticeTarget || enemyHealth.IsCampaignFlashStunned))
         {
             if (myRigidbody != null && !enemyHealth.IsCampaignRepelled) myRigidbody.linearVelocity = Vector2.zero;
             return;
@@ -146,7 +146,7 @@ public class EnemyAI : MonoBehaviour
                 return;
             }
             desiredDirection = CampaignCityRoutes.Direction(myRigidbody.position, target);
-            walkSpeed = GetWalkSpeed() * CampaignCombatRules.EnemySpeedMultiplier * towerLightSpeedMultiplier;
+            walkSpeed = GetWalkSpeed() * CampaignCombatRules.EnemySpeedMultiplier * towerLightSpeedMultiplier * (enemyHealth ? enemyHealth.WaveMoveFactor : 1f);
             if (enemyHealth && enemyHealth.Variant && enemyHealth.Variant.enabled)
             {
                 desiredDirection = enemyHealth.Variant.Steer(desiredDirection);
@@ -173,7 +173,7 @@ public class EnemyAI : MonoBehaviour
 
         walkSpeed = GetWalkSpeed();
         if (CampaignCombatRules.IsCampaignMission)
-            walkSpeed *= CampaignCombatRules.EnemySpeedMultiplier;
+            walkSpeed *= CampaignCombatRules.EnemySpeedMultiplier * (enemyHealth ? enemyHealth.WaveMoveFactor : 1f);
         walkSpeed *= towerLightSpeedMultiplier;
 
         //Apply the concussion movement slowdown.

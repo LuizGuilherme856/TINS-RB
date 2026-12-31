@@ -33,22 +33,13 @@ namespace TINS.Campaign
         private float hideResultAt;
 
         public int Collected { get; private set; }
-        internal void ClaimReserve(){ Collected+=resourcePerCache*2; CampaignAudio.Play(CampaignSound.Deposit,.5f); }
         internal int Perfect { get; private set; }
         internal int Opened { get; private set; }
         internal int Count => allCaches.Count;
-        internal Vector2? Closest(Vector2 point)
-        {
-            Vector2? result=null;
-            foreach (var item in remaining)
-                if (item && (!result.HasValue || ((Vector2)item.transform.position-point).sqrMagnitude < (result.Value-point).sqrMagnitude))
-                    result=item.transform.position;
-            return result;
-        }
         public bool Busy => activeCache != null || hideResultAt > 0f;
 
         public CampaignResourceCaches(Transform parent, Vector2 center, CampaignPlanet planet, Sprite depletedSprite,
-            float interactionRadius, float timingDuration, SkillCheckBar timing, Material highlightMaterial, TMP_Text hudLabel, Transform sceneCaches, CampaignCityRoutes routes = null, bool explore = false)
+            float interactionRadius, float timingDuration, SkillCheckBar timing, Material highlightMaterial, TMP_Text hudLabel, Transform sceneCaches, CampaignCityRoutes routes = null)
         {
             this.center = center;
             this.depletedSprite = depletedSprite;
@@ -74,7 +65,7 @@ namespace TINS.Campaign
             skillCheck = timing;
             skillCheck.PrepareManualReward(hudLabel.font);
             skillCheck.ResultResolved += ResolveTiming;
-            if (sceneCaches != null && !explore)
+            if (sceneCaches != null)
             {
                 foreach (Transform item in sceneCaches)
                 {
@@ -85,7 +76,6 @@ namespace TINS.Campaign
                 return;
             }
 
-            if (sceneCaches && explore) sceneCaches.gameObject.SetActive(false);
             var group = new GameObject("Depósitos");
             group.transform.SetParent(parent);
             float startAngle = Random.Range(0f, 2f * Mathf.PI);
@@ -101,7 +91,6 @@ namespace TINS.Campaign
                 if (i > 0 && outerRadius > planet.initialPenumbraRadius + .16f)
                     innerRadius = Mathf.Max(innerRadius, planet.initialPenumbraRadius + .08f);
                 float radius = Mathf.Lerp(innerRadius, outerRadius, .5f);
-                if (explore) radius = Random.Range(11f, 17f);
                 float angle = startAngle + sector * (i + Random.Range(-.15f, .15f));
                 Vector2 position = center + radius * new Vector2(Mathf.Cos(angle), Mathf.Sin(angle));
 

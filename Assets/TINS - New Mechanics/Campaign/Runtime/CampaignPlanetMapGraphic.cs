@@ -18,12 +18,15 @@ namespace TINS.Campaign
         [SerializeField] private Color orbit = new Color32(55, 73, 105, 125);
 
         private IReadOnlyList<CampaignPlanetMarker> orderedMarkers;
-        private readonly List<(CampaignPlanetMarker from, CampaignPlanetMarker to)> routes = new();
+        private readonly List<CampaignPlanetGrid.Route> routes = new();
         private CampaignPlanetMarker signalFrom, signalTo;
         private float signalTravel, signalPulse;
+        private bool routeClearanceChanged;
 
         internal void ShowRouteSignal(CampaignPlanetMarker from, CampaignPlanetMarker to, float travel, float pulse)
         {
+            // Reserve the arrival ring's clearance for the full trip, before the node unlocks.
+            if (signalTo != to) routeClearanceChanged = true;
             signalFrom = from;
             signalTo = to;
             signalTravel = Mathf.Clamp01(travel);
@@ -73,6 +76,8 @@ namespace TINS.Campaign
                 selectionOverlay.raycastTarget = false;
                 selectionOverlay.Bind(this);
             }
+            sites.Clear();
+            step = 0;
             routes.Clear();
             for (int i = 0; i < campaignOrder.Count; i++)
             {
@@ -82,7 +87,7 @@ namespace TINS.Campaign
                 {
                     int sourceIndex = catalog.IndexOf(requiredId);
                     if (sourceIndex >= 0 && campaignOrder[sourceIndex] != null)
-                        routes.Add((campaignOrder[sourceIndex], destination));
+                        routes.Add(new CampaignPlanetGrid.Route(campaignOrder[sourceIndex], destination));
                 }
             }
             SetVerticesDirty();
@@ -172,12 +177,16 @@ namespace TINS.Campaign
             animationTime = time;
             if (nodoa && !sunLit) UpdateNodoa();
             if (selectionOverlay) selectionOverlay.SetVerticesDirty();
-            SetVerticesDirty();
+            // The animated tentacles have their own renderers. Leave the static chart on the GPU.
+            bool redraw = PrepareGrid() || !selectionOverlay || sunLit || signalTo || (viewport && viewport.IsManipulating);
+            foreach (var route in routes) redraw |= route.To.State == CampaignDestinationState.Available;
+            if (redraw) SetVerticesDirty();
         }
 
         protected override void OnPopulateMesh(VertexHelper mesh)
         {
             mesh.Clear();
+            PrepareGrid();
             if (canvas != null)
             {
                 Canvas root = canvas.rootCanvas;
@@ -189,27 +198,131 @@ namespace TINS.Campaign
                 Vector2 center = CenterOf(sun);
                 Color orbitTint = sunLit ? new Color32(246, 165, 87, 145) : orbit;
                 Ellipse(mesh, center, sun.rect.size * .5f + Vector2.one * 5f, 1, orbitTint);
-                Ellipse(mesh, center, new Vector2(235, 146), 1, Alpha(orbitTint, .58f), 10f);
-                Ellipse(mesh, center, new Vector2(493, 282), 1, Alpha(orbitTint, .53f), -5f);
+                Color orbitColor = sunLit ? Alpha(orbitTint, .55f) : new Color32(29, 39, 58, 255);
+                foreach (var cell in visibleOrbits) Cell(mesh, origin, cell, orbitColor);
                 if (sunLit) DrawSolarSurface(mesh, center);
             }
 
-            foreach (var route in routes) DrawRoute(mesh, route.from, route.to);
+            foreach (var route in routes) DrawRoute(mesh, route);
+            foreach (var pair in sites)
+                if (!pair.Value.Double && pair.Key.State == CampaignDestinationState.Locked)
+                    DrawMarker(mesh, pair.Key, pair.Value);
             if (!selectionOverlay) PopulateSelections(mesh);
+        }
+
+        private sealed class Site
+        {
+            internal Vector2 Center;
+            internal Vector2 Offset;
+            internal float Pitch;
+            internal int Side;
+            internal bool Focus;
+            internal bool Double;
+            internal CampaignDestinationState State;
+            internal int Radius => Side / 2 + (Double ? 8 : 4);
+        }
+
+        private readonly Dictionary<CampaignPlanetMarker, Site> sites = new();
+        private readonly List<float> pitches = new();
+        private readonly List<Vector2Int> visibleOrbits = new();
+        private float step;
+        private Vector2 origin;
+
+        private bool PrepareGrid()
+        {
+            var destinations = orderedMarkers ?? markers;
+            if (destinations == null) return false;
+            bool pointer = false;
+            for (int i = 0; i < destinations.Count; i++)
+                pointer |= destinations[i] && destinations[i].IsHovered;
+
+            Vector2 center = sun ? CenterOf(sun) : Vector2.zero;
+            bool changed = step <= 0 || (origin - center).sqrMagnitude > .000001f;
+            bool updateRoutes = routeClearanceChanged;
+            routeClearanceChanged = false;
+            for (int i = 0; i < destinations.Count; i++)
+            {
+                var marker = destinations[i];
+                if (!marker || !marker.PlanetArt) continue;
+                if (!sites.TryGetValue(marker, out var site)) sites.Add(marker, site = new Site());
+                bool focus = marker.IsHovered || (!pointer && marker.IsFocused);
+                updateRoutes |= site.Focus != focus || site.State != marker.State;
+                site.Focus = focus;
+                site.State = marker.State;
+                bool outer = site.Focus || marker.State == CampaignDestinationState.Available;
+                updateRoutes |= site.Double != outer;
+                site.Double = outer;
+
+                var art = marker.PlanetArt;
+                int side = art.sprite ? Mathf.RoundToInt(art.sprite.rect.width) : CampaignPlanetGrid.Reference(marker.PlanetId).side;
+                Vector2 position = CenterOf(art.rectTransform);
+                float pitch = RestDiameter(marker) / Mathf.Max(side, 1);
+                if (site.Side == side && Mathf.Abs(site.Pitch - pitch) < .0001f &&
+                    (site.Center - position).sqrMagnitude < .000001f) continue;
+                site.Center = position;
+                site.Side = side;
+                site.Pitch = pitch;
+                changed = true;
+            }
+
+            if (changed)
+            {
+                origin = center;
+                pitches.Clear();
+                foreach (var site in sites.Values)
+                    if (site.Pitch > 0) pitches.Add(site.Pitch);
+                if (pitches.Count == 0) return false;
+                pitches.Sort();
+                step = (pitches[(pitches.Count - 1) / 2] + pitches[pitches.Count / 2]) * .5f;
+                foreach (var site in sites.Values)
+                    site.Offset = new Vector2(site.Center.x - origin.x, origin.y - site.Center.y) / step;
+
+                visibleOrbits.Clear();
+                foreach (var cell in CampaignPlanetGrid.Orbits)
+                    if (!InsidePlanet(cell)) visibleOrbits.Add(cell);
+            }
+            if (!changed && !updateRoutes) return false;
+            foreach (var route in routes)
+            {
+                var a = sites[route.From];
+                var b = sites[route.To];
+                route.Update(a.Offset, b.Offset, a.Radius, route.To == signalTo ? b.Side / 2 + 8 : b.Radius);
+            }
+            return true;
+        }
+
+        private bool InsidePlanet(Vector2 cell)
+        {
+            cell += Vector2.one * .5f;
+            foreach (var site in sites.Values)
+            {
+                float radius = site.Side * .5f + 4;
+                if ((site.Offset - cell).sqrMagnitude <= radius * radius) return true;
+            }
+            return false;
+        }
+
+        private void Cell(VertexHelper mesh, Vector2 anchor, Vector2Int cell, Color tint)
+        {
+            Vector2 offset = new Vector2(cell.x + .5f, -cell.y - .5f) * step;
+            Quad(mesh, anchor + offset, Vector2.one * step, tint);
+        }
+
+        private void Ring(VertexHelper mesh, Vector2 anchor, int diameter, Color tint)
+        {
+            foreach (var cell in CampaignPlanetGrid.Ring(diameter)) Cell(mesh, anchor, cell, tint);
         }
 
         internal void PopulateSelections(VertexHelper mesh)
         {
-            var destinations = orderedMarkers ?? markers;
-            if (destinations == null) return;
-            bool pointerOnMap = false;
-            foreach (var marker in destinations)
-                pointerOnMap |= marker != null && marker.IsHovered;
-
-            foreach (var marker in destinations)
+            if (step <= 0) PrepareGrid();
+            foreach (var pair in sites)
             {
-                if (marker == null) continue;
-                DrawMarker(mesh, marker, marker.IsHovered || (!pointerOnMap && marker.IsFocused));
+                var marker = pair.Key;
+                var site = pair.Value;
+                if (site.Double || marker.State == CampaignDestinationState.Purified)
+                    DrawMarker(mesh, marker, site);
+                DrawMeter(mesh, marker);
             }
         }
 
@@ -235,72 +348,77 @@ namespace TINS.Campaign
             }
         }
 
-        private void DrawRoute(VertexHelper mesh, CampaignPlanetMarker from, CampaignPlanetMarker to)
+        private void DrawRoute(VertexHelper mesh, CampaignPlanetGrid.Route route)
         {
-            var start = CenterOf(from.PlanetArt.rectTransform);
-            var end = CenterOf(to.PlanetArt.rectTransform);
-            var direction = (end - start).normalized;
-            start += direction * (Radius(from) + 9f);
-            end -= direction * (Radius(to) + 9f);
-            float length = Vector2.Dot(end - start, direction);
-            if (length <= 0) return;
-
-            if (from == signalFrom && to == signalTo)
+            var to = route.To;
+            bool unlocking = route.From == signalFrom && to == signalTo;
+            if (!unlocking && to.State == CampaignDestinationState.Locked)
             {
-                Vector2 pulseHead = Vector2.Lerp(start, end, signalTravel);
-                Line(mesh, start, end, 2, Alpha(blocked, .65f));
-                Line(mesh, start, pulseHead, 3, available);
-                Line(mesh, Vector2.Lerp(start, end, Mathf.Max(0, signalTravel - .16f)), pulseHead, 6, available);
-                Quad(mesh, pulseHead, Vector2.one * 8f, Color.white);
-                return;
-            }
-            Color tint = Tint(to.State);
-            if (to.State == CampaignDestinationState.Locked)
-            {
-                for (float distance = 0; distance < length; distance += 9)
-                    Line(mesh, start + direction * distance, start + direction * Mathf.Min(distance + 4, length),
-                        1.5f, Alpha(tint, to.IsHovered || to.IsFocused ? .85f : .46f));
+                Color dots = sites[to].Focus ? blocked : new Color32(91, 98, 121, 255);
+                foreach (var point in route.Points) Cell(mesh, origin, point, dots);
                 return;
             }
 
-            Line(mesh, start, end, 7, Alpha(tint, .12f));
-            Line(mesh, start, end, 2, Alpha(tint, .74f));
-            if (to.State != CampaignDestinationState.Available) return;
-
-            float travel = Mathf.Repeat(animationTime * .45f, 1);
-            Vector2 trail = Vector2.Lerp(start, end, Mathf.Max(0, travel - .15f));
-            Vector2 signal = Vector2.Lerp(start, end, travel);
-            Line(mesh, trail, signal, 4, tint);
-            Quad(mesh, signal, new Vector2(5, 5), Color.white);
+            var line = route.Line;
+            if (line.Count == 0) return;
+            bool moving = unlocking || to.State == CampaignDestinationState.Available;
+            float travel = unlocking ? signalTravel : Mathf.Repeat(animationTime * .45f, 1);
+            int head = Mathf.RoundToInt(travel * (line.Count - 1));
+            int tail = head - Mathf.RoundToInt((unlocking ? .16f : .15f) * line.Count);
+            Color tint = unlocking ? available : Tint(to.State);
+            for (int i = 0; i < line.Count; i++)
+            {
+                if (moving && i == head) continue;
+                Color shade = unlocking && i > head ? Alpha(blocked, .65f)
+                    : moving && i >= tail && i < head ? Color.white
+                    : unlocking ? tint : Alpha(tint, .74f);
+                Cell(mesh, origin, line[i], shade);
+            }
+            if (!moving) return;
+            var pointHead = line[head];
+            Vector2 position = origin + new Vector2(pointHead.x + .5f, -pointHead.y - .5f) * step;
+            Quad(mesh, position, Vector2.one * (unlocking ? 5 : 3) * step, tint);
+            Cell(mesh, origin, pointHead, Color.white);
         }
 
-        private void DrawMarker(VertexHelper mesh, CampaignPlanetMarker marker, bool highlighted)
+        private void DrawMarker(VertexHelper mesh, CampaignPlanetMarker marker, Site site)
         {
-            var center = CenterOf(marker.PlanetArt.rectTransform);
-            float radius = Radius(marker);
+            Vector2 center = site.Center;
+            int diameter = site.Side + 8;
+            bool restored = marker.State == CampaignDestinationState.Purified;
+            Color inner = restored ? Tint(marker.State) : site.Double
+                ? new Color32(241, 191, 120, 255) : new Color32(79, 85, 105, 255);
+            Ring(mesh, center, diameter, inner);
+            if (site.Double)
+            {
+                Color outer = restored ? Alpha(inner, .65f) : new Color32(159, 129, 90, 255);
+                Ring(mesh, center, diameter + 8, outer);
+            }
+            if (site.Focus)
+            {
+                for (int x = -1; x <= 1; x += 2)
+                    for (int y = -1; y <= 1; y += 2)
+                    {
+                        Vector2Int corner = new(x < 0 ? -diameter / 2 : diameter / 2 - 1,
+                            y < 0 ? -diameter / 2 : diameter / 2 - 1);
+                        Cell(mesh, center, corner, inner);
+                        for (int i = 1; i < 4; i++)
+                        {
+                            Cell(mesh, center, corner - Vector2Int.right * (i * x), inner);
+                            Cell(mesh, center, corner - Vector2Int.up * (i * y), inner);
+                        }
+                    }
+            }
+            if (marker == signalTo && signalTravel >= 1f && signalPulse < 1f)
+            {
+                int wave = diameter + 12 + 2 * Mathf.RoundToInt(12 * signalPulse);
+                Ring(mesh, center, wave, Alpha(available, 1f - signalPulse));
+            }
+        }
+
+        private void DrawMeter(VertexHelper mesh, CampaignPlanetMarker marker)
+        {
             Color tint = Tint(marker.State);
-            bool availableNow = marker.State == CampaignDestinationState.Available;
-            float pulse = .6f + .4f * Mathf.Sin(animationTime * 3.5f);
-
-            Ellipse(mesh, center, Vector2.one * (radius + 5), highlighted ? 2 : 1,
-                Alpha(tint, highlighted ? 1f : availableNow ? .6f + pulse * .32f : .43f));
-            if (highlighted || availableNow)
-            {
-                float reach = radius + 11;
-                Ellipse(mesh, center, Vector2.one * reach, 1,
-                    Alpha(tint, highlighted ? .35f : .1f + pulse * .16f));
-                Quad(mesh, center + Vector2.up * reach, new Vector2(9, 2), tint);
-                Quad(mesh, center + Vector2.left * reach, new Vector2(2, 9), tint);
-                Quad(mesh, center + Vector2.right * reach, new Vector2(2, 9), tint);
-            }
-
-            if (marker == signalTo && signalTravel >= 1f)
-            {
-                Ellipse(mesh, center, Vector2.one * (radius + 6f + 18f * signalPulse), 5,
-                    Alpha(available, 1f - signalPulse));
-                Ellipse(mesh, center, Vector2.one * (radius + 5f), 3, Alpha(Color.white, 1f - signalPulse));
-            }
-
             Vector2 meter = ProgressPosition(marker);
             if (marker.Goal <= 0 || !CampaignEdition.Includes(marker.PlanetId)) return;
             int segments = Mathf.Min(marker.Goal, 10);
@@ -328,11 +446,13 @@ namespace TINS.Campaign
         private Vector2 CenterOf(RectTransform target)
             => rectTransform.InverseTransformPoint(target.TransformPoint(target.rect.center));
 
-        private float Radius(CampaignPlanetMarker marker)
+        private float RestDiameter(CampaignPlanetMarker marker)
         {
+            // Measure the square frame before hover feedback and the unlock pulse scale it.
             var art = marker.PlanetArt.rectTransform;
-            Vector2 size = rectTransform.InverseTransformVector(art.TransformVector(art.rect.size));
-            return Mathf.Min(Mathf.Abs(size.x), Mathf.Abs(size.y)) * .5f;
+            var size = Vector3.Scale(art.rect.size, marker.RestScale);
+            Vector2 local = rectTransform.InverseTransformVector(art.parent.TransformVector(size));
+            return Mathf.Min(Mathf.Abs(local.x), Mathf.Abs(local.y));
         }
 
         private static Color Alpha(Color tint, float multiplier)
@@ -376,25 +496,6 @@ namespace TINS.Campaign
             mesh.AddVert(center + new Vector2(half.x, -half.y), tint, Vector2.zero);
             mesh.AddTriangle(index, index + 1, index + 2);
             mesh.AddTriangle(index, index + 2, index + 3);
-        }
-
-        private void Line(VertexHelper mesh, Vector2 start, Vector2 end, float width, Color tint)
-        {
-            Vector2 delta = end - start;
-            float length = delta.magnitude;
-            if (length <= Mathf.Epsilon) return;
-
-            Vector2 direction = delta / length;
-            Vector2 normal = new(-direction.y, direction.x);
-            Vector2 endFeather = direction * Mathf.Min(screenPixel * .5f, length * .5f);
-            Color clear = Alpha(tint, 0f);
-            int first = AddStrokeSection(mesh, start - endFeather, normal, width, clear);
-            int bodyStart = AddStrokeSection(mesh, start + endFeather, normal, width, tint);
-            int bodyEnd = AddStrokeSection(mesh, end - endFeather, normal, width, tint);
-            int last = AddStrokeSection(mesh, end + endFeather, normal, width, clear);
-            JoinStrokeSections(mesh, first, bodyStart);
-            JoinStrokeSections(mesh, bodyStart, bodyEnd);
-            JoinStrokeSections(mesh, bodyEnd, last);
         }
 
         private int AddStrokeSection(VertexHelper mesh, Vector2 point, Vector2 normal, float width, Color tint)

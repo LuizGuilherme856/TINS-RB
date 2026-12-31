@@ -82,7 +82,7 @@ namespace TINS.Campaign
             return available;
         }
 
-        // Kepler introduces cat rescue on the third expedition. A failed or missed rescue can be retried.
+        // In the refuge defense the player can befriend a cat even before reaching the normal encounter threshold.
         internal string PrepareCat(CampaignPlanet planet, ref bool changed, bool dedicated=false)
         {
             int rescueIndex = planet.id == "nivora" ? 2 : Mathf.Max(0, planet.missionsToPurify - 1);
@@ -458,11 +458,17 @@ namespace TINS.Campaign
 
         private void MarkNodoaRecoil(CampaignPlanet planet, CampaignPlanetProgress progress, int previous)
         {
+            if (planet.id == "nivora" && progress.orbitClear) return;
+            QueueRecoil(progress, CampaignPlanetRotation.StageFor(previous, planet.missionsToPurify));
+        }
+
+        private void QueueRecoil(CampaignPlanetProgress progress, int stage)
+        {
             int order = 0;
             foreach (var entry in planetProgress)
                 if (entry != null && entry.nodoaRecoilPending)
                     order = Mathf.Max(order, entry.nodoaRecoilOrder);
-            progress.nodoaPreviousStage = CampaignPlanetRotation.StageFor(previous, planet.missionsToPurify);
+            progress.nodoaPreviousStage = stage;
             progress.nodoaRecoilOrder = order + 1;
             progress.nodoaRecoilPending = true;
         }

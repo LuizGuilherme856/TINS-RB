@@ -89,7 +89,8 @@ public class LanguageData : ScriptableObject
 
     public void SetDefaultLanguage()
     {
-        SetLanguage(0);
+        int id = Array.IndexOf(TINS.Campaign.CampaignText.Codes, TINS.Campaign.CampaignText.SavedCode);
+        SetLanguage(Mathf.Max(0, id), TINS.Campaign.CampaignText.CanSavePreference);
     }
 
 }

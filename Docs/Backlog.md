@@ -1,5 +1,9 @@
 # Backlog do TINS
 
+## TODO — Playtest da Angélica · 31/12
+
+- [ ] Avaliar raridade nas cartas de melhoria da Fornalha. Verificar se ajuda iniciantes a comparar opções sem tirar o valor das combinações de efeitos. Referência de 09:42 a 09:55.
+
 ## TODO — Playtest com controle de 28/12
 
 - [ ] **Arte · C065** Criar dois sprites para cada móvel do abrigo, um retrato detalhado para a vitrine e uma versão pequena para a nave. Cobrir caminha, arranhador, brinquedo, comedouro, caixa de papelão, torre de gatos e caminha aquecida.

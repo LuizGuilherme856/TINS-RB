@@ -168,14 +168,6 @@ namespace TINS.Campaign
             Guest.GetComponent<PlayerMovement>().StopImmediately();
         }
 
-        internal void UpdateBonus(CampaignSkillEffectType type, float total)
-        {
-            if (type == CampaignSkillEffectType.MovementSpeed)
-                Guest.GetComponent<PlayerMovement>().SetCampaignSpeedMultiplier(1f + total);
-            if (type == CampaignSkillEffectType.FlashDuration)
-                Guest.GetComponent<BeamMeleeAttack>().SetCampaignDurationMultiplier(1f + total);
-        }
-
         internal BlueCrystalInventory NearestCollector(Vector2 position)
         {
             if (!host.Alive) return guest.Alive ? guest.Bag : null;

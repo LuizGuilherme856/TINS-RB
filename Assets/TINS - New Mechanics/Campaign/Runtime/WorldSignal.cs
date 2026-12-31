@@ -5,8 +5,8 @@ namespace TINS.Campaign
     // Temporary pixel art, shared for the lifetime of the mission. See Docs/Arte-pendente.md.
     internal sealed class WorldSignal : MonoBehaviour
     {
-        internal enum Mark { Core, Target, Warning, Star, Arrow, Blade, Ripple, Tooth, Fangs, Eye, Mist, Shield, Guard, Charge }
-        private readonly Sprite[] atlas = new Sprite[(int)Mark.Charge + 1];
+        internal enum Mark { Core, Target, Warning, Star, Arrow, Blade, Ripple, Tooth, Fangs, Eye, Mist, Shield, Guard, Charge, Lantern, Torch, Ember, Flame }
+        private readonly Sprite[] atlas = new Sprite[(int)Mark.Flame + 1];
         internal SpriteRenderer Draw(Mark mark, Color color, float width, Vector2 point, int order = 31000)
         {
             var go = new GameObject(mark.ToString());
@@ -24,6 +24,20 @@ namespace TINS.Campaign
 
         private Sprite Icon(Mark mark)
         {
+            if (mark == Mark.Lantern) return Pixels(new[]
+            {
+                "..###..", ".#aba#.", "#baaaab", "#bcccba", "#bcdcb#", "#bcccb#", ".#aaa#.", "..###.."
+            });
+            if (mark == Mark.Torch) return Pixels(new[]
+            {
+                "#.......#", "#b#####b#", "#abbbbba#", ".#accca#.", "..#aba#..", "...#b#...", "...#a#...",
+                "...#b#...", "...#a#...", "..#aba#..", ".#abbba#.", "#aaaaaaa#", ".#######."
+            });
+            if (mark == Mark.Ember) return Pixels(new[] { "..c..", ".cdc.", ".ccc." });
+            if (mark == Mark.Flame) return Pixels(new[]
+            {
+                "....e..", "...ee..", "..efe..", "e.efe.e", "eefffee", "efdfdfe", ".fdddf.", "..fff.."
+            });
             const int n = 33;
             var tex = new Texture2D(n, n, TextureFormat.RGBA32, false)
             {
@@ -60,6 +74,22 @@ namespace TINS.Campaign
             tex.SetPixels32(pixels);
             tex.Apply(false, true);
             return Sprite.Create(tex, new Rect(0, 0, n, n), Vector2.one * .5f, n, 0, SpriteMeshType.FullRect);
+        }
+
+        // One source pixel per game pixel at 16 PPU, with a shared point-filtered sprite per mark.
+        private static Sprite Pixels(string[] rows)
+        {
+            int w = rows[0].Length, h = rows.Length;
+            var texture = new Texture2D(w, h, TextureFormat.RGBA32, false)
+                { filterMode = FilterMode.Point, wrapMode = TextureWrapMode.Clamp };
+            Color32[] colors = { new(0,0,0,0), new(21,15,37,255), new(66,56,91,255),
+                new(168,142,174,255), new(94,231,230,255), new(255,255,213,255),
+                new(255,102,43,255), new(255,202,67,255) };
+            for (int y = 0; y < h; y++)
+                for (int x = 0; x < w; x++)
+                    texture.SetPixel(x, h-y-1, colors[".#abcdef".IndexOf(rows[y][x])]);
+            texture.Apply(false, true);
+            return Sprite.Create(texture, new Rect(0, 0, w, h), new Vector2(.5f, 0), 16, 0, SpriteMeshType.FullRect);
         }
 
         private void OnDestroy()

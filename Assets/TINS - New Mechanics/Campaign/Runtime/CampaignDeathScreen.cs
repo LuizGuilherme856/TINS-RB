@@ -65,7 +65,8 @@ namespace TINS.Campaign
             shade.transform.SetSiblingIndex(summary.transform.GetSiblingIndex());
             shade.gameObject.SetActive(false);
 
-            reason.text = towerDestroyed ? CampaignText.Get("death.screen.furnace.destroyed") : CampaignText.Get("death.screen.defeat");
+            reason.text = current.Heart && current.Heart.Born ? "A criatura nasceu" :
+                current.Field?.Trail?.Failed == true ? "Mochila de luz destruída" : towerDestroyed ? CampaignText.Get("death.screen.furnace.destroyed") : CampaignText.Get("death.screen.defeat");
             Place(reason.rectTransform, top, 0, -52, 860, 60);
             Title(reason, 44, T.danger);
             Shadow(reason);
@@ -93,7 +94,7 @@ namespace TINS.Campaign
             }
 
             var defense = Card("Defesa", -222);
-            Label(defense, CampaignText.Get("death.screen.defense.time"), -102, 22, 190, 22, T.secondary);
+            Label(defense, mission.Heart ? "Tempo de missão" : CampaignText.Get("death.screen.defense.time"), -102, 22, 190, 22, T.secondary);
             Label(defense, CampaignText.Get("death.screen.enemies.slain"), 102, 22, 190, 22, T.secondary);
             var clock = Label(defense, "00:00", -102, -14, 190, 35, T.ink);
             var kills = Label(defense, "0", 102, -14, 190, 35, T.ink);
@@ -110,7 +111,9 @@ namespace TINS.Campaign
             amounts.enableAutoSizing = true;
             amounts.fontSizeMin = 15;
             amounts.fontSizeMax = 22;
-            Label(expedition, CampaignText.Format("death.screen.includes.delivered.souls", mission.SoulsDelivered), 0, -29, 388, 19, T.secondary);
+            string detail = mission.Heart ? $"Vida restante do coração  {Mathf.CeilToInt(mission.Heart.Life * 100)}%" :
+                CampaignText.Format("death.screen.includes.delivered.souls", mission.SoulsDelivered);
+            Label(expedition, detail, 0, -29, 388, 19, T.secondary);
 
             reward.text = CampaignText.Get("death.screen.total.earned") + CampaignCatalog.ResourceIcon("almas") + $"+{souls:N0}";
             if (!string.IsNullOrEmpty(materials)) reward.text += $"   {materials}";

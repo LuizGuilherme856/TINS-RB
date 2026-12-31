@@ -219,7 +219,11 @@ namespace TINS.Campaign
                 rescueCat.TryInteract();
                 rescueCat.VerifyPet();
             }
-            if(Task.Kind==Contract.Expedition)resourceCaches.VerifyLoot();
+            if (Field?.Trail != null)
+            {
+                playerHealth.transform.position = Field.Trail.Next;
+                if (!Field.Trail.IgniteFurnace() && soulInventory.Count == 0) soulInventory.Add(TorchTrail.Cost);
+            }
         }
     }
 }

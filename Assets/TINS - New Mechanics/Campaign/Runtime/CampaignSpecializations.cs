@@ -11,7 +11,7 @@ namespace TINS.Campaign
         private static readonly Color Cold = new(.25f, .94f, 1f);
         private static readonly Color Warm = new(1f, .61f, .21f);
         internal bool Has(E effect) => SkillEffect(effect).x > 0f;
-        internal float FireInterval => 1f / (1f + Mathf.Max(0, SkillEffect(E.Overdrive).x));
+        internal float FireInterval => HasUpgrade(MissionUpgradeEffect.Overdrive) ? 1f / 1.4f : 1f;
 
         internal void FlashOnKill(EnemyHealth source)
         {
@@ -21,6 +21,7 @@ namespace TINS.Campaign
 
         internal void OnSoulArrival(int total)
         {
+            ChargeSoulShield();
             if (resolved || !Has(E.SoulBurst) || !tower) return;
             if (total % 4 == 0) Pulse(tower.transform.position, 4.3f, Cold, .3f, 0);
         }
@@ -80,35 +81,50 @@ namespace TINS.Campaign
 
         internal void Deflect(EnemyHealth source, Vector2 momentum, float damage)
         {
-            bool pierce = Has(E.RailShot), bounce = Has(E.Ricochet);
+            bool pierce = Has(E.RailShot), bounce = HasUpgrade(MissionUpgradeEffect.Ricochet);
             if (resolved || !source || !(pierce || bounce) || damage <= 0 || !Signals) return;
             Vector2 p = source.transform.position;
             Vector2 direction = momentum.normalized;
-            float best = 36;
-            EnemyHealth chosen = null;
+            // A nearby side target must never steal the permanent skill's forward shot.
+            EnemyHealth through = null, first = null, second = null;
+            float line = 36f, near = 36f, next = 36f;
             foreach (var enemy in FindObjectsByType<EnemyHealth>(FindObjectsSortMode.None))
             {
                 if (!enemy || enemy == source || enemy.currentHealth <= 0) continue;
                 Vector2 d = (Vector2)enemy.transform.position - p;
                 float distance = d.sqrMagnitude;
-                if (distance >= best || distance < .00001f) continue;
-                if (!bounce && Vector2.Dot(direction, d.normalized) < .94f) continue;
+                bool forward = pierce && distance < line && Vector2.Dot(direction, d.normalized) >= .94f;
+                if (distance < .00001f || (!forward && (!bounce || distance >= next))) continue;
                 if (Physics2D.Linecast(p, enemy.transform.position, LayerMask.GetMask("Obstacle"))) continue;
-                best = distance;
-                chosen = enemy;
+                if (forward) { line = distance; through = enemy; }
+                if (!bounce || distance >= next) continue;
+                if (distance < near)
+                {
+                    second = first;
+                    next = near;
+                    first = enemy;
+                    near = distance;
+                }
+                else { second = enemy; next = distance; }
             }
-            if (!chosen) return;
-            Vector2 q = chosen.transform.position;
-            var trace = Signals.Draw(WorldSignal.Mark.Blade, pierce ? Cold : Warm, 1, (q + p) * .5f);
-            trace.transform.localScale = new Vector3(Mathf.Sqrt(best), .14f, 1);
-            trace.transform.rotation = Quaternion.Euler(0, 0, Mathf.Atan2(q.y - p.y, q.x - p.x) * Mathf.Rad2Deg);
-            Destroy(trace.gameObject, .21f);
-            if (bounce)
+            if (through) Strike(through, true);
+            var ricochet = first == through ? second : first;
+            if (ricochet && ricochet.currentHealth > 0) Strike(ricochet, false);
+
+            void Strike(EnemyHealth target, bool straight)
             {
-                StartCoroutine(Ring(q, .72f, Warm));
-                CampaignAudio.Play(CampaignSound.Critical, .18f, .04f, .14f, pitch: 1.26f);
+                Vector2 q = target.transform.position;
+                var trace = Signals.Draw(WorldSignal.Mark.Blade, straight ? Cold : Warm, 1, (q + p) * .5f);
+                trace.transform.localScale = new Vector3((q - p).magnitude, .14f, 1);
+                trace.transform.rotation = Quaternion.Euler(0, 0, Mathf.Atan2(q.y - p.y, q.x - p.x) * Mathf.Rad2Deg);
+                Destroy(trace.gameObject, .21f);
+                if (!straight)
+                {
+                    StartCoroutine(Ring(q, .72f, Warm));
+                    CampaignAudio.Play(CampaignSound.Critical, .18f, .04f, .14f, pitch: 1.26f);
+                }
+                target.ApplyHealthDamage(damage * (straight ? .85f : .55f), false);
             }
-            chosen.ApplyHealthDamage(damage * (pierce && Vector2.Dot(direction, (q - p).normalized) > .94f ? .85f : .55f), false);
         }
 
         private IEnumerator DashTrail()

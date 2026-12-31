@@ -47,15 +47,8 @@ namespace TINS.Campaign
             Terminal(BaseStationType.Lab, -8.15f, -1.45f, cyan);
             Terminal(BaseStationType.Archive, 8.1f, -1.8f, gold);
             Terminal(BaseStationType.Shelter, -4.5f, -2.1f, pink);
-            Terminal(BaseStationType.Cannon, 4.35f, 2.35f, gold);
             Terminal(BaseStationType.Cabin, -4.35f, 2.35f, cyan);
             kit.Decorate(owner.Profile);
-            if (owner.Profile.planetProgress.Exists(p => p != null && p.rescued))
-            {
-                kit.Create("Bed", Nest, new Vector2(3.6f, -.24f), pink, 12);
-                kit.Create("Bed", Nest, new Vector2(4.78f, -.24f), gold, 12);
-                kit.Create("Ball", Ball, new Vector2(3.05f, -1.18f), cyan, 10);
-            }
             int count = 0;
             foreach (var planet in owner.Catalog.planets)
             {

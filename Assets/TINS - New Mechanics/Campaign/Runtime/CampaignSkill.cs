@@ -34,7 +34,8 @@ namespace TINS.Campaign
         FurnaceRepair,
         SuperCritical,
         ChainFlash, RailShot, SoulBurst, SolarWake, Sanctuary,
-        Ricochet, Supernova, Overdrive, CatCourier, DeliverySpeed
+        // 32–34 were temporary effects. Keep serialized skill IDs stable.
+        CatCourier = 35, DeliverySpeed = 36
     }
 
     [Serializable]
@@ -56,7 +57,7 @@ namespace TINS.Campaign
         [TextArea] public string description;
         public Sprite icon;
 
-        // The tree has its own compact artwork. Cards and the armory still use icon.
+        // The tree has its own compact artwork. The armory still uses icon.
         private static Dictionary<string, Sprite> treeIcons;
         public Sprite TreeIcon
         {

@@ -46,8 +46,8 @@ namespace TINS.Campaign
         private static IEnumerator Play(RawImage art, RectTransform hud, Texture texture, Rect uv, int quantity)
         {
             var root = art.rectTransform;
-            UIChrome.Place(root, new Vector2(.5f, .23f), 0, 0, 64, 64);
             float unit = UIPixelMetric.Unit(hud);
+            UIChrome.Place(root, Vector2.zero, 40 * unit, 54 * unit, 64, 64);
             root.localScale = new Vector3(unit, unit, 1);
 
             var icon = ImageLayer(root, "Resource", texture);

@@ -6,32 +6,23 @@ using UnityEngine.InputSystem;
 using UnityEngine.InputSystem.Controls;
 using UnityEngine.UI;
 using static TINS.Campaign.FurnaceUpgradeCard;
-using Effect = TINS.Campaign.CampaignSkillEffectType;
+using TMPro;
 
 namespace TINS.Campaign
 {
     // Lives with the mission. Never write ranks, grants, currency or purchases to the profile.
     internal sealed class CampaignMissionBonus
     {
-        private readonly struct Offer
-        {
-            internal readonly CampaignSkill skill;
-            internal readonly float amount;
-            internal readonly Effect type;
-            internal readonly string text;
-
-            internal Offer(CampaignSkill skill, float amount, Effect? effect=null, string key=null)
-            {
-                type = effect ?? skill.effectType;
-                text = key;
-                this.skill = skill;
-                this.amount = amount;
-            }
-        }
-
-        private readonly List<Offer> pool = new();
+        private readonly List<MissionUpgrade> pool = new();
         private readonly PlayerInputHandler player;
-        private readonly Action<Effect, float> apply;
+        private readonly Action<MissionUpgradeEffect> apply;
+        private readonly Func<UpgradeTarget, Vector3> destination;
+        private CanvasGroup backdrop;
+        private TMP_Text subtitle;
+        private int highlighted = -1;
+        private MissionUpgradeFlight flight;
+        private double launchAt;
+        private bool launched;
         private GameObject overlay, previousSelection;
         private readonly FurnaceUpgradeCard[] cards = new FurnaceUpgradeCard[3];
         private FurnaceUpgradeCard pointer;
@@ -43,35 +34,34 @@ namespace TINS.Campaign
         private readonly bool[] held = new bool[3];
         internal bool Blocking => overlay || closedFrame == Time.frameCount;
 
-        internal CampaignMissionBonus(CampaignCatalog catalog, bool hasFlash, PlayerInputHandler player,
-            Action<Effect, float> apply)
+        internal CampaignMissionBonus(MissionUpgradeCatalog catalog, bool hasFlash, PlayerInputHandler player,
+            Action<MissionUpgradeEffect> apply, Func<UpgradeTarget, Vector3> destination)
         {
             this.player = player;
             this.apply = apply;
-            Add(Effect.GunDamage, .35f);
-            Add(Effect.DoubleTap, .35f);
-            Add(Effect.MovementSpeed, .20f);
-            Add(Effect.CrystalMagnet, 2f);
-            Extra(Effect.Ricochet,1,Effect.DoubleTap,"ricochet");
-            Extra(Effect.Overdrive,.4f,Effect.GunDamage,"overdrive");
-            if (hasFlash)
+            this.destination = destination;
+            var effects = new HashSet<MissionUpgradeEffect>();
+            if (!catalog || catalog.entries == null) return;
+            foreach (var item in catalog.entries)
             {
-                Add(Effect.FlashDuration, .50f);
-                Add(Effect.FlashConePush, 8f);
-                Extra(Effect.Supernova,1,Effect.FlashArea,"supernova");
+                if (item == null || string.IsNullOrEmpty(item.id) || (item.requiresFlash && !hasFlash)) continue;
+                if (effects.Add(item.effect)) pool.Add(item);
             }
+        }
 
-            void Extra(Effect effect, float amount, Effect image, string key)
+        private void Deal()
+        {
+            // Shuffle without replacement. When both targets are available offer at least one of each.
+            for (int i = 0; i < pool.Count - 1; i++)
             {
-                var icon = Array.Find(catalog.skills,s=>s && s.effectType==image);
-                if(icon)pool.Add(new Offer(icon,amount,effect,"bonus."+key));
+                int j = UnityEngine.Random.Range(i, pool.Count);
+                (pool[i], pool[j]) = (pool[j], pool[i]);
             }
-
-            void Add(Effect effect, float amount)
-            {
-                var skill = Array.Find(catalog.skills, s => s && s.effectType == effect);
-                if (skill) pool.Add(new Offer(skill, amount));
-            }
+            if (pool[0].target != pool[1].target || pool[1].target != pool[2].target) return;
+            int other = pool.FindIndex(3, item => item.target != pool[0].target);
+            if (other < 0) return;
+            int slot = UnityEngine.Random.Range(0, 3);
+            (pool[slot], pool[other]) = (pool[other], pool[slot]);
         }
 
         internal void Tick(float progress)
@@ -82,7 +72,13 @@ namespace TINS.Campaign
                 double now = Time.unscaledTimeAsDouble;
                 if (closeAt > 0)
                 {
-                    foreach (var card in cards) card.Draw(now, false);
+                    // Clamp the final confirmation pose even if a slow frame crossed the launch.
+                    if (!launched)
+                    {
+                        foreach (var card in cards) card.Draw(Math.Min(now, launchAt), false);
+                        launched = now >= launchAt;
+                    }
+                    if (launched) flight.Draw(now);
                     if (now >= closeAt)
                     {
                         Close();
@@ -112,12 +108,7 @@ namespace TINS.Campaign
                 return;
             }
             if (Time.time < openingAt) return;
-            // Sample without replacement. Only the chosen card leaves the pool.
-            for (int i = 0; i < 3; i++)
-            {
-                int j = UnityEngine.Random.Range(i, pool.Count);
-                (pool[i], pool[j]) = (pool[j], pool[i]);
-            }
+            Deal();
             previousScale = Time.timeScale;
             previousSelection = EventSystem.current?.currentSelectedGameObject;
             Build();
@@ -138,13 +129,15 @@ namespace TINS.Campaign
 
             // Latch before changing any selectable: focus callbacks can run synchronously.
             var layout = FurnaceCardLayout.Current;
-            closeAt = now + layout.clips.escolha.quadros * layout.Step;
+            launchAt = now + layout.clips.escolha.quadros * layout.Step;
+            closeAt = launchAt + layout.transferencia.quadros * layout.transferencia.Step;
             for (int i = 0; i < cards.Length; i++) cards[i].Confirm(now, i == index);
             var offer = pool[index];
+            flight = new MissionUpgradeFlight(backdrop, cards[index], offer, destination, launchAt);
             pool.RemoveAt(index);
             count++;
             nextChoiceAt = Time.time + 1.5f;
-            apply(offer.type, offer.amount);
+            apply(offer.effect);
             return true;
         }
 
@@ -155,7 +148,12 @@ namespace TINS.Campaign
             overlay.SetActive(false);
             UnityEngine.Object.Destroy(overlay);
             overlay = null;
-            closeAt = 0;
+            closeAt = launchAt = 0;
+            flight = null;
+            launched = false;
+            backdrop = null;
+            subtitle = null;
+            highlighted = -1;
             pointer = null;
             focusedCard = null;
             Array.Clear(cards, 0, cards.Length);
@@ -182,28 +180,27 @@ namespace TINS.Campaign
             scaler.screenMatchMode = CanvasScaler.ScreenMatchMode.Expand;
             var layout = FurnaceCardLayout.Current;
             scaler.referenceResolution = new Vector2(layout.tela[0], layout.tela[1]);
-            overlay.GetComponent<Image>().color = new Color(.025f, .016f, .08f, .84f);
-            var root = overlay.transform;
+            overlay.GetComponent<Image>().color = Color.clear;
+            var shade = UIChrome.Layer(overlay.transform, "Backdrop", new Color(.025f, .016f, .08f, .84f));
+            backdrop = shade.gameObject.AddComponent<CanvasGroup>();
+            var root = shade.transform;
             Picture(root, "Stars", 0, 0, 640, 360).texture = Resources.Load<Texture2D>(FurnaceCardLayout.Path + "particulas");
             var ornament = Resources.Load<Texture2D>(FurnaceCardLayout.Path + "cabecalho");
             Picture(root, "Crown", .5f, 150.5f, ornament.width, ornament.height).texture = ornament;
             Label(root, "Progress", $"{(count + 1) * 33}%", -41, 151, 34, 18, 16, Mint);
             Label(root, "Stage", $"{count + 1} / 2", 41, 151, 34, 18, 16, Mint);
-            var title = Label(root, "Title", CampaignText.Get("mission.bonus.title"), 0, 120, 572, 36, 32, Color.white);
+            var title = Label(root, "Title", CampaignText.Get("upgrade.title"), 0, 120, 572, 36, 32, Color.white);
             title.enableVertexGradient = true;
             title.colorGradient = new TMPro.VertexGradient(new Color32(255,242,176,255), new Color32(255,242,176,255),
                 new Color32(255,177,80,255), new Color32(255,177,80,255));
-            Label(root, "Subtitle", CampaignText.Get("mission.bonus.choose"), 0, 96, 568, 21, 16,
+            subtitle = Label(root, "Subtitle", CampaignText.Get("upgrade.duration"), 0, 96, 568, 21, 16,
                 new Color32(232,228,255,255));
 
             for (int i = 0; i < cards.Length; i++)
             {
                 int index = i;
-                Offer offer = pool[i];
-                var name = offer.text == null ? offer.skill.DisplayName : CampaignText.Get(offer.text);
-                var effect = offer.text == null ? CampaignSkillTreeView.FormatEffectValue(offer.skill, offer.amount, 0)
-                    : CampaignText.Get(offer.text + ".info");
-                cards[i] = Create(root, i, offer.text ?? offer.skill.id, name, effect, offer.skill.icon, Point);
+                MissionUpgrade offer = pool[i];
+                cards[i] = Create(overlay.transform, i, offer.id, offer.Title, offer.Description, Point);
                 cards[i].Button.onClick.AddListener(() =>
                 {
                     if (Pick(index)) CampaignAudio.Request(CampaignCue.Forward);
@@ -270,15 +267,21 @@ namespace TINS.Campaign
             bool refresh = promptRevision != CampaignControls.Revision || focusedCard != selected;
             focusedCard = selected;
             promptRevision = CampaignControls.Revision;
+            int hover = -1;
             for (int i = 0; i < cards.Length; i++)
             {
                 var card = cards[i];
                 bool active = card.gameObject == selected;
                 bool focused = pad || keyboardFocus ? active : card == pointer && card.UnderPointer;
+                if (ready && focused) hover = i;
                 card.Draw(now, ready && focused);
                 if (refresh)
                     card.SetShortcut(pad ? (active ? CampaignControls.SubmitIcon : "") : (i + 1).ToString());
             }
+            if (highlighted == hover) return;
+            highlighted = hover;
+            subtitle.text = CampaignText.Get(hover < 0 ? "upgrade.duration" :
+                pool[hover].target == UpgradeTarget.Player ? "upgrade.player" : "upgrade.furnace");
         }
     }
 }

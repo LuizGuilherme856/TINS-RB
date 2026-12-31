@@ -41,8 +41,8 @@ namespace TINS.Campaign
             if (!Available || !catalog || !planet.AvailableInEdition || CampaignMissionVignette.IsLoading) return false;
             if (point == DevPoint.Surface && (node < 0 || node >= (planet.id == "velaria"
                     ? planet.missionsToPurify : SurfaceNode.Map.Length))) return false;
-            if (point == DevPoint.Orbit && (!SurfaceNode.UsesMap(planet.id) ||
-                (planet.id == "nivora" && !Resources.Load<KeplerDefenseData>("KeplerDefense")))) return false;
+            if (point == DevPoint.Orbit && (planet.id != "nivora" ||
+                !Resources.Load<KeplerDefenseData>("KeplerDefense"))) return false;
             if (CampaignEdition.Demo && point != DevPoint.Surface && point != DevPoint.Orbit) return false;
 
             var mission = CampaignMissionRuntime.Active;
@@ -131,7 +131,23 @@ namespace TINS.Campaign
                 if (point == DevPoint.Surface)
                 {
                     record.missionsCompleted = Mathf.Min(node, target.missionsToPurify - 1);
-                    if (SurfaceNode.UsesMap(target.id)) record.surfaceNodes = (1 << node) - 1;
+                    if (SurfaceNode.UsesMap(target.id))
+                    {
+                        record.surfaceNodes = (1 << node) - 1;
+                        if (SurfaceNode.Map[node].Kind == Contract.Sacrifice)
+                        {
+                            record.surfaceNodes = SurfaceNode.Map[node].Requirement;
+                            record.missionsCompleted = 1;
+                        }
+                        if (SurfaceNode.Map[node].Kind == Contract.Expedition && copy.TrailCat() == null)
+                        {
+                            bool changed = false;
+                            copy.PrepareCat(target, ref changed, true);
+                            copy.RescueCat(target.id);
+                            record.post = 0;
+                            record.recovery = 0;
+                        }
+                    }
                 }
             }
             else foreach (var world in catalog.planets) Complete(world);
