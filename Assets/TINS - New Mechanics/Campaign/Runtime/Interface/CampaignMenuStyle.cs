@@ -25,14 +25,15 @@ namespace TINS.Campaign
                 frame.gameObject.AddComponent<UITitleAnchor>().Bind(surface, (RectTransform)surface.Find("Credits link"));
                 return;
             }
-            Place(frame, Center, 0, 0, 470, 328);
+            float shift = CampaignDev.Available ? 30 : 0;
+            Place(frame, Center, 0, 0, 470, 328 + 2 * shift);
             Stretch(surface);
             Panel(body);
             var rule = surface.Find("Accent").GetComponent<Image>();
-            Place(rule.rectTransform,Center,0,125,310,8);
+            Place(rule.rectTransform,Center,0,125 + shift,310,8);
             Rule(rule);
             var crest = Layer(surface, "Órbita", Color.white);
-            Place(crest.rectTransform,Center,0,125,56,20);
+            Place(crest.rectTransform,Center,0,125 + shift,56,20);
             Icon(crest, T.crest, Color.white);
 
             foreach (var b in surface.GetComponentsInChildren<Button>(true))
@@ -44,13 +45,14 @@ namespace TINS.Campaign
                     switch (b.name)
                     {
                         case "Ship settings": y = 22; w = 382; break;
+                        case "Dev Menu": y = -157; w = 382; break;
                         case "Missions": x = -99; break;
                         case "Ship achievements": x = 99; break;
                         case "Return to Title": x = -99; y = -97; break;
                         case "Quit": x = 99; y = -97; break;
                     }
                 }
-                Place((RectTransform)b.transform,Center,x,y,w,h);
+                Place((RectTransform)b.transform,Center,x,y + shift,w,h);
                 Stretch(b.GetComponentInChildren<TMP_Text>(true).rectTransform, 4);
                 Action(b,b == play);
                 // Keep the two columns at the same reading size, even for short labels like "Sair".
@@ -59,7 +61,7 @@ namespace TINS.Campaign
             }
         }
 
-        internal static void NavigationGrid(Button top, Button settings, Button left, Button right, Button lowerLeft, Button lowerRight)
+        internal static void NavigationGrid(Button top, Button settings, Button left, Button right, Button lowerLeft, Button lowerRight, Button dev)
         {
             // A wide top row makes automatic navigation skip the two middle columns.
             static void Links(Button button, Button up, Button down, Button prev, Button next)
@@ -75,8 +77,9 @@ namespace TINS.Campaign
             Links(settings,top,left ?? right,null,null);
             Links(left,settings,lowerLeft ?? lowerRight,null,right);
             Links(right,settings,lowerRight ?? lowerLeft,left,null);
-            Links(lowerLeft,left ?? right,null,null,lowerRight);
-            Links(lowerRight,right ?? left,null,lowerLeft,null);
+            Links(lowerLeft,left ?? right,dev,null,lowerRight);
+            Links(lowerRight,right ?? left,dev,lowerLeft,null);
+            Links(dev,lowerLeft,top,null,null);
         }
 
         internal static void TitleOptions(Button play, Button achievements, Button settings, Button reset, Button credits, Button quit, TMP_Text warning)

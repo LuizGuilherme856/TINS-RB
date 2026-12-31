@@ -270,14 +270,6 @@ namespace TINS.Campaign
             if (!success || !Befriended) cat.Transform.gameObject.SetActive(false);
         }
 
-        internal Transform Board()
-        {
-            if (!Befriended) return null;
-            cat.Animate(Pose.Jump);
-            var sprite = cat.Transform.GetComponent<SpriteRenderer>();
-            sprite.sortingLayerName = "AbovePlayer";
-            sprite.sortingOrder = 88;
-            return cat.Transform;
-        }
+        internal CampaignCat Passenger => Befriended ? cat : null;
     }
 }

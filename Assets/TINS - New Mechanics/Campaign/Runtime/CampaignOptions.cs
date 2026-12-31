@@ -8,12 +8,7 @@ namespace TINS.Campaign
 {
     internal sealed class CampaignOptions : MonoBehaviour
     {
-        // Developer-only and disabled by default, including on development builds.
-#if UNITY_EDITOR && TINS_SANDBOX
-        internal static bool InfiniteResources => true;
-#else
-        internal static bool InfiniteResources => false;
-#endif
+        internal static bool InfiniteResources => CampaignDev.ResourcesFree;
 
         private Button language;
         private TMP_Text heading, languageText, resources, controls, back, music, effects, fullscreen, sync;

@@ -216,6 +216,7 @@ namespace TINS.Campaign
 
         public static CampaignProfile Load()
         {
+            if (CampaignDev.TestProfile != null) return CampaignDev.TestProfile;
             var profile = LoadFrom(SavePath);
             profile.achievements ??= new CampaignAchievements();
             profile.achievements.Sync(profile, true);

@@ -33,6 +33,16 @@ namespace TINS.Campaign
                 index = (index + n + options.Length) % options.Length;
                 var p = options[index];
                 title.text = p.displayName + (profile.ClearedOrbit(p) ? "   •   Repetir" : "   •   Bloqueado");
+                if (p.id == "nivora")
+                {
+                    help.text = "Defenda a Couraçada por duas ondas.\n" +
+                        (CampaignControls.UsingPad ? "Analógico ou direcional para girar. Segure RT/R2 para disparar." :
+                        "Mire com A/D, setas ou mouse. Segure espaço ou o botão esquerdo.") +
+                        "\nSolte o disparo para girar mais rápido.";
+                    if (!profile.ClearedOrbit(p) && profile.AttemptCount >= 2)
+                        help.text += "\nEvitar golpes dos Corredores +20%   •   Precisão de 65% +10%";
+                    return;
+                }
                 help.text = "Mire nas criaturas, nos pontos brilhantes e no olho.\n" +
                     (Easy(p) ? "Mouse + botão esquerdo ou analógico + RT" :
                     "Disparo contínuo • botão direito carrega • R resfria • espaço defende") + "\n" +
@@ -47,21 +57,61 @@ namespace TINS.Campaign
             var approach = view.Choice("Iniciar aproximação", -161, () =>
             {
                 var p = options[index];
-                bool easy = Easy(p);
-                view.Close();
-                SetPlayerPaused(true);
-                playerInput?.SetPauseInputBlocked(true);
-                CampaignPlanetRotation planet = null;
-                var battle = CampaignPanel.Open(p.displayName + "    /    Órbita", () => { planet?.Release(); ReleaseRecords(); }, true, 1260, 700);
-                if (!battle)
+                if (p.id == "nivora" && !Resources.Load<KeplerDefenseData>("KeplerDefense"))
                 {
-                    ReleaseRecords();
+                    help.text = "Não foi possível carregar a defesa da Couraçada.";
                     return;
                 }
-                planet = new CampaignPlanetRotation(p.id, 1);
-                battle.StartCoroutine(Fight(battle, p, planet, easy));
+                view.Close();
+                BeginApproach(p, Easy(p));
             }, primary: true);
             UnityEngine.EventSystems.EventSystem.current?.SetSelectedGameObject(approach.transform.parent.gameObject);
+        }
+
+        private void BeginApproach(CampaignPlanet p, bool easy)
+        {
+            SetPlayerPaused(true);
+            playerInput?.SetPauseInputBlocked(true);
+            if (p.id == "nivora")
+            {
+                OpenKepler(p, Resources.Load<KeplerDefenseData>("KeplerDefense"));
+                return;
+            }
+            CampaignPlanetRotation planet = null;
+            var battle = CampaignPanel.Open(p.displayName + "    /    Órbita", () => { planet?.Release(); ReleaseRecords(); }, true, 1260, 700);
+            if (!battle)
+            {
+                ReleaseRecords();
+                return;
+            }
+            planet = new CampaignPlanetRotation(p.id, 1);
+            battle.StartCoroutine(Fight(battle, p, planet, easy));
+        }
+
+        private void OpenKepler(CampaignPlanet p, KeplerDefenseData data)
+        {
+            KeplerDefenseView defense = null;
+            var screen = CampaignPanel.Open(p.displayName + "    /    Órbita", () =>
+            {
+                ReleaseRecords();
+                if (defense && !defense.Battle.Finished)
+                {
+                    requestedOrbit = p.id;
+                    OpenCannon();
+                }
+            }, true, 1280, 720);
+            if (!screen) { ReleaseRecords(); return; }
+            defense = KeplerDefenseView.Create(screen, data, catalog, p.displayName);
+            screen.StartCoroutine(DefendKepler(screen, p, defense));
+        }
+
+        private IEnumerator DefendKepler(CampaignPanel screen, CampaignPlanet p, KeplerDefenseView defense)
+        {
+            var opening = !profile.ClearedOrbit(p) ? screen.gameObject.AddComponent<RouteOpening>() : null;
+            yield return defense.Play();
+            var battle = defense.Battle;
+            yield return FinishApproach(screen, p, opening, battle.Hull > 0, battle.Accuracy, battle.ClawHits == 0,
+                false, screen.Label("", 96, 36, 52, T.light, strong: true), screen.Label("", 30, 23, 54), defense);
         }
 
         private IEnumerator Fight(CampaignPanel screen, CampaignPlanet p, CampaignPlanetRotation globe, bool easy)
@@ -217,7 +267,7 @@ namespace TINS.Campaign
                     {
                         bullet = false;
                         leaks++;
-                        hp--;
+                        if (!CampaignDev.ProtectHull) hp--;
                     }
                 }
                 hot = Mathf.Max(0, hot - dt * (engineer ? 32 : 19));
@@ -300,7 +350,7 @@ namespace TINS.Campaign
                 if (cycle > maxTime)
                 {
                     cycle = 0;
-                    hp--;
+                    if (!CampaignDev.ProtectHull) hp--;
                     if (stage == 1)
                     {
                         missed++;
@@ -326,16 +376,23 @@ namespace TINS.Campaign
             foreach (var segment in arm) segment.enabled = false;
             eye.enabled = iris.enabled = pupil.enabled = incoming.enabled = false;
             beam.enabled = meter.enabled = horizontal.enabled = vertical.enabled = false;
-            bool won = hp > 0;
+            yield return FinishApproach(screen, p, opening, hp > 0, 100 * landed / Mathf.Max(1, shots),
+                missed == 0, !easy && (volcanic ? leaks == 0 : !overload), hint, hud);
+        }
+
+        private IEnumerator FinishApproach(CampaignPanel screen, CampaignPlanet p, RouteOpening opening,
+            bool won, int accuracy, bool protectedHull, bool extraGoal, TMPro.TMP_Text hint, TMPro.TMP_Text hud,
+            KeplerDefenseView defense = null)
+        {
             bool fresh = !profile.ClearedOrbit(p);
             int bonus = 0;
             if (won && fresh && profile.AttemptCount >= 2)
             {
-                if (missed == 0)
+                if (protectedHull)
                     bonus += 20;
-                if (shots > 0 && landed * 100 >= 65 * shots)
+                if (accuracy >= 65)
                     bonus += 10;
-                if (!easy && (volcanic ? leaks == 0 : !overload))
+                if (extraGoal)
                     bonus += 15;
                 bonus = Mathf.Min(40, bonus);
             }
@@ -356,8 +413,9 @@ namespace TINS.Campaign
                 if (!screen) yield break;
             }
             if (opening) Destroy(opening);
+            if (defense) defense.gameObject.SetActive(false);
             hint.text = won ? "Rota aberta  •  " + p.displayName : "Aproximação interrompida";
-            hud.text = won ? $"+{amount} almas   •   Bônus {bonus}%    •    Precisão {100 * landed / Mathf.Max(1, shots)}%" : "Tente novamente na estação";
+            hud.text = won ? $"+{amount} almas   •   Bônus {bonus}%    •    Precisão {accuracy}%" : "Tente novamente na estação";
             if (won)
                 screen.Choice("Ver missões", -70, () =>
                 {

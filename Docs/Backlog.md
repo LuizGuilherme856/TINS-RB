@@ -5,12 +5,13 @@
 - [ ] **Arte · C065** Criar dois sprites para cada móvel do abrigo, um retrato detalhado para a vitrine e uma versão pequena para a nave. Cobrir caminha, arranhador, brinquedo, comedouro, caixa de papelão, torre de gatos e caminha aquecida.
 
 - [ ] **Luiz · C007** Retomar o final da abertura com a nova pose de Isaac segurando a arma.
-- [x] **Extração · C013** Usar a Couraçada da viagem sobre o feixe para cobrir a extremidade da luz.
+- [x] **Extração · C013** Mostrar a parte inferior da Couraçada e a escotilha no topo do feixe, mantendo os passageiros na escala de jogo.
 - [ ] **Arte · C068** Finalizar o cenário, o canhão e as criaturas do combate orbital após validar o ritmo.
+  - [ ] Refazer os sprites do **Corredor** e do **Atirador** da primeira missão orbital de Kepler 33b. As versões atuais com corpo preto, olho verde e contorno roxo de 1 px são provisórias.
 
 ## TODO — Extração
 
-- [ ] **Sucção localizada do feixe da Couraçada.** Limitar a sucção à área do feixe de extração. Antes de Isaac levitar, fazer as partículas flutuarem devagar e acelerarem para cima conforme o feixe se intensifica. Usar poeira, folhas e pedrinhas em Dumont, neve e cristais de gelo em Kepler e partículas de energia em todos os planetas. Embarcar Isaac, o parceiro no cooperativo e o gato resgatado, quando presentes. Manter a Fornalha, os veículos, as construções e os demais objetos do cenário imóveis.
+- [x] **Sucção localizada do feixe da Couraçada.** Limitar a sucção à área do feixe de extração. Antes de Isaac levitar, fazer as partículas flutuarem devagar e acelerarem para cima conforme o feixe se intensifica. Usar poeira, folhas e pedrinhas em Dumont, neve e cristais de gelo em Kepler e partículas de energia em todos os planetas. Embarcar Isaac, o parceiro no cooperativo e o gato resgatado, quando presentes. Manter a Fornalha, os veículos, as construções e os demais objetos do cenário imóveis.
 
 ## Retorno do playtest de 15/12/2026
 
@@ -51,7 +52,7 @@
 - [x] Abrir os vizinhos **Nivora** e **Marévia** após purificar Velária. Eles dão acesso a Cristal Frio e Granalita. Nivora leva a Asterim, Marévia leva a Dorsália e os dois ramos liberam Varkora.
 - [x] Acender o Sol quando todos os planetas forem purificados. O mapa mantém o Sol apagado até o último planeta e atualiza a arte e o texto ao completar a campanha.
 - [x] Usar **Purificação** em todas as expedições, inclusive ao revisitar um planeta purificado. O raio de luz cresce com as almas entregues ao núcleo e libera os ataques. Após cada onda, os spawns comuns desaceleram por 6 s. Cada planeta define os marcos e o tamanho dos grupos no asset **Mission Enemies**.
-- [x] Extrair o jogador após a vitória. Depois da onda de purificação, o jogador entra no círculo de extração ao sul da árvore. O feixe o ergue e o retorno à Base acontece depois que o personagem desaparece, inclusive no tutorial.
+- [x] Extrair o jogador após a vitória. Depois da onda de purificação, o jogador entra no círculo de extração perto da Fornalha. O feixe o ergue e o retorno à Base acontece depois que o personagem desaparece, inclusive no tutorial.
 - [x] Espalhar caches de recursos na penumbra. Ao se aproximar, pressione **F** para abrir o teste de precisão e pressione **F** de novo na marca para obter o material. A quantidade de caches e o rendimento por cache são ajustáveis no `CampaignCatalog`.
 - [x] Criar um símbolo para cada recurso, com silhueta e cor próprias. Os sete símbolos estão no atlas da interface e as almas dos inimigos usam a folha de 10 × 10.
 

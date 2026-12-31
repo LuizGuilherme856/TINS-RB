@@ -26,6 +26,8 @@ namespace TINS.Campaign
         private const int PlayerSize = 38;
         private const int ConeSize = 32;
         private const int MissionSize = 35;
+        private const int BeaconSize = 4 * sizeof(float);
+        private CampaignExtractionBeam remoteBeam;
         internal int FirstBag { get; private set; }
         internal int SecondBag { get; private set; }
         internal bool Ready { get; private set; }
@@ -70,7 +72,9 @@ namespace TINS.Campaign
             Paused = Time.timeScale <= 0 || mission.ChoosingBonus;
             w.Write(Ready);
             w.Write(Paused);
-            w.Write(mission.AwaitingExtraction);
+            var beam = mission.Extraction;
+            // 0 = combat, 1 = original beacon-only frame, 2 = beam phase appended after the sprites.
+            w.Write((byte)(beam ? 2 : 0));
             w.Write(mission.Duo.RescueProgress);
             w.Write(camera.transform.position.x);
             w.Write(camera.transform.position.y);
@@ -106,6 +110,13 @@ namespace TINS.Campaign
                 w.Write(tint.g);
                 w.Write(tint.b);
                 w.Write(tint.a);
+            }
+            if (beam)
+            {
+                w.Write(beam.transform.position.x);
+                w.Write(beam.transform.position.y);
+                w.Write(beam.Age);
+                w.Write(beam.LiftTime);
             }
         }
 
@@ -166,7 +177,10 @@ namespace TINS.Campaign
             var stream = r.BaseStream;
             var start = stream.Position;
             if (stream.Length - start < MissionSize + 2 * PlayerSize + 4) return false;
-            stream.Position += MissionSize;
+            stream.Position += 2;
+            byte phase = r.ReadByte();
+            if (phase > 2) return false;
+            stream.Position = start + MissionSize;
             for (int i = 0; i < 2; i++)
             {
                 stream.Position += PlayerSize - 1;
@@ -175,7 +189,15 @@ namespace TINS.Campaign
             }
             if (stream.Position + 4 > stream.Length) return false;
             int enemies = r.ReadUInt16(), count = r.ReadUInt16();
-            bool valid = enemies <= count && count <= MaxSprites && stream.Length - stream.Position == count * SpriteSize;
+            bool valid = enemies <= count && count <= MaxSprites &&
+                stream.Length - stream.Position == count * SpriteSize + (phase == 2 ? BeaconSize : 0);
+            if (valid && phase == 2)
+            {
+                stream.Position += count * SpriteSize;
+                float x = r.ReadSingle(), y = r.ReadSingle(), age = r.ReadSingle(), lift = r.ReadSingle();
+                valid = float.IsFinite(x) && float.IsFinite(y) && age >= 0 && age < int.MaxValue / 24f &&
+                    (lift == -1 || (lift >= 0 && lift <= CampaignExtractionBeam.Departure));
+            }
             stream.Position = start;
             return valid;
         }
@@ -186,7 +208,8 @@ namespace TINS.Campaign
             if (!initialized) Prepare();
             Ready = r.ReadBoolean();
             Paused = r.ReadBoolean();
-            Extracting = r.ReadBoolean();
+            byte phase = r.ReadByte();
+            Extracting = phase != 0;
             Rescue = r.ReadSingle();
             eye = new Vector3(r.ReadSingle(), r.ReadSingle(), camera.transform.position.z);
             size = r.ReadSingle();
@@ -214,6 +237,13 @@ namespace TINS.Campaign
                 renderer.color = new Color32(r.ReadByte(), r.ReadByte(), r.ReadByte(), r.ReadByte());
             }
             for (int i = count; i < pool.Count; i++) pool[i].enabled = false;
+            if (phase == 2)
+            {
+                var point = new Vector3(r.ReadSingle(), r.ReadSingle());
+                float age = r.ReadSingle(), lift = r.ReadSingle();
+                if (!remoteBeam) remoteBeam = CampaignExtractionBeam.Create(point, 1, remote: true);
+                remoteBeam.Sync(age, lift, first, second);
+            }
             return true;
         }
 
@@ -257,6 +287,7 @@ namespace TINS.Campaign
 
         internal void Dispose()
         {
+            if (remoteBeam) Object.Destroy(remoteBeam.gameObject);
             foreach (var renderer in pool) if (renderer) Object.Destroy(renderer.gameObject);
             foreach (var cone in cones) if (cone) Object.Destroy(cone.gameObject);
         }

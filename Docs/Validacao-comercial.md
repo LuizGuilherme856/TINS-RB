@@ -2,7 +2,15 @@
 
 ## Versões
 
-A edição completa habilita seis planetas, Sol e pós-jogo. A demonstração usa `TINS_DEMO`, restringe a navegação a Dumont e Kepler e salva em `tins-demo.json`. Ela não abre nem migra o progresso da campanha completa. O perfil completo usa `tins-campaign.json`. O atalho de recursos infinitos requer simultaneamente o Editor e `TINS_SANDBOX`. Ele não é exposto em builds normais.
+A edição completa habilita seis planetas, Sol e pós-jogo. A demonstração usa `TINS_DEMO`, restringe a navegação a Dumont e Kepler e salva em `tins-demo.json`. Ela não abre nem migra o progresso da campanha completa. O perfil completo usa `tins-campaign.json`.
+
+### Dev Menu
+
+No Editor e em builds de desenvolvimento, abra a pausa da nave ou de uma missão e escolha **Dev Menu**. Verifique que a versão de lançamento não exibe esse botão.
+
+- Os cheats começam desligados. São aplicados à partida atual e permanecem ativos entre cenas. Compras feitas na campanha normal continuam salvas mesmo quando custam zero. Use **Desativar todos** para desligar os cheats.
+- Para testar sem gravar progresso, selecione um planeta, escolha a missão ou a defesa da nave e confirme **Iniciar teste**. O salto encerra a partida em curso e usa um perfil temporário em memória. O tutorial começa com um perfil novo. Os outros testes mantêm o equipamento e liberam o Flash. O setor 03 de Kepler refaz o resgate do gato.
+- **Final e pós-jogo** permite ir ao Sol, ao reencontro na nave e ao pós-jogo na edição completa. **Encerrar teste** descarta o progresso temporário e desativa os cheats. Voltar ao título também encerra o teste.
 
 A ferramenta `Tools/BuildCampaign.cs` é um trecho para a avaliação de scripts da Unity CLI. Executar com o editor em Edit Mode. O processo do editor lê a variável `TINS_EDITION`. Não fixe símbolos de edição em Player Settings.
 

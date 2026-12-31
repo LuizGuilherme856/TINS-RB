@@ -153,6 +153,13 @@ namespace TINS.Campaign
             if (mainMenu != null)
                 mainMenu.Bind(ClosePanels, () => OpenFromMenu(ShowMissionBoard));
             StartHomecoming(boardAnchor);
+            if (CampaignDev.TakeOrbit() is string orbit)
+            {
+                enteringShip = false;
+                requestedOrbit = orbit;
+                BeginApproach(catalog.GetPlanet(orbit), orbit == "nivora");
+                return;
+            }
             if (CampaignTravel.ReturnResult != null)
             {
                 var result = CampaignTravel.ReturnResult;

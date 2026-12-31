@@ -602,22 +602,20 @@ namespace GraveyardShift.Gameplay
                     var edge = UIChrome.Layer(targetZone, "Limite", UIChrome.T.light);
                     UIChrome.Place(edge.rectTransform, new Vector2(side < 0 ? 0 : 1, .5f), -2 * side, 0, 4, 32);
                     var tip = UIChrome.Layer(marker, "Ponta", Color.white);
-                    tip.sprite = UIChrome.T.sliderDiamondHandle;
-                    tip.preserveAspect = true;
-                    UIChrome.Place(tip.rectTransform, UIChrome.Center, 0, 19 * side, 21, 21);
+                    UIChrome.Place(tip.rectTransform, UIChrome.Center, 0, 21 * side, 0, 0);
+                    UIChrome.Icon(tip, UIChrome.T.sliderDiamondHandle, Color.white);
                 }
                 var crest = UIChrome.Layer(root, "Insígnia", Color.white);
                 insignia = crest;
-                crest.sprite = UIChrome.T.crest;
-                crest.preserveAspect = true;
-                UIChrome.Place(crest.rectTransform, new Vector2(.5f, 1), 0, 0, 96, 38);
+                UIChrome.Place(crest.rectTransform, new Vector2(.5f, 1), 0, 0, 0, 0);
+                UIChrome.Icon(crest, UIChrome.T.crest, Color.white);
                 foreach (int side in new[] { -1, 1 })
                 {
                     var flourish = UIChrome.Layer(root, "Friso", UIChrome.T.violet);
                     UIChrome.Place(flourish.rectTransform, UIChrome.Center, 241 * side, 56, 318, 3);
                     var stone = UIChrome.Layer(root, "Cristal", Color.white);
-                    stone.sprite = UIChrome.T.jewel;
-                    UIChrome.Place(stone.rectTransform, UIChrome.Center, 407 * side, 56, 18, 18);
+                    UIChrome.Place(stone.rectTransform, UIChrome.Center, 407 * side, 56, 0, 0);
+                    UIChrome.Icon(stone, UIChrome.T.jewel, Color.white);
                 }
                 for (int i = 1; i < 16; i++)
                 {

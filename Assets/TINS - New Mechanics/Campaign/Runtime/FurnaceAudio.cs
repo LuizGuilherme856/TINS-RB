@@ -75,6 +75,10 @@ namespace TINS.Campaign
         }
 
         internal void Anchor() => Play(anchor);
+        internal void Approach()
+        {
+            if (descent.clip && descent.volume > 0f) effects.PlayOneShot(descent.clip, descent.volume * .8f);
+        }
         internal void PowerOn() => Play(power);
         internal void OpenHatch() => Play(hatch);
         internal void Ignite() => Play(ignition);

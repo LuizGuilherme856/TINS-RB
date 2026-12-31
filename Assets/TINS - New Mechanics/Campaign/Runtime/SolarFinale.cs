@@ -42,7 +42,7 @@ namespace TINS.Campaign
         private bool discovered;
         internal bool Lost => hearts <= 0;
         internal string Hint { get; private set; }
-        internal Transform Passenger => companion?.Transform;
+        internal CampaignCat Passenger => companion;
 
         internal SolarFinale(CampaignMissionRuntime game, TMP_Text label)
         {

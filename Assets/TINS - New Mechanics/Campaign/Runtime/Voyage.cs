@@ -132,13 +132,12 @@ namespace TINS.Campaign
         }
         internal void BuyCabinItem(int i)
         {
-            if (Owns(i) || souls < Voyage.Price[i])
-                return;
-            souls -= Voyage.Price[i];
+            int price = CampaignOptions.InfiniteResources ? 0 : Voyage.Price[i];
+            if (Owns(i) || !TrySpend(null, price)) return;
             cabinFurniture |= 1 << i;
             if (!Save())
             {
-                souls += Voyage.Price[i];
+                souls += price;
                 cabinFurniture &= ~(1 << i);
             }
         }

@@ -272,7 +272,7 @@ namespace TINS.Campaign
             ResolveReferences();
             FitToCamera();
             var mission = CampaignMissionRuntime.Active;
-            if (!AvenueLink.Viewer && (!mission || !mission.Duo || !mission.Boarding))
+            if (!AvenueLink.Viewer && (!mission || !mission.Boarding))
             {
                 ClampPlayerAtBreu(player, playerBody, ref boundarySounded);
                 if (mission && mission.Duo)

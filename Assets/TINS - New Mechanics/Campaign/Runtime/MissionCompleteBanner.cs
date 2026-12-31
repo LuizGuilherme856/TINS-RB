@@ -10,6 +10,8 @@ namespace TINS.Campaign
         // 600 x 226 frames with two transparent rows for block compression.
         private const int Columns = 6, Rows = 15, FramesPerSheet = Columns * Rows;
         private const float Fps = 60f;
+        // Fit the full wing animation between the purification burst and the beam touching down.
+        private const float PlaybackSpeed = 1.85f;
         private readonly ResourceRequest[] sheets = new ResourceRequest[3];
 
         internal MissionCompleteBanner()
@@ -72,7 +74,7 @@ namespace TINS.Campaign
             double start = Time.unscaledTimeAsDouble;
             while (root)
             {
-                float t = (float)(Time.unscaledTimeAsDouble - start);
+                float t = (float)(Time.unscaledTimeAsDouble - start) * PlaybackSpeed;
                 int frame = Mathf.FloorToInt(t * Fps);
                 if (frame >= sheets.Length * FramesPerSheet) break;
                 root.localScale = Vector3.one * (.85f * Mathf.Min(parent.rect.width / 640f, parent.rect.height / 360f));

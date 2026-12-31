@@ -64,6 +64,11 @@ public sealed class BeamMeleeUsesManager : MonoBehaviour
         if (!isActiveAndEnabled) return false;
         LastNoChargeAttemptResolvedSkillCheck = false;
         LastNoChargeAttemptSucceeded = false;
+        if (CampaignDev.UnlimitedFlash && CampaignCombatRules.IsCampaignMission)
+        {
+            if (UsesRemaining < MaxUses) RefillUses();
+            return true;
+        }
         if (UsesRemaining <= 0)
         {
             if (!IsSkillCheckAvailable) return false;

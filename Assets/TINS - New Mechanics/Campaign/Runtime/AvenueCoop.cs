@@ -225,8 +225,6 @@ namespace TINS.Campaign
             body.linearVelocity += toward * outward;
         }
 
-        internal bool AtBeacon(Vector2 point, float radius) => (guest.Body.position - point).sqrMagnitude <= radius * radius;
-
         internal void Resolve(bool success)
         {
             if (success && !host.Alive) host.Revive();

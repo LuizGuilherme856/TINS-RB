@@ -139,12 +139,21 @@ namespace TINS.Campaign
             for (int i = 0; i < skulls.Length; i++)
             {
                 var icon = Layer(card, "Difficulty " + (i + 1), T.ink);
-                Place(icon.rectTransform, new Vector2(.5f, 1), -25 + i * 21, -83, 15, 15);
-                icon.sprite = CampaignBaseController.Skull();
-                icon.preserveAspect = true;
+                Place(icon.rectTransform, new Vector2(.5f, 1), -25 + i * 21, -83, 0, 0);
+                Icon(icon, CampaignBaseController.Skull(), T.ink);
                 skulls[i] = icon;
             }
-            reward = TopLabel(card, 65, 109, 202, 24, 16, T.ink);
+            // Keep the compact reward on the same grid as the skulls, independent of TMP sizing.
+            var material = Resources.LoadAll<Sprite>("MapResourceIcons").FirstOrDefault(sprite =>
+                string.Equals(sprite.name, planet.rewardResourceId, StringComparison.OrdinalIgnoreCase));
+            if (material)
+            {
+                var icon = Layer(card, "Reward material", Color.white);
+                Place(icon.rectTransform, new Vector2(.5f, 1), -28, -109, 0, 0);
+                Icon(icon, material, Color.white);
+            }
+            float inset = material ? 22 : 0;
+            reward = TopLabel(card, 65 + inset / 2, 109, 202 - inset, 24, 16, T.ink);
             extra = new GameObject("Launch confirmation", typeof(RectTransform)).GetComponent<RectTransform>();
             extra.SetParent(card, false);
             Stretch(extra);
@@ -280,7 +289,7 @@ namespace TINS.Campaign
             mode.text = $"Setor {id + 1:00}";
             int difficulty = city ? Mathf.Min(id + 1, 5) : SurfaceNode.Map[id].Difficulty;
             for (int i = 0; i < skulls.Length; i++) skulls[i].color = i < difficulty ? T.ink : T.muted;
-            reward.text = CampaignCatalog.Amount(planet.rewardResourceId, planet.rewardPerMission) + " " +
+            reward.text = planet.rewardPerMission.ToString("N0") + " " +
                 CampaignExpeditionResultScreen.ResourceName(planet.rewardResourceId, planet.rewardPerMission);
             status.text = done[id] ? "Concluída" : ready[id] ? CampaignText.Get("ship.available") : CampaignText.Get("ship.locked");
             status.color = done[id] ? T.light : ready[id] ? T.gold : T.secondary;

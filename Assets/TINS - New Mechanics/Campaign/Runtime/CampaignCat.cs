@@ -83,6 +83,17 @@ namespace TINS.Campaign
             }
         }
 
+        // The paws leave the ground once. Hold the airborne pose until the hatch closes.
+        internal void Embark(float lift)
+        {
+            if (hearts != null)
+                foreach (var heart in hearts) heart.enabled = false;
+            int row = (int)Pose.Jump;
+            int frame = Mathf.Clamp(Mathf.FloorToInt((lift - .23f) * Fps[row]), 0, 3);
+            body.flipX = true;
+            body.sprite = frames[First[row] + frame];
+        }
+
         internal void Animate(Pose next)
         {
             if (pose != next) { pose = next; elapsed = 0f; }

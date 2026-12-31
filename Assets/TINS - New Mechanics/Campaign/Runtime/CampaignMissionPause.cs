@@ -49,7 +49,8 @@ namespace TINS.Campaign
             screen.GetComponent<Image>().color = new Color(0.04f, 0.025f, 0.065f, .78f);
 
             var panel = new GameObject("Painel", typeof(RectTransform), typeof(Image)).GetComponent<Image>();
-            Place(panel.rectTransform, screen.transform, Vector2.zero, new Vector2(480f, 490f));
+            bool dev = mission && CampaignDev.Available;
+            Place(panel.rectTransform, screen.transform, Vector2.zero, new Vector2(480f, dev ? 552f : 490f));
             panel.color = new Color32(31, 21, 41, 255);
             UIChrome.Panel(panel);
             menu.actions = Page(CampaignText.Get("mission.pause.expedition.paused"));
@@ -65,6 +66,11 @@ namespace TINS.Campaign
                 else menu.ConfirmBase(true);
             });
             AddButton(menu.actions, CampaignText.Get("mission.pause.main.menu"), -187, () => mission.ExitPause(CampaignMissionRuntime.PauseExit.Title));
+            if (dev)
+            {
+                AddButton(menu.actions, CampaignDev.Caption, -249, CampaignDevMenu.Open);
+                menu.actions.anchoredPosition = Vector2.up * 31;
+            }
 
             menu.confirmExit = Page(CampaignText.Get("mission.pause.confirm.base"));
             var warning = MakeLabel(menu.confirmExit, style, CampaignText.Get("mission.pause.you.will.lose.the.rewards.from"), 25f);

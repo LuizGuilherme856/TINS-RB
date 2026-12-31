@@ -36,6 +36,7 @@ namespace TINS.Campaign
         private System.Collections.IEnumerator Start()
         {
             if (gameObject.scene.name != TitleScene) yield break;
+            CampaignDev.Reset();
             ShipCrew.Clear();
             CampaignOptions.ApplyDisplay();
             overlay.alpha = 0f;
@@ -300,11 +301,20 @@ namespace TINS.Campaign
             quitRect.anchoredPosition = new Vector2(rightColumn.anchoredPosition.x, quitRect.anchoredPosition.y);
 #endif
             button.gameObject.SetActive(true);
+            Button dev = null;
+            if (CampaignDev.Available)
+            {
+                dev = Instantiate(settings, settings.transform.parent, false);
+                dev.name = "Dev Menu";
+                dev.GetComponentInChildren<TMP_Text>(true).text = CampaignDev.Caption;
+                dev.onClick = new Button.ButtonClickedEvent();
+                dev.onClick.AddListener(CampaignDevMenu.Open);
+            }
             CampaignMenuStyle.NavigationGrid(explore,settings,missions,skills,button,
 #if UNITY_WEBGL && !UNITY_EDITOR
-                null);
+                null, dev);
 #else
-                quit.gameObject.activeSelf ? quit : null);
+                quit.gameObject.activeSelf ? quit : null, dev);
 #endif
         }
 

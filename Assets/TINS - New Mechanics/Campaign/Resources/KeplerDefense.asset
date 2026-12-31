@@ -1,0 +1,88 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f71ebb1f9add50249b818fa6c40bec43, type: 3}
+  m_Name: KeplerDefense
+  m_EditorClassIdentifier: Assembly-CSharp::TINS.Campaign.KeplerDefenseData
+  hull: 240
+  turnSpeed: 72
+  firingSpeed: 0.5
+  laserDps: 24
+  bloom: 1
+  runnerHP: 18
+  runSpeed: 70
+  clawDamage: 6
+  clawWindup: 0.43
+  clawRecovery: 0.97
+  flyerHP: 24
+  flySpeed: 82.5
+  boltDamage: 8
+  boltSpeed: 187.5
+  chargeTime: 0.6
+  recovery: 1.8
+  intermission: 2.4
+  firstWave:
+  - second: 0
+    right: 0
+    altitude: 0
+  - second: 3
+    right: 0
+    altitude: 0
+  - second: 7
+    right: 1
+    altitude: 0
+  - second: 10
+    right: 1
+    altitude: 0
+  secondWave:
+  - second: 0
+    right: 1
+    altitude: 0
+  - second: 2
+    right: 0
+    altitude: 175
+  - second: 5
+    right: 0
+    altitude: 0
+  - second: 9
+    right: 1
+    altitude: 0
+  - second: 12
+    right: 1
+    altitude: 210
+  sky:
+  - {fileID: 2800000, guid: 7e713408f9205da4486562b0d2655155, type: 3}
+  - {fileID: 2800000, guid: 0caf0735ac9fb8845bde2385ca314243, type: 3}
+  - {fileID: 2800000, guid: cb142a7d260c7b041a6972b68da0bf27, type: 3}
+  - {fileID: 2800000, guid: 8a551068856592141bbcf31e471b0874, type: 3}
+  - {fileID: 2800000, guid: 53458ff00920cd046b18d7ee4704b60e, type: 3}
+  - {fileID: 2800000, guid: 710773de70303bf499ae563b1f833000, type: 3}
+  - {fileID: 2800000, guid: 91feeccded630fa49b0fe222bf38b8c6, type: 3}
+  blockade: {fileID: 2800000, guid: 0c1c06176b2fe084bb1434fd4093065a, type: 3}
+  debris: {fileID: 2800000, guid: fe5a23ea9da91ab46a02a0b33000158f, type: 3}
+  ship: {fileID: 2800000, guid: f434ab9bc66e4774c8ed9a492596f7d3, type: 3}
+  pilot: {fileID: 2800000, guid: 2fce024548e30094c8f18de748164796, type: 3}
+  cannon: {fileID: 2800000, guid: 0d1277e98deadc141bf09326712dae2d, type: 3}
+  activeCannon: {fileID: 2800000, guid: 69853242d363be8439de47ca19701349, type: 3}
+  runner: {fileID: 2800000, guid: 0200fd2a86da177409986aaf729fffda, type: 3}
+  flyer: {fileID: 2800000, guid: d5b8cd26c27a4d04890bc6d26bd883fd, type: 3}
+  projectile: {fileID: 2800000, guid: 8192f726685bdd84b8c59aa9f579459e, type: 3}
+  additive: {fileID: 4800000, guid: fbedc66d61f15a949bfbe2e4481780bb, type: 3}
+  halo: {fileID: 2800000, guid: 19da5a9106fe84c46933ab7ea8647037, type: 3}
+  core: {fileID: 2800000, guid: 750f54f082ce0684c9fe88d92936e62e, type: 3}
+  emission: {fileID: 2800000, guid: 32ba6e4e5d1696d42b7729c568d09a08, type: 3}
+  impact: {fileID: 2800000, guid: d178e4d2d15bbef40ac92877a08517ea, type: 3}
+  sustain: {fileID: 8300000, guid: 2268fe76dea47a84880e4e16bf76b0ac, type: 3}
+  swivel: {fileID: 8300000, guid: 99338eca2eb127f4e964047d9baf2cfa, type: 3}
+  burst: {fileID: 8300000, guid: ec623326d69d93a48b17c5a9965891ac, type: 3}
+  hit: {fileID: 8300000, guid: ce6b6d4d839c9ec4c951cc6070257d33, type: 3}
+  bolt: {fileID: 8300000, guid: eed063a2adfb13246bc8d2bb9a7961a4, type: 3}
+  warning: {fileID: 8300000, guid: 8d6a6e5d53b765d479a93ab7374f7d2c, type: 3}

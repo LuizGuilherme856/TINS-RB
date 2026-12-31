@@ -27,7 +27,7 @@ As 25 variações usam cenas urbanas e cenários montados na cena compartilhada.
 - **Nave e história.** A nave recebe luzes, plantas e lembranças do progresso. Laboratório, bestiário, arquivo, tempos, estações de compra e arsenal ficam disponíveis a bordo. O álbum identifica origem, nome e personalidade de cada gato. Há camas, brinquedos, perseguições, descanso e companhia. O gato laranja pertence exclusivamente à história.
 - **Desfecho.** Os sinais de cada mundo conduzem à última fornalha. Dentro da Nódoa, o jogador revela quatro pontos com o Flash e protege o gato enquanto desativa três núcleos. O reencontro junto à Terra termina com carinho e créditos.
 - **Pós-jogo.** Sobrevivência com recorde, dificuldade Eclipse, desafio por arma, Nova Partida+, estatísticas e melhores tempos por missão. A coleção mostra os seis resgates.
-- **Interface e progresso.** Teclado, mouse e controles usam o remapeamento e os ícones do projeto. As opções incluem intensidade do tremor, redução dos efeitos luminosos, contraste e tamanho de texto. Perfis têm backup, recuperação e proteção contra versões futuras. O recurso de saldo infinito requer o Editor e TINS_SANDBOX. A demonstração TINS_DEMO fica nos dois primeiros planetas com save próprio.
+- **Interface e progresso.** Teclado, mouse e controles usam o remapeamento e os ícones do projeto. As opções incluem intensidade do tremor, redução dos efeitos luminosos, contraste e tamanho de texto. Perfis têm backup, recuperação e proteção contra versões futuras. O Dev Menu fica no pause da nave e das missões no Editor e em builds de desenvolvimento. A demonstração TINS_DEMO fica nos dois primeiros planetas com save próprio.
 
 ## Verificação local
 

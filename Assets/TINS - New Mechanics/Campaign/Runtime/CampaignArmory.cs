@@ -114,8 +114,7 @@ namespace TINS.Campaign
             Slice(display, T.inset, Color.white);
             title = Label(panel, "", 222, 137, 452, 44, 33, T.ink, strong: true);
             preview = Layer(panel, "Arma", Color.white);
-            Place(preview.rectTransform, Center, 222, 59, 210, 96);
-            preview.preserveAspect = true;
+            Place(preview.rectTransform, Center, 222, 59, 0, 0);
             description = Label(panel, "", 222, -36, 390, 48, 22, T.ink);
             description.textWrappingMode = TextWrappingModes.Normal;
             trait = Label(panel, "", 222, -74, 490, 24, 18, T.violet);
@@ -220,7 +219,7 @@ namespace TINS.Campaign
             var gun = choice.Gun;
             title.text = choice.Name;
             description.text = choice.Description;
-            preview.sprite = choice.Icon;
+            Icon(preview, choice.Icon, Color.white);
             preview.enabled = preview.sprite != null;
             var stats = new CampaignWeaponStats(gun);
             var baseline = new CampaignWeaponStats(choices[equipped].Gun);

@@ -55,6 +55,7 @@ public class GunManager : MonoBehaviour
         }
     }
     private bool infiniteReserveAmmo => !playerClone && TINS.Campaign.CampaignCombatRules.IsCampaignMission;
+    private bool FreeMagazine => CampaignDev.UnlimitedAmmo && infiniteReserveAmmo;
     private bool isShootButtonHeldDown = false, isReloading = false;
     private float currentFireRateTimer = 0;
     private float currentBurstRate = 0;
@@ -124,6 +125,12 @@ public class GunManager : MonoBehaviour
      
     private void Update()
     {
+        if (FreeMagazine && gunData != null)
+        {
+            if (isReloading) CancelReload_TechBooh();
+            int full = gunData.GetMaxAmmoOnClip();
+            if (Ammo.Rounds < full) Ammo.SetRounds(full);
+        }
         if (CampaignFireBlocked)
         {
             if (isShootButtonHeldDown || shootBurst) StopShooting();
@@ -188,7 +195,8 @@ public class GunManager : MonoBehaviour
         //At least one magazine round is required. If a shot costs more than remains,
         //take the remainder from reserves: a three-round shot with two in the magazine
         //consumes two magazine rounds and one reserve round.
-        if (Ammo.Rounds >= 1 || infiniteAmmo)
+        bool freeShot = infiniteAmmo || FreeMagazine;
+        if (Ammo.Rounds >= 1 || freeShot)
         {
             CancelReload_TechBooh();
 
@@ -200,7 +208,7 @@ public class GunManager : MonoBehaviour
             if(infiniteReserveAmmo)CampaignMissionRuntime.Active?.RegisterShot();
 
             //Consume ammunition only when this weapon manager is not using infinite ammo.
-            if (!infiniteAmmo)
+            if (!freeShot)
             {
                 float randomNumber = Random.Range(0.0f, 1.0f);
                 if(randomNumber<= statsCalculator.CalculateChanceOfNotConsumingAmmo(gunData.chanceOfNotConsumingAmmo))
@@ -219,7 +227,7 @@ public class GunManager : MonoBehaviour
             currentFireRateTimer = gunData.fireRate * (infiniteReserveAmmo ? CampaignMissionRuntime.Active?.FireInterval ?? 1f : 1f);
 
             //Reload automatically when the magazine is empty.
-            if (!infiniteAmmo && Ammo.Rounds < 1 && (Ammo.Reserve > 0 || infiniteReserveAmmo))
+            if (!freeShot && Ammo.Rounds < 1 && (Ammo.Reserve > 0 || infiniteReserveAmmo))
             {
                 TriggerReload();
             }
@@ -278,7 +286,7 @@ public class GunManager : MonoBehaviour
 
     private void TriggerReload()
     {
-        if (gunData == null) return;
+        if (gunData == null || FreeMagazine) return;
 
         if (isReloading == false && Ammo.Rounds < gunData.GetMaxAmmoOnClip())
         {

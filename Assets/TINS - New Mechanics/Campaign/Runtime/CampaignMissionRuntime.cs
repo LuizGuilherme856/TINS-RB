@@ -117,6 +117,7 @@ namespace TINS.Campaign
         private PlayerInputHandler playerInput;
         private CampaignExpeditionResult victory;
         private CampaignExtractionBeam extractionBeam;
+        internal CampaignExtractionBeam Extraction => extractionBeam;
         private PixelVoidMusic music;
         private CampaignMissionPause missionPause;
         private CampaignMissionBonus bonuses;
@@ -966,9 +967,24 @@ namespace TINS.Campaign
             CampaignMissionVignette.LoadScene(CampaignTravel.BaseScene);
         }
 
+        private Vector3 BoardingPoint()
+        {
+            // Keep the furnace clear of the beam. Respect the reachable area baked for each street or ice shelf.
+            Vector3 core = DefenseCore.position;
+            foreach (float depth in new[] { -1.8f, -3.2f, -4.5f })
+                foreach (float side in new[] { 3.75f, -3.75f, 3.1f, -3.1f })
+                {
+                    var candidate = core + new Vector3(side, depth);
+                    if (CityRoutes != null && !CityRoutes.CanSpawn(candidate)) continue;
+                    if (!Physics2D.OverlapBox(candidate, new Vector2(4.2f, 2.25f), 0, LayerMask.GetMask("Obstacle")))
+                        return candidate;
+                }
+            return core + (Vector3)extractionOffset;
+        }
+
         private IEnumerator WaitForExtraction()
         {
-            Vector3 point = DefenseCore.position + (Vector3)extractionOffset;
+            Vector3 point = BoardingPoint();
             extractionBeam = CampaignExtractionBeam.Create(point, extractionRadius);
             var pointer = missionLabel != null && missionLabel.canvas != null && extractionArrow != null
                 ? CampaignExtractionPointer.Create(missionLabel.canvas, extractionArrow, extractionBeam) : null;
@@ -981,13 +997,13 @@ namespace TINS.Campaign
             }
 
             float nextBeacon = 0f;
-            while (!extractionBeam.IsReady || (Duo && !Duo.AtBeacon(point, extractionRadius)) ||
-                OffsetToExtraction.sqrMagnitude > extractionRadius * extractionRadius || Time.timeScale <= 0f || CampaignJourneyPopup.IsOpen ||
+            while (!extractionBeam.IsReady || (Duo && !extractionBeam.Contains(Duo.GuestBody.position)) ||
+                !extractionBeam.Contains(playerHealth.transform.position) || Time.timeScale <= 0f || CampaignJourneyPopup.IsOpen ||
                 (playerInput != null && !playerInput.MovementInputEnabled))
             {
                 couriers?.Gather();
                 if (extractionBeam.IsReady && Time.timeScale > 0f && !CampaignJourneyPopup.IsOpen &&
-                    Time.time >= nextBeacon && OffsetToExtraction.sqrMagnitude > extractionRadius * extractionRadius)
+                    Time.time >= nextBeacon && !extractionBeam.Contains(playerHealth.transform.position))
                 {
                     CampaignAudio.Play(CampaignSound.Beacon, nextBeacon == 0f ? .21f : .12f,
                         pan: Mathf.Clamp(OffsetToExtraction.x * .075f, -.48f, .48f));
@@ -1006,7 +1022,7 @@ namespace TINS.Campaign
             if (objectiveLabel != null) objectiveLabel.text = string.Empty;
             couriers?.Board();
             if (Duo) Duo.Board();
-            yield return extractionBeam.Lift(playerHealth, Task?.Sun?.Passenger ?? rescueCat?.Board(), partner: Duo ? Duo.Guest : null);
+            yield return extractionBeam.Lift(playerHealth, Task?.Sun?.Passenger ?? rescueCat?.Passenger, partner: Duo ? Duo.Guest : null);
             if (rescueCat?.Befriended == true)
             {
                 profile.RescueCat(planet.id);
@@ -1032,13 +1048,7 @@ namespace TINS.Campaign
             resolved = true;
             TrackAchievements();
             profile.Save();
-            Boarding = true;
-            playerInput?.SetCanMove(false);
-            playerInput?.SetPauseInputBlocked(true);
-            spawner?.StopAutomaticSpawning();
-            CampaignAudio.StopCombat();
-            StopRechargeFeedback();
-            StopAllCoroutines();
+            SuspendForTravel();
             if (destination == PauseExit.Restart) RestartScene();
             else if (destination == PauseExit.Base)
             {
@@ -1047,6 +1057,18 @@ namespace TINS.Campaign
                 CampaignMissionVignette.LoadScene(CampaignTravel.BaseScene);
             }
             else CampaignMissionVignette.LoadScene(CampaignMainMenu.TitleScene);
+        }
+
+        internal void SuspendForTravel()
+        {
+            resolved = true;
+            Boarding = true;
+            playerInput?.SetCanMove(false);
+            playerInput?.SetPauseInputBlocked(true);
+            spawner?.StopAutomaticSpawning();
+            CampaignAudio.StopCombat();
+            StopRechargeFeedback();
+            StopAllCoroutines();
         }
 
         private void RestartScene()

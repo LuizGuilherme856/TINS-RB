@@ -225,7 +225,7 @@ namespace TINS.Campaign
                         CampaignCatalog.Price("almas", Voyage.Price[i], profile.souls);
                 }
                 buy.text = Get(profile.Owns(gift) ? "voyage.installed" : "ship.buy");
-                buyButton.interactable = !profile.Owns(gift) && profile.souls >= Voyage.Price[gift];
+                buyButton.interactable = !profile.Owns(gift) && (CampaignOptions.InfiniteResources || profile.souls >= Voyage.Price[gift]);
                 panel.RefreshNavigation();
                 foreach (var card in cards) card.navigation = new Navigation { mode = Navigation.Mode.Automatic };
                 buyButton.navigation = back.navigation = new Navigation { mode = Navigation.Mode.Automatic };
