@@ -83,9 +83,55 @@ namespace TINS.Campaign
             return score*(1+level*.1)/Math.Sqrt(1+cost*.04);
         }
 
+        // Compare legal loadouts before cheaper individual ranks consume the weapon budget.
+        // Read base values, never the modifiers of a player still in the previous scene.
+        private static float SustainedDamage(GunData gun,float bonus)
+        {
+            if(!gun)return 0;
+            int shots=Mathf.Max(1,gun.maxAmmoOnClip/Mathf.Max(1,gun.ammoConsumedPerShot));
+            float cycle=shots*Mathf.Max(.01f,gun.fireRate)+Mathf.Max(0,gun.reloadTime);
+            if(gun.gunType==GunType.burst && gun.burstSize>1)
+            {
+                int bursts=Mathf.CeilToInt((float)shots/gun.burstSize);
+                cycle=bursts*gun.fireRate+(shots-bursts)*gun.burstRate+gun.reloadTime;
+            }
+            // Discount additional pellets because a spread does not hit one target at full range.
+            float pellets=1+.5f*Mathf.Max(0,gun.scatteredBulletsPerShot-1);
+            return gun.GetDamage(true)*(1+bonus)*pellets*shots/Mathf.Max(.01f,cycle);
+        }
+
+        private CampaignSkill PlanWeapon(CampaignProfile profile,int remaining)
+        {
+            if(!choices.Any(s=>s.effectType==E.WeaponUnlock))return null;
+            var damage=catalog.skills.FirstOrDefault(s=>s && s.effectType==E.GunDamage);
+            var equipped=catalog.skills.FirstOrDefault(s=>s && s.id==profile.SelectedWeaponSkillId);
+            var current=equipped ? equipped.GetUnlockedWeapon() : Resources.Load<GunData>("CampaignGuns/TINS Starting Pistol");
+            float Estimate(GunData gun,CampaignSkill unlock)
+            {
+                var trial=profile.SandboxCopy();
+                if(unlock && !trial.TryBuy(unlock))return 0;
+                int ranks=Mathf.Min(2,remaining-(unlock ? 1 : 0));
+                for(int i=0;damage && i<ranks;i++)
+                    if(!trial.TryBuy(damage))break;
+                return SustainedDamage(gun,damage ? damage.EffectAtRank(trial.Rank(damage.id)).x : 0);
+            }
+            float best=Estimate(current,null)*1.1f;
+            CampaignSkill selected=null;
+            foreach(var option in choices)
+            {
+                if(option.effectType!=E.WeaponUnlock)continue;
+                float score=Estimate(option.GetUnlockedWeapon(),option);
+                if(score<=best)continue;
+                best=score;
+                selected=option;
+            }
+            return selected;
+        }
+
         internal int Buy(CampaignProfile p,int limit,List<Purchase> ledger,float at=0,int offset=0)
         {
             int next=offset;
+            bool planWeapons=policy is BuildPolicy.Heuristic or BuildPolicy.Optimized;
             for(int n=0;n<limit;n++)
             {
                 choices.Clear();
@@ -107,16 +153,19 @@ namespace TINS.Campaign
                         string gene=priority[next++];
                         buy=choices.Find(s=>s.id==gene);
                     }
+                    if(!buy && planWeapons)buy=PlanWeapon(p,limit-n);
                     if(!buy)
                     {
                         double sum=0,best=-1;
                         scores.Clear();
                         foreach(var skill in choices)
                         {
+                            if(planWeapons && skill.effectType==E.WeaponUnlock)continue;
                             double score=Value(p,skill);
                             scores.Add(score);sum+=score;
                             if(score>best){best=score;buy=skill;}
                         }
+                        if(!buy)break;
                         if(policy is BuildPolicy.Random or BuildPolicy.Weighted or BuildPolicy.Experimental)
                         {
                             if(sum<=0)buy=choices[dice.Next(choices.Count)];

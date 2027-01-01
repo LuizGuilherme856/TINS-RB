@@ -98,6 +98,8 @@ namespace TINS.Campaign
             Label(defense, CampaignText.Get("death.screen.enemies.slain"), 102, 22, 190, 22, T.secondary);
             var clock = Label(defense, "00:00", -102, -14, 190, 35, T.ink);
             var kills = Label(defense, "0", 102, -14, 190, 35, T.ink);
+            TinsTextStyle.Bind(clock, TextRole.Reward);
+            TinsTextStyle.Bind(kills, TextRole.Reward);
             var divider = Layer(defense, "Divisor", T.muted);
             Place(divider.rectTransform, Center, 0, 0, 2, 70);
 
@@ -111,6 +113,7 @@ namespace TINS.Campaign
             amounts.enableAutoSizing = true;
             amounts.fontSizeMin = 15;
             amounts.fontSizeMax = 22;
+            TinsTextStyle.Bind(amounts, TextRole.Reward);
             string detail = mission.Heart ? $"Vida restante do coração  {Mathf.CeilToInt(mission.Heart.Life * 100)}%" :
                 CampaignText.Format("death.screen.includes.delivered.souls", mission.SoulsDelivered);
             Label(expedition, detail, 0, -29, 388, 19, T.secondary);
@@ -118,7 +121,7 @@ namespace TINS.Campaign
             reward.text = CampaignText.Get("death.screen.total.earned") + CampaignCatalog.ResourceIcon("almas") + $"+{souls:N0}";
             if (!string.IsNullOrEmpty(materials)) reward.text += $"   {materials}";
             Place(reward.rectTransform, bottom, 0, 116, 844, 44);
-            Type(reward, 31, true, T.light);
+            Type(reward, 31, true, T.light, TextRole.Reward);
             Shadow(reward);
             Place((RectTransform)retryButton.transform, bottom, -154, 53, 284, 54);
             Place((RectTransform)returnButton.transform, bottom, 154, 53, 284, 54);

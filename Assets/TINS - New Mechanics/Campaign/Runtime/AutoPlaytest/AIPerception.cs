@@ -8,7 +8,7 @@ namespace TINS.Campaign
     {
         internal Vector2 position, velocity;
         internal float distance, harm, priority;
-        internal bool missile, charging, elite;
+        internal bool missile, charging, elite, imminent;
         internal int id;
     }
 
@@ -26,7 +26,7 @@ namespace TINS.Campaign
         internal float marker, goalMarker, markerSpeed;
         internal Vector2 loot;
         internal Vector2 focus;
-        internal bool target;
+        internal bool target, defending;
     }
 
     internal sealed class AIPerception
@@ -129,7 +129,7 @@ namespace TINS.Campaign
             o.muzzleSpeed = weapon ? Mathf.Max(1,weapon.bulletSpeed) : 1;
             o.range = weapon ? Mathf.Min(tuning.sight, o.muzzleSpeed * weapon.bulletLifeTime) : 0;
             o.count = o.near = o.occupied = 0;
-            o.collect = o.boss = o.target = false;
+            o.collect = o.boss = o.target = o.defending = false;
             o.collectionDistance = o.nearest = float.PositiveInfinity;
             o.burst = mission.SkillEffect(CampaignSkillEffectType.ScatterShot).x > 0;
             int directions = 0;
@@ -164,7 +164,7 @@ namespace TINS.Campaign
                 }
                 if (Blocked(o.origin,p)) continue;
                 bool elite = enemy && enemy.IsCampaignElite;
-                bool strike = enemy && enemy.TryGetComponent<EnemyTowerAttack>(out var attack) && attack.IsAttacking;
+                bool strike = enemy && enemy.TryGetComponent<EnemyTowerAttack>(out var attack) && attack.WindingUp;
                 var threat = new Contact
                 {
                     id = rb ? rb.GetInstanceID() : c.GetInstanceID(), position = p, velocity = rb ? rb.linearVelocity : Vector2.zero,
@@ -174,6 +174,20 @@ namespace TINS.Campaign
                 float coreDistance = Vector2.Distance(p,o.defend);
                 threat.priority = (projectile ? 3 : strike ? 5 : elite ? 1.5f : 0) + 3/(.6f + d) +
                     (o.sanctuary ? 0 : (o.sacrifice && rb ? 2 + Mathf.Min(3,rb.mass / 5) : 2) / (.5f + coreDistance));
+                if(enemy && weapon && !o.sanctuary && !o.sacrifice && !o.extracting && d<=o.range &&
+                    !enemy.IsCampaignFlashStunned && !enemy.IsCampaignRepelled)
+                {
+                    float closing=Vector2.Dot(threat.velocity,(o.defend-p).normalized);
+                    float eta=Mathf.Max(0,coreDistance-2f)/Mathf.Max(.1f,closing);
+                    threat.imminent=strike || coreDistance<=2f || (closing>0 && eta<.7f);
+                    if(threat.imminent)
+                    {
+                        float shots=enemy.currentHealth/Mathf.Max(.01f,weapon.GetDamage(true));
+                        // An incoming light enemy can often be eliminated before a tank takes another hit.
+                        float finish=shots<=2 ? 4f : 1f/Mathf.Max(1f,shots);
+                        threat.priority+=tuning.anticipation*(3f+finish+(strike ? 1f : 1f-Mathf.Clamp01(eta/.7f)));
+                    }
+                }
                 int j = o.count;
                 if (j >= tuning.attention && threat.priority <= o.threats[j-1].priority) continue;
                 if (j < tuning.attention) o.count++; else j--;

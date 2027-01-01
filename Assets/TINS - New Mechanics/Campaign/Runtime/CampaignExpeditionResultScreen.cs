@@ -69,14 +69,14 @@ namespace TINS.Campaign
             Label(panel, CampaignText.Get("mission.runtime.mission.complete"), -295, 514, 800, 90, 76,
                 TextAlignmentOptions.Left, title: true);
             Label(panel, CampaignText.Format(result.kills == 1 ? "expedition.telemetry.kill" : "expedition.telemetry.kills", result.kills), 519, 514, 380, 76, 48,
-                TextAlignmentOptions.Right, detail: true).color = CampaignTelemetryFrame.Mint;
+                TextAlignmentOptions.Right, detail: true, role: TextRole.Reward).color = CampaignTelemetryFrame.Mint;
 
             rotation = new CampaignPlanetRotation(result.planetId, CampaignPlanetRotation.StageFor(result.completed, result.goal));
             globe = UIChrome.Layer(panel, result.planet, Color.white);
             UIChrome.Place(globe.rectTransform, UIChrome.Center, -490, 184, 380, 380);
             globe.sprite = rotation.Frame(0);
             globe.enabled = globe.sprite != null;
-            Label(panel, result.planet, -490, -117, 485, 68, 57).color = Gold;
+            Label(panel, result.planet, -490, -117, 485, 68, 57, role: TextRole.Title).color = Gold;
             Label(panel, CampaignText.Format("planet.navigation.purification", result.completed, result.goal),
                 -490, -198, 460, 48, 38);
 
@@ -121,7 +121,7 @@ namespace TINS.Campaign
                 heart.sprite = UIChrome.T.heart;
                 heart.preserveAspect = true;
                 UIChrome.Place(heart.rectTransform, UIChrome.Center, -448, -476, 41, 41);
-                Label(panel, CampaignText.Get("expedition.cat"), -139, -475, 535, 70, 49, TextAlignmentOptions.Left).color = Gold;
+                Label(panel, CampaignText.Get("expedition.cat"), -139, -475, 535, 70, 49, TextAlignmentOptions.Left, role: TextRole.Action).color = Gold;
             }
 
             var face = UIChrome.Layer(panel, "Continuar", Color.white);
@@ -142,6 +142,7 @@ namespace TINS.Campaign
             CampaignButtonFeedback.Attach(button);
             UIChrome.Action(button, true);
             Style(caption, UIChrome.T.heading, 51, Color.white);
+            TinsTextStyle.Bind(caption, TextRole.Action);
             EventSystem.current?.SetSelectedGameObject(button.gameObject);
             StartCoroutine(Present());
 
@@ -247,7 +248,7 @@ namespace TINS.Campaign
         }
 
         private TMP_Text Label(RectTransform parent, string value, float x, float y, float width, float height,
-            float size, TextAlignmentOptions alignment = TextAlignmentOptions.Center, bool title = false, bool detail = false)
+            float size, TextAlignmentOptions alignment = TextAlignmentOptions.Center, bool title = false, bool detail = false, TextRole role = TextRole.Auto)
         {
             var label = new GameObject("Texto", typeof(RectTransform), typeof(TextMeshProUGUI)).GetComponent<TextMeshProUGUI>();
             label.rectTransform.SetParent(parent, false);
@@ -258,6 +259,8 @@ namespace TINS.Campaign
             label.alignment = alignment;
             label.raycastTarget = false;
             label.text = value;
+            TinsTextStyle.Bind(label, role != TextRole.Auto ? role :
+                title ? TextRole.Title : detail ? TextRole.Body : TextRole.Reward);
             return label;
         }
 

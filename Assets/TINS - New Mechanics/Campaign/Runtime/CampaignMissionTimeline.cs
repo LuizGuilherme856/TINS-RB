@@ -61,7 +61,7 @@ namespace TINS.Campaign
                 UIChrome.Place(stormPanel.rectTransform, new Vector2(.5f,.74f), 0, 0, 522, 58);
                 stormLabel = Instantiate(status, stormPanel.transform);
                 UIChrome.Place(stormLabel.rectTransform, UIChrome.Center, 0, 0, 496, 54);
-                UIChrome.Type(stormLabel, 39, true, UIChrome.T.gold);
+                UIChrome.Type(stormLabel, 39, true, UIChrome.T.gold, TextRole.Action);
                 stormLabel.alignment = TextAlignmentOptions.Center;
                 stormLabel.raycastTarget = false;
             }
@@ -85,7 +85,7 @@ namespace TINS.Campaign
             var frame = fill.transform.parent.parent.GetComponent<Image>();
             if (frame) UIChrome.Slice(frame,theme.track,theme.muted);
             UIChrome.SolidFill(fill, theme.light);
-            UIChrome.Type(status,32,true,theme.gold);
+            UIChrome.Type(status,32,true,theme.gold, TextRole.Action);
             status.fontSizeMax = 40;
             status.fontSizeMin = 20;
             status.rectTransform.SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal, 748f);

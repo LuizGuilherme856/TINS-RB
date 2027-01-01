@@ -143,10 +143,11 @@ namespace TINS.Campaign
             fullscreen.text = CampaignText.Get(full ? "options.fullscreen" : "options.window");
             sync.text = "VSync   " + CampaignText.Get(vsync ? "options.on" : "options.off");
             back.text = CampaignText.Get("options.back");
-            Title(heading, heading.fontSizeMax, heading.color);
+            Title(heading, 38, heading.color);
             Type(languageText, 24, true);
             Type(resources, 24, true, T.ink);
             Type(fullscreen, 24, true);
+            TinsTextStyle.Fit(sync, 14, 24);
             Type(back, 24, true);
         }
     }

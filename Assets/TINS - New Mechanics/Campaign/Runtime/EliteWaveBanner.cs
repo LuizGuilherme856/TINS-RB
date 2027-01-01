@@ -132,6 +132,7 @@ namespace TINS.Campaign
             UIChrome.Type(title, 18, true, Color.white);
             var face = Resources.Load<TMP_FontAsset>("Telemetry/ChakraPetch-Bold");
             if (face) title.font = CampaignText.Face(face);
+            TinsTextStyle.Bind(title, TextRole.Action);
             title.fontSizeMin = 8;
             title.textWrappingMode = TextWrappingModes.NoWrap;
             title.alignment = TextAlignmentOptions.Midline;

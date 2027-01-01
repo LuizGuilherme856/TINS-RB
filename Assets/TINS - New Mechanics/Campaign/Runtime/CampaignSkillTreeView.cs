@@ -299,12 +299,16 @@ namespace TINS.Campaign
 
         private CampaignSkillDetail detailPanel;
         private int detailLanguage = -1;
+        private TMP_FontAsset detailFace;
+        private float detailSize;
 
         private void RefreshDetails()
         {
             var skill = selected ? selected.SkillAsset : null;
             if (!skill) return;
             detailLanguage = CampaignText.CurrentIndex;
+            detailFace = detailsLabel.font;
+            detailSize = detailsLabel.fontSizeMax;
             int rank = profile.Rank(skill.id);
             bool maxed = rank >= skill.maximumRank;
             bool affordable = CanPurchase(skill);
@@ -442,7 +446,8 @@ namespace TINS.Campaign
         private void LateUpdate()
         {
             detailPanel?.Fit();
-            if (controlsRevision != CampaignControls.Revision || detailLanguage != CampaignText.CurrentIndex)
+            if (controlsRevision != CampaignControls.Revision || detailLanguage != CampaignText.CurrentIndex ||
+                (detailsLabel && (detailFace != detailsLabel.font || !Mathf.Approximately(detailSize, detailsLabel.fontSizeMax))))
             {
                 controlsRevision = CampaignControls.Revision;
                 if (profile != null && selected) RefreshDetails();

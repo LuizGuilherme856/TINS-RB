@@ -276,11 +276,12 @@ public sealed class EnemySpawnManager : MonoBehaviour
         }
 
         float radius = CurrentPressureRadius;
+        int delivered = CampaignMissionRuntime.Active?.SoulsDelivered ?? 0;
         float totalWeight = 0f;
         for (int i = 0; i < campaignPools.Count; i++)
         {
             CampaignEnemyEntry entry = campaignPools[i].entry;
-            if (entry.minimumLightRadius <= radius) totalWeight += entry.weight;
+            if (entry.minimumLightRadius <= radius) totalWeight += campaignSettings.SpawnWeight(entry, delivered);
         }
         if (totalWeight <= 0f) return null;
 
@@ -289,9 +290,11 @@ public sealed class EnemySpawnManager : MonoBehaviour
         for (int i = 0; i < campaignPools.Count; i++)
         {
             var candidate = campaignPools[i];
-            if (candidate.entry.minimumLightRadius > radius || candidate.entry.weight <= 0f) continue;
+            if (candidate.entry.minimumLightRadius > radius) continue;
+            float weight = campaignSettings.SpawnWeight(candidate.entry, delivered);
+            if (weight <= 0f) continue;
             selection = i;
-            roll -= candidate.entry.weight;
+            roll -= weight;
             if (roll <= 0f) break;
         }
         return selection >= 0 ? campaignPools[selection].pool : null;

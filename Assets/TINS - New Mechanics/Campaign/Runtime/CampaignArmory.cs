@@ -104,7 +104,7 @@ namespace TINS.Campaign
             Rule(line);
 
             Label(panel, CampaignText.Get("armory.available.weapons"), -327, 161, 290, 32, 22, T.violet, TextAlignmentOptions.MidlineLeft);
-            count = Label(panel, "", -110, 161, 70, 32, 21, T.secondary, TextAlignmentOptions.MidlineRight);
+            count = Label(panel, "", -110, 161, 70, 32, 21, T.secondary, TextAlignmentOptions.MidlineRight, role: TextRole.Reward);
             tip = Label(panel, CampaignText.Get("armory.unlock.more.weapons.at.the.ship"),
                 -274, -10, 340, 100, 23, T.secondary);
             tip.textWrappingMode = TextWrappingModes.Normal;
@@ -112,7 +112,7 @@ namespace TINS.Campaign
             var display = Layer(panel, "Expositor", T.raised);
             Place(display.rectTransform, Center, 222, 82, 500, 180);
             Slice(display, T.inset, Color.white);
-            title = Label(panel, "", 222, 137, 452, 44, 33, T.ink, strong: true);
+            title = Label(panel, "", 222, 137, 452, 44, 33, T.ink, strong: true, role: TextRole.Title);
             preview = Layer(panel, "Arma", Color.white);
             Place(preview.rectTransform, Center, 222, 59, 0, 0);
             description = Label(panel, "", 222, -36, 390, 48, 22, T.ink);
@@ -132,12 +132,12 @@ namespace TINS.Campaign
         private TMP_Text Stat(string name, int x)
         {
             Label(panel, name, x, -104, 100, 23, 17, T.secondary);
-            return Label(panel, "", x, -132, 100, 32, 23, T.gold);
+            return Label(panel, "", x, -132, 100, 32, 23, T.gold, role: TextRole.Reward);
         }
 
         private static TMP_Text Label(Transform parent, string value, float x, float y, float width,
             float height, float size, Color color, TextAlignmentOptions alignment = TextAlignmentOptions.Center,
-            bool display = false, bool strong = false)
+            bool display = false, bool strong = false, TextRole role = TextRole.Auto)
         {
             var label = new GameObject("Texto", typeof(RectTransform), typeof(TextMeshProUGUI)).GetComponent<TMP_Text>();
             label.transform.SetParent(parent, false);
@@ -147,7 +147,7 @@ namespace TINS.Campaign
             label.raycastTarget = false;
             label.textWrappingMode = TextWrappingModes.NoWrap;
             if (display) Title(label, size, color);
-            else Type(label, size, strong, color);
+            else Type(label, size, strong, color, role);
             return label;
         }
 

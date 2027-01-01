@@ -70,8 +70,9 @@ namespace TINS.Campaign
                 foreach (var label in panel.GetComponentsInChildren<TMP_Text>(true))
                 {
                     if (!previous.TryGetValue(label.text, out string key)) continue;
-                    if (!fonts.TryGetValue(label, out var font)) fonts[label] = font = label.font;
+                    if (!fonts.TryGetValue(label, out var font)) fonts[label] = font = TinsTextStyle.Original(label);
                     label.font = CampaignText.Face(font);
+                    TinsTextStyle.Bind(label);
                     label.text = Translate(key);
                 }
             }
@@ -292,6 +293,7 @@ namespace TINS.Campaign
             label.transform.SetParent(parent, false);
             label.font = CampaignText.Face(UIChrome.T.body);
             label.text = text;
+            TinsTextStyle.Bind(label);
             label.fontSize = size;
             label.alignment = TextAlignmentOptions.Center;
             label.raycastTarget = false;

@@ -67,7 +67,7 @@ namespace TINS.Campaign
 
     internal static class LabProtocol
     {
-        internal const string Revision="tins-driver-1";
+        internal const string Revision="tins-driver-2";
         internal static string Home=>Path.Combine(Application.persistentDataPath,"AutoPlaytest");
         internal static string Arg(string name)
         {

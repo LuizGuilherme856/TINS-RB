@@ -46,7 +46,7 @@ namespace TINS.Campaign
                 }
                 if (o.flash && now>=nextFlash && (o.target && miss < 32 || o.search))
                 {
-                    bool use = o.search || o.near>=2 || o.boss || o.escape;
+                    bool use = o.search || o.near>=2 || o.boss || o.escape || o.defending;
                     if (o.perfect || o.charges>0 && (use || h.Roll() < (1-t.flashDiscipline)*dt) && !o.exposed)
                     {
                         pressed |= AvenueButtons.Flash;

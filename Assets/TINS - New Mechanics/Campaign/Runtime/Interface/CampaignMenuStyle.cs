@@ -97,6 +97,7 @@ namespace TINS.Campaign
                     Stretch(label.rectTransform, 4);
                     Action(button, button == play);
                     Type(label, button == play ? 36 : 31, true);
+                    TinsTextStyle.Fit(label, 14, button == play ? 36 : 28);
                     index++;
                 }
                 button.navigation = new Navigation { mode = Navigation.Mode.Explicit, selectOnUp = previous };
@@ -108,7 +109,7 @@ namespace TINS.Campaign
                 }
                 previous = button;
             }
-            Type(warning, 23, false, T.danger);
+            Type(warning, 23, false, T.danger, TextRole.Action);
             warning.textWrappingMode = TextWrappingModes.Normal;
             Place(warning.rectTransform, Center, 0, -152, 400, 68);
             if (reset.TryGetComponent<UIActionSkin>(out var skin))

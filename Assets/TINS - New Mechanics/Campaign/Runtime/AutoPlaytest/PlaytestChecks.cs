@@ -113,6 +113,67 @@ namespace TINS.Campaign
             catch(ArgumentException){rejected=true;}
             Require(rejected,"illegal fixed build");
         }
+        internal static void WeaponBudget()
+        {
+            foreach(var policy in new[]{BuildPolicy.Heuristic,BuildPolicy.Optimized})
+            {
+                var planner=new AISkillTreeStrategy(Catalog,Settings.search,policy,12,null,
+                    Array.Empty<string>(),0,new Dictionary<string,int>());
+                var pilot=Basis();
+                var ledger=new List<Purchase>();
+                planner.Buy(pilot,24,ledger);
+                Require(pilot.SelectedWeaponSkillId=="weapon-auto-pistol" && pilot.Rank("gun-damage")==2,
+                    "Weapon and damage should be compared before spending");
+                Require(ledger.Sum(x=>x.souls)==473 && pilot.souls==27,"simulated purchases leaked");
+                var poor=Basis();
+                poor.souls=200;
+                planner.Buy(poor,24,null);
+                Require(poor.souls>=0 && poor.SelectedWeaponSkillId=="","unaffordable weapon");
+            }
+        }
+
+        internal static void OpeningDefense()
+        {
+            var world=LabMission.All(Catalog).First(m=>m.key=="nivora:1").world;
+            var original=world.enemySettings;
+            var first=original.BuildEncounter(world,0,0);
+            var second=original.BuildEncounter(world,1,1);
+            var duo=original.BuildEncounter(world,0,0,duo:true);
+            try
+            {
+                Require(first.FirstOfferSouls==18 && second.FirstOfferSouls==0 && duo.FirstOfferSouls==0 &&
+                    original.FirstOfferSouls==0,"sector isolation");
+                var heavy=first.enemies.Single(e=>e.prefab==first.eliteWave[0].prefab);
+                var common=first.enemies.First(e=>e.prefab!=heavy.prefab);
+                Require(first.SpawnWeight(heavy,17)==heavy.weight*.5f && first.SpawnWeight(heavy,18)==heavy.weight &&
+                    first.SpawnWeight(common,0)==common.weight && second.SpawnWeight(heavy,0)==heavy.weight,"opening weights");
+                Require(!CampaignMissionBonus.ReachedOffer(0,.33f,.21f,17,18) &&
+                    CampaignMissionBonus.ReachedOffer(0,.33f,.21f,18,18) &&
+                    !CampaignMissionBonus.ReachedOffer(1,.66f,.33f,28,18) &&
+                    CampaignMissionBonus.ReachedOffer(1,.66f,.66f,55,18) &&
+                    !CampaignMissionBonus.ReachedOffer(0,.33f,.21f,18,0),"offer milestones");
+            }
+            finally
+            {
+                UnityEngine.Object.DestroyImmediate(first);
+                UnityEngine.Object.DestroyImmediate(second);
+                UnityEngine.Object.DestroyImmediate(duo);
+            }
+        }
+
+        internal static void CoverWhileEvading()
+        {
+            var expert=Settings.pilots.First(p=>p.skill==PlayerSkill.Expert);
+            var brain=new AIDecisionMaking(expert);
+            var human=new AIHumanization(expert,13);
+            var o=new Observation{count=2,escape=true,health=1,muzzleSpeed=15,range=12,nearest=1};
+            o.threats[0]=new Contact{id=1,position=Vector2.left,distance=1,priority=2};
+            o.threats[1]=new Contact{id=2,position=Vector2.right*4,distance=4,priority=9,imminent=true};
+            brain.Choose(o,1,0,human);
+            Require(brain.Action==PilotAction.Evade && o.defending && o.focusId==2 && o.focus.x>0,
+                "escape displaced defense target");
+        }
+
         internal static void Optimization()
         {
             var settings=new SearchSettings{population=4,repeats=2,generations=2,validation=2};

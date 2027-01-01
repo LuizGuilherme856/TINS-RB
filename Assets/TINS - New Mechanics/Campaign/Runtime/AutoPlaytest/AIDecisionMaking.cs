@@ -35,6 +35,7 @@ namespace TINS.Campaign
                 if (score <= best) continue;
                 best = score;
                 o.focusId = e.id;
+                o.defending = e.imminent;
                 o.focus = e.position + Vector2.ClampMagnitude(e.velocity * ((now-o.time) + e.distance/o.muzzleSpeed) * t.anticipation, 2.2f);
                 o.target = true;
             }
@@ -73,7 +74,10 @@ namespace TINS.Campaign
             Goal = o.objective;
             switch (Action)
             {
-                case PilotAction.Evade: Reason = incoming>0 ? "Projétil em rota de colisão" : "Pouco espaço"; break;
+                case PilotAction.Evade:
+                    Reason = o.defending ? "Esquivar cobrindo a Fornalha" : incoming>0 ? "Projétil em rota de colisão" : "Pouco espaço";
+                    if(o.defending)Goal=o.defend;
+                    break;
                 case PilotAction.Orbit: Reason = "Manter distância"; break;
                 case PilotAction.Intercept: Reason = "Ameaça prioritária"; Goal = o.focus; break;
                 case PilotAction.Gather: Reason = "Alma ao alcance"; Goal = o.pickup; break;

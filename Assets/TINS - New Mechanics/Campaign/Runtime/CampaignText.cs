@@ -180,7 +180,16 @@ namespace TINS.Campaign
         }
 
         // Return raw templates for TMP.SetText and input tokens such as {DASH_BUTTON}.
-        internal static string Find(string key) => Entry(key)?.Value;
+        private static string Compose(string value)
+        {
+            // Bitmap TMP cannot position a separate accent over its base letter.
+            if (value != null)
+                foreach (char c in value)
+                    if (c >= '\u0300' && c <= '\u036f') return value.Normalize();
+            return value;
+        }
+
+        internal static string Find(string key) => Compose(Entry(key)?.Value);
         internal static string Get(string key) => Find(key) ?? key;
         internal static string Format(string key, params object[] values)
         {
@@ -189,10 +198,10 @@ namespace TINS.Campaign
 #if UNITY_EDITOR
             // Direct Play in the ship can reach the wallet before the locale registry is ready.
             if (!Application.isPlaying || !LocalizationSettings.InitializationOperation.IsDone)
-                return entry.GetLocalizedString(entry.Table.LocaleIdentifier.CultureInfo ??
-                    System.Globalization.CultureInfo.InvariantCulture, values, null);
+                return Compose(entry.GetLocalizedString(entry.Table.LocaleIdentifier.CultureInfo ??
+                    System.Globalization.CultureInfo.InvariantCulture, values, null));
 #endif
-            return entry.GetLocalizedString(values);
+            return Compose(entry.GetLocalizedString(values));
         }
 
         internal static string FirstLightRequirement => CampaignText.Get("skill.requirement.first-light");

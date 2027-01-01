@@ -92,13 +92,13 @@ namespace TINS.Campaign
             Slice(rule, T.divider, T.muted);
         }
 
-        internal static void Type(TMP_Text text, float size, bool strong = false, Color? color = null)
-            => ApplyType(text, size, strong ? T.heading : T.body, color);
+        internal static void Type(TMP_Text text, float size, bool strong = false, Color? color = null, TextRole role = TextRole.Auto)
+            => ApplyType(text, size, strong ? T.heading : T.body, color, role);
 
         internal static void Title(TMP_Text text, float size, Color? color = null)
-            => ApplyType(text, size, T.display, color);
+            => ApplyType(text, size, T.display, color, TextRole.Title);
 
-        private static void ApplyType(TMP_Text text, float size, TMP_FontAsset face, Color? color)
+        private static void ApplyType(TMP_Text text, float size, TMP_FontAsset face, Color? color, TextRole role)
         {
             if (!text) return;
             // TMP resolves missing glyphs individually, including inline icons and rich text.
@@ -114,6 +114,7 @@ namespace TINS.Campaign
             text.fontSizeMax = size;
             text.fontSizeMin = Mathf.Min(size, Mathf.Max(12f,size * .72f));
             text.fontSize = size;
+            TinsTextStyle.Bind(text, role);
         }
 
         // Keep the contrast layer behind the glyphs, including bitmap fonts and inline sprites.
@@ -195,6 +196,7 @@ namespace TINS.Campaign
             if (!text || !T.readout) return;
             text.font = CampaignText.Face(T.readout);
             text.fontSharedMaterial = text.font.material;
+            TinsTextStyle.Bind(text, TextRole.Reward);
         }
 
         internal static void Shadow(TMP_Text label)

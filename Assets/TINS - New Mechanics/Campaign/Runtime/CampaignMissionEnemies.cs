@@ -58,6 +58,11 @@ namespace TINS.Campaign
         [Range(0, 1), Tooltip("Fração do percurso de luz. Zero mantém o raio da onda de elite.")]
         public float eliteProgress;
         public bool spawnChampion;
+        [Min(0), Tooltip("Antecipa a primeira oferta ao atingir este total de almas entregues. Zero mantém o percentual do catálogo.")]
+        public int firstOfferSouls;
+        [Tooltip("Inimigo com peso ajustado nos sorteios antes da entrega acima. Não afeta grupos de elite.")]
+        public GameObject openingEnemy;
+        [Range(0, 1)] public float openingWeightMultiplier = 1f;
     }
 
     [CreateAssetMenu(fileName = "Mission Enemies", menuName = "TINS/Campaign/Mission Enemies")]
@@ -138,6 +143,17 @@ namespace TINS.Campaign
         [Header("Enemy roster")]
         public List<CampaignEnemyEntry> enemies = new List<CampaignEnemyEntry>();
 
+        // Only the runtime encounter owns a sector rule. Never mutate the shared planet roster.
+        private SectorEncounter activeSector;
+        internal int FirstOfferSouls => activeSector?.firstOfferSouls ?? 0;
+
+        internal float SpawnWeight(CampaignEnemyEntry entry, int delivered)
+        {
+            if (delivered < FirstOfferSouls && activeSector.openingEnemy == entry.prefab)
+                return entry.weight * Mathf.Clamp01(activeSector.openingWeightMultiplier);
+            return entry.weight;
+        }
+
         public static int HealthStep(float radius, CampaignMissionEnemies settings)
         {
             float step = settings ? Mathf.Max(.01f, settings.healthStepRadius) : 3f;
@@ -152,6 +168,7 @@ namespace TINS.Campaign
             var result = ForExpedition(victories, planet.missionsToPurify);
             var tuning = CampaignBalance.Current.difficulty;
             var rule = campaign && !duo ? sectors?.Find(s => s != null && s.sector == sectorIndex + 1) : null;
+            result.activeSector = rule;
             if (sacrifice || rule?.disableElite == true) result.eliteWave.Clear();
             if (rule != null && result.eliteWave.Count > 0)
             {

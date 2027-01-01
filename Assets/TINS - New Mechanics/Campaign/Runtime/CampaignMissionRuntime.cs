@@ -779,7 +779,8 @@ namespace TINS.Campaign
             {
                 // Only delivered souls move the real light. The HUD also previews carried souls.
                 bonuses.Tick(Mathf.Max(Task?.SiegeProgress ?? 0f,
-                    Mathf.InverseLerp(planet.initialLightRadius, planet.missionTargetRadius, EnemyPressureRadius)));
+                    Mathf.InverseLerp(planet.initialLightRadius, planet.missionTargetRadius, EnemyPressureRadius)),
+                    SoulsDelivered, expeditionEnemies ? expeditionEnemies.FirstOfferSouls : 0);
                 if (ChoosingBonus) return;
             }
             if (resourceCaches != null && darkness != null)

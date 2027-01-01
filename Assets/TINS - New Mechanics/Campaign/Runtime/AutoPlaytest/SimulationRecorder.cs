@@ -53,7 +53,7 @@ namespace TINS.Campaign
         {
             public string type,source,target;
             public float t,value,x,y;
-            public int shot;
+            public int shot,enemyId;
         }
         internal static SimulationRecorder Live {get;private set;}
         internal int currentShot;
@@ -62,6 +62,9 @@ namespace TINS.Campaign
         private readonly LabLimits limits;
         private readonly StreamWriter events;
         private readonly Dictionary<EnemyHealth,float> entered=new();
+        private readonly Dictionary<EnemyHealth,int> identities=new();
+        private int spawnSerial;
+        internal int EnemyId(EnemyHealth enemy)=>enemy && identities.TryGetValue(enemy,out int id) ? id : 0;
         private readonly HashSet<EnemyHealth> bosses=new();
         private readonly HashSet<int> hit=new();
         private readonly Queue<(float t,float damage)> peak=new();
@@ -78,10 +81,10 @@ namespace TINS.Campaign
         }
         internal static string Kind(EnemyHealth enemy)=>enemy && enemy.enemyData ?
             enemy.enemyData.name : enemy ? enemy.gameObject.name : "Infest";
-        private void Event(string type,Vector2 point,string source=null,string target=null,float value=0,int shot=0)
+        private void Event(string type,Vector2 point,string source=null,string target=null,float value=0,int shot=0,int enemyId=0)
         {
             if(events==null)return;
-            entry.type=type;entry.source=source;entry.target=target;
+            entry.type=type;entry.source=source;entry.target=target;entry.enemyId=enemyId;
             entry.t=time;entry.x=point.x;entry.y=point.y;entry.value=value;entry.shot=shot;
             events.WriteLine(JsonUtility.ToJson(entry));
         }
@@ -99,7 +102,8 @@ namespace TINS.Campaign
             if(!enemy)return;
             entered[enemy]=time;
             bosses.Remove(enemy);
-            Event("spawn",enemy.transform.position,Kind(enemy));
+            if(events!=null)identities[enemy]=++spawnSerial;
+            Event("spawn",enemy.transform.position,Kind(enemy),enemyId:spawnSerial);
         }
         internal void Boss(EnemyHealth e)
         {
@@ -114,7 +118,7 @@ namespace TINS.Campaign
             string kind=Kind(enemy);
             float age=entered.TryGetValue(enemy,out float t)?time-t:-1;
             if(age>=0)Add(r.defeated,(boss?"boss/":"")+kind,age);
-            Event(boss?"bossKill":"kill",enemy.transform.position,kind,null,age);
+            Event(boss?"bossKill":"kill",enemy.transform.position,kind,null,age,enemyId:EnemyId(enemy));
             entered.Remove(enemy);
         }
         internal void Shot(GunData gun,Vector2 p)
@@ -138,8 +142,8 @@ namespace TINS.Campaign
             EnemyHealth.CampaignActivated-=Spawn;
         }
         internal void Heart(float amount)=>Deal("Heart",center,amount);
-        internal void Damage(EnemyHealth enemy,float amount)=>Deal(Kind(enemy),enemy.transform.position,amount);
-        private void Deal(string kind,Vector2 p,float amount)
+        internal void Damage(EnemyHealth enemy,float amount)=>Deal(Kind(enemy),enemy.transform.position,amount,EnemyId(enemy));
+        private void Deal(string kind,Vector2 p,float amount,int enemyId=0)
         {
             if(amount<=0 || !float.IsFinite(amount))return;
             string source=DamageOrigin.Source??"other";
@@ -149,7 +153,7 @@ namespace TINS.Campaign
             while(peak.Count>0 && peak.Peek().t<=time-limits.peakWindow)rolling-=peak.Dequeue().damage;
             peak.Enqueue((time,amount));rolling+=amount;
             r.peak=Mathf.Max(r.peak,rolling/limits.peakWindow);
-            Event("damage",p,source,kind,amount,DamageOrigin.Shot);
+            Event("damage",p,source,kind,amount,DamageOrigin.Shot,enemyId);
         }
         internal void Taken(TowerController core,int amount)
         {
@@ -159,7 +163,7 @@ namespace TINS.Campaign
             r.received+=amount;
             if(core.currentLife<=amount){r.fatal=source;r.x=p.x;r.y=p.y;}
             r.wounds.Add(new Wound{t=time,x=p.x,y=p.y,amount=amount,source=source});
-            Event("wound",p,source,core.name,amount);
+            Event("wound",p,source,core.name,amount,enemyId:DamageOrigin.Attacker);
         }
         internal void Card(string[] pool,string chosen)
         {

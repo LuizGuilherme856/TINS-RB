@@ -53,7 +53,8 @@ namespace TINS.Campaign
             var promptObject = new GameObject("Abrir depósito", typeof(RectTransform), typeof(TextMeshProUGUI));
             promptObject.transform.SetParent(hud, false);
             prompt = promptObject.GetComponent<TextMeshProUGUI>();
-            prompt.font = CampaignText.Face(hudLabel.font);
+            prompt.font = CampaignText.Face(TinsTextStyle.Original(hudLabel));
+            TinsTextStyle.Bind(prompt, TextRole.Action);
             prompt.fontSize = 21f;
             prompt.raycastTarget = false;
             prompt.alignment = TextAlignmentOptions.Center;

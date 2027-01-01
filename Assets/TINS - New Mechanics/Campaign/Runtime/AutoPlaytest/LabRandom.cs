@@ -52,17 +52,20 @@ namespace TINS.Campaign
     {
         internal static string Source;
         internal static int Shot;
+        internal static int Attacker;
         private readonly string previous;
-        private readonly int id;
+        private readonly int id,previousAttacker;
         internal DamageOrigin(string label,int shot=0)
         {
-            previous=Source;id=Shot;
+            previous=Source;id=Shot;previousAttacker=Attacker;
+            Attacker=0;
             Source=label;Shot=shot;
         }
         internal DamageOrigin(BulletStats bullet):this(bullet && SimulationRecorder.Live!=null && bullet.GetGunData() ?
             "weapon/"+bullet.GetGunData().name : "impact",bullet ? bullet.PlaytestShot:0){}
-        internal DamageOrigin(EnemyHealth attacker):this(SimulationRecorder.Live!=null ? SimulationRecorder.Kind(attacker) : null){}
-        public void Dispose(){Source=previous;Shot=id;}
+        internal DamageOrigin(EnemyHealth attacker):this(SimulationRecorder.Live!=null ? SimulationRecorder.Kind(attacker) : null)
+            => Attacker=SimulationRecorder.Live?.EnemyId(attacker)??0;
+        public void Dispose(){Source=previous;Shot=id;Attacker=previousAttacker;}
     }
 }
 #endif

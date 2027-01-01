@@ -211,6 +211,7 @@ namespace TINS.Campaign
             Type(label, size, false, color);
             label.font = CampaignText.Face(Resources.Load<TMP_FontAsset>(FurnaceCardLayout.Path + "PixelOperatorHB"));
             label.fontSharedMaterial = label.font.material;
+            TinsTextStyle.Bind(label);
             label.fontSizeMin = size * .56f;
             label.alignment = TextAlignmentOptions.Midline;
             label.raycastTarget = false;

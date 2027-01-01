@@ -72,7 +72,12 @@ namespace TINS.Campaign
             (pool[slot], pool[other]) = (pool[other], pool[slot]);
         }
 
-        internal void Tick(float progress)
+        private float offerProgress;
+
+        internal static bool ReachedOffer(int index, float target, float progress, int delivered, int firstOfferSouls)
+            => progress >= target || (index == 0 && firstOfferSouls > 0 && delivered >= firstOfferSouls);
+
+        internal void Tick(float progress, int delivered = 0, int firstOfferSouls = 0)
         {
             if (overlay)
             {
@@ -105,13 +110,14 @@ namespace TINS.Campaign
                 return;
             }
             if (!Settings || Settings.offerProgress == null || count >= Settings.offerProgress.Length ||
-                pool.Count < cards.Length || progress < Settings.offerProgress[count] ||
+                pool.Count < cards.Length || !ReachedOffer(count, Settings.offerProgress[count], progress, delivered, firstOfferSouls) ||
                 progress >= 1f || Time.time < nextChoiceAt || Time.timeScale < .99f ||
                 !player || !player.MovementInputEnabled || player.PauseInputBlocked || CampaignJourneyPopup.IsOpen)
                 return;
 
             if (openingAt <= 0f)
             {
+                offerProgress = Mathf.Min(progress, Settings.offerProgress[count]);
                 openingAt = Time.time + .36f;
                 CampaignMissionRuntime.Active?.DefenseCore?.GetComponent<TowerCrystalDeposit>()?.SignalUpgrade();
                 return;
@@ -202,7 +208,7 @@ namespace TINS.Campaign
             Picture(root, "Stars", 0, 0, 640, 360).texture = Resources.Load<Texture2D>(FurnaceCardLayout.Path + "particulas");
             var ornament = Resources.Load<Texture2D>(FurnaceCardLayout.Path + "cabecalho");
             Picture(root, "Crown", .5f, 150.5f, ornament.width, ornament.height).texture = ornament;
-            Label(root, "Progress", $"{Mathf.RoundToInt(100f * Settings.offerProgress[count])}%", -41, 151, 34, 18, 16, Mint);
+            Label(root, "Progress", $"{Mathf.RoundToInt(100f * offerProgress)}%", -41, 151, 34, 18, 16, Mint);
             Label(root, "Stage", $"{count + 1} / 2", 41, 151, 34, 18, 16, Mint);
             var title = Label(root, "Title", CampaignText.Get("upgrade.title"), 0, 120, 572, 36, 32, Color.white);
             title.enableVertexGradient = true;

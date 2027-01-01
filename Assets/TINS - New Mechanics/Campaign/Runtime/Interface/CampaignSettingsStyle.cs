@@ -206,7 +206,7 @@ namespace TINS.Campaign
                 if (!text.isActiveAndEnabled || string.IsNullOrEmpty(text.text)) continue;
                 bool row = text.name == "TextTf" || text.name == "ValueTf";
                 var font = row ? body : heading;
-                if (text.font != font && (font == CampaignText.LocalizedFont || font.HasCharacters(text.text))) Type(text,row ? 50 : 60,!row);
+                if (TinsTextStyle.Original(text) != font && (font == CampaignText.LocalizedFont || font.HasCharacters(text.text))) Type(text,row ? 50 : 60,!row);
                 text.canvasRenderer.SetColor(Color.white);
                 if (row)
                 {

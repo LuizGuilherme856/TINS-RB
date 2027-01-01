@@ -137,7 +137,7 @@ namespace TINS.Campaign
             advance = Label("Continuar", panel.transform, template.BodyStyle, new Vector2(0, -49), new Vector2(430, 28), 20f);
             UIChrome.Panel(panel, UIChrome.T.speech, true);
             UIChrome.Type(body, 25);
-            UIChrome.Type(advance, 19, true, UIChrome.T.gold);
+            UIChrome.Type(advance, 19, true, UIChrome.T.gold, TextRole.Action);
             if (hintKey == "flash-purchased")
             {
                 var demo = new GameObject("Demonstração do Flash", typeof(RectTransform), typeof(CanvasRenderer), typeof(CampaignFlashDemo))

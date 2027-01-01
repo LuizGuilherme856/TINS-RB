@@ -114,7 +114,9 @@ namespace TINS.Campaign
             sprite.sortingOrder = SpriteLayerByYValue.OrderAt(sprite.transform.position.y);
             sprite.sprite = frames[0];
             animated.Add((sprite, frames));
-            Footprint(x - w * .15f, y - 6, id == "Marco" ? 34 : 19, 10);
+            // The right side of each cell contains the blowing cloth, not the base.
+            if (id == "Marco") Footprint(x - w * .5f + 25, y - 6, 34, 10);
+            else Footprint(x - w * .5f + 14, y - 6, 19, 10);
         }
 
         private void Update()
@@ -199,6 +201,9 @@ namespace TINS.Campaign
             edge.edgeRadius = .18f;
         }
 
+        // Same snow-covered boulders in each layout. Small ice shards and tufts are decoration.
+        private void Boulder(int x, int y) => Footprint(x, y, 36, 14);
+
         // Shorelines are closed even outside the initial light. The dark blue ice channels are passable.
         private void BuildLayout(int index)
         {
@@ -210,13 +215,17 @@ namespace TINS.Campaign
                         new(375,537,30), new(421,505,29), new(482,435,33), new(556,346,37),
                         new(612,286,25), new(700,226,19), new(788,176,31), new(854,149,33),
                         new(905,137,29), new(973,145,18), new(1088,164,18), new(1200,191,34));
-                    Rim(new(6,194), new(104,76), new(230,6), new(1194,6), new(1194,306),
-                        new(1116,310), new(1033,377), new(927,448), new(859,447), new(789,482),
-                        new(752,550), new(694,562), new(558,640), new(445,690), new(405,704), new(6,704));
+                    Rim(new(16,183), new(110,76), new(173,40), new(1184,40), new(1184,306),
+                        new(1116,310), new(1058,355), new(952,428), new(924,445), new(862,442),
+                        new(793,482), new(775,528), new(736,557), new(701,557), new(664,578),
+                        new(595,614), new(550,638), new(488,681), new(445,694), new(16,694));
                     Footprint(218,139,91,24);
                     Footprint(798,378,47,16);
                     Footprint(1058,287,87,23);
-                    Footprint(622,468,36,14);
+                    Boulder(292,156);
+                    Boulder(876,59);
+                    Boulder(622,468);
+                    Boulder(178,622);
                     break;
                 case 1:
                     Location = CampaignText.Get("kepler.terrain.three.winds");
@@ -227,14 +236,18 @@ namespace TINS.Campaign
                     Channel(new(540,320,28), new(628,303,34), new(704,287,27), new(771,252,20),
                         new(847,204,20), new(916,172,31), new(1015,166,32), new(1091,151,21),
                         new(1200,111,15));
-                    Rim(new(6,6), new(1000,6), new(1194,52), new(1194,353), new(1148,381),
-                        new(1033,438), new(956,448), new(914,502), new(841,618), new(724,668),
-                        new(698,704), new(418,704), new(313,568), new(279,514), new(155,467),
-                        new(130,413), new(6,327));
+                    Rim(new(16,40), new(1110,40), new(1184,52), new(1184,366), new(1148,381),
+                        new(1076,431), new(1008,440), new(956,448), new(914,502), new(841,618),
+                        new(724,668), new(698,694), new(418,694), new(350,624), new(313,568),
+                        new(279,514), new(231,484), new(155,467), new(130,413), new(101,380),
+                        new(64,365), new(42,336), new(16,327));
                     Footprint(786,463,90,24);
                     Footprint(1060,95,52,16);
                     Footprint(74,236,88,23);
-                    Footprint(714,481,31,13);
+                    Boulder(371,91);
+                    Boulder(208,297);
+                    Boulder(714,481);
+                    Boulder(1105,321);
                     break;
                 case 2:
                     Location = CampaignText.Get("kepler.terrain.blue.eye");
@@ -247,16 +260,22 @@ namespace TINS.Campaign
                         new(491,560,29), new(599,559,34), new(665,544,34), new(739,521,23),
                         new(841,478,20), new(899,419,32), new(943,350,34), new(965,301,26),
                         new(997,254,18));
-                    Rim(new(6,183), new(116,77), new(282,6), new(1020,6), new(1194,115),
-                        new(1194,444), new(1107,452), new(1054,493), new(955,591), new(791,704),
-                        new(309,704), new(157,652), new(6,540));
-                    Rim(new(377,361), new(419,316), new(520,247), new(597,236), new(647,211),
-                        new(702,228), new(777,239), new(834,281), new(841,325), new(809,369),
-                        new(736,413), new(660,420), new(591,457), new(515,444), new(448,455), new(376,409));
+                    Rim(new(16,180), new(131,70), new(194,40), new(1098,40), new(1184,112),
+                        new(1184,439), new(1107,452), new(1054,493), new(1018,558), new(955,591),
+                        new(899,628), new(791,694), new(309,694), new(233,621), new(180,602),
+                        new(105,589), new(53,553), new(16,540));
+                    Rim(new(373,360), new(410,323), new(471,286), new(493,262), new(573,236),
+                        new(614,235), new(645,209), new(682,214), new(711,246), new(732,232),
+                        new(782,237), new(823,261), new(846,300), new(846,326), new(818,365),
+                        new(754,408), new(719,421), new(664,423), new(593,461), new(518,446),
+                        new(453,459), new(413,444), new(373,405));
                     Footprint(142,551,93,24);
                     Footprint(1065,410,54,15);
                     Footprint(545,220,54,15);
-                    Footprint(181,223,32,14);
+                    Boulder(183,223);
+                    Boulder(352,110);
+                    Boulder(798,418);
+                    Boulder(443,653);
                     break;
                 default:
                     Location = CampaignText.Get("kepler.terrain.crown.of.the.north");
@@ -265,15 +284,19 @@ namespace TINS.Campaign
                         new(467,178,33), new(550,134,34), new(646,116,31), new(708,123,28),
                         new(791,162,30), new(851,208,31), new(881,255,29), new(913,370,30),
                         new(989,456,31), new(1030,537,28), new(1051,616,29), new(1082,710,29));
-                    Rim(new(6,285), new(185,98), new(389,6), new(969,6), new(1087,78), new(1194,218),
-                        new(1194,557), new(1131,704), new(952,704), new(887,566), new(786,478),
-                        new(759,400), new(679,339), new(586,374), new(516,399), new(429,458),
-                        new(332,704), new(112,704), new(6,557));
+                    Rim(new(16,274), new(182,101), new(315,40), new(1020,40), new(1083,81),
+                        new(1184,205), new(1184,589), new(1131,694), new(940,694), new(909,597),
+                        new(822,523), new(794,492), new(763,393), new(720,366), new(679,339),
+                        new(600,366), new(545,407), new(521,392), new(470,439), new(419,479),
+                        new(332,694), new(112,694), new(58,621), new(16,571));
                     Footprint(567,309,35,22);
                     Footprint(648,309,35,22);
                     Footprint(422,442,49,17);
                     Footprint(1070,310,90,25);
                     Footprint(319,151,89,22);
+                    Boulder(875,81);
+                    Boulder(688,332);
+                    Boulder(108,557);
                     break;
             }
         }

@@ -10,6 +10,9 @@ namespace TINS.Tests
         [TestCase("Commands")]
         [TestCase("Sandbox")]
         [TestCase("Purchases")]
+        [TestCase("OpeningDefense")]
+        [TestCase("WeaponBudget")]
+        [TestCase("CoverWhileEvading")]
         [TestCase("Optimization")]
         public void Contract(string test)
         {

@@ -30,10 +30,16 @@ O modo de dificuldade **Normal** usa o setor, **Cycle** usa um ciclo e **Eclipse
 
 ## Linha de comando
 
+O preset `nivora-1.json` repete dez partidas de defesa com o Expert, semente 806, 500 almas, oito unidades de cada material, registro detalhado e limite de 240 s. Mantenha o mesmo limite nos grupos de comparação. Uma partida encerrada pelo relógio é registrada como `Timeout`.
+
+Na primeira missão individual de Nívora, o ajuste em `Mission Enemies/Planeta 2` antecipa a primeira carta ao entregar 18 almas. Se os bônus de crescimento atingirem antes o percentual normal, ele continua valendo. O peso da Massa de Olhos passa de 5 para 10 após a 18ª entrega. Grupos de elite usam suas próprias regras.
+
+A versão `tins-driver-2` registra `enemyId` para cruzar aparições, acertos, abates e golpes recebidos pela Fornalha dentro da partida. Cada reutilização do mesmo objeto recebe um novo número. Zero indica ausência de identificação. Para reproduzir registros da versão anterior use a build que os gerou.
+
 A build criada por `Tools/BuildCampaign.cs` em Playtest inclui o analisador em `Tools/AutoPlaytest`. Em builds internas feitas por outro fluxo, copie essa pasta para junto de `TINS.exe`. Rode no PowerShell da pasta da build. A opção **Headless** requer iniciar o processo sem gráficos. O slider contínuo do menu atende Visual e Fast.
 
 ```powershell
-.\TINS.exe -batchmode -nographics -autoPlaytest -profile Medium -strategy Heuristic -goal Balanced -runs 100 -seed 41 -mission nivora:1 -difficulty Normal -start Budget -souls 500 -materials 8 -maxDuration 300 -autoSpeed true -detail false -version base -output D:\TINS-QA -logFile D:\TINS-QA.log
+.\TINS.exe -batchmode -nographics -autoPlaytest -preset Tools\AutoPlaytest\presets\nivora-1.json -output D:\TINS-QA -logFile D:\TINS-QA.log
 .\TINS.exe -batchmode -nographics -autoPlaytest -preset Tools\AutoPlaytest\presets\perfil-1.json -version ajuste -output D:\TINS-QA
 .\TINS.exe -batchmode -nographics -autoPlaytest -replay D:\TINS-QA\LOTE\runs\0000001.json
 .\TINS.exe -batchmode -nographics -autoPlaytest -resume D:\TINS-QA\LOTE
@@ -52,7 +58,7 @@ python Tools\AutoPlaytest\balance.py D:\TINS-QA\ANTES D:\TINS-QA\DEPOIS --out D:
 
 ## Estratégias, busca e controles
 
-- **Random** sorteia entre opções válidas. **Weighted** usa pesos por categoria. **Heuristic** considera o custo, a arma, a build e o desempenho anterior dentro da sequência. As cartas usam a pressão observada e a vida da Fornalha.
+- **Random** sorteia entre opções válidas. **Weighted** usa pesos por categoria. **Heuristic** compara a arma equipada e as disponíveis com até dois níveis adicionais de dano em cópias do inventário. Estima o dano sustentado com cadência, pente e recarga. Para trocar de arma, exige uma melhora estimada superior a 10%. As compras restantes consideram o custo, as habilidades e o desempenho anterior dentro da sequência. As cartas usam a pressão observada e a vida da Fornalha.
 - **Experimental** alterna focos de estresse e favorece opções pouco testadas. Inclui acúmulo de dano, crítico, recarga, cura, proteção, loot, ativações encadeadas, armas autônomas e dano contra chefes. Os dados permitem investigar possíveis abusos, sem forçar efeitos ou invulnerabilidade.
 - **Optimized** reaproveita uma ordem de compra validada para o contexto. Se não existir uma, recorre à heurística. Para descobrir uma ordem, habilite **Evoluir** em Budget, Sequence ou Snapshot. As compras são preferências ordenadas. Genes inviáveis são descartados e a heurística completa o plano. Na sequência, as compras seguintes dependem dos recursos efetivamente ganhos.
 - O número de tentativas de uma busca é `(população × repetições × gerações + validações) × comprimento`. Em partidas independentes o comprimento é 1. O melhor candidato observado fica em `best.json` e o processo em `checkpoint.json`. Retome com `-resume` na mesma build. `Models` recebe apenas a ordem que concluiu a validação. O melhor resultado encontrado vale para as condições testadas. Não há garantia de ótimo global.

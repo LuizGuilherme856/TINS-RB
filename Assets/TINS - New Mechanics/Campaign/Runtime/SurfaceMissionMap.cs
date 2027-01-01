@@ -157,6 +157,10 @@ namespace TINS.Campaign
             status = TopLabel(extra, 0, 153, 310, 20, 16, T.gold, true);
             goal = TopLabel(extra, 0, 190, 310, 52, 17, T.ink);
             souls = TopLabel(extra, 0, 231, 310, 28, 16, T.ink);
+            TinsTextStyle.Bind(title, TextRole.Title);
+            TinsTextStyle.Bind(reward, TextRole.Reward);
+            TinsTextStyle.Bind(souls, TextRole.Reward);
+            TinsTextStyle.Bind(status, TextRole.Action);
             secondary = TopLabel(extra, 0, 284, 310, 74, 15, T.light);
             cancel = Choice(extra, "Back button - Mission", CampaignText.Get("mission.pause.cancel"), -87, 35, 138, () => Dismiss(), false);
             embark = Choice(extra, "Launch surface mission", CampaignText.Get("planet.navigation.start.mission"), 76, 35, 176,

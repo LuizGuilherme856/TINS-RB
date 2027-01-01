@@ -268,7 +268,9 @@ namespace TINS.Campaign
             status.text = notice;
             warning.enabled = !allowed && !max && !string.IsNullOrEmpty(notice);
             At(status.rectTransform,warning.enabled ? 22 : 10,214,warning.enabled ? 120 : 132,15);
-            warning.rectTransform.anchoredPosition = new Vector2(2*Mathf.Round(Mathf.Max(15,73-status.preferredWidth/4)), -442);
+            // Keep the warning inside its reserved margin even when the new font fills the whole row.
+            float warningX = Mathf.Max(15, 73 - status.preferredWidth / 4);
+            warning.rectTransform.anchoredPosition = new Vector2(2 * Mathf.Round(warningX), -442);
             string action = max ? Get("skill.tree.view.max.level") : (pad ? CampaignControls.SubmitIcon+" " : "") + Get("skill.tree.view.buy");
             buy.Show(action,max ? "maximo" : allowed ? null : "bloqueado");
             string back = (pad && refundable ? CampaignControls.Display("<Gamepad>/buttonWest",CampaignControls.DeviceType)+" " : "") + Get("skill.detail.refund");

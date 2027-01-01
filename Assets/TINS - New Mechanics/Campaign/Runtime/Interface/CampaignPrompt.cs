@@ -43,7 +43,7 @@ namespace TINS.Campaign
         {
             prompt.text = CampaignText.Get("prompt.open.cache");
             prompt.margin = new Vector4(38,0,0,0);
-            Type(prompt,23,true);
+            Type(prompt,23,true,role: TextRole.Action);
             Interaction(prompt.transform, -100);
             Shadow(prompt);
             Enter(prompt.gameObject);
@@ -62,7 +62,7 @@ namespace TINS.Campaign
             Place(label.rectTransform,Center,x,y,w,h);
             label.raycastTarget = false;
             label.alignment = TextAlignmentOptions.Center;
-            Type(label,24,true);
+            Type(label,24,true,role: TextRole.Action);
             label.spriteAsset = CampaignControls.Icons;
             label.text = text;
         }

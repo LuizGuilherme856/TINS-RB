@@ -27,7 +27,16 @@ MonoBehaviour:
   extraHealthPerWave: 0.12
   healthStepRadius: 3
   alwaysGentleLanding: 1
-  sectors: []
+  sectors:
+  - sector: 1
+    disableElite: 0
+    minimumFirstGroup: 0
+    disableSurround: 0
+    eliteProgress: 0
+    spawnChampion: 0
+    firstOfferSouls: 18
+    openingEnemy: {fileID: 6995047779684293138, guid: 97678915f3000a74bb0b5e8597b5a40f, type: 3}
+    openingWeightMultiplier: 0.5
   waveRadii:
   - 8
   - 10.5

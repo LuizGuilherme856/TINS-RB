@@ -29,6 +29,7 @@ public sealed class EnemyTowerAttack : MonoBehaviour
     private Color windupTint;
 
     public bool IsAttacking { get; private set; }
+    internal bool WindingUp => IsAttacking && !impactApplied && !CannotAttack();
 
     internal void SetTargetTower(TowerController tower) => targetTower = tower;
 

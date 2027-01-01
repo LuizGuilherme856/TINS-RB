@@ -60,7 +60,7 @@ namespace TINS.Campaign
                 label = new GameObject("Quantidade", typeof(RectTransform), typeof(TextMeshProUGUI)).GetComponent<TMP_Text>();
                 label.rectTransform.SetParent(group, false);
                 Place(label.rectTransform, Center, -60, 0, 120, 48);
-                Type(label, 28);
+                Type(label, 28, role: TextRole.Reward);
                 label.raycastTarget = false;
                 label.alignment = TextAlignmentOptions.MidlineRight;
                 setValue = PixelText(label);

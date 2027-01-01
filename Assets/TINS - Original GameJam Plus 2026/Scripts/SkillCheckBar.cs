@@ -756,6 +756,7 @@ namespace GraveyardShift.Gameplay
                 if (resultFont) resultLabel.font = resultFont;
                 resultLabel.fontSize = 34;
                 resultLabel.fontStyle = local ? FontStyle.Bold : FontStyle.Normal;
+                TinsTextStyle.BindLegacy(resultLabel);
                 if (!hasResolved) resultLabel.color = perfectColor;
             }
 
@@ -763,6 +764,7 @@ namespace GraveyardShift.Gameplay
             {
                 if (instructionFont) promptLabel.font = instructionFont;
                 promptLabel.fontSize = 23;
+                TinsTextStyle.BindLegacy(promptLabel);
                 promptLabel.color = new Color(0.96f, 0.82f, 1f, 1f);
             }
 

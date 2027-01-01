@@ -71,7 +71,9 @@ namespace TINS.Campaign
                     var v = (o.focus - position).normalized;
                     preferred = new Vector2(-v.y,v.x)*human.Side - v*.45f;
                     break;
-                case PilotAction.Evade: preferred = goal * .22f; break;
+                case PilotAction.Evade:
+                    preferred = o.defending ? cross*.65f + goal*Mathf.Clamp((delta.magnitude-space)*.6f,-1,1) : goal*.22f;
+                    break;
                 case PilotAction.Guard:
                     preferred = cross + goal * Mathf.Clamp((delta.magnitude-3)*.6f,-1,1);
                     break;

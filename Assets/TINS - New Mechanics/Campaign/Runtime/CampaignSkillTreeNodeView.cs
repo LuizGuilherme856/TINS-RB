@@ -77,8 +77,9 @@ namespace TINS.Campaign
             if (stateBadge) return;
             if (button != null) button.onClick.AddListener(Click);
             var theme = UIChrome.T;
-            UIChrome.Type(label,24,true);
-            UIChrome.Type(rankLabel,20,true);
+            UIChrome.Type(label,24,true,role: TextRole.NodeLabel);
+            TinsTextStyle.Fit(label, 8, 24, true);
+            UIChrome.Type(rankLabel,20,true,role: TextRole.NodeRank);
             frame.sprite = theme.skillSlotLarge;
             frame.type = UnityEngine.UI.Image.Type.Simple;
             frame.preserveAspect = true;

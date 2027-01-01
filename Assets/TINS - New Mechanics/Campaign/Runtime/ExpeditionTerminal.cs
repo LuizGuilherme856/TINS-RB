@@ -103,6 +103,9 @@ namespace TINS.Campaign
             crewHeading = panel.Label(Get("voyage.chooseCrew"), 211, 30, 42, T.ink, 183, 450, strong: true);
             crewHeading.alignment = TextAlignmentOptions.MidlineLeft;
             pagePrevious = panel.ArrowChoice("Previous crew page", false, 455, 211, () => ChangePage(-1), 42, 38);
+            TinsTextStyle.Bind(planetName, TextRole.Title);
+            TinsTextStyle.Bind(crewHeading, TextRole.Title);
+            TinsTextStyle.Bind(reward, TextRole.Reward);
             pageNumber = panel.Label("", 211, 17, 38, T.secondary, 501, 46);
             pageNext = panel.ArrowChoice("Next crew page", true, 547, 211, () => ChangePage(1), 42, 38);
             for (int i = 0; i < RowsPerPage; i++) rows[i] = MakeRow(i);
@@ -110,6 +113,7 @@ namespace TINS.Campaign
             emptyCrew = panel.Label(Get("ship.noCats"), 26, 25, 138, T.secondary, CrewX, 528);
             details = panel.Label("", -163, 18, 48, T.secondary, CrewX, 576);
             chance = panel.Label("", -214, 31, 48, T.light, 238, 504);
+            TinsTextStyle.Bind(chance, TextRole.Reward);
             helpButton = panel.Choice("?", -214, () =>
             {
                 showHelp = !showHelp;
