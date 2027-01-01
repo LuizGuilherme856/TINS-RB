@@ -67,22 +67,43 @@ namespace TINS.Campaign
         public bool TrySpendSoulsForTree(int amount, string nodeId)
         {
             if (profile == null || !profile.HasFlash || amount < 0 || profile.souls < amount) return false;
-            profile.souls -= amount;
-            profile.soulsInvested += amount;
-            profile.RecordTreeSkillPurchase(nodeId);
-            profile.Save();
-            Refresh();
-            return true;
+            bool saved = CommitTreeChange(draft =>
+            {
+                draft.souls -= amount;
+                draft.soulsInvested += amount;
+                draft.RecordTreeSkillPurchase(nodeId);
+                return true;
+            });
+            if (saved) Refresh();
+            return saved;
         }
 
         public void RefundSoulsForTree(int amount, string nodeId)
         {
-            if (profile == null || amount <= 0 || !profile.RecordTreeSkillRefund(nodeId)) return;
-            profile.souls += CampaignProfile.NetRefund(amount);
-            profile.soulsInvested = Mathf.Max(0, profile.soulsInvested - amount);
-            profile.Save();
-            Refresh();
+            if (profile == null || amount <= 0) return;
+            if (CommitTreeChange(draft =>
+            {
+                if (!draft.RecordTreeSkillRefund(nodeId)) return false;
+                draft.souls += CampaignProfile.NetRefund(amount);
+                draft.soulsInvested = Mathf.Max(0, draft.soulsInvested - amount);
+                return true;
+            })) Refresh();
         }
+
+        private bool CommitTreeChange(Func<CampaignProfile, bool> change)
+        {
+            bool applied = false;
+            bool saved = profile.CommitSkillChange(draft => applied = change(draft));
+            if (!saved && applied)
+            {
+                statusMessage = CampaignText.Get("save.error");
+                campaignSkillTree?.ReportSaveFailure();
+                CampaignAudio.Request(CampaignCue.Error);
+            }
+            if (!saved) Refresh();
+            return saved;
+        }
+
         private void Awake()
         {
             Active = this;
@@ -732,7 +753,7 @@ namespace TINS.Campaign
             }
 
             CampaignPlanet planet = catalog.planets[index];
-            if (node >= 0 && SurfaceNode.UsesMap(planet.id) && SurfaceNode.Map[node].Kind == Contract.Expedition &&
+            if (node >= 0 && node < planet.SectorCount && planet.route && planet.route.points[node].kind == Contract.Expedition &&
                 profile.TrailCat() == null)
             {
                 CampaignAudio.Request(CampaignCue.Error);
@@ -788,28 +809,27 @@ namespace TINS.Campaign
             if (catalog == null || catalog.skills == null || profile == null || index < 0 || index >= catalog.skills.Length) return;
             CampaignSkill skill = catalog.skills[index];
             if (skill == null) return;
-            if (!profile.TryBuy(skill))
+            if (!profile.CanBuy(skill))
             {
                 CampaignAudio.Request(CampaignCue.Error);
                 statusMessage = CampaignText.Format("base.controller.could.not.buy.check.the.price", skill.DisplayName);
                 Refresh();
                 return;
             }
-            FinishSkillPurchase(skill);
+            if (CommitTreeChange(draft => draft.TryBuy(skill))) FinishSkillPurchase(skill);
         }
 
         private bool TryBuyTreeSkill(CampaignSkill skill)
         {
             if (catalog == null || catalog.skills == null || profile == null || skill == null || Array.IndexOf(catalog.skills, skill) < 0) return false;
             if (campaignSkillTree == null || !campaignSkillTree.CanPurchase(skill)) return false;
-            if (!profile.TryBuy(skill)) return false;
+            if (!CommitTreeChange(draft => draft.TryBuy(skill))) return false;
             FinishSkillPurchase(skill);
             return true;
         }
 
         private void FinishSkillPurchase(CampaignSkill skill)
         {
-            profile.Save();
             CampaignAudio.Request(skill.effectType == CampaignSkillEffectType.WeaponUnlock
                 ? CampaignCue.Equip : CampaignCue.Purchase);
             if (skill.effectType == CampaignSkillEffectType.WeaponUnlock)
@@ -823,10 +843,9 @@ namespace TINS.Campaign
 
         private bool TryRefundTreeSkill(CampaignSkill skill)
         {
-            if (!profile.TryRefundRank(skill, catalog.skills)) return false;
+            if (!CommitTreeChange(draft => draft.TryRefundRank(skill, catalog.skills))) return false;
             if (skill.effectType == CampaignSkillEffectType.WeaponUnlock)
                 playerInput?.GetComponent<EnsureStartingPistol>()?.Equip(catalog, ShipLoadout(playerInput.gameObject));
-            profile.Save();
             Refresh();
             return true;
         }
@@ -834,9 +853,12 @@ namespace TINS.Campaign
         private void ResetSkills()
         {
             if (profile == null) return;
-            profile.ResetCampaignSkills(catalog != null ? catalog.skills : null);
+            if (!CommitTreeChange(draft =>
+            {
+                draft.ResetCampaignSkills(catalog != null ? catalog.skills : null);
+                return true;
+            })) return;
             playerInput?.GetComponent<EnsureStartingPistol>()?.Equip(catalog, ShipLoadout(playerInput.gameObject));
-            profile.Save();
             statusMessage = CampaignText.Format("base.controller.skills.reset.a.soul.fee.was", CampaignProfile.RefundFeePercent);
             Refresh();
         }

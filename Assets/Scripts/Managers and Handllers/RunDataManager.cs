@@ -1,6 +1,7 @@
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
+using TINS.Campaign;
 
 //Restore player state from RunData when changing scenes.
 public class RunDataManager : MonoBehaviour
@@ -16,8 +17,28 @@ public class RunDataManager : MonoBehaviour
     private GunInventory gunInventory;
     private CharacterDataManager characterDataManager;
 
+    // Inventory and character components can request the run before our Awake.
+    // Keep the serialized reference to the template intact for non-campaign scenes.
+    private RunData ownedRun;
+    private bool campaignGuest;
+
+    private void EnsureCampaignRun()
+    {
+        if (ownedRun || onMenu || !runData) return;
+        var scene = gameObject.scene.name;
+        if (scene != CampaignTravel.BaseScene && !CampaignTravel.IsMissionScene(scene)) return;
+        runData = ownedRun = Instantiate(runData);
+        ownedRun.hideFlags = HideFlags.DontSave;
+    }
+
+    private void OnDestroy()
+    {
+        if (ownedRun) Destroy(ownedRun);
+    }
+
     private void Awake()
     {
+        EnsureCampaignRun();
         if (onMenu) return; //Do nothing in menus.
 
         playerDataHolder = GetComponent<PlayerDataHolder>();
@@ -35,6 +56,13 @@ public class RunDataManager : MonoBehaviour
 
     private void OnEnable()
     {
+        if (campaignGuest)
+        {
+            // Only the local actor's HP. Points and the campaign weapon rack are shared systems.
+            health = GetComponent<Health>();
+            if (health) health.OnHealthChange += UpdateHealth;
+            return;
+        }
         if (onMenu) return;
         if (health != null) health.OnHealthChange += UpdateHealth;
         if (pointManager != null) pointManager.OnPointChange += UpdatePoints;
@@ -147,12 +175,16 @@ public class RunDataManager : MonoBehaviour
     // A second actor must never subscribe the host's run to its health or inventory events.
     internal RunData CreateGuestRun()
     {
+        // The co-op owner disposes the guest copy. Never dispose the primary's clone.
+        ownedRun = null;
+        campaignGuest = true;
         onMenu = true;
         return runData = Instantiate(runData);
     }
 
     public RunData GetRunData()
     {
+        EnsureCampaignRun();
         return runData;
     }
 

@@ -66,13 +66,16 @@ namespace TINS.Campaign
             return image;
         }
 
-        internal static FurnaceUpgradeCard Create(Transform parent, int index, string id,
+        internal static FurnaceUpgradeCard Create(Transform parent, int index, int count, string id,
             string name, string bonus, Action<FurnaceUpgradeCard> onPoint)
         {
             var model = FurnaceCardLayout.Current;
             var hit = Layer(parent, id, Color.clear);
             hit.raycastTarget = true;
-            float x = model.cartas.x[index] + model.cartas.celula[0] * .5f - model.tela[0] * .5f;
+            int slot = count == 1 ? 1 : index;
+            float left = count == 2 ? Mathf.Round((model.cartas.x[slot] + model.cartas.x[slot + 1]) * .5f)
+                : model.cartas.x[slot];
+            float x = left + model.cartas.celula[0] * .5f - model.tela[0] * .5f;
             Place(hit.rectTransform, Center, x, HitCenterY, 168, 207);
             var card = hit.gameObject.AddComponent<FurnaceUpgradeCard>();
             card.point = onPoint;

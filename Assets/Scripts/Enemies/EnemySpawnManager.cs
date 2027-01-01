@@ -4,6 +4,9 @@ using UnityEngine;
 using UnityEngine.Pool;
 using UnityEngine.Serialization;
 using TINS.Campaign;
+#if UNITY_EDITOR || DEVELOPMENT_BUILD || TINS_AUTOPLAY
+using Random = TINS.Campaign.SpawnRandom;
+#endif
 
 /// <summary>Adaptive enemy spawner with independent pools for regular and elite enemies.</summary>
 public sealed class EnemySpawnManager : MonoBehaviour
@@ -313,7 +316,7 @@ public sealed class EnemySpawnManager : MonoBehaviour
 
         int initialCount = campaignSettings == null ? 1 :
             Mathf.Clamp(campaignSettings.initialEnemyCount, 0, campaignSettings.ActiveEnemyLimit(0f));
-        if (GentleLanding) initialCount = Mathf.Min(initialCount, 1);
+        if (GentleLanding) initialCount = Mathf.Min(initialCount, CampaignBalance.Current.difficulty.landingEnemyLimit);
         for (int i = 0; i < initialCount; i++)
             if (SpawnEnemy() == null) break;
         spawnRoutine = StartCoroutine(AutomaticSpawnLoop());
@@ -326,13 +329,14 @@ public sealed class EnemySpawnManager : MonoBehaviour
     {
         int spawnsSinceGroup = 0;
         float landing = Time.time;
-        if (GentleLanding) yield return new WaitForSeconds(3.5f);
+        var landingSettings = CampaignBalance.Current.difficulty;
+        if (GentleLanding) yield return new WaitForSeconds(landingSettings.landingDelay);
         while (true)
         {
             UpdateAdaptiveWaveSettings();
             bool recovering = Time.time < waveRecoveryEndsAt;
             yield return new WaitForSeconds(Mathf.Max(0.1f, spawnInterval) * (recovering ? 2f : 1f) *
-                (GentleLanding ? Mathf.Lerp(2.3f, 1f, (Time.time - landing) / 24f) : 1f));
+                (GentleLanding ? landingSettings.IntervalFactor(Time.time - landing) : 1f));
             // Siege continues after the light is full and the last milestone has been cleared.
             // The mission stops this routine when its countdown ends.
             if (campaignSettings != null && CurrentPressureRadius >= campaignGoalRadius && CanFinishCampaign &&
@@ -348,7 +352,7 @@ public sealed class EnemySpawnManager : MonoBehaviour
                 yield return RunAnnouncedWave(direction);
                 continue;
             }
-            if (SpawnEnemy() == null || recovering || campaignSettings == null || (GentleLanding && Time.time - landing < 18f) ||
+            if (SpawnEnemy() == null || recovering || campaignSettings == null || (GentleLanding && Time.time - landing < landingSettings.landingReinforcementDelay) ||
                 campaignSettings.spawnsBetweenReinforcements <= 0 || CurrentPressureRadius < campaignSettings.minimumReinforcementRadius)
                 continue;
             if (++spawnsSinceGroup < campaignSettings.spawnsBetweenReinforcements) continue;

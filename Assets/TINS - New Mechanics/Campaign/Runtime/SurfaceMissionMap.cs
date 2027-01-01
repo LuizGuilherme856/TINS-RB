@@ -11,13 +11,6 @@ namespace TINS.Campaign
     // The existing planet zoom owns the artwork. This layer only represents saved mission routes.
     internal sealed class SurfaceMissionMap : MonoBehaviour
     {
-        private static readonly Vector2[] Locations =
-        {
-            new(-.70f, .13f), new(-.29f, .50f), new(-.30f, -.33f),
-            new(.34f, .43f), new(.32f, -.43f), new(-.20f, .83f),
-            new(-.29f, -.78f), new(-.77f, -.45f), new(.81f, .02f), new(-.67f, .56f)
-        };
-
         private CampaignProfile profile;
         private CampaignPlanet planet;
         private bool city;
@@ -48,8 +41,8 @@ namespace TINS.Campaign
             profile = record;
             planet = world;
             launch = travel;
-            city = planet.id == "velaria";
-            int count = city ? planet.missionsToPurify : SurfaceNode.Map.Length;
+            city = !planet.route;
+            int count = planet.SectorCount;
             int progress = profile.MissionsOn(planet.id);
             int mask = city ? 0 : profile.RouteMask(planet);
             done = new bool[count];
@@ -61,11 +54,11 @@ namespace TINS.Campaign
             for (int i = 0; i < count; i++)
             {
                 done[i] = city ? i < progress : (mask & (1 << i)) != 0;
-                ready[i] = city ? i <= progress : SurfaceNode.Open(mask, i) &&
+                ready[i] = city ? i <= progress : planet.route.Open(mask, i) &&
                     (Kind(i) != Contract.Expedition || profile.TrailCat() != null);
                 float t = count == 1 ? .5f : i / (float)(count - 1);
                 Vector2 point = city ? new Vector2(Mathf.Lerp(-.72f, .72f, t),
-                    .42f * Mathf.Cos(t * Mathf.PI * 1.7f)) : Locations[i];
+                    .42f * Mathf.Cos(t * Mathf.PI * 1.7f)) : planet.route.points[i].position;
                 spots[i] = center + point * radius;
             }
 
@@ -79,7 +72,7 @@ namespace TINS.Campaign
                 if (city) chart.Add(spots[i - 1], spots[i], done[i - 1]);
                 else
                     for (int j = 0; j < count; j++)
-                        if ((SurfaceNode.Map[i].Requirement & (1 << j)) != 0)
+                        if ((planet.route.points[i].Requirement & (1 << j)) != 0)
                             chart.Add(spots[j], spots[i], done[j]);
             }
 
@@ -211,7 +204,7 @@ namespace TINS.Campaign
         }
 
         private string Name(int id) => "Setor " + (id + 1).ToString("00");
-        private Contract Kind(int id) => city ? Contract.Defense : SurfaceNode.Map[id].Kind;
+        private Contract Kind(int id) => city ? Contract.Defense : planet.route.points[id].kind;
         internal static string Mode(Contract kind) => kind switch
         {
             Contract.Network => "Defesa múltipla",
@@ -287,20 +280,20 @@ namespace TINS.Campaign
             var kind = Kind(id);
             title.text = Mode(kind);
             mode.text = $"Setor {id + 1:00}";
-            int difficulty = city ? Mathf.Min(id + 1, 5) : SurfaceNode.Map[id].Difficulty;
+            int difficulty = city ? Mathf.Min(id + 1, 5) : planet.route.points[id].difficulty;
             for (int i = 0; i < skulls.Length; i++) skulls[i].color = i < difficulty ? T.ink : T.muted;
             reward.text = planet.rewardPerMission.ToString("N0") + " " +
                 CampaignExpeditionResultScreen.ResourceName(planet.rewardResourceId, planet.rewardPerMission);
             status.text = done[id] ? "Concluída" : ready[id] ? CampaignText.Get("ship.available") : CampaignText.Get("ship.locked");
             status.color = done[id] ? T.light : ready[id] ? T.gold : T.secondary;
             string requirement = city ? Name(Mathf.Max(0, id - 1)) :
-                string.Join(" ou ", Enumerable.Range(0, spots.Length).Where(i => (SurfaceNode.Map[id].Requirement & (1 << i)) != 0).Select(Name));
-            bool needsCat = kind == Contract.Expedition && !ready[id] && SurfaceNode.Open(profile.RouteMask(planet), id);
+                string.Join(" ou ", Enumerable.Range(0, spots.Length).Where(i => (planet.route.points[id].Requirement & (1 << i)) != 0).Select(Name));
+            bool needsCat = kind == Contract.Expedition && !ready[id] && planet.route.Open(profile.RouteMask(planet), id);
             if (needsCat) status.text = "Gato necessário";
             goal.text = needsCat ? profile.TrailRequirement :
                 ready[id] ? SurfaceNode.Goal(kind) : "Conclua " + requirement + " primeiro.";
             souls.text = ready[id] ? CampaignCatalog.Amount("almas", planet.victorySouls) +
-                (!city && id == 2 && !profile.HasCat(planet.id) ? "  ·  Gato disponível" :
+                (!city && planet.route.points[id].rescueCat && !profile.HasCat(planet.id) ? "  ·  Gato disponível" :
                     kind == Contract.Expedition ? "  ·  " + profile.TrailCat()?.catName : "") : "";
             secondary.text = ready[id] ? SideGoals.Preview(profile, planet, kind, id) : "";
             embark.interactable = ready[id];

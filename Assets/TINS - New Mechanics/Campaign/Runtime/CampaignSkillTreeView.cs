@@ -39,6 +39,8 @@ namespace TINS.Campaign
         private Func<CampaignSkill, bool> tryPurchase;
         private Func<CampaignSkill, bool> tryRefund;
         private Action resetSkills;
+        private bool saveFailed;
+        internal void ReportSaveFailure() => saveFailed = true;
         private CampaignSkillTreeNodeView selected;
         private string status;
         private Coroutine walletFlash;
@@ -88,8 +90,10 @@ namespace TINS.Campaign
             if (!treeScrollRect || connections.Length==0 || !connections[0])return;
             foreach(var skill in catalog.skills)
             {
-                if (!skill || !skill.id.StartsWith("mastery-",StringComparison.Ordinal) ||
+                if (!skill || string.IsNullOrEmpty(skill.id) || !skill.id.StartsWith("mastery-",StringComparison.Ordinal) ||
                     Array.Exists(nodes,n=>n && n.SkillId==skill.id))continue;
+                if (skill.prerequisites == null || skill.prerequisites.Length == 0 || !skill.prerequisites[0]?.skill)
+                    continue;
                 var from=Array.Find(nodes,n=>n && n.SkillId==skill.prerequisites[0].skill.id);
                 if (!from)continue;
                 var node=Instantiate(from,from.transform.parent);
@@ -404,9 +408,10 @@ namespace TINS.Campaign
             if (skill == null) return;
             if (confirmation || Time.unscaledTime - lastPurchaseTime < purchaseInputCooldown) return;
             lastPurchaseTime = Time.unscaledTime;
+            saveFailed = false;
             if (!CanPurchase(skill) || tryPurchase == null || !tryPurchase(skill))
             {
-                status = profile.Rank(skill.id) >= skill.maximumRank ? CampaignText.Get("skill.tree.view.this.skill.is.at.max.level") : GetRequirementMessage(skill);
+                status = saveFailed ? CampaignText.Get("save.error") : profile.Rank(skill.id) >= skill.maximumRank ? CampaignText.Get("skill.tree.view.this.skill.is.at.max.level") : GetRequirementMessage(skill);
                 if (string.IsNullOrEmpty(status)) status = profile.CanBuy(skill) ? CampaignText.Get("skill.tree.view.purchase.unavailable") : CampaignText.Get("skill.tree.view.not.enough.resources.label");
                 selected?.Pulse(false);
                 CampaignAudio.Request(CampaignCue.Error);
@@ -552,9 +557,10 @@ namespace TINS.Campaign
             lastPurchaseTime = Time.unscaledTime;
             int value = profile.RefundValue(skill);
             CampaignSkill blocker = profile.GetRefundBlocker(skill, catalog.skills);
+            saveFailed = false;
             if (blocker != null || tryRefund == null || !tryRefund(skill))
             {
-                status = blocker != null ? CampaignText.Format("skill.tree.view.refund.first", blocker.DisplayName) : CampaignText.Get("skill.tree.view.no.purchased.levels.to.refund");
+                status = saveFailed ? CampaignText.Get("save.error") : blocker != null ? CampaignText.Format("skill.tree.view.refund.first", blocker.DisplayName) : CampaignText.Get("skill.tree.view.no.purchased.levels.to.refund");
                 CampaignAudio.Request(CampaignCue.Error);
                 purchaseErrorFeedback?.PlayFeedbacks();
             }
@@ -580,7 +586,15 @@ namespace TINS.Campaign
         private void ApplyReset()
         {
             int previousBalance = profile.souls;
+            saveFailed = false;
             resetSkills?.Invoke();
+            if (saveFailed)
+            {
+                status = CampaignText.Get("save.error");
+                purchaseErrorFeedback?.PlayFeedbacks();
+                Refresh();
+                return;
+            }
             status = CampaignText.Format("skill.tree.view.souls.refunded.with.a.fee", CampaignProfile.RefundFeePercent);
             if (profile.souls > previousBalance)
                 CampaignAudio.Play(CampaignSound.RefundAll, .32f, replacesClick: true);

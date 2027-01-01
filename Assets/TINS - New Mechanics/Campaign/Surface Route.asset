@@ -1,0 +1,86 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0978443c083749249b295c53f1c52786, type: 3}
+  m_Name: Surface Route
+  m_EditorClassIdentifier: Assembly-CSharp::TINS.Campaign.CampaignRoute
+  bossIndex: 8
+  points:
+  - title: Zona de pouso
+    kind: 0
+    position: {x: -0.7, y: 0.13}
+    difficulty: 1
+    predecessors: 
+    rescueCat: 0
+    alternateTrail: 0
+  - title: Minas
+    kind: 2
+    position: {x: -0.29, y: 0.5}
+    difficulty: 2
+    predecessors: 00000000
+    rescueCat: 0
+    alternateTrail: 0
+  - title: "Ref\xFAgio"
+    kind: 0
+    position: {x: -0.3, y: -0.33}
+    difficulty: 2
+    predecessors: 00000000
+    rescueCat: 1
+    alternateTrail: 0
+  - title: Distrito norte
+    kind: 7
+    position: {x: 0.34, y: 0.43}
+    difficulty: 3
+    predecessors: 01000000
+    rescueCat: 0
+    alternateTrail: 0
+  - title: Lago
+    kind: 2
+    position: {x: 0.32, y: -0.43}
+    difficulty: 3
+    predecessors: 02000000
+    rescueCat: 0
+    alternateTrail: 1
+  - title: Travessia
+    kind: 8
+    position: {x: -0.2, y: 0.83}
+    difficulty: 3
+    predecessors: 01000000
+    rescueCat: 0
+    alternateTrail: 0
+  - title: Linha de defesa
+    kind: 7
+    position: {x: -0.29, y: -0.78}
+    difficulty: 4
+    predecessors: 02000000
+    rescueCat: 0
+    alternateTrail: 0
+  - title: Comboio
+    kind: 8
+    position: {x: -0.77, y: -0.45}
+    difficulty: 3
+    predecessors: 00000000
+    rescueCat: 0
+    alternateTrail: 0
+  - title: "Chefe planet\xE1rio"
+    kind: 3
+    position: {x: 0.81, y: 0.02}
+    difficulty: 5
+    predecessors: 0300000004000000
+    rescueCat: 0
+    alternateTrail: 0
+  - title: "Ber\xE7o da entidade"
+    kind: 9
+    position: {x: -0.67, y: 0.56}
+    difficulty: 3
+    predecessors: 00000000
+    rescueCat: 0
+    alternateTrail: 0

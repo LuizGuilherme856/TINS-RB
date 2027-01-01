@@ -28,6 +28,14 @@ EditorApplication.delayCall+=()=>{
         var summary=BuildPipeline.BuildPlayer(options).summary;
         File.WriteAllText(reportPath,summary.result+" errors="+summary.totalErrors+" warnings="+summary.totalWarnings+" time="+summary.totalTime);
         if(summary.result!=UnityEditor.Build.Reporting.BuildResult.Succeeded)return;
+        if((options.options & BuildOptions.Development)!=0){
+            string tools = Path.Combine(root, "Tools", "AutoPlaytest");
+            Directory.CreateDirectory(Path.Combine(tools, "presets"));
+            foreach (var name in new[]{"balance.py","dashboard.html","run.py","verify.py"})
+                File.Copy(Path.Combine("Tools", "AutoPlaytest", name), Path.Combine(tools, name));
+            foreach (var preset in Directory.GetFiles("Tools/AutoPlaytest/presets", "*.json"))
+                File.Copy(preset, Path.Combine(tools, "presets", Path.GetFileName(preset)));
+        }
         if(edition=="Playtest"){
             string config=root+"/TINS_Data/boot.config";
             var lines=File.ReadAllLines(config).Where(line=>!line.StartsWith("player-connection-ip=")).ToArray();

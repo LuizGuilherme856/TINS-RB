@@ -11,7 +11,12 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: a141cc6d717259b8b354e6508c21741e, type: 3}
   m_Name: MissionUpgrades
-  m_EditorClassIdentifier:
+  m_EditorClassIdentifier: 
+  cardsPerOffer: 3
+  offerProgress:
+  - 0.33
+  - 0.66
+  minimumChoiceInterval: 1.5
   entries:
   - id: bonus.ricochet
     effect: 0
@@ -61,3 +66,23 @@ MonoBehaviour:
     effect: 11
     target: 1
     requiresFlash: 0
+  ricochetDamage: 0.55
+  fireRateBonusPercent: 40
+  supernovaRadius: 2.8
+  freezeRadius: 3
+  freezeSeconds: 1.25
+  repulsionRadius: 6
+  repulsionForce: 12
+  bladeInterval: 4
+  bladeRadius: 6
+  bladeHealthFraction: 0.5
+  eliteBladeHealthFraction: 0.1
+  killsPerRepair: 12
+  flareRadius: 8
+  vortexCooldown: 1
+  vortexTriggerRadius: 6
+  vortexPullRadius: 4
+  vortexForce: 8
+  executeRadius: 5
+  executePercent: 20
+  shieldSeconds: 2

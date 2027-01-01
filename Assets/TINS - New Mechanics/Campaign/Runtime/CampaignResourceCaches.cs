@@ -167,6 +167,23 @@ namespace TINS.Campaign
             cache.SetPropertyBlock(outline);
         }
 
+#if UNITY_EDITOR || DEVELOPMENT_BUILD || TINS_AUTOPLAY
+        internal Vector2? VisibleCache(Vector2 here)
+        {
+            if (nearbyCache) return nearbyCache.transform.position;
+            float best=16;
+            Vector2? marked=null;
+            foreach(var item in beacons)
+            {
+                if (!item.Value || !item.Value.enabled || !item.Key || !remaining.Contains(item.Key)) continue;
+                Vector2 p=item.Key.transform.position;
+                if((p-here).sqrMagnitude>=best)continue;
+                best=(p-here).sqrMagnitude;
+                marked=p;
+            }
+            return marked;
+        }
+#endif
         private bool guestTiming;
         public void Update(Vector2 playerPosition, float breuRadius, bool suppressPrompt, Vector2? guest = null)
         {
@@ -192,7 +209,7 @@ namespace TINS.Campaign
 
             if (hideResultAt > 0f)
             {
-                if (Time.unscaledTime < hideResultAt) return;
+                if (MissionTime.Seconds < hideResultAt) return;
                 skillCheck.HideUntilStarted();
                 hideResultAt = 0f;
             }
@@ -340,7 +357,7 @@ namespace TINS.Campaign
             }
             Highlight(activeCache, false);
             activeCache = null;
-            hideResultAt = Time.unscaledTime + ResultDuration;
+            hideResultAt = MissionTime.Seconds + ResultDuration;
         }
     }
 }

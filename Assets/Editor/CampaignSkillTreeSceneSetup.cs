@@ -237,8 +237,79 @@ public static class CampaignSkillTreeSceneSetup
         skills.Add(selectedSkill);
         catalog.skills = skills.ToArray();
         EditorUtility.SetDirty(catalog);
-        AssetDatabase.SaveAssets();
-        Build();
+        AssetDatabase.SaveAssetIfDirty(catalog);
+        SyncMissing();
+    }
+
+    [MenuItem("Tools/TINS/Skills/Sync missing nodes in open Base")]
+    public static void SyncMissing()
+    {
+        var scene = SceneManager.GetActiveScene();
+        if (Application.isPlaying || scene.path != ScenePath)
+        {
+            Debug.LogWarning("Abra CampaignBase fora do Play Mode e sincronize a árvore.");
+            return;
+        }
+        var tree = scene.GetRootGameObjects().SelectMany(g => g.GetComponentsInChildren<CampaignSkillTreeView>(true)).Single();
+        var catalog = AssetDatabase.LoadAssetAtPath<CampaignCatalog>(CatalogPath);
+        var data = new SerializedObject(tree);
+        var nodes = Read<CampaignSkillTreeNodeView>("nodes");
+        var lines = Read<CampaignSkillTreeConnectionView>("connections");
+        var scroll = tree.GetComponentInChildren<CampaignSkillTreeScroll>(true);
+        var byId = nodes.ToDictionary(n => n.SkillId);
+        var added = new List<CampaignSkill>();
+        if (!scroll || !nodes.Any() || !lines.Any()) throw new System.InvalidOperationException("Árvore sem modelos.");
+        int group = Undo.GetCurrentGroup();
+        Undo.SetCurrentGroupName("Sync TINS skills");
+        Undo.RecordObject(tree, "Sync nodes");
+        Undo.RecordObject(scroll, "Expand skill tree");
+        foreach (var skill in catalog.skills)
+        {
+            if (!skill || string.IsNullOrWhiteSpace(skill.id) || byId.ContainsKey(skill.id)) continue;
+            var parent = skill.prerequisites?.FirstOrDefault()?.skill;
+            var model = parent && byId.TryGetValue(parent.id, out var source) ? source : nodes[0];
+            var node = Object.Instantiate(model, model.transform.parent);
+            Undo.RegisterCreatedObjectUndo(node.gameObject, "New skill");
+            node.name = skill.id;
+            ((RectTransform)node.transform).anchoredPosition = skill.editorPosition;
+            SetObject(node, "skill", skill);
+            SetString(node, "skillId", skill.id);
+            var view = new SerializedObject(node);
+            if (view.FindProperty("label").objectReferenceValue is TMP_Text label) label.text = skill.displayName;
+            if (view.FindProperty("rankLabel").objectReferenceValue is TMP_Text rank) rank.text = "0/" + skill.maximumRank;
+            if (view.FindProperty("icon").objectReferenceValue is Image icon)
+            {
+                icon.sprite = skill.TreeIcon;
+                icon.enabled = icon.sprite;
+            }
+            scroll.Include(skill.editorPosition);
+            byId.Add(skill.id, node);
+            nodes.Add(node);
+            added.Add(skill);
+        }
+        if (added.Count == 0) return;
+        foreach (var skill in added)
+        foreach (var need in skill.prerequisites ?? System.Array.Empty<CampaignSkillPrerequisite>())
+        {
+            if (need == null || !need.skill || !byId.TryGetValue(need.skill.id, out var from)) continue;
+            var line = Object.Instantiate(lines[0], lines[0].transform.parent);
+            Undo.RegisterCreatedObjectUndo(line.gameObject, "New connection");
+            line.name = from.SkillId + " to " + skill.id;
+            line.transform.SetAsFirstSibling();
+            line.Configure(from, byId[skill.id]);
+            lines.Add(line);
+        }
+        SetObjectArray(tree, "nodes", nodes.Cast<Object>().ToArray());
+        SetObjectArray(tree, "connections", lines.Cast<Object>().ToArray());
+        EditorSceneManager.MarkSceneDirty(scene);
+        Undo.CollapseUndoOperations(group);
+
+        List<T> Read<T>(string key) where T : Object
+        {
+            var array = data.FindProperty(key);
+            return Enumerable.Range(0,array.arraySize).Select(i => array.GetArrayElementAtIndex(i).objectReferenceValue as T)
+                .Where(item => item).ToList();
+        }
     }
 
     private static GameObject FindObject(Scene scene, string name)

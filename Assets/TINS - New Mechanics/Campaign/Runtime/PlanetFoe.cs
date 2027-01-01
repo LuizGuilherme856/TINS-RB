@@ -3,7 +3,7 @@ using UnityEngine;
 namespace TINS.Campaign
 {
     // Behaviours are assigned to a spawn, never to its shared enemy asset.
-    internal enum Foe { Common, Runner, Thief, Sentry, Bomber, Splitter, Parasite, Mimic, Leech, Stalker, Eclipse, Champion, Shard, Prowler }
+    public enum Foe { Common, Runner, Thief, Sentry, Bomber, Splitter, Parasite, Mimic, Leech, Stalker, Eclipse, Champion, Shard, Prowler }
     internal sealed class PlanetFoe : MonoBehaviour
     {
         private CampaignMissionRuntime run;
@@ -23,15 +23,6 @@ namespace TINS.Campaign
         private Vector2 Hero => run.SpawnPlayer.position;
         private Vector2 Origin => run.DefenseCore.position;
         internal float Speed => enabled ? speed : 1;
-        internal static Foe Resident(string id, bool second) => id switch
-        {
-            "velaria" => second ? Foe.Thief : Foe.Runner,
-            "nivora" => second ? Foe.Bomber : Foe.Sentry,
-            "marevia" => second ? Foe.Parasite : Foe.Splitter,
-            "asterim" => second ? Foe.Mimic : Foe.Shard,
-            "dorsalia" => second ? Foe.Stalker : Foe.Leech,
-            _ => second ? Foe.Eclipse : Foe.Prowler
-        };
         internal static string Guardian(string id) => id switch
         {
             "velaria" => "Argus",
@@ -101,11 +92,12 @@ namespace TINS.Campaign
             if (victim.IsCampaignFlashStunned) return damage;
             if (victim.Variant && victim.Variant.enabled) victim.Variant.revealed = true;
             var active = CampaignMissionRuntime.Active;
-            if (!active || active.Planet?.id != "nivora") return damage;
+            if (!active || active.Sentries.Count == 0 || !active.Planet.enemySettings) return damage;
+            var roster = active.Planet.enemySettings;
             foreach (var guard in active.Sentries)
                 if (guard && guard.enabled && guard.health != victim && guard.health.currentHealth > 0 &&
-                    !guard.health.IsCampaignFlashStunned && (guard.transform.position - victim.transform.position).sqrMagnitude < 10.24f)
-                    return damage * .55f;
+                    !guard.health.IsCampaignFlashStunned && (guard.transform.position - victim.transform.position).sqrMagnitude < roster.sentryRadius * roster.sentryRadius)
+                    return damage * roster.sentryDamageFactor;
             return damage;
         }
 

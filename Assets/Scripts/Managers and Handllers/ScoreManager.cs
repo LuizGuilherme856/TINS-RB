@@ -25,6 +25,9 @@ public class ScoreManager : MonoBehaviour
     // across level/safe-zone transitions so one run cannot produce duplicate leaderboard entries.
     public void FinalizeCurrentRunScore()
     {
+#if UNITY_EDITOR || DEVELOPMENT_BUILD || TINS_AUTOPLAY
+        if (TINS.Campaign.PlaytestSession.Isolated) return;
+#endif
         if (runData == null)
         {
             return;

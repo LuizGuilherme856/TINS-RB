@@ -36,7 +36,7 @@ namespace TINS.Campaign
             UpdatePanSpace();
         }
 
-        internal void Include(Vector2 p)
+        public void Include(Vector2 p)
         {
             Vector2 padding=new Vector2(140,160);
             graphBounds=Rect.MinMaxRect(Mathf.Min(graphBounds.xMin,p.x-padding.x), Mathf.Min(graphBounds.yMin,p.y-padding.y),

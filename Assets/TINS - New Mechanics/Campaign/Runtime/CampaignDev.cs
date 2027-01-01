@@ -39,8 +39,7 @@ namespace TINS.Campaign
         internal static bool Jump(CampaignCatalog catalog, CampaignPlanet planet, DevPoint point, int node)
         {
             if (!Available || !catalog || !planet.AvailableInEdition || CampaignMissionVignette.IsLoading) return false;
-            if (point == DevPoint.Surface && (node < 0 || node >= (planet.id == "velaria"
-                    ? planet.missionsToPurify : SurfaceNode.Map.Length))) return false;
+            if (point == DevPoint.Surface && (node < 0 || node >= planet.SectorCount)) return false;
             if (point == DevPoint.Orbit && (planet.id != "nivora" ||
                 !Resources.Load<KeplerDefenseData>("KeplerDefense"))) return false;
             if (CampaignEdition.Demo && point != DevPoint.Surface && point != DevPoint.Orbit) return false;
@@ -112,7 +111,7 @@ namespace TINS.Campaign
                 var progress = copy.FindPlanet(world.id, true);
                 progress.missionsCompleted = world.missionsToPurify;
                 progress.orbitClear = true;
-                progress.surfaceNodes = (1 << SurfaceNode.Map.Length) - 1;
+                progress.surfaceNodes = (1 << world.SectorCount) - 1;
             }
 
             foreach (var progress in copy.planetProgress)
@@ -131,15 +130,15 @@ namespace TINS.Campaign
                 if (point == DevPoint.Surface)
                 {
                     record.missionsCompleted = Mathf.Min(node, target.missionsToPurify - 1);
-                    if (SurfaceNode.UsesMap(target.id))
+                    if (target.route)
                     {
                         record.surfaceNodes = (1 << node) - 1;
-                        if (SurfaceNode.Map[node].Kind == Contract.Sacrifice)
+                        if (target.route.points[node].kind == Contract.Sacrifice)
                         {
-                            record.surfaceNodes = SurfaceNode.Map[node].Requirement;
+                            record.surfaceNodes = target.route.points[node].Requirement;
                             record.missionsCompleted = 1;
                         }
-                        if (SurfaceNode.Map[node].Kind == Contract.Expedition && copy.TrailCat() == null)
+                        if (target.route.points[node].kind == Contract.Expedition && copy.TrailCat() == null)
                         {
                             bool changed = false;
                             copy.PrepareCat(target, ref changed, true);

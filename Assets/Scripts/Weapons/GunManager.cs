@@ -204,8 +204,14 @@ public class GunManager : MonoBehaviour
             // Input callbacks can fire before Aim.Update, especially on a fast direction change.
             float angle = playerInput.GetAimAngle();
             aim.ApplyAngle(angle);
+#if UNITY_EDITOR || DEVELOPMENT_BUILD || TINS_AUTOPLAY
+            if (infiniteReserveAmmo) SimulationRecorder.Live?.Shot(gunData, transform.position);
+#endif
             shootingHandler.InstantiateShot(firePoint.position, angle, Ammo.Rounds);
             if(infiniteReserveAmmo)CampaignMissionRuntime.Active?.RegisterShot(this);
+#if UNITY_EDITOR || DEVELOPMENT_BUILD || TINS_AUTOPLAY
+            if (SimulationRecorder.Live != null) SimulationRecorder.Live.currentShot = 0;
+#endif
 
             //Consume ammunition only when this weapon manager is not using infinite ammo.
             if (!freeShot)

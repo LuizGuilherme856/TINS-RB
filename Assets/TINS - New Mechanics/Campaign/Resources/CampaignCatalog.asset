@@ -29,7 +29,10 @@ MonoBehaviour:
   inputActions: {fileID: -944628639613478452, guid: 2e95dad26516e3144a72118c231e8888, type: 3}
   inputIcons: {fileID: 11400000, guid: 62004a63895aac64995e253a56ba8f22, type: 2}
   planets:
-  - id: velaria
+  - includeInDemo: 1
+    route: {fileID: 0}
+    networkFurnaces: 4
+    id: velaria
     displayName: Dumont 14b
     description: "F\xE1cil  \xB7  Cidade abandonada e poucos invasores. Aprenda a
       proteger a Fornalha C\xF3smica."
@@ -55,7 +58,10 @@ MonoBehaviour:
     resourceCacheSprite: {fileID: 21300000, guid: c23d3f709fc7b664b8dc166502e48d15, type: 3}
     resourceCacheCount: 3
     resourcePerCache: 1
-  - id: nivora
+  - includeInDemo: 1
+    route: {fileID: 11400000, guid: bb59a4f4dd2c9804bbdb315e2fa31149, type: 2}
+    networkFurnaces: 2
+    id: nivora
     displayName: Kepler 33b
     description: "Dif\xEDcil  \xB7  Geleiras e hordas densas. Use o Flash para abrir
       caminho."
@@ -82,7 +88,10 @@ MonoBehaviour:
     resourceCacheSprite: {fileID: 21300000, guid: 744b9deaecf0c0f46acf314c7cd06360, type: 3}
     resourceCacheCount: 3
     resourcePerCache: 1
-  - id: asterim
+  - includeInDemo: 0
+    route: {fileID: 11400000, guid: bb59a4f4dd2c9804bbdb315e2fa31149, type: 2}
+    networkFurnaces: 4
+    id: asterim
     displayName: Lutz 45
     description: "Muito dif\xEDcil  \xB7  C\xE2nions estreitos e ondas mais resistentes."
     missionsToPurify: 5
@@ -108,7 +117,10 @@ MonoBehaviour:
     resourceCacheSprite: {fileID: 21300000, guid: e6143833913f8ac4eaaf1128bafa6c48, type: 3}
     resourceCacheCount: 3
     resourcePerCache: 1
-  - id: dorsalia
+  - includeInDemo: 0
+    route: {fileID: 11400000, guid: bb59a4f4dd2c9804bbdb315e2fa31149, type: 2}
+    networkFurnaces: 4
+    id: dorsalia
     displayName: Planck 21
     description: "Muito dif\xEDcil  \xB7  Plan\xEDcies infestadas e press\xE3o constante
       na Fornalha C\xF3smica."
@@ -135,7 +147,10 @@ MonoBehaviour:
     resourceCacheSprite: {fileID: 21300000, guid: 1102a23837e48d645812338d3eb2b5ef, type: 3}
     resourceCacheCount: 3
     resourcePerCache: 1
-  - id: varkora
+  - includeInDemo: 0
+    route: {fileID: 11400000, guid: bb59a4f4dd2c9804bbdb315e2fa31149, type: 2}
+    networkFurnaces: 5
+    id: varkora
     displayName: Lattes 47
     description: "Extrema  \xB7  A maior \xE1rea para purificar. Prepare-se para
       um cerco prolongado."
@@ -163,7 +178,10 @@ MonoBehaviour:
     resourceCacheSprite: {fileID: 21300000, guid: 52cf2927e6c97b344a4a1691a21ea27b, type: 3}
     resourceCacheCount: 3
     resourcePerCache: 1
-  - id: marevia
+  - includeInDemo: 0
+    route: {fileID: 11400000, guid: bb59a4f4dd2c9804bbdb315e2fa31149, type: 2}
+    networkFurnaces: 3
+    id: marevia
     displayName: Kartsch 94a
     description: "Muito dif\xEDcil  \xB7  Vale aberto, pouca luz e inimigos resistentes."
     missionsToPurify: 5

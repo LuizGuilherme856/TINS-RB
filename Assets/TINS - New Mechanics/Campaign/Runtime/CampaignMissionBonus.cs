@@ -24,7 +24,8 @@ namespace TINS.Campaign
         private double launchAt;
         private bool launched;
         private GameObject overlay, previousSelection;
-        private readonly FurnaceUpgradeCard[] cards = new FurnaceUpgradeCard[3];
+        private readonly FurnaceUpgradeCard[] cards;
+        internal readonly MissionUpgradeCatalog Settings;
         private FurnaceUpgradeCard pointer;
         private GameObject focusedCard;
         private int promptRevision, count, closedFrame = -1;
@@ -37,6 +38,8 @@ namespace TINS.Campaign
         internal CampaignMissionBonus(MissionUpgradeCatalog catalog, bool hasFlash, PlayerInputHandler player,
             Action<MissionUpgradeEffect> apply, Func<UpgradeTarget, Vector3> destination)
         {
+            Settings = catalog;
+            cards = new FurnaceUpgradeCard[catalog ? Mathf.Clamp(catalog.cardsPerOffer, 1, 3) : 0];
             this.player = player;
             this.apply = apply;
             this.destination = destination;
@@ -51,16 +54,21 @@ namespace TINS.Campaign
 
         private void Deal()
         {
+#if UNITY_EDITOR || DEVELOPMENT_BUILD || TINS_AUTOPLAY
+            using var stream = LabRandom.Cards.Enter();
+#endif
             // Shuffle without replacement. When both targets are available offer at least one of each.
             for (int i = 0; i < pool.Count - 1; i++)
             {
                 int j = UnityEngine.Random.Range(i, pool.Count);
                 (pool[i], pool[j]) = (pool[j], pool[i]);
             }
-            if (pool[0].target != pool[1].target || pool[1].target != pool[2].target) return;
-            int other = pool.FindIndex(3, item => item.target != pool[0].target);
+            if (cards.Length < 2) return;
+            for (int i = 1; i < cards.Length; i++)
+                if (pool[i].target != pool[0].target) return;
+            int other = pool.FindIndex(cards.Length, item => item.target != pool[0].target);
             if (other < 0) return;
-            int slot = UnityEngine.Random.Range(0, 3);
+            int slot = UnityEngine.Random.Range(0, cards.Length);
             (pool[slot], pool[other]) = (pool[other], pool[slot]);
         }
 
@@ -69,7 +77,7 @@ namespace TINS.Campaign
             if (overlay)
             {
                 Time.timeScale = 0f;
-                double now = Time.unscaledTimeAsDouble;
+                double now = MissionTime.Now;
                 if (closeAt > 0)
                 {
                     // Clamp the final confirmation pose even if a slow frame crossed the launch.
@@ -96,7 +104,8 @@ namespace TINS.Campaign
                 ReadShortcuts(now >= readyAt);
                 return;
             }
-            if (count >= 2 || pool.Count < 3 || progress < (count + 1) * .33f ||
+            if (!Settings || Settings.offerProgress == null || count >= Settings.offerProgress.Length ||
+                pool.Count < cards.Length || progress < Settings.offerProgress[count] ||
                 progress >= 1f || Time.time < nextChoiceAt || Time.timeScale < .99f ||
                 !player || !player.MovementInputEnabled || player.PauseInputBlocked || CampaignJourneyPopup.IsOpen)
                 return;
@@ -122,10 +131,16 @@ namespace TINS.Campaign
 #if TINS_AUTOMATED
         internal void VerifyPick()=>Pick(0);
 #endif
+#if UNITY_EDITOR || DEVELOPMENT_BUILD || TINS_AUTOPLAY
+        internal IReadOnlyList<MissionUpgrade> Displayed => pool;
+        internal int OfferCount => cards.Length;
+        internal bool CanDecide => overlay && MissionTime.Now >= readyAt && closeAt <= 0;
+        internal bool Accept(int index) => Pick(index);
+#endif
         private bool Pick(int index)
         {
-            double now = Time.unscaledTimeAsDouble;
-            if (!overlay || now < readyAt || closeAt > 0) return false;
+            double now = MissionTime.Now;
+            if (index < 0 || index >= cards.Length || !overlay || now < readyAt || closeAt > 0) return false;
 
             // Latch before changing any selectable: focus callbacks can run synchronously.
             var layout = FurnaceCardLayout.Current;
@@ -136,7 +151,7 @@ namespace TINS.Campaign
             flight = new MissionUpgradeFlight(backdrop, cards[index], offer, destination, launchAt);
             pool.RemoveAt(index);
             count++;
-            nextChoiceAt = Time.time + 1.5f;
+            nextChoiceAt = Time.time + Settings.minimumChoiceInterval;
             apply(offer.effect);
             return true;
         }
@@ -187,7 +202,7 @@ namespace TINS.Campaign
             Picture(root, "Stars", 0, 0, 640, 360).texture = Resources.Load<Texture2D>(FurnaceCardLayout.Path + "particulas");
             var ornament = Resources.Load<Texture2D>(FurnaceCardLayout.Path + "cabecalho");
             Picture(root, "Crown", .5f, 150.5f, ornament.width, ornament.height).texture = ornament;
-            Label(root, "Progress", $"{(count + 1) * 33}%", -41, 151, 34, 18, 16, Mint);
+            Label(root, "Progress", $"{Mathf.RoundToInt(100f * Settings.offerProgress[count])}%", -41, 151, 34, 18, 16, Mint);
             Label(root, "Stage", $"{count + 1} / 2", 41, 151, 34, 18, 16, Mint);
             var title = Label(root, "Title", CampaignText.Get("upgrade.title"), 0, 120, 572, 36, 32, Color.white);
             title.enableVertexGradient = true;
@@ -200,19 +215,19 @@ namespace TINS.Campaign
             {
                 int index = i;
                 MissionUpgrade offer = pool[i];
-                cards[i] = Create(overlay.transform, i, offer.id, offer.Title, offer.Description, Point);
+                cards[i] = Create(overlay.transform, i, cards.Length, offer.id, offer.Title, offer.Description(Settings), Point);
                 cards[i].Button.onClick.AddListener(() =>
                 {
                     if (Pick(index)) CampaignAudio.Request(CampaignCue.Forward);
                 });
             }
 
-            double now = Time.unscaledTimeAsDouble;
+            double now = MissionTime.Now;
             readyAt = now + layout.Arrival;
             for (int i = 0; i < cards.Length; i++)
             {
                 cards[i].Button.navigation = new Navigation { mode = Navigation.Mode.Explicit,
-                    selectOnLeft = cards[(i + 2) % 3].Button, selectOnRight = cards[(i + 1) % 3].Button };
+                    selectOnLeft = cards[(i + cards.Length - 1) % cards.Length].Button, selectOnRight = cards[(i + 1) % cards.Length].Button };
                 cards[i].Begin(now + layout.Step * layout.atrasoFrames * i);
             }
             EventSystem.current?.SetSelectedGameObject(null);
@@ -261,7 +276,7 @@ namespace TINS.Campaign
             if (ready && pad && events && (!selected || !selected.activeInHierarchy ||
                 !selected.transform.IsChildOf(overlay.transform)))
             {
-                selected = cards[1].gameObject;
+                selected = cards[cards.Length / 2].gameObject;
                 events.SetSelectedGameObject(selected);
             }
             bool refresh = promptRevision != CampaignControls.Revision || focusedCard != selected;

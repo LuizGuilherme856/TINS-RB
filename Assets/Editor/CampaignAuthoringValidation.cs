@@ -7,6 +7,7 @@ using UnityEditor.Animations;
 using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.SceneManagement;
+using UnityEngine.Rendering.Universal;
 
 public static class CampaignAuthoringValidation
 {
@@ -32,28 +33,47 @@ public static class CampaignAuthoringValidation
             return issues;
         }
 
+        if (EditorApplication.isPlayingOrWillChangePlaymode)
+        {
+            issues.Add("Valide o conteúdo fora do Play Mode.");
+            return issues;
+        }
+
+        if (!Resources.Load<CampaignBalance>("CampaignBalance"))
+            issues.Add("Falta CampaignBalance em Resources.");
+        var cards = Resources.Load<MissionUpgradeCatalog>("MissionUpgrades");
+        if (!cards || cards.entries == null || cards.offerProgress == null)
+            issues.Add("Falta o catálogo de cartas da Fornalha.");
+        else
+        {
+            int available = cards.entries.Where(c => c != null && !c.requiresFlash && !string.IsNullOrEmpty(c.id))
+                .Select(c => c.effect).Distinct().Count();
+            if (cards.offerProgress.Length > 0 && cards.cardsPerOffer + cards.offerProgress.Length - 1 > available)
+                issues.Add("MissionUpgrades não possui cartas suficientes para todas as escolhas sem Flash.");
+            float last = 0f;
+            foreach (float threshold in cards.offerProgress)
+            {
+                if (threshold <= last || threshold >= 1f) issues.Add("MissionUpgrades requer progresso crescente entre 0 e 1.");
+                last = threshold;
+            }
+        }
+
+        // URP checks all loaded lights, even those in other preview scenes. Only one
+        // preview is open at a time. Restore the editor's lights even on validation failure.
+        var lights = UnityEngine.Object.FindObjectsByType<Light2D>(FindObjectsSortMode.None)
+            .Where(l => l.isActiveAndEnabled && l.lightType == Light2D.LightType.Global).ToArray();
         Scene hub = default;
-        Scene mission = default;
-        Scene city = default;
         try
         {
+            foreach (var light in lights) light.enabled = false;
+            var missions = EditorBuildSettings.scenes
+                .Where(s => s.enabled && CampaignTravel.IsMissionScene(System.IO.Path.GetFileNameWithoutExtension(s.path)))
+                .Select(s => s.path).ToList();
+            foreach (var required in new[] { MissionPath, $"Assets/Scenes/Campaign/{CampaignTravel.VelariaScene}.unity" })
+                if (!missions.Contains(required)) issues.Add($"Habilite a cena obrigatória {required} na build.");
+            foreach (var path in missions) ValidateMission(path, issues);
             hub = EditorSceneManager.OpenPreviewScene(BasePath);
-            mission = EditorSceneManager.OpenPreviewScene(MissionPath);
             ValidateScene(hub, typeof(CampaignBaseController), issues);
-            ValidateScene(mission, typeof(CampaignMissionRuntime), issues);
-            city = EditorSceneManager.OpenPreviewScene($"Assets/Scenes/Campaign/{CampaignTravel.VelariaScene}.unity");
-            ValidateScene(city, typeof(CampaignMissionRuntime), issues);
-            if (!Components<CampaignDarknessBands>(city).Any(b => b.HasAuthoredFloor))
-                issues.Add("Velária — atribua o piso da cidade ao Campaign Darkness Overlay.");
-
-            var runtime = Components<CampaignMissionRuntime>(mission).FirstOrDefault();
-            if (runtime != null)
-            {
-                var fields = new SerializedObject(runtime);
-                foreach (string name in new[] { "catalog", "tower", "lightReveal", "playerHealth", "spawner", "darkness", "statsDefinition", "runes" })
-                    if (fields.FindProperty(name).objectReferenceValue == null)
-                        issues.Add($"HR Floor one — campo obrigatório da missão: {name}.");
-            }
             var navigation = Components<CampaignPlanetNavigation>(hub).FirstOrDefault();
             var markers = navigation == null
                 ? Array.Empty<string>()
@@ -61,20 +81,57 @@ public static class CampaignAuthoringValidation
 
             ValidatePlanets(catalog, markers, issues);
             ValidateTranslations(catalog, issues);
-            var pistol = Components<EnsureStartingPistol>(mission).FirstOrDefault();
-            if (pistol == null || new SerializedObject(pistol).FindProperty("startingPistol").objectReferenceValue == null)
-                issues.Add("HR Floor one — configure o GunData no EnsureStartingPistol do jogador.");
+            var nodes = Components<CampaignSkillTreeNodeView>(hub).ToLookup(n => n.SkillId);
+            var ids = new HashSet<string>();
+            foreach (var skill in catalog.skills ?? Array.Empty<CampaignSkill>())
+            {
+                if (!skill || string.IsNullOrWhiteSpace(skill.id) || !ids.Add(skill.id))
+                    issues.Add("Habilidade sem definição, sem ID ou duplicada.");
+                else if (nodes[skill.id].Count() != 1 || nodes[skill.id].First().SkillAsset != skill)
+                    issues.Add($"Nó ausente, duplicado ou incorreto para {skill.id}. Sincronize CampaignBase.");
+            }
+            foreach (var skill in catalog.skills ?? Array.Empty<CampaignSkill>())
+                if (skill && skill.id != null && skill.id.StartsWith("mastery-", StringComparison.Ordinal) &&
+                    (skill.prerequisites == null || skill.prerequisites.Length == 0 || skill.prerequisites[0]?.skill == null))
+                    issues.Add($"{skill.name} — defina o primeiro pré-requisito da especialização.");
             foreach (CampaignSkill skill in catalog.skills ?? Array.Empty<CampaignSkill>())
                 if (skill != null && skill.effectType == CampaignSkillEffectType.WeaponUnlock && skill.GetUnlockedWeapon() == null)
                     issues.Add($"{skill.name} — atribua o GunData desbloqueado.");
         }
         finally
         {
-            if (city.IsValid()) EditorSceneManager.ClosePreviewScene(city);
-            if (mission.IsValid()) EditorSceneManager.ClosePreviewScene(mission);
-            if (hub.IsValid()) EditorSceneManager.ClosePreviewScene(hub);
+            try { if (hub.IsValid()) EditorSceneManager.ClosePreviewScene(hub); }
+            finally { foreach (var light in lights) if (light) light.enabled = true; }
         }
         return issues;
+    }
+
+    private static void ValidateMission(string path, List<string> issues)
+    {
+        if (!AssetDatabase.LoadAssetAtPath<SceneAsset>(path))
+        {
+            issues.Add($"Cena de missão ausente: {path}.");
+            return;
+        }
+        Scene scene = EditorSceneManager.OpenPreviewScene(path);
+        try
+        {
+            ValidateScene(scene, typeof(CampaignMissionRuntime), issues);
+            if (CampaignTravel.IsVelariaScene(scene.name) && !Components<CampaignDarknessBands>(scene).Any(b => b.HasAuthoredFloor))
+                issues.Add($"{scene.name} — atribua o piso da cidade ao Campaign Darkness Overlay.");
+            var runtime = Components<CampaignMissionRuntime>(scene).FirstOrDefault();
+            if (!runtime) return;
+            var fields = new SerializedObject(runtime);
+            foreach (string name in new[] { "catalog", "tower", "deposit", "lightReveal", "playerHealth", "soulInventory",
+                         "spawner", "darkness", "statsDefinition", "tutorial", "missionTimeline", "flashHud", "towerHealthHud" })
+                if (fields.FindProperty(name)?.objectReferenceValue == null)
+                    issues.Add($"{scene.name} — campo obrigatório da missão: {name}.");
+            var health = fields.FindProperty("playerHealth")?.objectReferenceValue as Health;
+            var pistol = health ? health.GetComponent<EnsureStartingPistol>() : null;
+            if (!pistol || new SerializedObject(pistol).FindProperty("startingPistol").objectReferenceValue == null)
+                issues.Add($"{scene.name} — configure o GunData no EnsureStartingPistol do jogador.");
+        }
+        finally { EditorSceneManager.ClosePreviewScene(scene); }
     }
 
     private static void ValidateTranslations(CampaignCatalog catalog, List<string> issues)
@@ -210,6 +267,26 @@ public static class CampaignAuthoringValidation
                     issues.Add($"{planet.displayName} — falta a rotação do mapa no estágio {stage}.");
             }
 
+            if (planet.route)
+            {
+                var points = planet.route.points;
+                if (points == null || points.Length < 1 || points.Length > 31 || planet.route.bossIndex < 0 ||
+                    planet.route.bossIndex >= points.Length)
+                    issues.Add($"{planet.id} — rota inválida. Use até 31 setores e um chefe válido.");
+                else
+                {
+                    for (int i = 0; i < points.Length; i++)
+                    {
+                        var point = points[i];
+                        if (point == null || point.predecessors == null ||
+                            (i > 0 && point.predecessors.Length == 0) || point.predecessors.Any(j => j < 0 || j >= i))
+                            issues.Add($"{planet.id} — pré-requisito inválido no setor {i}. Use índices anteriores.");
+                        else if (point.kind is not (Contract.Defense or Contract.Network or Contract.Escort or
+                            Contract.Sacrifice or Contract.Expedition or Contract.Confrontation))
+                            issues.Add($"{planet.id} — contrato inválido no setor {i}.");
+                    }
+                }
+            }
             var roster = planet.enemySettings;
             if (roster == null || roster.enemies == null ||
                 !roster.enemies.Any(entry => entry != null && entry.prefab != null &&
@@ -218,6 +295,10 @@ public static class CampaignAuthoringValidation
                 issues.Add($"{planet.displayName} — o elenco precisa de um inimigo comum disponível no raio inicial.");
             }
             if (roster == null) continue;
+            var sectors = new HashSet<int>();
+            foreach (var rule in roster.sectors ?? new List<SectorEncounter>())
+                if (rule == null || rule.sector < 1 || rule.sector > planet.SectorCount || !sectors.Add(rule.sector))
+                    issues.Add($"{roster.name} — ajuste de setor inválido ou duplicado.");
             if (roster.initialActiveEnemyLimit > roster.maximumActiveEnemies ||
                 roster.minimumSpawnInterval > roster.initialSpawnInterval)
                 issues.Add($"{roster.name} — revise os limites iniciais e finais do spawn.");
@@ -250,6 +331,10 @@ public static class CampaignAuthoringValidation
             issues.Add($"{prefab.name} — a raiz precisa de EnemyHealth, EnemyData e PoolCreator.");
         if (health != null && health.enemyData != null && health.enemyData.health <= 0f)
             issues.Add($"{prefab.name} — defina vida base positiva no EnemyData.");
+        if (health)
+            foreach (var movement in prefab.GetComponents<MonoBehaviour>().Where(c => c is EnemyAI || c is MoveTowardsPlayer))
+                if (new SerializedObject(movement).FindProperty("enemyData")?.objectReferenceValue != health.enemyData)
+                    issues.Add($"{prefab.name} — EnemyData divergente em {movement.GetType().Name} e EnemyHealth.");
         if (!prefab.TryGetComponent(out EnemyTowerAttack attack)) return;
         var settings = new SerializedObject(attack);
         if (!settings.FindProperty("useAnimationEvent").boolValue) return;

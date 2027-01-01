@@ -38,8 +38,14 @@ public class BulletStats : DamageObjectStats
         }
     }
 
+#if UNITY_EDITOR || DEVELOPMENT_BUILD || TINS_AUTOPLAY
+    internal int PlaytestShot;
+#endif
     private void OnEnable()
     {
+#if UNITY_EDITOR || DEVELOPMENT_BUILD || TINS_AUTOPLAY
+        PlaytestShot = TINS.Campaign.SimulationRecorder.Live?.currentShot ?? 0;
+#endif
         collisionCounter = 0;// Reset state when reusing a pooled object.
         timeAlive = 0;
     }

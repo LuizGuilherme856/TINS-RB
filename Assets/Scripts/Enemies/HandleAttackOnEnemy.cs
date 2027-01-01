@@ -204,6 +204,9 @@ public class HandleAttackOnEnemy : MonoBehaviour
     {
         if (!enemyHealth.IsCampaignFlashStunned && IsImmuneToTheDamage(_damageType)) return;
 
+#if UNITY_EDITOR || DEVELOPMENT_BUILD || TINS_AUTOPLAY
+        using var damageOrigin = new DamageOrigin(_bulletStats as BulletStats);
+#endif
         ApplyDamage(_momemtum, _damageType, _damage);
         ApplyMomentum(collisionGameObject, _bulletStats);
         ApplyStatusEffect(_bulletStats.GetStatusDuration(), _bulletStats.GetStatusDamage(), _bulletStats.GetStatusChance(), _damageType);
@@ -235,6 +238,9 @@ public class HandleAttackOnEnemy : MonoBehaviour
     public void SimpleAttack(Vector3 _momemtum, float statusDuration, float statusDamage, float statusChance, DamageType _damageType,
         (float damage, CriticalDamage critical) _damage)
     {
+#if UNITY_EDITOR || DEVELOPMENT_BUILD || TINS_AUTOPLAY
+        using var origin = new DamageOrigin("impact");
+#endif
         ApplyDamage(_momemtum, _damageType, _damage, false);
     }
 
@@ -526,7 +532,6 @@ public class HandleAttackOnEnemy : MonoBehaviour
         }
 
         _damage = (damageCalculation, _damage.critical);
-        float displayedDamage = enemyHealth.DamageDuringFlash(damageCalculation, true);
         float healthBefore = enemyHealth.currentHealth;
 
         if (meleeHit)
@@ -537,7 +542,8 @@ public class HandleAttackOnEnemy : MonoBehaviour
         else DamageHealth(_momemtum, _damageType, _damage);
 
 
-        //TriggerAttackEnemyFeedback(_damage.damage, _damageType, _damage.critical, damageOnStatus);
+        // Show HP actually removed, including sentry mitigation, stun and boss health floors.
+        float displayedDamage = Mathf.Max(0f, healthBefore - enemyHealth.currentHealth);
 
         floatinTextManager?.TriggerHitFeedback(displayedDamage, transform.position, _damageType, _damage.critical, damageOnStatus);
 

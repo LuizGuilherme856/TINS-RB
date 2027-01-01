@@ -40,6 +40,12 @@ namespace TINS.Campaign
         private float reveal, time, next, detonate, waveAt;
         private Vector2 target;
         private bool discovered;
+#if UNITY_EDITOR || DEVELOPMENT_BUILD || TINS_AUTOPLAY
+        internal bool Searching => phase == 2 && !discovered;
+        internal Vector2? VisibleWeakSpot => weak && weak.enabled ? (Vector2)weak.transform.position : null;
+        internal int VisibleCount => count;
+        internal Vector2? Warning => danger && danger.enabled ? (Vector2)danger.transform.position : null;
+#endif
         internal bool Lost => hearts <= 0;
         internal string Hint { get; private set; }
         internal CampaignCat Passenger => companion;

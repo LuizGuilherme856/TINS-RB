@@ -238,6 +238,9 @@ namespace TINS.Campaign
                 Dismiss();
         }
 
+#if UNITY_EDITOR || DEVELOPMENT_BUILD || TINS_AUTOPLAY
+        internal static void AcceptPlaytestHint() { if (active) active.Dismiss(); }
+#endif
         private void Dismiss()
         {
             if (active != this || Time.frameCount == openedFrame) return;

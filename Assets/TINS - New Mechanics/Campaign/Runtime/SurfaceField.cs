@@ -37,6 +37,9 @@ namespace TINS.Campaign
         internal int Standing { get; private set; }
         private int Total => units.Count;
         internal bool Lost => Standing < Total;
+#if UNITY_EDITOR || DEVELOPMENT_BUILD || TINS_AUTOPLAY
+        internal float TravelFraction => Mathf.Clamp01(travel / 48f);
+#endif
         internal bool Fortified => units.All(u => u.currentLife >= 3);
         internal string NetworkReport => $"Fornalhas salvas  {Standing}/{Total}   ·   " +
             (Lost ? $"Recompensa de vitória  {100 * Standing / Total}%" : "Rede completa  +25%");
@@ -94,7 +97,7 @@ namespace TINS.Campaign
             if (type == Contract.Network)
             {
                 units.Add(core);
-                int count = Standing = SurfaceNode.Count(run.Planet.id);
+                int count = Standing = Mathf.Clamp(run.Planet.networkFurnaces, 2, 5);
                 quota = Mathf.Max(6, Mathf.CeilToInt((run.Planet.missionTargetRadius - run.Planet.initialLightRadius) /
                     (run.Planet.lightGrowthPerSoul * count)));
                 Vector2[] grid = count switch
@@ -351,6 +354,23 @@ namespace TINS.Campaign
                     (alternate == threat ? "" : $"F{alternate + 1} sob ataque    •    ") + $"Alvo {threat + 1}   •   {Range(units[threat].transform.position):0} m   " +
                     (clock < attackAt[threat] ? $"em {Mathf.CeilToInt(attackAt[threat] - clock)} s" : "sob ataque");
         }
+#if UNITY_EDITOR || DEVELOPMENT_BUILD || TINS_AUTOPLAY
+        // Objective markers and their displayed progress, never the next wave.
+        internal Vector2 DeliveryMarker(Vector2 origin)
+        {
+            if (Trail != null) return Trail.Next;
+            Vector2 best = core.transform.position;
+            float distance = float.PositiveInfinity;
+            for (int i = 0; i < units.Count; i++)
+            {
+                if (!units[i] || offline[i] || amounts[i] >= quota || units[i].currentLife <= 0) continue;
+                Vector2 point = units[i].transform.position;
+                float score = (point - origin).sqrMagnitude;
+                if (score < distance) { best = point; distance = score; }
+            }
+            return best;
+        }
+#endif
         internal void Close()
         {
             finished = true;

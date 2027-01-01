@@ -364,6 +364,9 @@ public class EnemyHealth : MonoBehaviour
         // Aux.Print("Health damage", showDebug);
 
         if (CampaignCombatRules.IsCampaignMission) amount = PlanetFoe.Mitigate(this,amount);
+#if UNITY_EDITOR || DEVELOPMENT_BUILD || TINS_AUTOPLAY
+        SimulationRecorder.Live?.Damage(this, Mathf.Min(currentHealth, DamageDuringFlash(amount, amplifyFlashDamage)));
+#endif
         currentHealth -= DamageDuringFlash(amount, amplifyFlashDamage);
         if (currentHealth <= 0) //Dead.
         {
@@ -379,7 +382,7 @@ public class EnemyHealth : MonoBehaviour
     }
 
     internal float DamageDuringFlash(float amount, bool amplify) =>
-        amplify && CampaignCombatRules.IsCampaignMission && IsCampaignFlashStunned ? amount * 2f : amount;
+        amplify && CampaignCombatRules.IsCampaignMission && IsCampaignFlashStunned ? amount * (FlashData.Shared ? FlashData.Shared.stunnedDamageMultiplier : 2f) : amount;
 
     public void DefeatByPurification()
     {
@@ -535,8 +538,19 @@ public class EnemyHealth : MonoBehaviour
         campaignRepulsionUntil = 0f;
     }
 
+    private CampaignMissionRuntime targetOwner;
+
+    protected void OnDisable()
+    {
+        if (targetOwner) targetOwner.UnregisterTarget(this);
+        if (Variant) Variant.enabled = false;
+        targetOwner = null;
+    }
+
     public void InitializeCampaignHealth()
     {
+        targetOwner = CampaignMissionRuntime.Active;
+        if (targetOwner) targetOwner.RegisterTarget(this);
         float waveMultiplier = CampaignMissionRuntime.Active?.GetEnemyHealthWaveMultiplier() ?? 1f;
         currentHealth = maxHealth = enemyData.health * waveMultiplier;
         campaignHealthScaleApplied = false;

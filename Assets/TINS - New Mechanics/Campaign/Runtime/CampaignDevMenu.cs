@@ -81,7 +81,7 @@ namespace TINS.Campaign
                 worlds.Add(Choice("Final e pós-jogo", WorldsX, 152 - 57 * planets.Length, 252,
                     () => Select(planets.Length, true)));
 
-            int count = Mathf.Max(SurfaceNode.Map.Length + 1, planets.Max(p => p.missionsToPurify));
+            int count = planets.Max(p => p.SectorCount + 1);
             for (int i = 0; i < count; i++)
             {
                 int row = i;
@@ -146,13 +146,13 @@ namespace TINS.Campaign
             {
                 var world = planets[id];
                 heading.text = "Testar em " + world.displayName;
-                if (SurfaceNode.UsesMap(world.id))
+                if (world.route)
                 {
                     if (world.id == "nivora") destinations.Add(("Defesa da nave", DevPoint.Orbit, -1));
-                    for (int i = 0; i < SurfaceNode.Map.Length; i++)
+                    for (int i = 0; i < world.route.points.Length; i++)
                     {
-                        string name = SurfaceNode.Title(i, world.id);
-                        if (i == 2) name += " · Defesa com gato";
+                        string name = world.route.points[i].title;
+                        if (world.route.points[i].rescueCat) name += " · Defesa com gato";
                         destinations.Add(($"{i + 1:00}   {name}", DevPoint.Surface, i));
                     }
                 }

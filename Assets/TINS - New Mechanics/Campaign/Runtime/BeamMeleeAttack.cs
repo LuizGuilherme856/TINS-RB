@@ -91,6 +91,13 @@ public sealed class BeamMeleeAttack : MonoBehaviour
             Destroy(oldColliders[i]);
         }
 
+#if UNITY_EDITOR || DEVELOPMENT_BUILD || TINS_AUTOPLAY
+        // UpdateBeam supplies the complete polygon. A null graphics device cannot
+        // read the disabled decoration's texture to auto-trace an unused path.
+        if (PlaytestSession.Active && Application.isBatchMode && spriteRenderer)
+            spriteRenderer.sprite = null;
+        SimulationRecorder.Live?.Flash(transform.position, usesManager.UsesRemaining);
+#endif
         PolygonCollider2D hitbox = beam.AddComponent<PolygonCollider2D>();
         hitbox.isTrigger = true;
         Light2D coneLight = null;
@@ -263,7 +270,7 @@ public sealed class BeamMeleeAttack : MonoBehaviour
             {
                 beam.supernova=true;
                 mission.FlashBurst(enemy.transform.position, false);
-                mission.Pulse(enemy.transform.position,2.8f,new Color(1f,.6f,.24f),.4f,.45f);
+                mission.Pulse(enemy.transform.position,mission.UpgradeSettings.supernovaRadius,new Color(1f,.6f,.24f),.4f,.45f);
                 if(enemy.currentHealth<=0)continue;
             }
             bool wasStunned = enemy.IsCampaignFlashStunned;

@@ -1,0 +1,44 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f77db0199d60973419536731ad2df345, type: 3}
+  m_Name: CampaignBalance
+  m_EditorClassIdentifier: Assembly-CSharp::TINS.Campaign.CampaignBalance
+  economy:
+    introVictoryBonus: 7
+    refundFeePercent: 5
+    defeatMinimumGoal: 52
+    defeatRecovery: 0.8
+    soulsPerDrop: 1
+  tutorial:
+    stages: 3
+    soulsPerStage: 6
+    secondsBetweenInvaders: 22.5
+    deliveryPause: 0.4
+    lightGrowthPerSoul: 0.85
+    enemySpeedMultiplier: 0.45
+    enemyHealthMultiplier: 0.5
+  furnace:
+    baseLife: 5
+    soulsPerHeal: 10
+  difficulty:
+    landingEnemyLimit: 1
+    landingDelay: 3.5
+    landingIntervalMultiplier: 2.3
+    landingRecoverySeconds: 24
+    landingReinforcementDelay: 18
+    bonusPerCycle: 0.25
+    maxCycleBonus: 2
+    eclipseBonus: 0.45
+    eclipseSpeed: 1.16
+    eliteGroupMultiplier: 2
+  scatterDamage: 0.6
+  railDamage: 0.85

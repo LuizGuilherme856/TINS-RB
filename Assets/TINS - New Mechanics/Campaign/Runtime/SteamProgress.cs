@@ -79,6 +79,9 @@ namespace TINS.Campaign
 
         internal static void Submit(CampaignAchievements book)
         {
+#if UNITY_EDITOR || DEVELOPMENT_BUILD || TINS_AUTOPLAY
+            if (PlaytestSession.Isolated) return;
+#endif
             if (active && book != null) active.queue.Enqueue(book);
         }
 
@@ -88,6 +91,9 @@ namespace TINS.Campaign
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
         private static void Boot()
         {
+#if UNITY_EDITOR || DEVELOPMENT_BUILD || TINS_AUTOPLAY
+            if (PlaytestSession.Isolated) return;
+#endif
             if(Application.isEditor || Application.isBatchMode || CampaignEdition.Demo || active)return;
 #if TINS_AUTOMATED && DEVELOPMENT_BUILD && !UNITY_EDITOR
             if (JourneyVerification.Enabled)return;

@@ -165,7 +165,7 @@ public class ShootingHandler : MonoBehaviour
         CampaignMissionRuntime mission = CampaignMissionRuntime.Active;
         bool hasScatter = (mission?.SkillEffect(CampaignSkillEffectType.ScatterShot).x ?? 0f) > 0f;
         float bonusDamage = mission?.SkillEffect(CampaignSkillEffectType.GunDamage).x ?? 0f;
-            bulletStats.SetDamageMultiplier_PowerUp(damageMultiplier * (1f + bonusDamage) * (hasScatter ? .60f : 1f));
+            bulletStats.SetDamageMultiplier_PowerUp(damageMultiplier * (1f + bonusDamage) * (hasScatter ? CampaignBalance.Current.scatterDamage : 1f));
 
         bulletStats.SetDamageMultiplier_FirstBullet(empowered ? 2 : 1);
 

@@ -36,6 +36,14 @@ namespace TINS.Campaign
         private System.Collections.IEnumerator Start()
         {
             if (gameObject.scene.name != TitleScene) yield break;
+#if UNITY_EDITOR || DEVELOPMENT_BUILD || TINS_AUTOPLAY
+            if (PlaytestSession.CommandLine)
+            {
+                yield return CampaignText.Load();
+                SimulationManager.Command();
+                yield break;
+            }
+#endif
             CampaignDev.Reset();
             ShipCrew.Clear();
             CampaignOptions.ApplyDisplay();
@@ -77,6 +85,9 @@ namespace TINS.Campaign
                 else LoadMenuScene(CampaignTravel.BaseScene);
             }, null);
             CreateCredits(settingsRect.parent);
+#if UNITY_EDITOR || DEVELOPMENT_BUILD || TINS_AUTOPLAY
+            AutoPlayMenu.Attach(titleSettingsButton, overlay);
+#endif
             UnityEngine.Localization.Settings.LocalizationSettings.SelectedLocaleChanged += LocaleChanged;
             options = CampaignOptions.Create(settingsRect.parent.parent, () => ShowOptions(false));
             titleSettingsButton.onClick.AddListener(() => ShowOptions(true));

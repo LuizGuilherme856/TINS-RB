@@ -216,10 +216,10 @@ namespace TINS.Campaign
             title.raycastTarget = false;
 
             // 10 columns by 15 rows, top to bottom. Match the clip even during slow motion.
-            double start = Time.unscaledTimeAsDouble;
+            double start = MissionTime.Now;
             while (banner)
             {
-                int frame = (int)((Time.unscaledTimeAsDouble - start) * 60);
+                int frame = (int)((MissionTime.Now - start) * 60);
                 if (frame >= 150) break;
                 float unit = Mathf.Min(UIPixelMetric.Unit(parent), parent.rect.width / 256f, parent.rect.height / 320f);
                 rect.localScale = new Vector3(unit, unit, 1);

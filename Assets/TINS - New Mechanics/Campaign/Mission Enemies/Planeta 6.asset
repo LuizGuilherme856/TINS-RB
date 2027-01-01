@@ -25,6 +25,9 @@ MonoBehaviour:
   minimumSpawnInterval: 0.8
   spawnBandWidth: 9.4
   extraHealthPerWave: 0.12
+  healthStepRadius: 3
+  alwaysGentleLanding: 0
+  sectors: []
   waveRadii:
   - 9.5
   eliteWaveSkipWidth: 1
@@ -47,6 +50,28 @@ MonoBehaviour:
   extraEnemiesInGroup: 0
   minimumReinforcementRadius: 0
   extraHealthPerVictory: 0.12
+  planetSpeedFactor: 1
+  expeditionPressure:
+    extraStartingEnemies: 2
+    extraInitialLimit: 3
+    extraMaximum: 4
+    spawnRateIncrease: 0.25
+    firstReinforcementInterval: 6
+    minimumReinforcementInterval: 3
+  expeditionOverride:
+    priorVictories: 0
+    extraStartingEnemies: 0
+    extraInitialLimit: 0
+    extraMaximum: 0
+    intervalMultiplier: 1
+    reinforcementInterval: 3
+    extraEnemiesInGroup: 0
+    soulsToPurifyMultiplier: 1
+  variantInterval: 3
+  firstVariant: 5
+  secondVariant: 6
+  sentryRadius: 3.2
+  sentryDamageFactor: 0.55
   enemies:
   - prefab: {fileID: 4749819838516141246, guid: e504682668435e7499015facb8019950, type: 3}
     weight: 50

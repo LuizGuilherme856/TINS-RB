@@ -1,6 +1,7 @@
 ﻿using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
+using TINS.Campaign;
 
 /// <summary>
 /// Reset upgrades and health when a new run begins.
@@ -17,6 +18,9 @@ public class HandleStartNewRun : MonoBehaviour
     [SerializeField] private bool callOnStart = false;
     [SerializeField] private bool isOnMenu = false;
     [SerializeField] private PlayerData playerData;
+
+    private bool UsesLegacyRun => gameObject.scene.name != CampaignTravel.BaseScene &&
+        !CampaignTravel.IsMissionScene(gameObject.scene.name);
 
     private void Awake()
     {
@@ -78,7 +82,7 @@ public class HandleStartNewRun : MonoBehaviour
 
         try
         {
-            runeInventory.ResetUpgrades();
+            if (UsesLegacyRun) runeInventory.ResetUpgrades();
         }
         catch (System.Exception e)
         {
@@ -113,7 +117,7 @@ public class HandleStartNewRun : MonoBehaviour
 
         TryBeginNewRunScoreTracking();
 
-        if (globalStats.ForCurrentRun.numberOfRandomRunesToStartWith > 0)
+        if (UsesLegacyRun && globalStats.ForCurrentRun.numberOfRandomRunesToStartWith > 0)
         {
             for (int i = 0; i < globalStats.ForCurrentRun.numberOfRandomRunesToStartWith; i++)
             {

@@ -54,6 +54,9 @@ namespace TINS.Campaign
         public GameObject coneLightPrefab;
         [Range(3, 64)] public int hitboxArcSegments = 24;
 
+        [Header("Combate")]
+        [Min(0f)] public float stunnedDamageMultiplier = 2f;
+
         private static FlashData shared;
         public static FlashData Shared => shared != null ? shared : shared = Resources.Load<FlashData>(nameof(FlashData));
 

@@ -7,17 +7,11 @@ namespace TINS.Campaign
 {
     public sealed class CampaignMissionTutorial : MonoBehaviour
     {
-        private const int Stages = 3;
-        private const int SoulsPerStage = 6;
-        public const int SoulGoal = Stages * SoulsPerStage;
-        [SerializeField, Min(1f)] private float secondsBetweenInvaders = 22.5f;
-        [SerializeField, Min(0f)] private float secondsAfterDelivery = 2f;
-        [SerializeField, Min(.1f)] private float lightGrowthPerSoul = .85f;
-        [SerializeField, Range(.1f, 1f)] private float enemySpeedMultiplier = .45f;
-        [SerializeField, Min(.01f)] private float enemyHealthMultiplier = .5f;
-        public float EnemyHealthMultiplier => enemyHealthMultiplier;
-        public float LightGrowthPerSoul => lightGrowthPerSoul;
-        public float EnemySpeedMultiplier => enemySpeedMultiplier;
+        private static CampaignBalance.Tutorial Settings => CampaignBalance.Current.tutorial;
+        public static int SoulGoal => Settings.Goal;
+        public float EnemyHealthMultiplier => Settings.enemyHealthMultiplier;
+        public float LightGrowthPerSoul => Settings.lightGrowthPerSoul;
+        public float EnemySpeedMultiplier => Settings.enemySpeedMultiplier;
 
         private readonly HashSet<EnemyHealth> invaders = new();
         private bool collectionTaught;
@@ -106,9 +100,10 @@ namespace TINS.Campaign
             }
 
             // Repeat the original three delivery beats, with the same cadence and no repeated lessons.
-            for (int stage = 0; stage < Stages && !mission.IsResolved; stage++)
+            for (int stage = 0; stage < Settings.stages && !mission.IsResolved; stage++)
             {
-                int delivered = stage * SoulsPerStage;
+                int delivered = stage * Settings.soulsPerStage;
+                int stageGoal = delivered + Settings.soulsPerStage;
                 if (stage > 0) Spawn(spawner, tree.position + new Vector3(2.4f, .65f));
                 Spawn(spawner, tree.position + new Vector3(-1.5f, -4.6f));
                 Spawn(spawner, tree.position + new Vector3(1.2f, 4.5f));
@@ -116,11 +111,11 @@ namespace TINS.Campaign
                 if (mission.IsResolved) yield break;
                 Spawn(spawner, tree.position + new Vector3(-4.1f, 2.4f));
                 Spawn(spawner, tree.position + new Vector3(3.2f, -3.5f));
-                yield return WaitForNextInvader(mission, delivered + 2);
+                yield return WaitForNextInvader(mission, Mathf.Min(stageGoal, delivered + 2));
                 if (mission.IsResolved) yield break;
                 Spawn(spawner, tree.position + new Vector3(4.5f, -1.4f));
                 Spawn(spawner, tree.position + new Vector3(-3.7f, -2.8f));
-                yield return WaitForNextInvader(mission, delivered + SoulsPerStage);
+                yield return WaitForNextInvader(mission, stageGoal);
             }
             // Missed pickups or failed spawns must never leave an unwinnable tutorial.
             while (!mission.IsResolved && mission.SoulsDelivered < SoulGoal)
@@ -132,7 +127,7 @@ namespace TINS.Campaign
 
         private IEnumerator WaitForNextInvader(CampaignMissionRuntime mission, int requiredDeliveries)
         {
-            float deadline = Time.time + secondsBetweenInvaders;
+            float deadline = Time.time + Settings.secondsBetweenInvaders;
             while (!mission.IsResolved && mission.SoulsDelivered < requiredDeliveries && Time.time < deadline)
             {
                 invaders.RemoveWhere(enemy => !enemy || !enemy.gameObject.activeInHierarchy);
@@ -140,7 +135,7 @@ namespace TINS.Campaign
                 yield return null;
             }
 
-            float remaining = Mathf.Min(Mathf.Min(.4f, secondsAfterDelivery * .6f), deadline - Time.time);
+            float remaining = Mathf.Min(Settings.deliveryPause, deadline - Time.time);
             if (!mission.IsResolved && remaining > 0f)
                 yield return new WaitForSeconds(remaining);
         }

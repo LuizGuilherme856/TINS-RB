@@ -77,6 +77,14 @@ public sealed class TowerCrystalDeposit : MonoBehaviour
             nearbyInventory = mission.Duo.NextDelivery(transform.position, DeliveryRadius);
             nearbyPlayer = nearbyInventory ? nearbyInventory.GetComponent<PlayerInputHandler>() : null;
         }
+        else if (mission)
+        {
+            // Cache even outside the delivery radius. Campaign has one collector unless Duo is active.
+            nearbyInventory = mission.CrystalCollector;
+            if (!nearbyPlayer || nearbyPlayer.transform != mission.SpawnPlayer)
+                nearbyPlayer = mission.SpawnPlayer ? mission.SpawnPlayer.GetComponent<PlayerInputHandler>() : null;
+            if (!nearbyPlayer || !nearbyPlayer.isActiveAndEnabled || nearbyPlayer.GetIsClone()) return;
+        }
         else if (nearbyPlayer == null || !nearbyPlayer.isActiveAndEnabled || nearbyPlayer.GetIsClone())
             FindNearbyPlayer();
 

@@ -59,6 +59,15 @@ namespace TINS.Campaign
 
         [SerializeField] private List<Record> records = new();
         [NonSerialized] private List<Goal> pending;
+        internal CampaignAchievements CopyForPurchase()
+        {
+            var copy = (CampaignAchievements)MemberwiseClone();
+            copy.records = records.ConvertAll(r => r == null ? null : new Record
+                { id = r.id, best = r.best, revisedGoals = r.revisedGoals });
+            copy.pending = pending == null ? null : new List<Goal>(pending);
+            return copy;
+        }
+
         internal bool HasNew => pending is { Count: > 0 };
 
         private Record Find(Goal goal)

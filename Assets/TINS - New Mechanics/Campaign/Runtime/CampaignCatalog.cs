@@ -7,7 +7,12 @@ namespace TINS.Campaign
     [Serializable]
     public sealed class CampaignPlanet
     {
-        public bool AvailableInEdition => CampaignEdition.Includes(id);
+        public bool AvailableInEdition => !CampaignEdition.Demo || includeInDemo;
+        public bool includeInDemo;
+        [Tooltip("Sem rota, usa uma sequência linear de defesas, uma por etapa de purificação.")]
+        public CampaignRoute route;
+        [Range(2, 5)] public int networkFurnaces = 4;
+        public int SectorCount => route ? route.points.Length : missionsToPurify;
         public string id;
         public string displayName;
         [TextArea] public string description;
@@ -52,9 +57,10 @@ namespace TINS.Campaign
             if (victory) return Mathf.Max(collected, victorySouls);
             float goal = Mathf.Max(1f, (missionTargetRadius - initialLightRadius) / Mathf.Max(.01f, lightGrowthPerSoul));
             // Velária's shorter missions should not pay more for the same collection.
-            float progress = Mathf.Clamp01(collected / Mathf.Max(52f, goal));
+            var economy = CampaignBalance.Current.economy;
+            float progress = Mathf.Clamp01(collected / Mathf.Max(economy.defeatMinimumGoal, goal));
             int baseline = defeatSoulReference > 0 ? defeatSoulReference : victorySouls;
-            int recovery = Mathf.RoundToInt(baseline * .8f * Mathf.Sqrt(progress));
+            int recovery = Mathf.RoundToInt(baseline * economy.defeatRecovery * Mathf.Sqrt(progress));
             return Mathf.Max(collected, recovery);
         }
         [Range(0f, 1f)] public float mapX = .5f;

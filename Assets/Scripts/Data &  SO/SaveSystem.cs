@@ -16,6 +16,9 @@ public static class SaveSystem
     // there is currently no atomic replacement or backup, and write exceptions propagate to callers.
     public static void SaveData(PlayerData playerData)
     {
+#if UNITY_EDITOR || DEVELOPMENT_BUILD || TINS_AUTOPLAY
+        if (TINS.Campaign.PlaytestSession.Isolated) return;
+#endif
         BinaryFormatter formatter = new BinaryFormatter();
         string path;
 
@@ -67,6 +70,9 @@ public static class SaveSystem
     // PlayerData.LoadPlayerData owns that fallback. No format-version or integrity check is performed here.
     public static SavedData LoadData(bool isBeta)
     {
+#if UNITY_EDITOR || DEVELOPMENT_BUILD || TINS_AUTOPLAY
+        if (TINS.Campaign.PlaytestSession.Isolated) return null;
+#endif
         string path = GetDirectoryPath(isBeta) + "player.blood";
 
         if(File.Exists(path)) 

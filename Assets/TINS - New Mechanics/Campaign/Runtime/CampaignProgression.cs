@@ -39,7 +39,7 @@ namespace TINS.Campaign
         [SerializeField] internal CampaignAchievements achievements = new();
         public const string FlashSkillId = "flash-duration";
         private const int CurrentVersion = 5;
-        public const int IntroVictoryBonus = 7;
+        public static int IntroVictoryBonus => CampaignBalance.Current.economy.introVictoryBonus;
         public int version = CurrentVersion;
         [SerializeField] private bool introVictoryClaimed;
         [SerializeField] private bool firstNivoraDefeatSettled;
@@ -216,6 +216,9 @@ namespace TINS.Campaign
 
         public static CampaignProfile Load()
         {
+#if UNITY_EDITOR || DEVELOPMENT_BUILD || TINS_AUTOPLAY
+            if (PlaytestSession.Isolated) return PlaytestSession.Profile ?? new CampaignProfile { trial = true };
+#endif
             if (CampaignDev.TestProfile != null) return CampaignDev.TestProfile;
             var profile = LoadFrom(SavePath);
             profile.achievements ??= new CampaignAchievements();
@@ -315,6 +318,21 @@ namespace TINS.Campaign
             }
         }
 
+#if UNITY_EDITOR || DEVELOPMENT_BUILD || TINS_AUTOPLAY
+        internal CampaignProfile SandboxCopy()
+        {
+            var copy = JsonUtility.FromJson<CampaignProfile>(JsonUtility.ToJson(this));
+            copy.trial = true;
+            return copy;
+        }
+        internal static CampaignProfile ReadSandbox()
+        {
+            string file = CampaignEdition.Demo ? "tins-demo.json" : "tins-campaign.json";
+            var source = LoadFrom(Path.Combine(Application.persistentDataPath, file));
+            if (source.saveLocked) throw new InvalidOperationException("Save ilegível");
+            return source.SandboxCopy();
+        }
+#endif
         private bool trial;
 
         internal static CampaignProfile AvenueTrial(CampaignCatalog catalog, string weapon = null)
@@ -335,6 +353,9 @@ namespace TINS.Campaign
 
         public bool Save()
         {
+#if UNITY_EDITOR || DEVELOPMENT_BUILD || TINS_AUTOPLAY
+            if (PlaytestSession.Isolated) return trial;
+#endif
             if (trial) return true;
             achievements.Sync(this, false);
             if (!SaveTo(SavePath)) return false;
@@ -345,6 +366,9 @@ namespace TINS.Campaign
 
         public static bool DeleteSavedProfile()
         {
+#if UNITY_EDITOR || DEVELOPMENT_BUILD || TINS_AUTOPLAY
+            if (PlaytestSession.Isolated) return false;
+#endif
             lock (SaveLock)
             {
                 string path = SavePath;
@@ -366,6 +390,9 @@ namespace TINS.Campaign
 
         internal bool SaveTo(string path)
         {
+#if UNITY_EDITOR || DEVELOPMENT_BUILD || TINS_AUTOPLAY
+            if (PlaytestSession.Isolated) return false;
+#endif
             if (saveLocked) return false;
             lock (SaveLock)
             {
@@ -689,6 +716,34 @@ namespace TINS.Campaign
             return cheapest;
         }
 
+        // Only publish a change after the ledger, wallet and achievements were saved together.
+        // Preserve the live profile and the references held by ship panels and crew.
+        internal bool CommitSkillChange(Func<CampaignProfile, bool> edit)
+        {
+            var draft = (CampaignProfile)MemberwiseClone();
+            draft.skillRanks = skillRanks.ConvertAll(r => r == null ? null :
+                new CampaignSkillRank { skillId = r.skillId, rank = r.rank });
+            draft.resources = resources.ConvertAll(CopyAmount);
+            draft.investedResources = investedResources.ConvertAll(CopyAmount);
+            draft.skillPurchases = new List<CampaignSkillPurchase>(skillPurchases);
+            draft.achievements = achievements.CopyForPurchase();
+            if (!edit(draft) || !draft.Save()) return false;
+
+            souls = draft.souls;
+            soulsInvested = draft.soulsInvested;
+            resources = draft.resources;
+            investedResources = draft.investedResources;
+            skillRanks = draft.skillRanks;
+            skillPurchases = draft.skillPurchases;
+            selectedWeaponSkillId = draft.selectedWeaponSkillId;
+            achievements = draft.achievements;
+            recoveredFromBackup = draft.recoveredFromBackup;
+            return true;
+
+            static CampaignResourceAmount CopyAmount(CampaignResourceAmount amount) =>
+                amount == null ? null : new CampaignResourceAmount { resourceId = amount.resourceId, amount = amount.amount };
+        }
+
         public bool TryBuy(CampaignSkill skill)
         {
             if (!CanBuy(skill)) return false;
@@ -762,7 +817,7 @@ namespace TINS.Campaign
             return true;
         }
 
-        public const int RefundFeePercent = 5;
+        public static int RefundFeePercent => CampaignBalance.Current.economy.refundFeePercent;
 
         public static int NetRefund(int paid) =>
             Mathf.Max(0, paid - Mathf.CeilToInt(paid * RefundFeePercent / 100f));

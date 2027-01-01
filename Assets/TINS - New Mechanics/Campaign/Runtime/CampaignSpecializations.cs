@@ -1,6 +1,7 @@
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.Pool;
 using E = TINS.Campaign.CampaignSkillEffectType;
 
 namespace TINS.Campaign
@@ -11,7 +12,7 @@ namespace TINS.Campaign
         private static readonly Color Cold = new(.25f, .94f, 1f);
         private static readonly Color Warm = new(1f, .61f, .21f);
         internal bool Has(E effect) => SkillEffect(effect).x > 0f;
-        internal float FireInterval => HasUpgrade(MissionUpgradeEffect.Overdrive) ? 1f / 1.4f : 1f;
+        internal float FireInterval => HasUpgrade(MissionUpgradeEffect.Overdrive) ? 1f / (1f + UpgradeSettings.fireRateBonusPercent * .01f) : 1f;
 
         internal void FlashOnKill(EnemyHealth source)
         {
@@ -50,10 +51,14 @@ namespace TINS.Campaign
         {
             if (!Signals || resolved) return;
             StartCoroutine(Ring(point, reach, tint));
-            foreach (var enemy in FindObjectsByType<EnemyHealth>(FindObjectsSortMode.None))
+            using (SnapshotTargets(out var targets))
+            foreach (var enemy in targets)
             {
                 if (!enemy || enemy.currentHealth <= 0 || ((Vector2)enemy.transform.position - point).sqrMagnitude > reach * reach) continue;
                 if (stun > 0) enemy.ApplyCampaignFlashStun(stun);
+#if UNITY_EDITOR || DEVELOPMENT_BUILD || TINS_AUTOPLAY
+                using var origin = new DamageOrigin(fraction == .3f ? "SoulBurst" : fraction == .16f ? "Sanctuary" : "SolarFlare");
+#endif
                 if (fraction > 0) enemy.ApplyHealthDamage(enemy.maxHealth * fraction * (enemy.IsCampaignElite ? .25f : 1), false);
             }
         }
@@ -79,6 +84,22 @@ namespace TINS.Campaign
             if (ring) Destroy(ring.gameObject);
         }
 
+        // Owned by this flight. Pool returns unregister immediately. Effects that deal
+        // damage during traversal need a snapshot because a kill can synchronously despawn.
+        private readonly HashSet<EnemyHealth> activeTargets = new();
+        internal void RegisterTarget(EnemyHealth enemy) => activeTargets.Add(enemy);
+        internal void UnregisterTarget(EnemyHealth enemy) => activeTargets.Remove(enemy);
+
+        private PooledObject<List<EnemyHealth>>
+            SnapshotTargets(out List<EnemyHealth> targets)
+        {
+            var lease = ListPool<EnemyHealth>.Get(out targets);
+            targets.AddRange(activeTargets);
+            return lease;
+        }
+
+        private int? obstacleMask;
+
         internal void Deflect(EnemyHealth source, Vector2 momentum, float damage)
         {
             bool pierce = Has(E.RailShot), bounce = HasUpgrade(MissionUpgradeEffect.Ricochet);
@@ -88,14 +109,15 @@ namespace TINS.Campaign
             // A nearby side target must never steal the permanent skill's forward shot.
             EnemyHealth through = null, first = null, second = null;
             float line = 36f, near = 36f, next = 36f;
-            foreach (var enemy in FindObjectsByType<EnemyHealth>(FindObjectsSortMode.None))
+            int obstacles = obstacleMask ??= LayerMask.GetMask("Obstacle");
+            foreach (var enemy in activeTargets)
             {
                 if (!enemy || enemy == source || enemy.currentHealth <= 0) continue;
                 Vector2 d = (Vector2)enemy.transform.position - p;
                 float distance = d.sqrMagnitude;
                 bool forward = pierce && distance < line && Vector2.Dot(direction, d.normalized) >= .94f;
                 if (distance < .00001f || (!forward && (!bounce || distance >= next))) continue;
-                if (Physics2D.Linecast(p, enemy.transform.position, LayerMask.GetMask("Obstacle"))) continue;
+                if (Physics2D.Linecast(p, enemy.transform.position, obstacles)) continue;
                 if (forward) { line = distance; through = enemy; }
                 if (!bounce || distance >= next) continue;
                 if (distance < near)
@@ -123,7 +145,10 @@ namespace TINS.Campaign
                     StartCoroutine(Ring(q, .72f, Warm));
                     CampaignAudio.Play(CampaignSound.Critical, .18f, .04f, .14f, pitch: 1.26f);
                 }
-                target.ApplyHealthDamage(damage * (straight ? .85f : .55f), false);
+#if UNITY_EDITOR || DEVELOPMENT_BUILD || TINS_AUTOPLAY
+                using var origin = new DamageOrigin(straight ? "RailShot" : "Ricochet");
+#endif
+                target.ApplyHealthDamage(damage * (straight ? CampaignBalance.Current.railDamage : UpgradeSettings.ricochetDamage), false);
             }
         }
 
@@ -148,13 +173,17 @@ namespace TINS.Campaign
                     var fire = Signals.Draw(WorldSignal.Mark.Star, Warm, 1.08f, p);
                     Destroy(fire.gameObject, until - Time.time);
                 }
-                foreach (var enemy in FindObjectsByType<EnemyHealth>(FindObjectsSortMode.None))
+                using (SnapshotTargets(out var targets))
+                foreach (var enemy in targets)
                 {
                     if (!enemy || enemy.currentHealth <= 0 || hurt.Contains(enemy)) continue;
                     foreach (var p in points)
                     {
                         if (((Vector2)enemy.transform.position - p).sqrMagnitude > 1.44f) continue;
                         hurt.Add(enemy);
+#if UNITY_EDITOR || DEVELOPMENT_BUILD || TINS_AUTOPLAY
+                        using var origin = new DamageOrigin("SolarWake");
+#endif
                         enemy.ApplyHealthDamage(enemy.maxHealth * (enemy.IsCampaignElite ? .11f : .55f), false);
                         break;
                     }

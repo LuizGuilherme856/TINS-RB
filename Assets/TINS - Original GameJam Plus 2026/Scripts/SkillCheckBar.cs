@@ -171,7 +171,7 @@ namespace GraveyardShift.Gameplay
 
         private System.Collections.IEnumerator RewardPulse()
         {
-            for (float t = 0f; t < .32f; t += Time.unscaledDeltaTime)
+            for (float t = 0f; t < .32f; t += TINS.Campaign.MissionTime.Delta)
             {
                 manualReward.transform.localScale = Vector3.one * (1f + .38f * Mathf.Sin(Mathf.PI * t / .32f));
                 yield return null;
@@ -309,7 +309,7 @@ namespace GraveyardShift.Gameplay
             if (!isRunning)
                 return;
 
-            elapsed += useUnscaledTime ? Time.unscaledDeltaTime : Time.deltaTime;
+            elapsed += useUnscaledTime ? TINS.Campaign.MissionTime.Delta : Time.deltaTime;
             float rawProgress = elapsed / Mathf.Max(0.1f, travelDuration);
             float progress = advanceOnce ? Mathf.Clamp01(rawProgress) : Mathf.PingPong(rawProgress, 1f);
             currentMarkerPosition = progress;

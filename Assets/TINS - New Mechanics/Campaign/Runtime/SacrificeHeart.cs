@@ -116,6 +116,9 @@ namespace TINS.Campaign
                 Vector2.Dot(toHeart, other.attachedRigidbody.linearVelocity) <= 0) return;
             if (open)
             {
+#if UNITY_EDITOR || DEVELOPMENT_BUILD || TINS_AUTOPLAY
+                using var origin = new DamageOrigin(bullet);
+#endif
                 var roll = bullet.GetDamage();
                 Strike(roll.critical == CriticalDamage.instaKill ? bullet.GetGunData().GetDamage() : roll.damage);
             }
@@ -128,6 +131,9 @@ namespace TINS.Campaign
             if (!Vulnerable || damage <= 0) return false;
             // A timeout preserves partial damage. Breaking a segment immediately reseals the heart.
             float threshold = data.health * (segmentsLeft - 1) / data.segments;
+#if UNITY_EDITOR || DEVELOPMENT_BUILD || TINS_AUTOPLAY
+            SimulationRecorder.Live?.Heart(Mathf.Min(health-threshold,damage));
+#endif
             health = Mathf.Max(threshold, health - damage);
             hitFlash = 1;
             if (health <= threshold && !Destroyed)

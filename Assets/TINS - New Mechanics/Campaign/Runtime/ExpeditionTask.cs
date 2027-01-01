@@ -3,11 +3,27 @@ using UnityEngine;
 
 namespace TINS.Campaign
 {
-    internal enum Contract { Defense, Siege, Expedition, Confrontation, Survival, Weapon, Sun, Network, Escort, Sacrifice }
+    public enum Contract { Defense, Siege, Expedition, Confrontation, Survival, Weapon, Sun, Network, Escort, Sacrifice }
 
     // All goals run on the simulation clock. Pauses, hints and the choice of a blessing cost no energy.
     internal sealed class ExpeditionTask
     {
+        internal static Contract Resolve(CampaignPlanet planet, FlightMode mode, int surfaceNode, int victories)
+        {
+            if (planet.id == "sun") return Contract.Sun;
+            if (mode == FlightMode.Survival) return Contract.Survival;
+            if (mode == FlightMode.Weapon) return Contract.Weapon;
+            if (surfaceNode < 0) return For(planet.id, victories);
+            return planet.route ? planet.route.points[surfaceNode].kind : Contract.Defense;
+        }
+
+        internal static bool ObjectiveComplete(ExpeditionTask task, bool intro, int delivered, bool full,
+            EnemySpawnManager spawner)
+        {
+            if (intro) return delivered >= CampaignMissionTutorial.SoulGoal;
+            return task != null ? task.Tick(full) : full && spawner?.CanFinishCampaign != false;
+        }
+
         internal const int WeaponGoal = 40;
         internal static Contract For(string planet,int index) => planet=="velaria" ? Contract.Defense :
             index>=4 ? Contract.Confrontation : Contract.Defense;

@@ -97,7 +97,7 @@ public sealed class BlueCrystalInventory : MonoBehaviour
         }
 
         if (carriedCrystals.Count > 0)
-            yield return new WaitForSecondsRealtime(duration);
+            yield return TINS.Campaign.MissionTime.Wait(duration);
 
         for (int i = 0; i < carriedCrystals.Count; i++)
         {
@@ -127,7 +127,7 @@ public sealed class BlueCrystalInventory : MonoBehaviour
         if (crystal != null)
         {
             crystal.BeginAbsorption(center, travelTime);
-            yield return new WaitForSecondsRealtime(travelTime);
+            yield return TINS.Campaign.MissionTime.Wait(travelTime);
             carriedCrystals.RemoveAt(0);
             Destroy(crystal.gameObject);
             for (int i = 0; i < carriedCrystals.Count; i++)

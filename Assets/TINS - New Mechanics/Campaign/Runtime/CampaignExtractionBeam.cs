@@ -142,7 +142,7 @@ namespace TINS.Campaign
             }
             if (emergency)
             {
-                for (float e = 0; e < .32f; e += Time.unscaledDeltaTime)
+                for (float e = 0; e < .32f; e += MissionTime.Delta)
                 {
                     Age = Arrival * e / .32f;
                     yield return null;
@@ -180,7 +180,7 @@ namespace TINS.Campaign
                 if (companion) cat.Embark(elapsed);
                 pet.Move(elapsed, lip, above);
                 yield return null;
-                float step = emergency ? Time.unscaledDeltaTime * (Departure / .81f) : Time.deltaTime;
+                float step = emergency ? MissionTime.Delta * (Departure / .81f) : Time.deltaTime;
                 Age += step;
                 elapsed += step;
             }

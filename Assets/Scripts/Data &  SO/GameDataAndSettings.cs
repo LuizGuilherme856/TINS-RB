@@ -89,6 +89,9 @@ public class GameDataAndSettings : MonoBehaviour
     // The guard is not keyed by platform user; a future user-switch flow must explicitly reload the correct profile.
     private void LoadPlayerProgressOnce()
     {
+#if UNITY_EDITOR || DEVELOPMENT_BUILD || TINS_AUTOPLAY
+        if (TINS.Campaign.PlaytestSession.Isolated) return;
+#endif
         if (hasLoadedPlayerSave) return;
         if (playerData == null) return;
 

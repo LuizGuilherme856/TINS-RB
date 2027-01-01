@@ -16,6 +16,8 @@ MonoBehaviour:
   initialActiveEnemyLimit: 5
   initialSpawnInterval: 2.4
   movementSpeedMultiplier: 1.05
+  openingSpeedFactor: 1
+  openingSpeedRecoveryLightGrowth: 0
   healthMultiplier: 0.65
   maximumActiveEnemies: 10
   extraActiveEnemiesPerLightUnit: 0.6
@@ -23,6 +25,33 @@ MonoBehaviour:
   minimumSpawnInterval: 1.5
   spawnBandWidth: 9
   extraHealthPerWave: 0.05
+  healthStepRadius: 3
+  alwaysGentleLanding: 0
+  sectors:
+  - sector: 1
+    disableElite: 1
+    minimumFirstGroup: 0
+    disableSurround: 0
+    eliteProgress: 0
+    spawnChampion: 0
+  - sector: 2
+    disableElite: 1
+    minimumFirstGroup: 0
+    disableSurround: 0
+    eliteProgress: 0
+    spawnChampion: 0
+  - sector: 3
+    disableElite: 0
+    minimumFirstGroup: 9
+    disableSurround: 1
+    eliteProgress: 0.57
+    spawnChampion: 0
+  - sector: 4
+    disableElite: 0
+    minimumFirstGroup: 0
+    disableSurround: 0
+    eliteProgress: 0
+    spawnChampion: 1
   waveRadii:
   - 8
   eliteWaveSkipWidth: 1
@@ -43,6 +72,13 @@ MonoBehaviour:
   minimumReinforcementRadius: 0
   extraHealthPerVictory: 0.05
   planetSpeedFactor: 1.15
+  expeditionPressure:
+    extraStartingEnemies: 2
+    extraInitialLimit: 3
+    extraMaximum: 4
+    spawnRateIncrease: 0.25
+    firstReinforcementInterval: 6
+    minimumReinforcementInterval: 3
   expeditionOverride:
     priorVictories: 3
     extraStartingEnemies: 5
@@ -52,6 +88,11 @@ MonoBehaviour:
     reinforcementInterval: 3
     extraEnemiesInGroup: 3
     soulsToPurifyMultiplier: 4
+  variantInterval: 0
+  firstVariant: 1
+  secondVariant: 2
+  sentryRadius: 3.2
+  sentryDamageFactor: 0.55
   enemies:
   - prefab: {fileID: 4749819838516141246, guid: e504682668435e7499015facb8019950, type: 3}
     weight: 100

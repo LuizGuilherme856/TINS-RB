@@ -98,6 +98,9 @@ public class TowerController : MonoBehaviour
         timeSinceLastHit = 0f;
         var mission = CampaignMissionRuntime.Active;
         if (mission && mission.AbsorbUpgradeHit(this, Mathf.Max(1, damage))) return false;
+#if UNITY_EDITOR || DEVELOPMENT_BUILD || TINS_AUTOPLAY
+        SimulationRecorder.Live?.Taken(this, Mathf.Min(currentLife, Mathf.Max(1, damage)));
+#endif
         currentLife = Mathf.Max(0, currentLife - Mathf.Max(1, damage));
         if (mission) mission.UpgradeRetaliation(this);
         Damaged?.Invoke();

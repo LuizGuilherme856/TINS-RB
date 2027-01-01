@@ -26,7 +26,16 @@ public static class CampaignProjectInstaller
     private const string MapCircleMaskPath = "Assets/TINS - New Mechanics/Campaign/Resources/PlanetMap/Planet purification circle.png";
 
     [MenuItem("Tools/There Is No Sun/Configure Campaign Scenes")]
-    public static void InstallFromMenu() => Debug.Log(Install());
+    public static void InstallFromMenu()
+    {
+        if (!EditorUtility.DisplayDialog("Configuração inicial da campanha",
+            "Esta ferramenta recria elementos da Base e da missão, salva as cenas e altera a lista de build. " +
+            "Para conferir referências sem modificar o projeto, use Tools > TINS > Validate Campaign Content.",
+            "Reconfigurar cenas", "Cancelar")) return;
+        if (EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) Debug.Log(Install());
+    }
+
+    internal static bool AlreadyConfigured => File.Exists(BasePath) || File.Exists(CatalogPath);
 
     public static string Install()
     {
@@ -172,7 +181,6 @@ public static class CampaignProjectInstaller
         SetObject(runtime, "spawner", spawner);
         HolderScriptableObjects sharedAssets = FindFirst<HolderScriptableObjects>(scene);
         SetObject(runtime, "statsDefinition", sharedAssets?.globalStats);
-        SetObject(runtime, "runes", sharedAssets?.runeInventory);
         CampaignFlashHUD flashHud = FindFirst<CampaignFlashHUD>(scene);
         if (flashHud == null)
         {

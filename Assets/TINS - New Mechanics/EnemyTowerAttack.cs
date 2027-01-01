@@ -108,6 +108,9 @@ public sealed class EnemyTowerAttack : MonoBehaviour
         if (!IsAttacking || impactApplied || CannotAttack() || !TowerWithinRange()) return;
         impactApplied = true;
         ClearWindupTint();
+#if UNITY_EDITOR || DEVELOPMENT_BUILD || TINS_AUTOPLAY
+        using var source = new TINS.Campaign.DamageOrigin(GetComponent<EnemyHealth>());
+#endif
         targetTower.TryTakeDamageFromEnemy(towerDamage);
     }
 

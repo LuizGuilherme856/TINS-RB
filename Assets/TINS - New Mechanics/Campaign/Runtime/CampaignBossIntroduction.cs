@@ -137,7 +137,7 @@ namespace TINS.Campaign
                     EndSequence();
                     return;
                 }
-                float progress = (Time.unscaledTime - frozenAt) / CrawlerIntroduction.Duration;
+                float progress = (MissionTime.Seconds - frozenAt) / CrawlerIntroduction.Duration;
                 if (progress < 1f)
                 {
                     var shake = crawler.Draw(progress);
@@ -204,7 +204,7 @@ namespace TINS.Campaign
                 time.SetTimeScaleTo((presenting ? catalog.crawlerCamera : catalog.bossCamera).slowMotion);
             }
 
-            elapsed += Time.unscaledDeltaTime;
+            elapsed += MissionTime.Delta;
             var settings = presenting ? catalog.crawlerCamera : catalog.bossCamera;
             float pauseAt = settings.panSeconds + settings.easeInSeconds + settings.holdSeconds * .5f;
             if (presenting && !returning && !revealed && Active(subject) && elapsed >= pauseAt - .095f)
@@ -214,7 +214,7 @@ namespace TINS.Campaign
                 {
                     revealed = true;
                     Frozen = true;
-                    frozenAt = Time.unscaledTime;
+                    frozenAt = MissionTime.Seconds;
                     time.SetTimeScaleTo(0f);
                     crawler.Draw(0f);
                     ApplyShot();

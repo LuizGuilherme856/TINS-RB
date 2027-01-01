@@ -335,6 +335,9 @@ public class PlayerInputHandler : MonoBehaviour
 
     public float GetAimAngle()
     {
+#if UNITY_EDITOR || DEVELOPMENT_BUILD || TINS_AUTOPLAY
+        if (UsesSeatInput && PlaytestSession.Active) return seatAngle;
+#endif
         if (!playerClone && canMove && CampaignAccess.AutoAim && CampaignCombatRules.IsCampaignMission &&
             health && health.IsAlive() && TryNearestAngle(out float automatic)) return automatic;
         if (UsesSeatInput) return seatAngle;

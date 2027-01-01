@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System;
 using System.Linq;
 using UnityEngine;
@@ -7,46 +8,8 @@ using static TINS.Campaign.UIChrome;
 
 namespace TINS.Campaign
 {
-    // The numeric positions are persistent save IDs. Never reorder existing entries.
-    internal readonly struct SurfaceNode
+    internal static class SurfaceNode
     {
-        internal readonly string Name;
-        internal readonly Contract Kind;
-        internal readonly int Requirement, Difficulty;
-        internal SurfaceNode(string name, Contract kind, int previous, int difficulty)
-        {
-            Name = name;
-            Kind = kind;
-            Requirement = previous;
-            Difficulty = difficulty;
-        }
-
-        internal static readonly SurfaceNode[] Map = {
-            new("Pouso",Contract.Defense,0,1),
-            new("Minas",Contract.Expedition,1,2),
-            new("Refúgio",Contract.Defense,1,2),
-            new("Distrito norte",Contract.Network,2,3),
-            new("Lago",Contract.Expedition,4,3),
-            new("Travessia",Contract.Escort,2,3),
-            new("Linha de defesa",Contract.Network,4,4),
-            new("Comboio",Contract.Escort,1,3),
-            new("Coração",Contract.Confrontation,8|16,5),
-            new("Berço da entidade",Contract.Sacrifice,1,3)
-        };
-        internal const int Boss = 8;
-        internal static int Count(string id) => id switch { "nivora" => 2, "marevia" => 3, "varkora" => 5, _ => 4 };
-        internal static bool UsesMap(string id) => id != "velaria" && id != "sun";
-        internal static bool Open(int mask, int id) => id >= 0 && id < Map.Length &&
-            (id == 0 || (mask & Map[id].Requirement) != 0 || (mask & (1 << id)) != 0);
-        internal static string Title(int i, string world) => i switch
-        {
-            0 => world == "nivora" ? "Pouso congelado" : "Zona de pouso",
-            1 => world == "nivora" ? "Minas de gelo" : "Minas abandonadas",
-            3 => "Defesa de " + Count(world) + " Fornalhas",
-            4 => world == "nivora" ? "Lago congelado" : "Vale profundo",
-            8 => "Chefe planetário",
-            _ => Map[i].Name
-        };
         internal static string Goal(Contract k) => k switch
         {
             Contract.Network => "Abasteça as sobreviventes. Salve todas para ganhar +25%.",
@@ -98,7 +61,7 @@ namespace TINS.Campaign
                 CompleteMission(p);
                 return;
             }
-            if (p.id == "velaria")
+            if (!p.route)
             {
                 if (node == MissionsOn(p.id))
                     CompleteMission(p);
@@ -112,7 +75,7 @@ namespace TINS.Campaign
             int mask = RouteMask(p);
             bool first = (mask & (1 << node)) == 0;
             record.surfaceNodes = mask | (1 << node);
-            if (node == SurfaceNode.Boss)
+            if (node == p.route.bossIndex)
                 record.missionsCompleted = p.missionsToPurify;
             else if (first && !IsPurified(p))
                 record.missionsCompleted = Mathf.Min(p.missionsToPurify - 1, record.missionsCompleted + 1);
@@ -173,7 +136,8 @@ namespace TINS.Campaign
                 SetPlayerPaused(true);
                 playerInput?.SetPauseInputBlocked(true);
             }
-            int mask = p.id == "velaria" ? (1 << profile.MissionsOn(p.id)) - 1 : profile.RouteMask(p), current = 0;
+            bool city = !p.route;
+            int mask = city ? (1 << profile.MissionsOn(p.id)) - 1 : profile.RouteMask(p), current = 0;
             globe = new CampaignPlanetRotation(p.id, CampaignPlanetRotation.StageFor(profile.MissionsOn(p.id), p.missionsToPurify));
             var disk = Layer(view.Card, "Planeta", new Color32(147, 134, 203, 125));
             disk.raycastTarget = false;
@@ -189,13 +153,22 @@ namespace TINS.Campaign
                     yield return new WaitForSecondsRealtime(.1f);
                 }
             }
-            var spots = new Vector2[]{new(-467,10),new(-260,119),new(-260,-95),new(-53,119),new(-53,-95),
-                new(-260,205),new(-260,-180),new(-260,10),new(155,10),new(-467,119)};
-            var paths = new[] { (0, 1), (0, 2), (1, 3), (2, 4), (1, 5), (2, 6), (0, 7), (3, 8), (4, 8), (0, 9) };
-            if (p.id == "velaria")
+            var spots = new Vector2[p.SectorCount];
+            var paths = new List<(int,int)>();
+            for (int i = 0; i < spots.Length; i++)
             {
-                spots = new[] { new Vector2(-457, 0), new Vector2(-255, 0), new Vector2(-53, 0), new Vector2(149, 0) };
-                paths = new[] { (0, 1), (1, 2), (2, 3) };
+                if (city)
+                {
+                    spots[i] = new Vector2(Mathf.Lerp(-457, 149, i / (float)Mathf.Max(1, spots.Length - 1)), 0);
+                    if (i > 0) paths.Add((i - 1, i));
+                }
+                else
+                {
+                    var point = p.route.points[i];
+                    spots[i] = new Vector2(-164, 0) + Vector2.Scale(point.position, new Vector2(399, 225));
+                    foreach (int parent in point.predecessors)
+                        if (parent >= 0 && parent < spots.Length) paths.Add((parent, i));
+                }
             }
             foreach (var (a, b) in paths)
             {
@@ -208,13 +181,12 @@ namespace TINS.Campaign
             var info = view.Label("", 88, 21, 238, T.ink, 421, 310);
             var challenges = view.Label("", -101, 17, 144, T.light, 420, 322);
             var choices = new TMP_Text[spots.Length];
-            bool city = p.id == "velaria";
             int progress = profile.MissionsOn(p.id);
-            bool Ready(int i) => city ? i <= progress : SurfaceNode.Open(mask, i) &&
-                (SurfaceNode.Map[i].Kind != Contract.Expedition || profile.TrailCat() != null);
+            bool Ready(int i) => city ? i <= progress : p.route.Open(mask, i) &&
+                (p.route.points[i].kind != Contract.Expedition || profile.TrailCat() != null);
             bool Done(int i) => city ? i < progress : (mask & (1 << i)) != 0;
-            string Name(int i) => SurfaceMissionMap.Mode(city ? Contract.Defense : SurfaceNode.Map[i].Kind) + " · " + (i + 1);
-            Contract Kind(int i) => city ? Contract.Defense : SurfaceNode.Map[i].Kind;
+            string Name(int i) => SurfaceMissionMap.Mode(city ? Contract.Defense : p.route.points[i].kind) + " · " + (i + 1);
+            Contract Kind(int i) => city ? Contract.Defense : p.route.points[i].kind;
             TMP_Text launch = null;
             var skulls = new Image[5];
             for (int i = 0; i < spots.Length; i++)
@@ -262,7 +234,7 @@ namespace TINS.Campaign
                 {
                     choices[j].text = (Done(j) ? "+ " : Ready(j) ? "• " : "– ") + (Kind(j) switch
                     {
-                        Contract.Network => "Defesa x" + SurfaceNode.Count(p.id),
+                        Contract.Network => "Defesa x" + p.networkFurnaces,
                         Contract.Confrontation => "Chefe",
                         Contract.Sacrifice => "Sacrifício",
                         Contract.Defense when !city => "Defesa",
@@ -271,17 +243,14 @@ namespace TINS.Campaign
                     });
                     choices[j].color = id == j ? T.gold : Done(j) ? T.light : Ready(j) ? T.ink : T.muted;
                 }
-                int difficulty = city ? id + 1 : SurfaceNode.Map[id].Difficulty;
+                int difficulty = city ? id + 1 : p.route.points[id].difficulty;
                 for (int j = 0; j < 5; j++)
                     skulls[j].color = j < difficulty ? T.gold : T.muted;
                 var kind = Kind(id);
-                string prior = city ? Name(Mathf.Max(0, id - 1)) : id == 8 ? Name(3) + " ou " + Name(4) : "";
-                if (!city && id != 8)
-                for (int j = 0; j < spots.Length; j++)
-                if ((SurfaceNode.Map[id].Requirement & (1 << j)) != 0)
-                    prior = Name(j);
-                info.text = Name(id) + "\n" + (Done(id) ? "Concluída" : Ready(id) ? "Disponível" : "Bloqueada") + "\n" + (Ready(id) ? SurfaceNode.Goal(kind) : kind == Contract.Expedition && SurfaceNode.Open(mask, id) ? profile.TrailRequirement : "Conclua " + prior + " primeiro.") + "\n\n" +
-                    (!city && id == 2 && !profile.HasCat(p.id) ? "Gato disponível na defesa" : CampaignCatalog.Amount("almas", p.victorySouls) + "   " + CampaignCatalog.Amount(p.rewardResourceId, p.rewardPerMission));
+                string prior = city ? Name(Mathf.Max(0, id - 1)) :
+                    string.Join(" ou ", p.route.points[id].predecessors.Select(Name));
+                info.text = Name(id) + "\n" + (Done(id) ? "Concluída" : Ready(id) ? "Disponível" : "Bloqueada") + "\n" + (Ready(id) ? SurfaceNode.Goal(kind) : kind == Contract.Expedition && p.route.Open(mask, id) ? profile.TrailRequirement : "Conclua " + prior + " primeiro.") + "\n\n" +
+                    (!city && p.route.points[id].rescueCat && !profile.HasCat(p.id) ? "Gato disponível na defesa" : CampaignCatalog.Amount("almas", p.victorySouls) + "   " + CampaignCatalog.Amount(p.rewardResourceId, p.rewardPerMission));
                 challenges.text = Ready(id) ? SideGoals.Preview(profile, p, kind, id) : "";
                 launch.GetComponentInParent<Button>().interactable = Ready(id);
                 view.RefreshNavigation();

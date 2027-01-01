@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="pt-BR"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="data:,"><title>TINS · Laboratório de balanceamento</title>
+<style>
+:root{color-scheme:dark;--bg:#0e111c;--card:#181c2b;--rule:#30364b;--teal:#62f0cb;--blue:#b3a2ff;--muted:#aab4cd;--amber:#ffce7b}
+*{box-sizing:border-box}body{font:15px/1.48 system-ui,sans-serif;margin:0;background:var(--bg);color:#f1f4fc;font-variant-numeric:tabular-nums}main{max-width:1520px;padding:24px 4vw 70px;margin:auto}header,nav,.filters,.line{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+header{justify-content:space-between}h1,h2,p{margin:0}h1{font-size:clamp(22px,3vw,32px);letter-spacing:-1px}header b{letter-spacing:2px;color:var(--teal);font-size:12px}
+.filters{margin:20px 0}label,small,p,th,.muted{font-size:13px;color:var(--muted)}label{display:grid;gap:5px}
+button,select,input,textarea{font:inherit;color:inherit;background:var(--card);border:1px solid var(--rule);padding:9px 12px;border-radius:6px;max-width:100%}select{max-width:235px;color:#fff}
+button{cursor:pointer}button:hover,button:focus-visible,select:focus-visible{border-color:var(--teal)}button[aria-current=true]{color:var(--bg);background:var(--teal);font-weight:650}nav{gap:6px;border-bottom:1px solid var(--rule);padding-bottom:14px;margin-bottom:18px}
+.cards,.grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,410px),1fr));margin:16px 0}
+.cards{grid-template-columns:repeat(auto-fit,minmax(145px,1fr))}
+section{background:var(--card);padding:18px;border:1px solid var(--rule);border-radius:10px;min-width:0;margin-bottom:14px}
+.grid section,.cards section{margin:0}.num{display:block;color:var(--teal);font-size:28px;letter-spacing:-.6px}
+h2{font-size:17px;margin-bottom:10px}.scroll{overflow:auto;max-height:480px}table{width:100%;border-collapse:collapse;text-align:left;font-size:14px}td,th{padding:9px 10px;vertical-align:top;border-bottom:1px solid var(--rule);overflow-wrap:anywhere;min-width:65px}th{position:sticky;top:0;background:#202539;z-index:1}tr:hover{background:#282c41}svg{width:100%;display:block}text{font:12px system-ui;fill:var(--muted)}.bar{display:grid;grid-template-columns:108px 1fr 74px;align-items:center;gap:10px;margin:10px 0}.track{background:#30364b}.track i{display:block;background:var(--blue);height:10px}.pill{color:var(--amber)}textarea{width:100%;height:102px}#pick{width:100%;max-width:100%}details{padding:8px}summary{cursor:pointer}code{overflow-wrap:anywhere}
+</style>
+<main>
+<header><div><b>THERE’S NO SUN &nbsp; / &nbsp; AUTO PLAYTEST</b><h1>Laboratório de balanceamento</h1></div><span id="count"></span></header>
+<div class="filters" id="filters"></div><nav id="tabs"></nav><div id="body"></div>
+</main>
+<script type="application/json" id="payload">__PAYLOAD__</script>
+<script>
+'use strict';
+const D=JSON.parse(document.getElementById('payload').textContent), el=id=>document.getElementById(id);
+const esc=s=>String(s??'–').replace(/[&<>"']/g,x=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[x]));
+const fmt=(x,n=2)=>x==null?'–':Number(x).toLocaleString('pt-BR',{maximumFractionDigits:n});
+const pct=x=>x==null?'–':fmt(x*100,1)+'%', avg=a=>a.length?a.reduce((s,v)=>s+v,0)/a.length:null;
+const set=a=>[...new Set(a)], group=(a,f)=>{const map=new Map();for(const v of a){let k=f(v);if(!map.has(k))map.set(k,[]);map.get(k).push(v)}return [...map]};
+const ci=a=>a?'['+a.map(x=>fmt(x,3)).join(' … ')+']':'–';
+const empty='<p>Sem observações para este recorte.</p>';
+const panel=(title,inside,note='')=>'<section><h2>'+esc(title)+'</h2>'+inside+(note?'<p>'+esc(note)+'</p>':'')+'</section>';
+const grid=(...items)=>'<div class="grid">'+items.join('')+'</div>';
+const table=(head,rows)=>rows.length?'<div class="scroll"><table><thead><tr>'+head.map(x=>'<th>'+esc(x)+'</th>').join('')+'</tr></thead><tbody>'+rows.map(row=>'<tr>'+row.map(c=>'<td>'+esc(c)+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>':empty;
+const kpis=items=>'<div class="cards">'+items.map(([name,n])=>'<section><small>'+esc(name)+'</small><strong class="num">'+esc(n)+'</strong></section>').join('')+'</div>';
+function bars(items,max=0){
+ if(!items.length)return empty;
+ max=max||Math.max(1,...items.map(x=>x[1]));
+ return items.map(([label,n,t])=>'<div class="bar"><span>'+esc(label)+'</span><div class="track"><i style="width:'+Math.max(0,Math.min(100,100*n/max))+'%"></i></div><span>'+esc(t??n)+'</span></div>').join('');
+}
+function chart(values,suffix='s',color='#62f0cb'){
+ if(!values.length)return empty;
+ let max=1,end=1;
+ for(const [t,v] of values){max=Math.max(v,max);end=Math.max(t,end)}
+ let p=values.map(([t,v])=>[48+t/end*411,150-130*v/max].join(','));
+ let lines=[0,.5,1].map(f=>'<path d="M48 '+(150-130*f)+'h411" stroke="#363d56"/><text x="3" y="'+(153-130*f)+'">'+fmt(max*f,1)+'</text>').join('');
+ return '<svg viewBox="0 0 480 182">'+lines+'<polygon points="48,150 '+p.join(' ')+' 459,150" fill="'+color+'" opacity=".1"/><polyline points="'+p.join(' ')+'" stroke="'+color+'" stroke-width="2.5" fill="none"/><text x="48" y="174">0</text><text text-anchor="end" x="459" y="174">'+fmt(end,1)+' '+suffix+'</text></svg>';
+}
+function heat(points){
+ if(!points.length)return empty;
+ let bins=new Map(),max=0;
+ for(const [x,y] of points){
+ let a=Math.round(x),b=Math.round(y),k=a+','+b;
+ max=Math.max(max,Math.abs(a),Math.abs(b),5);bins.set(k,(bins.get(k)||0)+1)}
+ let size=220/(max+.5),peak=Math.max(...bins.values());
+ let out='<svg viewBox="0 0 500 240"><rect x="140" y="10" width="220" height="220" fill="#0e111c"/><path d="M140 120H360 M250 10V230" stroke="#485373"/>';
+ for(const [k,n] of bins){
+ let [x,y]=k.split(',').map(Number);
+ out+='<rect x="'+(250+(x-.5)*size)+'" y="'+(120-(y+.5)*size)+'" width="'+size+'" height="'+size+'" fill="#ff846a" opacity="'+(.25+.75*n/peak)+'"><title>'+k+' · '+n+'</title></rect>'}
+ return out+'</svg><p>'+points.length+' impactos · grade de 1 unidade · centro na Fornalha inicial · pico '+peak+'</p>';
+}
+const tabs=['Visão geral','Combate','Builds','Sinergias','Versões','Alertas','Partidas'];
+const filter={experiment:'Experimento',version:'Versão',profile:'Perfil',mission:'Missão',strategy:'Estratégia',partition:'Amostra'};
+let tab=0,rows=[],good=[],target;
+function select(f){return '<label>'+filter[f]+'<select id="'+f+'"><option value="">Todos</option>'+set(D.rows.map(r=>r[f])).map(s=>'<option>'+esc(s)+'</option>').join('')+'</select></label>'}
+el('filters').innerHTML=Object.keys(filter).map(select).join('');
+el('filters').onchange=render;
+function render(){
+ rows=D.rows.filter(r=>Object.keys(filter).every(f=>!el(f).value||el(f).value===r[f]));
+ good=rows.filter(r=>['Win','Loss','Timeout'].includes(r.outcome)&&r.partition!=='replay');
+ el('count').textContent=good.length+' válidas / '+rows.length+' registros';
+ el('tabs').innerHTML=tabs.map((t,i)=>'<button aria-current="'+(tab===i)+'" onclick="tab='+i+';render()">'+t+'</button>').join('');
+ const data=el('body'),note='<p>As tabelas estatísticas mantêm a amostra completa dos grupos comparáveis. Os filtros escolhem os grupos visíveis.</p>';
+ const contexts=set(good.map(r=>[r.version,r.profile,r.difficulty,r.mission,r.start,r.initialSouls,r.objective,r.strategy,r.experiment].join(' / ')));
+ const subset=a=>a.filter(x=>contexts.includes(x.context));
+ const curve=(key)=>group(good.flatMap(r=>r.curve),s=>Math.round(s.t)).map(([t,a])=>[t,avg(a.map(x=>x[key]))]).sort((a,b)=>a[0]-b[0]);
+ const mean=k=>avg(good.map(r=>r[k]));
+ if(tab===0){
+ let top=Math.max(1,...good.map(r=>r.score)),bucket=Math.ceil(top/7);
+ let histogram=Array.from({length:7},(_,i)=>[i*bucket+'–'+(i+1)*bucket,good.filter(r=>Math.min(6,Math.floor(r.score/bucket))===i).length]);
+ let hz=group(subset(D.hazard),x=>x.minute).map(([t,a])=>[t,100*a.reduce((s,x)=>s+x.deaths,0)/a.reduce((s,x)=>s+x.n,0)]).sort((a,b)=>a[0]-b[0]);
+ data.innerHTML=kpis([['Vitórias',pct(mean('win'))],['Tempo médio',fmt(mean('seconds'),1)+' s'],['DPS médio',fmt(mean('dps'))],['Builds iniciais',set(good.map(r=>r.build)).length],['Limites de tempo',rows.filter(r=>r.outcome==='Timeout').length],['Falhas técnicas',rows.filter(r=>r.outcome==='Technical').length]])+
+ grid(panel('Vitórias por perfil',bars(group(good,r=>r.profile).map(([k,a])=>[k,avg(a.map(r=>r.win)),pct(avg(a.map(r=>r.win)))]),1),'Tentativas que atingem o limite contam como não concluídas.'),panel('Distribuição da pontuação',bars(histogram),'Pontuação calculada para análise. Não é uma recompensa do jogo.'))+
+ grid(panel('Risco de derrota por minuto (%)',chart(hz,'min','#ffae78'),'Derrotas divididas pelas partidas ainda em curso no início do minuto.'),panel('Causas de derrota',table(['Origem final','Ocorrências'],group(good.filter(r=>r.outcome==='Loss'),r=>r.fatal||r.reason).map(([k,a])=>[k,a.length]).sort((a,b)=>b[1]-a[1]))))+
+ panel('Confiança por condição',table(['Grupo','n','Vitórias','IC 95%','Mediana de tempo','P95'],subset(D.summary).map(x=>[x.context,x.metrics.win.n,pct(x.metrics.win.mean),ci(x.metrics.win.ci),fmt(x.metrics.seconds.median),fmt(x.metrics.seconds.p95)])))+note;
+ }else if(tab===1){
+ data.innerHTML=grid(panel('Dano por segundo',chart(curve('dps'))),panel('Almas coletadas',chart(curve('souls'),'s','#b3a2ff')),panel('Dano recebido',heat(good.flatMap(r=>r.wounds.map(w=>[w.x-r.groundX,w.y-r.groundY])))),panel('Posições de derrota',heat(good.filter(r=>r.outcome==='Loss').map(r=>[r.x-r.groundX,r.y-r.groundY]))))+
+ panel('Dano por origem',table(['Arma ou habilidade','Dano','Impactos'],group(good.flatMap(r=>r.sources),b=>b.name).map(([k,a])=>[k,fmt(a.reduce((s,b)=>s+b.sum,0)),a.reduce((s,b)=>s+b.n,0)])))+
+ panel('Tempo até o abate',table(['Tipo','Segundos','Abates'],group(good.flatMap(r=>r.defeated),b=>b.name).map(([k,a])=>{let n=a.reduce((s,b)=>s+b.n,0);return [k,fmt(a.reduce((s,b)=>s+b.sum,0)/n),n]})));
+ }else if(tab===2){
+ let gen=group(good.filter(r=>r.generation>=0&&r.partition==='discovery'),r=>r.generation).map(([g,a])=>[g+1,avg(a.map(r=>r.fitness))]).sort((a,b)=>a[0]-b[0]);
+ data.innerHTML=panel('Objetivo médio por geração',chart(gen,'geração'))+
+ panel('Ranking de builds',table(['Compras iniciais e arma','Grupo','n','Vitórias','DPS','Custo','Eficiência','Objetivo','Pareto'],subset(D.builds).sort((a,b)=>b.fitness-a.fitness).map(b=>[b.build,b.context,b.n,pct(b.win),fmt(b.dps),fmt(b.cost),fmt(b.efficiency),fmt(b.fitness,3),b.pareto?'Sim':'–'])))+
+ panel('Escolha de habilidades',table(['Habilidade','Grupo','Escolhas','Ofertas','Taxa','Custo','Δ vitória','Hedges g'],subset(D.skills).sort((a,b)=>b.pick-a.pick).map(s=>[s.name,s.context,s.chosen,s.offered,pct(s.pick),fmt(s.cost),pct(s.effect?.delta),fmt(s.effect?.g)])),'Os efeitos são observacionais e usam custos de build semelhantes. Cartas da missão só têm taxa de escolha.')+note;
+ }else if(tab===3){
+ let checks=subset(D.checks), pairs=checks.filter(x=>x.metric==='fitness'), names=set(pairs.flatMap(x=>x.pair.split(',').map(s=>s.trim())));
+ data.innerHTML=panel('Matriz de interação • objetivo',table(['A × B',...names],names.map(a=>[a,...names.map(b=>a===b?'—':pairs.filter(x=>x.pair.split(',').map(s=>s.trim()).includes(a)&&x.pair.split(',').map(s=>s.trim()).includes(b)).map(x=>fmt(x.validation.mean,3)).join(' / ')||'·')])),'Interação = AB − A − B + controle. Células vazias não foram testadas.')+
+ panel('Experimentos pareados',table(['Grupo','Par','Métrica','Descoberta','Validação','IC 95%','Blocos','Estado'],checks.map(x=>[x.context,x.pair,x.metric,fmt(x.discovery.mean),fmt(x.validation.mean),ci(x.validation.ci),x.validation.n,x.state])))+
+ panel('Associação nas builds iniciais',table(['Grupo','A','B','Juntas','n','φ'],subset(D.association).map(x=>[x.context,x.a,x.b,x.both,x.n,fmt(x.phi)])),'Associação de escolha não comprova uma sinergia.')+note;
+ }else if(tab===4){
+ data.innerHTML=panel('Comparação entre versões',table(['Grupo','Anterior','Atual','Métrica','Antes','Depois','Δ pareado','IC 95%','Pares'],D.comparison.filter(x=>!el('profile').value||x.context.startsWith(el('profile').value+' /')).map(x=>[x.context,x.previous,x.current,x.metric,fmt(x.left),fmt(x.right),fmt(x.paired.mean,3),ci(x.paired.ci),x.paired.n])),'A comparação usa as versões completas do relatório, com filtro de perfil. Sem pares válidos, a diferença fica em branco.');
+ }else if(tab===5){
+ data.innerHTML=panel('Sinais para investigar',table(['Estado','Sinal','Grupo','n','Métrica','Estimativa','IC 95%'],subset(D.alerts).map(x=>[x.state,x.label,x.context,x.n,x.metric,fmt(x.evidence.delta??x.evidence.mean??x.evidence.value,3),ci(x.evidence.ci)])),'Amostra mínima de '+D.limits.minSample+'. Resultados exploratórios não alteram o balanceamento.')+note;
+ }else{
+ data.innerHTML=rows.length?'<select aria-label="Partida" id="pick">'+rows.map((r,i)=>'<option value="'+i+'">'+esc(r.key+' · '+r.profile+' · '+r.mission+' · '+r.outcome+' · seed '+r.seed)+'</option>').join('')+'</select><div id="trial"></div>':empty;
+ if(rows.length){el('pick').onchange=details;details()}
+ }
+}
+function details(){
+ let r=rows[+el('pick').value];
+ el('trial').innerHTML=kpis([['Resultado',r.outcome],['Tempo',fmt(r.seconds)+' s'],['Acertos',r.hits+'/'+r.shots],['DPS',fmt(r.dps)],['Almas obtidas',r.gained],['Progresso',pct(r.progress)]])+
+ panel(r.scene,esc(r.reason)+'<br><code>'+esc(r.build)+'</code>')+
+ grid(panel('DPS',chart(r.curve.map(s=>[s.t,s.dps]))),panel('Almas entregues',chart(r.curve.map(s=>[s.t,s.delivered]))))+
+ panel('Compras e cartas',table(['Tempo','ID','Nível','Custo','DPS antes','DPS depois','Disponíveis'],r.purchases.map(p=>[fmt(p.at),p.id,p.level,p.souls+' + '+p.materials+' '+(p.resource??''),p.beforeDps<0?'–':fmt(p.beforeDps),p.afterDps<0?'–':fmt(p.afterDps),p.available.join(', ')])))+
+ panel('Reproduzir na build interna','<textarea readonly onclick="this.select()">'+esc('.\\TINS.exe -batchmode -nographics -autoPlaytest -replay "'+r.ticket+'"')+'</textarea>','Execute no diretório da mesma build. O estado inicial e a seed são restaurados. O motor pode introduzir variação.')+
+ panel('Métricas',table(['Campo','Valor'],Object.entries(r).filter(([k,v])=>typeof v!=='object').map(([k,v])=>[k,typeof v==='number'&&!Number.isInteger(v)?fmt(v,4):v])));
+}
+render();
+</script></html>

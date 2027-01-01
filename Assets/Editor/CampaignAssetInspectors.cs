@@ -11,6 +11,7 @@ using Button = UnityEngine.UIElements.Button;
 [CustomEditor(typeof(CampaignMissionEnemies))]
 public sealed class CampaignMissionEnemiesInspector : Editor
 {
+    private string preview;
     public override void OnInspectorGUI()
     {
         var catalog = Resources.Load<CampaignCatalog>("CampaignCatalog");
@@ -18,7 +19,32 @@ public sealed class CampaignMissionEnemiesInspector : Editor
             .Select(planet => planet.displayName).ToArray();
         if (planetNames is { Length: > 0 })
             EditorGUILayout.LabelField("Elenco de " + string.Join(", ", planetNames), EditorStyles.boldLabel);
+        if (planetNames is { Length: > 0 } && GUILayout.Button("Simular setores da campanha solo"))
+        {
+            var rows = new List<string>();
+            foreach (var p in catalog.planets.Where(p => p != null && p.enemySettings == target))
+            {
+                rows.Add($"{p.displayName} • ciclo inicial, uma vitória por setor anterior");
+                for (int i = 0; i < p.missionsToPurify; i++)
+                {
+                    var wave = p.enemySettings.BuildEncounter(p, i, i);
+                    try
+                    {
+                        int elites = wave.eliteWave.Sum(g => g.count);
+                        string boss = wave.finalWave.FirstOrDefault()?.prefab?.name ?? "—";
+                        rows.Add($"{i + 1}   Vida ×{wave.healthMultiplier:0.##}   Spawn {wave.initialSpawnInterval:0.##}s   " +
+                            $"Limite {wave.initialActiveEnemyLimit}–{wave.maximumActiveEnemies}\n" +
+                            $"     Elite {elites}" + (elites > 0 ? $"  (raio {wave.eliteWaveRadius:0.##})" : "") + $"   Chefe {boss}");
+                    }
+                    finally { DestroyImmediate(wave); }
+                }
+            }
+            preview = string.Join("\n", rows);
+        }
+        if (preview != null) EditorGUILayout.HelpBox(preview, MessageType.Info);
+        EditorGUI.BeginChangeCheck();
         DrawDefaultInspector();
+        if (EditorGUI.EndChangeCheck()) preview = null;
     }
 }
 
@@ -34,7 +60,7 @@ public sealed class CampaignPlanetDrawer : PropertyDrawer
             if (change.target == root) planet.isExpanded = change.newValue;
         });
         root.TrackPropertyValue(name, value => root.text = value.stringValue);
-        AddFields(root, planet, "displayName", "description", "missionsToPurify");
+        AddFields(root, planet, "displayName", "description", "missionsToPurify", "includeInDemo", "route", "networkFurnaces");
 
         var light = AddGroup(root, "Iluminação e terreno");
         AddFields(light, planet, "initialLightRadius", "missionTargetRadius", "initialPenumbraRadius",
@@ -50,7 +76,7 @@ public sealed class CampaignPlanetDrawer : PropertyDrawer
         ShowFallbackSpeed(roster);
         root.TrackPropertyValue(roster, ShowFallbackSpeed);
         AddFields(combat, planet, "soulDropChance", "rewardResourceName",
-            "rewardResourceId", "rewardPerMission", "victorySouls");
+            "rewardResourceId", "rewardPerMission", "victorySouls", "defeatSoulReference");
         var caches = AddGroup(root, "Depósitos de recursos");
         AddFields(caches, planet, "resourceCacheCount", "resourcePerCache", "resourceCacheSprite");
         var map = AddGroup(root, "Mapa e rotas");

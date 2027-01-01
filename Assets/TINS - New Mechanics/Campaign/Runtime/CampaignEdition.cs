@@ -8,11 +8,13 @@ namespace TINS.Campaign
 #else
         internal static bool Demo => false;
 #endif
-        internal static bool Includes(string id) => id switch
+        private static CampaignCatalog catalog;
+        internal static bool Includes(string id)
         {
-            "velaria" or "nivora" => true,
-            "marevia" or "asterim" or "dorsalia" or "varkora" or "sun" => !Demo,
-            _ => false
-        };
+            if (id == "sun") return !Demo;
+            if (string.IsNullOrEmpty(id)) return false;
+            if (!catalog) catalog = UnityEngine.Resources.Load<CampaignCatalog>("CampaignCatalog");
+            return catalog && catalog.GetPlanet(id)?.AvailableInEdition == true;
+        }
     }
 }

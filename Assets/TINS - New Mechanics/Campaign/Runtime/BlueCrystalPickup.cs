@@ -225,7 +225,7 @@ public sealed class BlueCrystalPickup : MonoBehaviour
 
         if (isAbsorbing)
         {
-            absorbElapsed += Time.unscaledDeltaTime;
+            absorbElapsed += MissionTime.Delta;
             float t = Mathf.Clamp01(absorbElapsed / absorbDuration);
             // Keep most of the transfer visible, even for rapidly delivered souls.
             float eased = t * t;
@@ -250,10 +250,10 @@ public sealed class BlueCrystalPickup : MonoBehaviour
 
         if (isOrbiting)
         {
-            float angle = (Time.unscaledTime * orbitSpeed + orbitPhase) * Mathf.Deg2Rad;
+            float angle = (MissionTime.Seconds * orbitSpeed + orbitPhase) * Mathf.Deg2Rad;
             Vector3 orbitTarget = orbitCenter + new Vector3(Mathf.Cos(angle), Mathf.Sin(angle), 0f) * orbitRadius;
-            transform.position = InterpolateTowards(transform.position, orbitTarget, Time.unscaledDeltaTime);
-            transform.Rotate(0f, 0f, rotationSpeed * Time.unscaledDeltaTime);
+            transform.position = InterpolateTowards(transform.position, orbitTarget, MissionTime.Delta);
+            transform.Rotate(0f, 0f, rotationSpeed * MissionTime.Delta);
             return;
         }
 

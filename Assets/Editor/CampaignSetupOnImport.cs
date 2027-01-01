@@ -15,6 +15,11 @@ internal static class CampaignSetupOnImport
     private static void Apply()
     {
         if (!File.Exists(Pending) || EditorApplication.isPlayingOrWillChangePlaymode) return;
+        if (CampaignProjectInstaller.AlreadyConfigured)
+        {
+            Debug.LogWarning("Campanha existente. A configuração automática foi ignorada. Para recriar as cenas, use Tools > There Is No Sun > Configure Campaign Scenes.");
+            return;
+        }
         try
         {
             Debug.Log(CampaignProjectInstaller.Install());

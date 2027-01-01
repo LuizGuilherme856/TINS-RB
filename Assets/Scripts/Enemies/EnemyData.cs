@@ -94,6 +94,10 @@ public class EnemyData : GenericData
     [SerializeField] protected RunData runData;
 
 
+    // TINS scales from the first legacy wave. Its actual growth is configured per planet.
+    private int ScalingWave => TINS.Campaign.CampaignCombatRules.IsCampaignMission ? 1 :
+        (runData ? runData.currentWaveNumber : 1);
+
     public virtual float GetSpeed( bool secondForm =false)
     {
         float newSpeed = speed;
@@ -108,7 +112,7 @@ public class EnemyData : GenericData
         if(increaseSpeedEveryWave)
         {
             //Increase speed linearly so it doubles at wave 70.
-            newSpeed = newSpeed + (newSpeed * runData.currentWaveNumber) /70f; //Increase speed as waves progress.
+            newSpeed = newSpeed + (newSpeed * ScalingWave) /70f; //Increase speed as waves progress.
         }
 
 
@@ -129,7 +133,7 @@ public class EnemyData : GenericData
         if (increaseFireRateEveryWave)
         {
             //Reduce the firing interval to its minimum by wave 50.
-            newFireRate = fireRate - (fireRate * runData.currentWaveNumber) / 50;
+            newFireRate = fireRate - (fireRate * ScalingWave) / 50;
 
             if (newFireRate < minFireRate) newFireRate = minFireRate;
         }
@@ -148,7 +152,7 @@ public class EnemyData : GenericData
         float newBulletsPerShot = bulletsPerShot;
         if (increaseBulletsPerShotEveryXWaves > 0)
         {
-            newBulletsPerShot += runData.currentWaveNumber / increaseBulletsPerShotEveryXWaves;
+            newBulletsPerShot += ScalingWave / increaseBulletsPerShotEveryXWaves;
         }
         return Mathf.FloorToInt(newBulletsPerShot);
     }

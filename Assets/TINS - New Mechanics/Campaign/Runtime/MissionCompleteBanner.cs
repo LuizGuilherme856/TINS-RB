@@ -71,10 +71,10 @@ namespace TINS.Campaign
                         if (glow > 0) mesh.colors32[i] = Color32.Lerp(mesh.colors32[i], Color.white, glow);
                     }
             };
-            double start = Time.unscaledTimeAsDouble;
+            double start = MissionTime.Now;
             while (root)
             {
-                float t = (float)(Time.unscaledTimeAsDouble - start) * PlaybackSpeed;
+                float t = (float)(MissionTime.Now - start) * PlaybackSpeed;
                 int frame = Mathf.FloorToInt(t * Fps);
                 if (frame >= sheets.Length * FramesPerSheet) break;
                 root.localScale = Vector3.one * (.85f * Mathf.Min(parent.rect.width / 640f, parent.rect.height / 360f));

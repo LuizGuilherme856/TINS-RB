@@ -6,6 +6,7 @@ namespace TINS.Campaign
 {
     public sealed partial class CampaignMissionRuntime
     {
+        internal MissionUpgradeCatalog UpgradeSettings => bonuses.Settings;
         private readonly HashSet<U> upgrades = new();
         private int forgeKills;
         private float shieldUntil, nextBlade, nextPurge, nextVortex;
@@ -18,7 +19,7 @@ namespace TINS.Campaign
         {
             if (resolved || !upgrades.Add(effect)) return;
             bonusesChosen++;
-            if (effect == U.Razor) nextBlade = Time.time + 4f;
+            if (effect == U.Razor) nextBlade = Time.time + UpgradeSettings.bladeInterval;
         }
 
         private void ClearUpgrades()
@@ -44,7 +45,7 @@ namespace TINS.Campaign
         internal void ChargeSoulShield()
         {
             if (!HasUpgrade(U.SoulShield)) return;
-            shieldUntil = Time.time + 2f;
+            shieldUntil = Time.time + UpgradeSettings.shieldSeconds;
         }
 
         internal bool AbsorbUpgradeHit(TowerController core, int damage)
@@ -62,13 +63,14 @@ namespace TINS.Campaign
         internal void UpgradeRetaliation(TowerController core)
         {
             if (core != UpgradeCore || !HasUpgrade(U.Backdraft) || core.currentLife <= 0) return;
-            DisplaceEnemies(core.transform.position, 6f, 12f);
+            DisplaceEnemies(core.transform.position, UpgradeSettings.repulsionRadius, UpgradeSettings.repulsionForce);
         }
 
         private void DisplaceEnemies(Vector2 center, float radius, float impulse)
         {
             if (Signals) StartCoroutine(Ring(center, radius, impulse > 0 ? Warm : Cold));
-            foreach (var enemy in FindObjectsByType<EnemyHealth>(FindObjectsSortMode.None))
+            using (SnapshotTargets(out var targets))
+            foreach (var enemy in targets)
             {
                 if (!enemy || enemy.currentHealth <= 0) continue;
                 Vector2 delta = (Vector2)enemy.transform.position - center;
@@ -82,7 +84,7 @@ namespace TINS.Campaign
             if (upgrades.Count == 0 || !enemy) return;
             var core = UpgradeCore;
             if (!core || core.currentLife <= 0) return;
-            if (HasUpgrade(U.Reforge) && ++forgeKills >= 12)
+            if (HasUpgrade(U.Reforge) && ++forgeKills >= UpgradeSettings.killsPerRepair)
             {
                 forgeKills = 0;
                 if (core.currentLife < core.maxLife)
@@ -92,13 +94,13 @@ namespace TINS.Campaign
                 }
             }
             if (HasUpgrade(U.Vortex) && Time.time >= nextVortex &&
-                (enemy.transform.position - core.transform.position).sqrMagnitude <= 36f)
+                (enemy.transform.position - core.transform.position).sqrMagnitude <= UpgradeSettings.vortexTriggerRadius * UpgradeSettings.vortexTriggerRadius)
             {
-                nextVortex = Time.time + 1f;
-                DisplaceEnemies(enemy.transform.position, 4f, -8f);
+                nextVortex = Time.time + UpgradeSettings.vortexCooldown;
+                DisplaceEnemies(enemy.transform.position, UpgradeSettings.vortexPullRadius, -UpgradeSettings.vortexForce);
             }
             if (HasUpgrade(U.SolarFlare) && enemy.IsCampaignElite)
-                Pulse(core.transform.position, 8f, Warm, .65f, 0);
+                Pulse(core.transform.position, UpgradeSettings.flareRadius, Warm, .65f, 0);
         }
 
         private void TickFurnaceUpgrades()
@@ -112,14 +114,18 @@ namespace TINS.Campaign
             if (purge) nextPurge = Time.time + .25f;
             Vector2 origin = core.transform.position;
             EnemyHealth closest = null;
-            float best = 36f;
-            foreach (var enemy in FindObjectsByType<EnemyHealth>(FindObjectsSortMode.None))
+            float best = UpgradeSettings.bladeRadius * UpgradeSettings.bladeRadius;
+            using (SnapshotTargets(out var targets))
+            foreach (var enemy in targets)
             {
                 if (!enemy || enemy.currentHealth <= 0) continue;
                 float distance = ((Vector2)enemy.transform.position - origin).sqrMagnitude;
-                if (purge && distance <= 25f && !enemy.IsCampaignElite && enemy is not BossHealth &&
-                    enemy.currentHealth <= enemy.maxHealth * .2f)
+                if (purge && distance <= UpgradeSettings.executeRadius * UpgradeSettings.executeRadius && !enemy.IsCampaignElite && enemy is not BossHealth &&
+                    enemy.currentHealth <= enemy.maxHealth * (UpgradeSettings.executePercent * .01f))
                 {
+#if UNITY_EDITOR || DEVELOPMENT_BUILD || TINS_AUTOPLAY
+                    using var purgeSource = new DamageOrigin("Purge");
+#endif
                     enemy.ApplyHealthDamage(enemy.maxHealth, false);
                     continue;
                 }
@@ -128,7 +134,7 @@ namespace TINS.Campaign
                 closest = enemy;
             }
             if (!closest || closest.currentHealth <= 0) return;
-            nextBlade = Time.time + 4f;
+            nextBlade = Time.time + UpgradeSettings.bladeInterval;
             Vector2 end = closest.transform.position;
             if (Signals)
             {
@@ -137,7 +143,10 @@ namespace TINS.Campaign
                 edge.transform.rotation = Quaternion.FromToRotation(Vector3.right, end - origin);
                 Destroy(edge.gameObject, .22f);
             }
-            closest.ApplyHealthDamage(closest.maxHealth * (closest.IsCampaignElite ? .1f : .5f), false);
+#if UNITY_EDITOR || DEVELOPMENT_BUILD || TINS_AUTOPLAY
+            using var razor = new DamageOrigin("Razor");
+#endif
+            closest.ApplyHealthDamage(closest.maxHealth * (closest.IsCampaignElite ? UpgradeSettings.eliteBladeHealthFraction : UpgradeSettings.bladeHealthFraction), false);
         }
     }
 }
